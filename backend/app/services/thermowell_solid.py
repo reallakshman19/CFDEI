@@ -2,6 +2,15 @@
 import math
 
 
+def _ccx_real20(value):
+    """Most precise scientific representation fitting one 20-character field."""
+    for precision in (14, 13, 12):
+        field = format(value, f".{precision}E")
+        if len(field) <= 20:
+            return field
+    raise ValueError("Non-representable CalculiX real field")
+
+
 def build_solid(length,root,tip,bore,tip_thickness,young,poisson,density,
                 damping_alpha,delta_t,duration,*,n_axial=12,n_sector=16):
     if not 0<tip_thickness<length or not 0<bore<tip<=root or n_sector%4 or not 8<=n_sector<=128 or not 2<=n_axial<=96:
@@ -51,7 +60,8 @@ def build_solid(length,root,tip,bore,tip_thickness,young,poisson,density,
     # CalculiX native input parser has bounded numeric fields. Use short
     # scientific notation so the exponent is not truncated (observed 6.13e-5 s
     # read as 6.13 s on the actual native unit-load run). Preserve step settings.
-    dynamic=f"*STEP, NLGEOM, INC=1000000\n*DYNAMIC, ALPHA=-0.05\n{delta_t:.10E}, {duration:.10E}, {delta_t*.1:.10E}, {delta_t:.10E}\n*CLOAD\nNsurface, 1, 0.0\nNsurface, 2, 0.0\nNsurface, 3, 0.0\n*NODE PRINT, NSET=Ntip, FREQUENCY=1\nU\n*NODE FILE\nU\n*EL FILE\nS\n*END STEP\n"
+    dynamic_times=",".join(_ccx_real20(x) for x in (delta_t,duration,delta_t*.1,delta_t))
+    dynamic=f"*STEP, NLGEOM, INC=1000000\n*DYNAMIC, ALPHA=-0.05\n{dynamic_times}\n*CLOAD\nNsurface, 1, 0.0\nNsurface, 2, 0.0\nNsurface, 3, 0.0\n*NODE PRINT, NSET=Ntip, FREQUENCY=1\nU\n*NODE FILE\nU\n*EL FILE\nS\n*END STEP\n"
     # Independent native modal deck contains no coupling or dynamic load.
     modal=deck+ "*STEP\n*FREQUENCY\n6\n*END STEP\n"
     return deck+dynamic,modal,dict(nodes=len(nodes),elements=len(elements),wet_nodes=len(wet),
