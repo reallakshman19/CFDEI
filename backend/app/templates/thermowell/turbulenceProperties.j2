@@ -1,0 +1,16 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      turbulenceProperties;
+}
+simulationType  LES;
+LES
+{
+    LESModel        kOmegaSSTIDDES;
+    turbulence      on;
+    printCoeffs     on;
+    delta           IDDESDelta;
+}

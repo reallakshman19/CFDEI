@@ -1,0 +1,19 @@
+ARG OPENFOAM_TAG=2512
+FROM opencfd/openfoam-run:${OPENFOAM_TAG}
+
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-pip python3-venv openmpi-bin && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    OMPI_ALLOW_RUN_AS_ROOT=1 \
+    OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
+
+WORKDIR /app
+COPY requirements-cfd.txt .
+RUN pip3 install --no-cache-dir --break-system-packages -r requirements-cfd.txt
+COPY app ./app
+COPY scripts ./scripts
+COPY tests ./tests

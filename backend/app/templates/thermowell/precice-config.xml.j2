@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<precice-configuration>
+  <data:vector name="Force" />
+  <data:vector name="Displacement" />
+
+  <mesh name="Fluid-Mesh" dimensions="3">
+    <use-data name="Force" />
+    <use-data name="Displacement" />
+  </mesh>
+  <mesh name="Solid-Mesh" dimensions="3">
+    <use-data name="Force" />
+    <use-data name="Displacement" />
+  </mesh>
+
+  <participant name="Fluid">
+    <provide-mesh name="Fluid-Mesh" />
+    <receive-mesh name="Solid-Mesh" from="Solid" />
+    <write-data name="Force" mesh="Fluid-Mesh" />
+    <read-data name="Displacement" mesh="Fluid-Mesh" />
+    <mapping:rbf-compact-tps-c2 direction="read" from="Solid-Mesh" to="Fluid-Mesh" constraint="consistent" support-radius="0.02" />
+  </participant>
+
+  <participant name="Solid">
+    <provide-mesh name="Solid-Mesh" />
+    <receive-mesh name="Fluid-Mesh" from="Fluid" />
+    <read-data name="Force" mesh="Solid-Mesh" />
+    <write-data name="Displacement" mesh="Solid-Mesh" />
+    <mapping:nearest-neighbor direction="read" from="Fluid-Mesh" to="Solid-Mesh" constraint="conservative" />
+  </participant>
+
+  <m2n:sockets acceptor="Fluid" connector="Solid" exchange-directory=".." />
+
+  <coupling-scheme:parallel-implicit>
+    <participants first="Fluid" second="Solid" />
+    <max-time value="{{ sim_t }}" />
+    <time-window-size value="{{ "%.6g"|format(delta_t) }}" />
+    <max-iterations value="25" />
+    <relative-convergence-measure limit="1e-4" data="Displacement" mesh="Solid-Mesh" />
+    <relative-convergence-measure limit="1e-4" data="Force" mesh="Fluid-Mesh" />
+    <exchange data="Force" mesh="Fluid-Mesh" from="Fluid" to="Solid" />
+    <exchange data="Displacement" mesh="Solid-Mesh" from="Solid" to="Fluid" />
+    <acceleration:IQN-ILS>
+      <data name="Displacement" mesh="Solid-Mesh" />
+      <data name="Force" mesh="Fluid-Mesh" />
+      <initial-relaxation value="0.2" />
+      <max-used-iterations value="50" />
+      <time-windows-reused value="8" />
+    </acceleration:IQN-ILS>
+  </coupling-scheme:parallel-implicit>
+</precice-configuration>

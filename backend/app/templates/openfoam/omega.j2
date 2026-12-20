@@ -1,0 +1,29 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      omega;
+}
+dimensions      [0 0 -1 0 0 0 0];
+internalField   uniform {{ "%.6g"|format(ic.omega) }};
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform {{ "%.6g"|format(ic.omega) }};
+    }
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform {{ "%.6g"|format(ic.omega) }};
+        value           uniform {{ "%.6g"|format(ic.omega) }};
+    }
+    "(upstream_wall|{{ elbow_patch }}|downstream_wall)"
+    {
+        type            omegaWallFunction;
+        value           uniform {{ "%.6g"|format(ic.omega) }};
+    }
+}

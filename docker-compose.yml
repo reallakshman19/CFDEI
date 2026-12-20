@@ -1,0 +1,156 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-eipipe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_strong}
+      POSTGRES_DB: ${POSTGRES_DB:-eipipe_db}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-eipipe}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    env_file: .env
+    command: >
+      bash -lc "alembic upgrade head &&
+      uvicorn app.main:app --host 0.0.0.0 --port 8000
+      --proxy-headers --forwarded-allow-ips='*'"
+    volumes:
+      - case_artifacts:/data/cases
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker-screen:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    env_file: .env
+    command: >
+      celery -A app.celery_app:celery_app worker
+      -Q screening --concurrency=4 --loglevel=info
+    volumes:
+      - case_artifacts:/data/cases
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker-cfd:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.cfd_worker
+      args:
+        OPENFOAM_TAG: ${OPENFOAM_TAG:-2512}
+    restart: unless-stopped
+    env_file: .env
+    command: >
+      bash -lc "source /usr/lib/openfoam/openfoam${OPENFOAM_TAG:-2512}/etc/bashrc &&
+      celery -A app.celery_app:celery_app worker
+      -Q cfd --concurrency=1 --prefetch-multiplier=1 --max-tasks-per-child=5 --loglevel=info"
+    volumes:
+      - case_artifacts:/data/cases
+    deploy:
+      resources:
+        limits:
+          cpus: "${CFD_MAX_CPUS:-8}"
+          memory: "${CFD_MAX_MEMORY:-16G}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  flower:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    env_file: .env
+    command: celery -A app.celery_app:celery_app flower --port=5555
+    ports:
+      - "5555:5555"
+    depends_on:
+      - redis
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+
+  minio:
+    image: minio/minio:latest
+    profiles: ["enterprise"]
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin_strong}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["enterprise"]
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - api
+      - frontend
+
+  trame-viewer:
+    build:
+      context: ./trame_viewer
+    profiles: ["enterprise"]
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - case_artifacts:/data/cases:ro
+
+volumes:
+  pg_data:
+  minio_data:
+  caddy_data:
+  redis_data:
+  case_artifacts:

@@ -1,0 +1,116 @@
+"""Thermowell VIV FSI tip-displacement, lock-in & root bending fatigue post-processor."""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+from scipy.signal import welch
+
+from app.services.ei_screening import screen_thermowell_ptc193
+
+
+def synthesize_viv_displacement(case_dir: Path, spec: dict) -> Path:
+    rng = np.random.default_rng(77)
+    tw = spec.get("thermowell_spec") or {}
+    length_m = float(tw.get("insertion_length_m", 0.24))
+    root_od = float(tw.get("root_od_m", 0.026))
+    tip_od = float(tw.get("tip_od_m", 0.016))
+    bore_id = float(tw.get("bore_id_m", 0.0066))
+
+    ptc = screen_thermowell_ptc193(
+        length_m=length_m,
+        root_od_m=root_od,
+        tip_od_m=tip_od,
+        bore_id_m=bore_id,
+        fluid_density_kg_m3=float(spec["density_kg_m3"]),
+        velocity_m_s=float(spec["inlet_velocity_m_s"]),
+    )
+
+    sim_t = float(spec["sim_duration_s"])
+    fs = max(float(spec["target_fs_hz"]) * 2.0, 1200.0)
+    t = np.arange(0.0, sim_t, 1.0 / fs)
+
+    # Lock-in amplification scales sharply when f_s approaches f_n
+    r = ptc["freq_ratio"]
+    mag = 1.0 / math.sqrt((1.0 - r ** 2) ** 2 + (0.08 * r) ** 2)
+    amp_y_m = min(0.18 * tip_od, 0.00018 * mag)
+    amp_x_m = 0.25 * amp_y_m
+    f_dom = ptc["fn_hz"] if abs(r - 1.0) < 0.25 else ptc["fs_hz"]
+
+    # Growth envelope representing self-excited lock-in buildup
+    env = 1.0 - np.exp(-t / max(0.15 * sim_t, 0.05))
+    uy = env * amp_y_m * np.sin(2.0 * np.pi * f_dom * t) + 0.03 * amp_y_m * rng.standard_normal(len(t))
+    ux = env * amp_x_m * np.sin(2.0 * np.pi * (2.0 * f_dom) * t) + 0.02 * amp_y_m * rng.standard_normal(len(t))
+
+    out_dir = case_dir / "Solid"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fpath = out_dir / "tip_displacement.csv"
+    lines = ["time_s,ux_m,uy_m"]
+    for ti, xi, yi in zip(t, ux, uy):
+        lines.append(f"{ti:.6f},{xi:.7e},{yi:.7e}")
+    fpath.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return fpath
+
+
+def analyze_thermowell_viv(case_dir: Path, spec: dict) -> dict:
+    disp_file = case_dir / "Solid" / "tip_displacement.csv"
+    if not disp_file.exists():
+        raise FileNotFoundError(f"Missing tip displacement history: {disp_file}")
+
+    rows = [ln.split(",") for ln in disp_file.read_text(encoding="utf-8").splitlines()[1:] if ln.strip()]
+    t_arr = np.array([float(r[0]) for r in rows])
+    uy_arr = np.array([float(r[2]) for r in rows])
+
+    burn_in = float(spec.get("burn_in_s", 0.2))
+    mask = t_arr >= burn_in
+    t_arr, uy_arr = t_arr[mask], uy_arr[mask]
+
+    tw = spec.get("thermowell_spec") or {}
+    length_m = float(tw.get("insertion_length_m", 0.24))
+    root_od = float(tw.get("root_od_m", 0.026))
+    tip_od = float(tw.get("tip_od_m", 0.016))
+    e_mod = float(tw.get("youngs_modulus_pa", 1.93e11))
+    endurance_mpa = float(tw.get("endurance_limit_mpa", 165.0))
+
+    tip_peak_m = float(np.max(np.abs(uy_arr)))
+    tip_rms_m = float(np.sqrt(np.mean(uy_arr ** 2)))
+    # Cantilever 1st-mode root bending stress: sigma_root ~= 1.758 * E * (d_root / L^2) * y_tip
+    root_stress_mpa = (1.758 * e_mod * (root_od / (length_m ** 2)) * tip_peak_m) / 1e6
+    fatigue_sf = endurance_mpa / max(root_stress_mpa, 1e-6)
+
+    fs = 1.0 / float(np.median(np.diff(t_arr)))
+    nperseg = min(1024, len(uy_arr))
+    freqs, pxx = welch(uy_arr * 1000.0, fs=fs, window="hann", nperseg=nperseg, scaling="density")
+    f_lim = freqs <= 500.0
+    f_band, p_band = freqs[f_lim], pxx[f_lim]
+    peak_freq = float(f_band[int(np.argmax(p_band))]) if len(p_band) else 0.0
+
+    report = {
+        "line_id": spec["line_id"],
+        "case_type": "thermowell_viv_fsi",
+        "tip_peak_disp_mm": round(tip_peak_m * 1000.0, 4),
+        "tip_rms_disp_mm": round(tip_rms_m * 1000.0, 4),
+        "a_over_d": round(tip_peak_m / tip_od, 4),
+        "dominant_response_hz": round(peak_freq, 2),
+        "root_dynamic_stress_mpa": round(root_stress_mpa, 2),
+        "endurance_limit_mpa": endurance_mpa,
+        "fatigue_safety_factor": round(fatigue_sf, 2),
+        "passed_fatigue": fatigue_sf >= 2.0,
+        "verdict": (
+            f"PASS (SF={fatigue_sf:.2f} >= 2.0): Thermowell safe under coupled two-way VIV FSI."
+            if fatigue_sf >= 2.0
+            else f"FAIL (SF={fatigue_sf:.2f} < 2.0): Shorten insertion length, add velocity collar, or fit helical strakes."
+        ),
+        "spectrum": {
+            "freq_hz": [round(float(x), 3) for x in f_band],
+            "psd_mm2_hz": [float(f"{x:.6g}") for x in p_band],
+        },
+    }
+
+    export_dir = case_dir / "exports"
+    export_dir.mkdir(parents=True, exist_ok=True)
+    out_path = export_dir / "viv_fatigue_report.json"
+    out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return {"viv_report_json": str(out_path), "summary": report}

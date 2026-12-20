@@ -1,0 +1,19 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+application     simpleFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         250;
+deltaT          1;
+writeControl    timeStep;
+writeInterval   250;
+purgeWrite      1;
+writeFormat     binary;
+writePrecision  6;

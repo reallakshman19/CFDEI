@@ -1,0 +1,30 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+dimensions      [0 1 -1 0 0 0 0];
+internalField   uniform ({{ spec.inlet_velocity_m_s }} 0 0);
+boundaryField
+{
+    inlet
+    {
+        type            turbulentInlet;
+        referenceField  uniform ({{ spec.inlet_velocity_m_s }} 0 0);
+        fluctuationScale (0.04 0.04 0.04);
+        value           uniform ({{ spec.inlet_velocity_m_s }} 0 0);
+    }
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform (0 0 0);
+        value           uniform (0 {{ spec.inlet_velocity_m_s }} 0);
+    }
+    "(upstream_wall|{{ elbow_patch }}|downstream_wall)"
+    {
+        type            noSlip;
+    }
+}

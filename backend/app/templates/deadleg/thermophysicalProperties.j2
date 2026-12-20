@@ -1,0 +1,35 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      thermophysicalProperties;
+}
+thermoType
+{
+    type            hePsiThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState perfectGas;
+    specie          specie;
+    energy          sensibleInternalEnergy;
+}
+mixture
+{
+    specie
+    {
+        molWeight   {{ dl.molar_mass_kg_kmol }};
+    }
+    thermodynamics
+    {
+        Cp          2200;
+        Hf          0;
+    }
+    transport
+    {
+        mu          {{ spec.viscosity_pa_s }};
+        Pr          0.72;
+    }
+}

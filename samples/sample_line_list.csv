@@ -1,0 +1,6 @@
+Line_ID,Fluid_Type,Temp_C,Press_bara,MassFlow_kg_s,Pipe_ID_mm,Wall_Thickness_mm,Support_Class,GVF,DeadLeg_Length_m,DeadLeg_ID_mm,Valve_P1_bara,Valve_P2_bara,TW_Length_mm,TW_Root_OD_mm,TW_Tip_OD_mm,EOS
+12-PG-1042-A1A,gas,45,65,82,304.8,9.5,flexible,,1.4,102,,,,,,srk
+10-BD-3004-A1A,gas,30,18,55,254.5,6.35,medium,,,,95,18,,,,srk
+08-FG-2011-B2B,gas,35,25,9,202.7,8.2,stiff,,,,,,,,,srk
+16-MP-5201-A1A,multiphase,60,42,115,381.0,11.1,medium,0.68,,,,,,,,pr
+14-HG-4105-A1A,gas,55,72,125,333.4,10.3,medium,,1.6,128.2,,,240,26.0,16.0,srk
