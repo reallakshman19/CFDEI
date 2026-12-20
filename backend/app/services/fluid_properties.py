@@ -11,17 +11,19 @@ _jvm_pid = None
 @dataclass(frozen=True)
 class FluidState:
     density: float
-    viscosity: float
-    sound_speed: float
-    molar_mass: float
+    viscosity: float | None
+    sound_speed: float | None
+    molar_mass: float | None
     source: str
     provenance: str
     actual_mass_flow_kg_s: float | None = None
 
 
 def _checked(state):
+    if state.density is None:
+        raise ValueError("Actual density required for fluid calculations")
     if not all(math.isfinite(v) and v>0 for v in
-               (state.density,state.viscosity,state.sound_speed,state.molar_mass)):
+               (state.density,state.viscosity,state.sound_speed,state.molar_mass) if v is not None):
         raise ValueError("Nonpositive/nonfinite fluid properties")
     return state
 
@@ -33,11 +35,11 @@ def resolve_fluid(item):
         volume=sum(x.actual_volume_flow_m3_s for x in p.phases)
         mass=sum(x.actual_volume_flow_m3_s*x.density_kg_m3 for x in p.phases)
         return _checked(FluidState(mass/volume,p.effective_viscosity_pa_s,p.effective_sound_speed_m_s,
-                                   p.molar_mass_kg_kmol,"supplied",p.source+"; actual phase mass/volume balance",mass))
+                                   p.molar_mass_kg_kmol,"supplied",(p.source or "provenance not supplied")+"; actual phase mass/volume balance",mass))
     if item.fluid_properties is not None:
         p=item.fluid_properties
         return _checked(FluidState(p.density_kg_m3,p.viscosity_pa_s,p.sound_speed_m_s,
-                                   p.molar_mass_kg_kmol,"supplied",p.source))
+                                   p.molar_mass_kg_kmol,"supplied",p.source or "provenance not supplied"))
     if item.fluid_type == "multiphase":
         raise ValueError("Supply actual flowing mixture properties/phase-flow basis; equilibrium acoustic average is not qualified")
     if not item.composition or item.eos is None or item.temp_c is None or item.press_bara is None or item.mass_flow_kg_s is None:

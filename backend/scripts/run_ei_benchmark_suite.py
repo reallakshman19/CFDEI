@@ -25,8 +25,9 @@ def run_all_benchmarks():
         try: fun()
         except ValueError: check(id,True,True)
         else: check(id,False,True)
+    source_delta=json.loads((REF.parent/"ir_fit_source_delta.json").read_text())["rows"]
     for n,row in enumerate(ref["fit"],1):
-        expected=row["expected_fv_pa"]
+        expected=source_delta.get(str(n),{}).get("source_corrected_fv_pa",row["expected_fv_pa"])
         check(f"FIT-{n:03}",compute_ei_fv(row["d_over_t"],row["support_class"],row["od_mm"]),expected,expected*1e-11,"FIT")
     for n,row in enumerate(ref["aiv"],1):
         actual,node,lof,_=compute_ei_aiv(row["w"],row["p1"],row["p2"],row["temp_c"],row["mw"],40,sonic_at_branch=row["sonic"])
@@ -102,7 +103,7 @@ def run_all_benchmarks():
     counts={k:sum(x["category"]==k for x in checks) for k in ("FIT","AIV","TW","regression")}
     return dict(suite="P1 analytical and source-transcription regression; no plant or solver qualification",
                 total=len(checks),passed=sum(x["passed"] for x in checks),all_passed=all(x["passed"] for x in checks),
-                coverage=counts,checks=checks,reference_provenance=ref["provenance"])
+                coverage=counts,checks=checks,reference_provenance=ref["provenance"], source_corrected_legacy_rows=source_delta)
 
 
 if __name__=="__main__":

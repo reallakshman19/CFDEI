@@ -45,7 +45,7 @@ def screen_thermowell_ptc193(length_m, root_od_m, tip_od_m, bore_id_m,
         fluid_density_kg_m3,velocity_m_s,fluid_viscosity_pa_s,youngs_modulus_pa,
         solid_density_kg_m3,sensor_density_kg_m3,fillet_radius_m,damping_ratio)
     if not all(math.isfinite(v) for v in (L,A,B,d,rho,V,mu,E,rhom,rhos,b,z)) or not (
-        0 < d < B <= A and L>0 and min(rho,V,mu,E,rhom,z)>0 and rhos>=0 and b>=0):
+        0 < d < B <= A and L>0 and V>=0 and min(rho,mu,E,rhom,z)>0 and rhos>=0 and b>=0):
         raise ValueError("Invalid thermowell geometry, material or fluid state")
     if step_length_m is not None and not (math.isfinite(step_length_m) and 0<step_length_m<L):
         raise ValueError("Invalid reduced shank length")
@@ -71,7 +71,8 @@ def screen_thermowell_ptc193(length_m, root_od_m, tip_od_m, bore_id_m,
     try:
         st=strouhal_number(re); frequency_basis="Reynolds correlation"
     except ValueError:
-        st=.22; frequency_basis="conservative nominal 0.22; outside Re correlation domain"
+        st=0.0 if V==0 else .22
+        frequency_basis="zero flow; no shedding excitation" if V==0 else "conservative nominal 0.22; outside Re correlation domain"
     fs=st*V/B
     nsc=math.pi**2*z*rhom/rho*(1-(d/B)**2)
     ratio=fs/fn
@@ -79,6 +80,6 @@ def screen_thermowell_ptc193(length_m, root_od_m, tip_od_m, bore_id_m,
     # Outside correlation range cannot silently clear even if the numerical ratio is low.
     return dict(fa_hz=fa,hf=hf,haf=haf,has=has,hc=hc,fn_ideal_hz=fn0,fn_hz=fn,
                 fs_hz=fs,reynolds_tw=re,freq_ratio=ratio,scruton_number=nsc,
-                limit_ratio=limit,at_risk=ratio>=limit or not 22<=re<5e7,
+                limit_ratio=limit,at_risk=ratio>=limit or (V>0 and not 22<=re<5e7),
                 strouhal=st,frequency_basis=frequency_basis,
                 assessment_status="FREQUENCY_ONLY",full_ptc_compliance=False)

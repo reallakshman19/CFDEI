@@ -6,11 +6,11 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 class SuppliedFluidProperties(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
-    density_kg_m3: float = Field(gt=0)
-    viscosity_pa_s: float = Field(gt=0)
-    sound_speed_m_s: float = Field(gt=0)
-    molar_mass_kg_kmol: float = Field(gt=0)
-    source: str = Field(min_length=1)
+    density_kg_m3: float | None = Field(default=None, gt=0)
+    viscosity_pa_s: float | None = Field(default=None, gt=0)
+    sound_speed_m_s: float | None = Field(default=None, gt=0)
+    molar_mass_kg_kmol: float | None = Field(default=None, gt=0)
+    source: str | None = None
 
 
 class PhaseFlow(BaseModel):
@@ -26,7 +26,7 @@ class MultiphaseFlowBasis(BaseModel):
     effective_viscosity_pa_s: float = Field(gt=0)
     effective_sound_speed_m_s: float = Field(gt=0)
     molar_mass_kg_kmol: float = Field(gt=0)
-    source: str = Field(min_length=1)
+    source: str | None = None
 
     @model_validator(mode="after")
     def check_phase_set(self):
@@ -45,7 +45,10 @@ class LineScreeningInput(BaseModel):
     multiphase_flow_basis: MultiphaseFlowBasis | None = None
     temp_c: float | None = Field(default=None, gt=-273.15)
     press_bara: float | None = Field(default=None, gt=0)
-    mass_flow_kg_s: float | None = Field(default=None, gt=0)
+    mass_flow_kg_s: float | None = Field(default=None, ge=0)
+    fit_velocity_m_s: float | None = Field(default=None, ge=0)
+    fit_flow_basis: Literal["mass_flow","velocity"] | None = None
+    fit_natural_frequency_hz: float | None = Field(default=None, gt=0)
     pipe_id_m: float = Field(gt=0)
     wall_thickness_m: float = Field(gt=0)
     support_class: Literal["stiff", "medium_stiff", "medium", "flexible"] | None = None
@@ -117,6 +120,10 @@ class LineScreeningResult(BaseModel):
     fvf: float | None = None
     fv_pa: float | None = None
     fit_lof: float | None = None
+    fit_standard_lof: float | None = None
+    fit_advanced_fv_pa: float | None = None
+    fit_advanced_lof: float | None = None
+    fit_governing_basis: str | None = None
     fit_band: Literal["LOW", "MEDIUM", "HIGH", "VERY_HIGH", "UNASSESSED"] = "UNASSESSED"
     aiv_pwl_db: float | None = None
     aiv_pwl_at_node_db: float | None = None
@@ -124,6 +131,12 @@ class LineScreeningResult(BaseModel):
     aiv_action: str | None = None
     aiv_review_required: bool = False
     fip_lockin_risk: bool = False
+    fip_screening_lof: float | None = None
+    fip_ei_acoustic_hz: float | None = None
+    fip_excitation_hz: float | None = None
+    fip_frequency_ratio: float | None = None
+    fip_critical_diameter_m: float | None = None
+    fip_review_required: bool = False
     fip_quarter_wave_hz: float | None = None
     fip_third_harmonic_hz: float | None = None
     fip_strouhal: float | None = None
@@ -187,6 +200,8 @@ class ThermowellSpec(BaseModel):
     endurance_limit_mpa: float = Field(default=165.0, gt=10.0)
     structural_damping_ratio: float = Field(default=0.0005, gt=0.0, lt=0.2)
     sensor_density_kg_m3: float = Field(default=2707.1, ge=0)
+    solid_circumferential_sectors: int | None = Field(default=None, ge=8, le=128, multiple_of=4)
+    solid_axial_cells: int | None = Field(default=None, ge=2, le=96)
 
 
     @model_validator(mode="after")

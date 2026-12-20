@@ -40,7 +40,11 @@ def build_thermowell_viv_case(case_dir:Path,spec:dict,mpi_procs:int=4,*,mesh_cou
     windows=math.ceil(sim_t/max_dt)
     delta_t=sim_t/windows
     mesh_counts=mesh_counts or resolve_profile(spec,"tw-fluid")
-    solid_counts=solid_counts or resolve_profile(spec,"tw-solid")
+    solid_counts=dict(solid_counts or resolve_profile(spec,"tw-solid") or {})
+    if tw.get("solid_circumferential_sectors") is not None:
+        solid_counts["n_sector"]=int(tw["solid_circumferential_sectors"])
+    if tw.get("solid_axial_cells") is not None:
+        solid_counts["n_axial"]=int(tw["solid_axial_cells"])
     bmd,mesh=fluid_block_mesh(d,length,root,tip,**(mesh_counts or {}))
     (fluid/"system/blockMeshDict").write_text(bmd)
     deck,modal,solid_meta=build_solid(length,root,tip,bore,thickness,e,poisson,solid_density,

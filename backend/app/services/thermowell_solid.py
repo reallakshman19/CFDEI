@@ -4,7 +4,7 @@ import math
 
 def build_solid(length,root,tip,bore,tip_thickness,young,poisson,density,
                 damping_alpha,delta_t,duration,*,n_axial=12,n_sector=16):
-    if not 0<tip_thickness<length or not 0<bore<tip<=root or n_sector%4 or n_sector<8:
+    if not 0<tip_thickness<length or not 0<bore<tip<=root or n_sector%4 or not 8<=n_sector<=128 or not 2<=n_axial<=96:
         raise ValueError("Invalid thermowell structural dimensions or circumferential discretization")
     # The last layer closes the bore. Grid core and annular ring share IDs.
     zs=[(length-tip_thickness)*i/n_axial for i in range(n_axial+1)]+[length]
@@ -53,4 +53,6 @@ def build_solid(length,root,tip,bore,tip_thickness,young,poisson,density,
     modal=deck+ "*STEP\n*FREQUENCY\n6\n*END STEP\n"
     return deck+dynamic,modal,dict(nodes=len(nodes),elements=len(elements),wet_nodes=len(wet),
                                      tip_nodes=tipnodes,tip_thickness_m=tip_thickness,
-                                     damping_alpha_s_inv=damping_alpha,n_sector=n_sector)
+                                     damping_alpha_s_inv=damping_alpha,n_sector=n_sector,n_axial=n_axial,
+                                     root_annulus_area_polygon_m2=(root*root-bore*bore)*n_sector*math.sin(2*math.pi/n_sector)/8,
+                                     root_annulus_area_circle_m2=math.pi*(root*root-bore*bore)/4)

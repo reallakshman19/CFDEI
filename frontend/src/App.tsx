@@ -9,8 +9,10 @@ import { InteractiveChart } from "./components/InteractiveChart";
 import { Pipe3DPreview } from "./components/Pipe3DPreview";
 import { useJobTelemetry } from "./hooks/useJobTelemetry";
 import { downloadArtifact, loadApiBase, request } from "./apiClient";
+import { type LocalDraft } from "./engineering/project";
+import { LocalEngineeringWorkbench } from "./components/LocalEngineeringWorkbench";
 import { ApiConnection } from "./components/ApiConnection";
-type TabId = "screen" | "builder" | "monitor" | "exports";
+type TabId = "screen" | "builder" | "monitor" | "exports" | "local";
 type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "stl_spool_des";
 export default function App() {
   const [apiBase]=useState(loadApiBase);
@@ -20,6 +22,7 @@ export default function App() {
   const [spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
   const [stlFile,setStlFile]=useState<File|null>(null);
   const [tab, setTab] = useState<TabId>("screen");
+  const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null);
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
   const [username, setUsername] = useState("");
@@ -64,6 +67,7 @@ export default function App() {
   const [twRootOd, setTwRootOd] = useState(0.026);
   const [twTipOd, setTwTipOd] = useState(0.016);
   const [twTipThickness,setTwTipThickness]=useState(.003);
+  const [twSectors,setTwSectors]=useState("");const [twAxial,setTwAxial]=useState("");
   const [twMaterial,setTwMaterial]=useState({bore_id_m:.0066,fillet_radius_m:0,youngs_modulus_pa:1.93e11,solid_density_kg_m3:8000,poisson_ratio:.30,structural_damping_ratio:.0005,sensor_density_kg_m3:2707.1,endurance_limit_mpa:165});
   const [jobId, setJobId] = useState<string | null>(null);
   const [reportState, setReportState] = useState<{jobId:string; data:any}|null>(null);
@@ -217,6 +221,18 @@ export default function App() {
     } else setCaseType("elbow_fit_des");
     setTab("builder");
   }
+  function openLocalDraft(row: ScreeningResult){
+    const i=row.input_data;if(!i)return;
+    const fields={density_kg_m3:row.density_kg_m3??undefined,viscosity_pa_s:row.viscosity_pa_s??undefined,velocity_m_s:row.velocity_m_s??undefined};
+    if(row.recommended_module==="deadleg_fip_les"){
+      setLocalDraft({method:"FIP_EI",inputs:{...fields,main_id_m:i.pipe_id_m,diameter_m:i.dead_leg_id_m??undefined,length_m:i.dead_leg_length_m??undefined,sound_m_s:row.sound_speed_m_s??undefined}});
+    }else if(row.recommended_module==="thermowell_viv_fsi"){
+      setLocalDraft({method:"TW",inputs:{...fields,length_m:i.tw_insertion_length_m??undefined,root_od_m:i.tw_root_od_m??undefined,tip_od_m:i.tw_tip_od_m??undefined,bore_m:i.tw_bore_id_m??undefined,young_pa:i.tw_youngs_modulus_pa??undefined,solid_density:i.tw_solid_density_kg_m3??undefined}});
+    }else{
+      setLocalDraft({method:"FIT",inputs:{...fields,units:"SI",phase:row.fluid_type??undefined,od_m:i.wall_thickness_m===undefined?undefined:i.pipe_id_m+2*i.wall_thickness_m,id_m:i.pipe_id_m,wall_m:i.wall_thickness_m,span_m:i.span_length_m??undefined,support:i.support_class??undefined,fn_hz:i.fit_natural_frequency_hz??undefined,mass_flow_kg_s:i.mass_flow_kg_s??undefined,source:row.fluid_provenance??undefined}});
+    }
+    setTab("local");
+  }
   async function launchJob() {
     setReportState(null);setError(null);
     if(caseType==="stl_spool_des"&&(!stl||!spoolInput)){setError("Define inlet, outlet, interior fluid point and any selected region mappings before launching STL.");return;}
@@ -263,6 +279,7 @@ export default function App() {
                 root_od_m: twRootOd,
                 tip_od_m: twTipOd,
                 tip_thickness_m:twTipThickness,
+                solid_circumferential_sectors:twSectors?Number(twSectors):null,solid_axial_cells:twAxial?Number(twAxial):null,
                 ...twMaterial,
               }
             : null,
@@ -288,11 +305,12 @@ export default function App() {
       if(activeJobRef.current===submittedJob)setReportState({jobId:submittedJob,data});
     }catch(e){if(activeJobRef.current===submittedJob)setError(String(e));}
   }
-  if (authRequired && !token) {
+  if (authRequired && !token && tab!=="local") {
     return (
       <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 400, margin: "6rem auto", padding: 24, background: "#1e293b", borderRadius: 12, border: "1px solid #334155" }}>
         <ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection}/>
         <h2 style={{ marginTop: 0 }}>EI Piping CFD Sign-In</h2>
+        <button onClick={()=>setTab("local")}>Open local workbench without login</button>
         <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <label>Username<input value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: "100%", padding: 8 }} /></label>
           <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: "100%", padding: 8 }} /></label>
@@ -360,7 +378,9 @@ export default function App() {
         {tabBtn("builder", "2. CFD / FSI Case Builder")}
         {tabBtn("monitor", "3. Live Compute Monitor")}
         {tabBtn("exports", "4. Results & FEA Exports")}
+        {tabBtn("local", "Local engineering workbench")}
       </nav>
+      {tab === "local" && <LocalEngineeringWorkbench draft={localDraft}/>}
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
@@ -397,8 +417,8 @@ export default function App() {
               )}
             </div>
           </div>
-          <p style={{fontSize:12,color:"#cbd5e1"}}>Supply composition JSON and EOS, or sourced fluid properties (density kg/m³, viscosity Pa·s, sound speed m/s, molar mass kg/kmol and source). Missing values remain unassessed.</p>
-          {screenResults.length > 0 && <ScreeningTable rows={screenResults} onTransfer={escalateToBuilder}/>}
+          <p style={{fontSize:12,color:"#cbd5e1"}}>Supply composition JSON and EOS, or entered fluid properties. FIT can calculate with the applicable density, flow and gas viscosity; other missing properties leave only the affected mechanisms unassessed. Save or open an editable local draft.</p>
+          {screenResults.length > 0 && <ScreeningTable rows={screenResults} onTransfer={escalateToBuilder} onLocal={openLocalDraft}/>}
         </section>
       )}
       {tab === "builder" && (
@@ -466,6 +486,8 @@ export default function App() {
                 <label>Closed tip thickness (m)<input type="number" step=".001" value={twTipThickness} onChange={e=>setTwTipThickness(+e.target.value)} style={{width:"100%",padding:6}}/></label>
                 <label>Tip OD (m)<input type="number" step="0.001" value={twTipOd} onChange={(e) => setTwTipOd(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
                 {([["bore_id_m","Bore ID (m)"],["fillet_radius_m","Fillet radius (m; prescreen only)"],["youngs_modulus_pa","Young’s modulus (Pa)"],["solid_density_kg_m3","Solid density (kg/m³)"],["poisson_ratio","Poisson ratio"],["structural_damping_ratio","Damping ratio"],["sensor_density_kg_m3","Sensor density (kg/m³; prescreen only)"],["endurance_limit_mpa","Endurance limit (MPa; proxy only)"]] as const).map(([key,label])=><label key={key}>{label}<input type="number" step="any" value={twMaterial[key]} onChange={e=>setTwMaterial(m=>({...m,[key]:+e.target.value}))}/></label>)}
+                <label>Solid circumferential sectors (optional; original profile if blank)<input type="number" min={8} max={128} step={4} value={twSectors} onChange={e=>setTwSectors(e.target.value)}/></label>
+                <label>Solid axial cells (optional)<input type="number" min={2} max={96} value={twAxial} onChange={e=>setTwAxial(e.target.value)}/></label>
                 <label><input type="checkbox" checked={captureWindows} onChange={e=>setCaptureWindows(e.target.checked)}/> Capture every accepted interface window (large native CSV archive)</label>
               </>
             )}

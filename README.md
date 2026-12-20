@@ -55,9 +55,9 @@ docker compose --profile enterprise up --build -d
 ```
 
 ### P2 — secure backend and GitHub Pages build
-- GitHub Pages hosts **only** the static interface: `cd frontend && npm ci && npm run build:pages`.
+- GitHub Pages hosts the static interface and browser-local engineering workbench: `cd frontend && npm ci && npm run build:pages`.
   Set a trusted HTTPS backend ending in `/api/v1` in the connection control; the Pages site
-  does not launch Celery, NeqSim, PostgreSQL, or OpenFOAM. The Pages workflow only builds an
+  does not launch Celery, NeqSim, PostgreSQL, or OpenFOAM. The local workbench uses a dedicated browser Worker without native API or login. The Pages workflow only builds an
   artifact; it does not publish or merge.
 - Copy `.env.example` to a private `.env`, set unique database credentials, a random JWT key
   (at least 32 bytes), an administrator username/password and explicit `CORS_ORIGINS`
@@ -84,3 +84,33 @@ docker compose --profile enterprise up --build -d
   Redis and test case root configured. `scripts/p2_migration_replay.py` requires a disposable
   empty database and tests pre-existing data, down/up and security-aware downgrade refusal.
   The CI container job builds API/frontend; OpenFOAM v2512/FSI solver qualification remains P3/P4.
+
+
+### IR corrective local workbench
+Choose **Local engineering workbench** on the existing interface. Select a method, enter the
+physical quantities with displayed units, or explicitly load a reference case. Calculate in
+a dedicated Worker, cancel a running computation, save to local device storage, and export
+versioned JSON (input SHA-256 when available), results/series CSV, or cell-centered 2D mesh CSV.
+Imported results are not trusted: inputs are recalculated. Native OpenFOAM/preCICE/CalculiX
+remains a separate path, not a silent fallback.
+
+Methods: EI 2008 FIT (standard and advanced), EI T2.6 FIP screen, lossless 1D acoustic
+network with explicit passive forced impedance, historical EI T4 thermowell, variable-section
+Euler–Bernoulli beam FEM, 2D periodic pressure-driven MAC flow (rectangle or staircase
+cylinder), and rectangular triangular P1 acoustic FEM. Method-specific warnings distinguish
+nominal stress, empirical scores, forced response, and native physics. No local method
+establishes ASME pressure/fatigue compliance or 3D FIP lock-in.
+
+Reproduce numerical and browser checks:
+
+```sh
+cd frontend
+npm ci
+node --experimental-strip-types scripts/test-ir-numerics.mjs  # Node 24
+npm run build:pages
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+npm run preview -- --base /CFDEI/ --host 127.0.0.1 --port 4173
+# in another shell with the same network namespace:
+node scripts/test-local-browser.mjs
+```

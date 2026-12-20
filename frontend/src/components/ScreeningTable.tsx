@@ -1,5 +1,10 @@
 export interface ScreeningInput {
   pipe_id_m: number;
+  wall_thickness_m?: number;
+  span_length_m?: number | null;
+  support_class?: string | null;
+  fit_natural_frequency_hz?: number | null;
+  mass_flow_kg_s?: number | null;
   press_bara: number | null;
   temp_c: number | null;
   dead_leg_length_m: number | null;
@@ -20,17 +25,23 @@ export interface ScreeningInput {
 export interface ScreeningResult {
   line_id: string;
   fluid_type: string | null;
+  fluid_provenance?: string | null;
   density_kg_m3: number | null;
   viscosity_pa_s: number | null;
   sound_speed_m_s: number | null;
   velocity_m_s: number | null;
   molar_mass_kg_kmol?: number | null;
   fit_lof: number | null;
+  fit_standard_lof?: number | null;
+  fit_advanced_lof?: number | null;
+  fit_governing_basis?: string | null;
   fit_band: string;
   aiv_pwl_db: number | null;
   aiv_pwl_at_node_db?: number | null;
   aiv_review_required?: boolean;
   fip_lockin_risk: boolean;
+  fip_screening_lof?: number | null;
+  fip_frequency_ratio?: number | null;
   fip_quarter_wave_hz: number | null;
   tw_viv_risk: boolean;
   tw_freq_ratio: number | null;
@@ -50,7 +61,7 @@ export function canTransfer(r: ScreeningResult) {
   return r.recommended_module==="elbow_fit_des";
 }
 
-export function ScreeningTable({rows,onTransfer}:{rows:ScreeningResult[];onTransfer:(r:ScreeningResult)=>void}) {
+export function ScreeningTable({rows,onTransfer,onLocal}:{rows:ScreeningResult[];onTransfer:(r:ScreeningResult)=>void;onLocal?:(r:ScreeningResult)=>void}) {
   const num=(x:number|null|undefined)=>x==null?"—":x.toFixed(3);
   return <div style={{overflowX:"auto"}}><style>{".screening-results th,.screening-results td{padding:8px;vertical-align:top}"}</style><table className="screening-results" style={{width:"100%",borderCollapse:"collapse",marginTop:16,fontSize:13}}>
     <thead><tr style={{borderBottom:"1px solid #475569",textAlign:"left"}}>
@@ -58,13 +69,14 @@ export function ScreeningTable({rows,onTransfer}:{rows:ScreeningResult[];onTrans
     </tr></thead>
     <tbody>{rows.map(r=><tr key={r.line_id} style={{borderBottom:"1px solid #334155"}}>
       <td>{r.line_id}</td><td>{r.fluid_type??"Unspecified"}</td>
-      <td style={{color:(r.fit_lof??0)>=.5?"#f87171":"#fbbf24"}}>{num(r.fit_lof)} ({r.fit_band})</td>
+      <td style={{color:(r.fit_lof??0)>=.5?"#f87171":"#fbbf24"}}>{num(r.fit_lof)} ({r.fit_band})<small style={{display:"block"}}>Standard {num(r.fit_standard_lof)} · Advanced {num(r.fit_advanced_lof)}</small></td>
       <td>{num(r.aiv_pwl_db)} / {num(r.aiv_pwl_at_node_db)}{r.aiv_review_required?" · Review":""}</td>
-      <td>{r.fip_quarter_wave_hz==null?"Unassessed":r.fip_lockin_risk?"Lock-in indicated":"No indicated lock-in (provisional)"}</td>
+      <td>{r.fip_screening_lof==null?"Unassessed":"EI LOF "+num(r.fip_screening_lof)+" · ratio "+num(r.fip_frequency_ratio)}<small style={{display:"block"}}>Not physical lock-in</small></td>
       <td>{num(r.tw_freq_ratio)} {r.tw_freq_ratio==null?"Unassessed":r.tw_viv_risk?"Risk":"Frequency only"}</td>
       <td><strong style={{color:"#fbbf24"}}>{r.assessment_status??"LEGACY / UNVERIFIED"}</strong>
         <details><summary>Review details</summary><p>{r.recommendation}</p><ul>{(r.warnings??["Legacy output has no qualified provenance"]).map((w,k)=><li key={k}>{w}</li>)}</ul></details>
-        {canTransfer(r)?<button onClick={()=>onTransfer(r)}>Open case builder</button>:<span>Review data / method</span>}
+        {canTransfer(r)?<button onClick={()=>onTransfer(r)}>Open native case builder</button>:<span>Native launch needs actual case inputs. </span>}
+        {onLocal&&r.input_data&&<button onClick={()=>onLocal(r)}>Open editable local draft</button>}
       </td>
     </tr>)}</tbody>
   </table></div>;

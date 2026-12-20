@@ -27,6 +27,13 @@ def read_force(path: Path):
         if vectors:
             data = np.array([[float(v) for v in vector.split()] for vector in vectors])
             expected = (["total","pressure","viscous"],["total","pressure","viscous","porous"])
+            # Explicit legacy tuple dialect: three force vectors followed by three moments.
+            if fields in (["(pressure","viscous","porous)"],
+                          ["forces(pressure","viscous","porous)","moment(pressure","viscous","porous)"]):
+                if data.shape != (6,3) or not np.isfinite(data).all():
+                    raise ValueError(f"Invalid legacy force/moment vectors: {path}")
+                rows.append([time,*data[:3].sum(axis=0)])
+                continue
             if fields == ["total_x","total_y","total_z"] and len(data)==1:
                 groups=1
             elif fields in expected:
@@ -48,6 +55,38 @@ def read_force(path: Path):
             raise ValueError(f"Total force does not equal components: {path}")
         rows.append([time,*total])
     return validate_rows(rows,path)
+
+
+def read_legacy_force_moment(path: Path):
+    """Explicit legacy six-vector records: force N, moment N m, unchanged reference."""
+    fields = None
+    rows = []
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if re.match(r"#\s*Time\b", line, re.I):
+            fields = line.lower().lstrip("#").split()[1:]
+        if not line or line.startswith("#"):
+            continue
+        if fields not in (["(pressure","viscous","porous)"],
+                          ["forces(pressure","viscous","porous)","moment(pressure","viscous","porous)"]):
+            raise ValueError("Unsupported legacy force/moment dialect")
+        vectors = np.asarray([[float(x) for x in v.split()] for v in re.findall(r"\(([^()]*)\)",line)])
+        if vectors.shape != (6,3) or not np.isfinite(vectors).all():
+            raise ValueError("Invalid legacy load component record")
+        rows.append([float(line.split()[0]), *vectors[:3].sum(axis=0), *vectors[3:].sum(axis=0)])
+    return validate_rows(rows,path)
+
+
+def transform_force_moment(force, moment, rotation, old_origin_from_new):
+    """Rigid transform to new axes and origin: M_new = R M_old + r(new→old) × R F."""
+    force, moment, rotation, arm = map(np.asarray, (force,moment,rotation,old_origin_from_new))
+    if (force.shape[-1:]!=(3,) or moment.shape!=force.shape or rotation.shape!=(3,3)
+            or arm.shape!=(3,) or not all(np.isfinite(x).all() for x in (force,moment,rotation,arm))
+            or not np.allclose(rotation.T@rotation,np.eye(3),atol=1e-10)
+            or not np.isclose(np.linalg.det(rotation),1,atol=1e-10)):
+        raise ValueError("Invalid rigid load transform")
+    transformed = force@rotation.T
+    return transformed, moment@rotation.T + np.cross(arm,transformed)
 
 
 def read_probe(path: Path):

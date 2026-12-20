@@ -13,6 +13,6 @@ export function ApiConnection({base, status, onChange}: {base:string; status:str
       <span role="status">{status}</span>
     </form>
     {error && <p role="alert">{error}</p>}
-    {!base && <p>Static Pages interface — no solver or screening API connected. Configure your own backend; no results are simulated.</p>}
+    {!base && <p>Native backend disconnected. The local engineering workbench runs without an API; connect a trusted backend only for native CFD/FSI and server persistence.</p>}
   </section>;
 }

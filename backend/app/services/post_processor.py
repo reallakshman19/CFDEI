@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.signal import coherence
-from app.services.signal_history import read_force, read_restarts, resample_histories, spectrum, native_window_rms
+from app.services.signal_history import read_force, read_legacy_force_moment, read_restarts, resample_histories, spectrum, native_window_rms
 
 
 def rotation_matrix_xyz(rx_deg: float = 0.0, ry_deg: float = 0.0, rz_deg: float = 0.0) -> np.ndarray:
@@ -187,6 +187,32 @@ def export_fea_packages(case_dir: Path, spec: dict, export_dir: Path | None = No
                 },
             )
             ET.SubElement(axis_el, "TimeHistory").text = ",".join(f"{v:.12g}" for v in fluct)
+
+        # Moment data is optional, not fabricated. No rotational CLOAD assumed.
+        force_dir=case_dir/"postProcessing"/f"forces_{bend_id}"
+        try:
+            if list(force_dir.glob("*/moment.dat")):
+                raw_moment=read_restarts(force_dir,"moment.dat",read_force)
+            else:
+                raw_moment=read_restarts(force_dir,"force.dat",lambda p:read_legacy_force_moment(p)[:,[0,4,5,6]])
+            moment_time,moment_processed=resample_histories([raw_history,raw_moment],burn_in,fs,cutoff)
+            if len(moment_time)!=len(t_shared) or not np.allclose(moment_time,t_shared,rtol=0,atol=1e-10):
+                raise ValueError("Moment history does not cover the common force window")
+            moment_mean,moment_fluct,_=moment_processed[1]
+            moment_mean=rot_mat@moment_mean
+            moment_fluct=moment_fluct@rot_mat.T
+            bend_psd["moments_at_recorded_origin"]={
+                "reference_local_m":b.get("cof_r"),"units":"N m",
+                "static_mean_nm":moment_mean.tolist(),
+                "rms_nm":np.sqrt(np.mean(moment_fluct**2,axis=0)).tolist(),
+                "basis":"Recorded origin; rotated only, no automatic translation to structural node."}
+            moments=ET.SubElement(bend_xml,"MomentHistory",attrib={"units":"N m","reference":"recorded CFD origin"})
+            for i,axis in enumerate(("mx","my","mz")):
+                bend_df[f"{bend_id}_{axis}_Nm"]=moment_fluct[:,i]
+                axis_el=ET.SubElement(moments,"Axis",attrib={"name":axis,"static_mean_nm":str(moment_mean[i])})
+                axis_el.text=",".join(f"{v:.12g}" for v in moment_fluct[:,i])
+        except (ValueError,FileNotFoundError,OSError) as exc:
+            bend_psd["moment_note"]="Moment unavailable or incompatible; force export retained: "+str(exc)
 
         psd_summary["bends"][bend_id] = bend_psd
         caesar_frames.append(bend_df.set_index("time_s"))

@@ -110,6 +110,13 @@ def parse_line_list_file(filename: str, raw_bytes: bytes) -> list[LineScreeningI
             if str(sonic).strip().lower() not in {"true","false","1","0"}:
                 raise ValueError(f"Row {idx}: invalid sonic flag")
             sonic = str(sonic).strip().lower() in {"true","1"}
+        fn_hz=optional(["fitnaturalfrequencyhz","naturalfrequencyhz","fn_hz","fnhz"])
+        fn_rpm=optional(["fitnaturalfrequencyrpm","naturalfrequencyrpm","fnrpm"])
+        if fn_hz is not None and fn_rpm is not None and not math.isclose(fn_hz,fn_rpm/60,rel_tol=1e-6):
+            raise ValueError(f"Row {idx}: natural frequency Hz and rpm conflict")
+        if fn_hz is None and fn_rpm is not None:fn_hz=fn_rpm/60
+        flow_basis=_pick(rec,["fitflowbasis","flowbasis"])
+        flow_basis=str(flow_basis).lower().strip().replace(" ","_") if flow_basis is not None else None
         bore_mm=optional(["twboreidmm"])
         fillet_mm=optional(["twfilletradiusmm"])
         step_mm=optional(["twsteplengthmm"])
@@ -123,6 +130,8 @@ def parse_line_list_file(filename: str, raw_bytes: bytes) -> list[LineScreeningI
             temp_c=optional(["tempc","temperaturec","tc"]),
             press_bara=optional(["pressbara","pressurebara","pbara"]),
             mass_flow_kg_s=optional(["massflowkgs","flowkgs","mdotkgs"]),
+            fit_velocity_m_s=optional(["fitvelocityms","velocityms","fluidvelocityms"]),
+            fit_natural_frequency_hz=fn_hz,fit_flow_basis=flow_basis,
             pipe_id_m=pipe_id_m,wall_thickness_m=wt_m,support_class=support,
             span_length_m=optional(["spanlengthm","spanm"]),
             gvf=float(gvf) if gvf is not None else None,
