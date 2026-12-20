@@ -38,7 +38,13 @@ def submit_des_job(req: DesJobCreateRequest, user: dict = Depends(require_user))
                             stage="QUEUED", progress_pct=0, spec_json=spec, run_kind=run_kind))
         audit(db, actor, "JOB_SUBMITTED", job_id, {"run_kind": run_kind})
     try:
-        celery_app.send_task("ei.run_openfoam_des", args=[job_id, spec], task_id=job_id, queue="cfd")
+        # The status API reads the database. A result-backend subscription here
+        # would keep the HTTP request waiting on Redis before publishing the job.
+        transport = {**celery_app.conf.broker_transport_options,
+                     "socket_connect_timeout": 2, "socket_timeout": 3}
+        with celery_app.connection_for_write(transport_options=transport) as publisher:
+            celery_app.send_task("ei.run_openfoam_des", args=[job_id, spec], task_id=job_id,
+                                 queue="cfd", connection=publisher, ignore_result=True, retry=False)
     except Exception:
         with db_session() as db:
             db.execute(update(CfdJobRecord).where(CfdJobRecord.job_id == job_id, CfdJobRecord.stage == "QUEUED")

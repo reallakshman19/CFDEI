@@ -17,8 +17,9 @@ from app.services.openfoam_builder import build_openfoam_case
 from app.services.deadleg_builder import build_deadleg_fip_case
 from app.services.openfoam_runtime import (decompose, mesh_receipt, run_precursor,
                                            solver_command, solver_diagnostics)
-from app.services.signal_history import read_force, read_probe, read_restarts, resample_histories, spectrum
+from app.services.signal_history import read_force, read_restarts, resample_histories, spectrum
 from run_p3_live_benchmarks import ELBOW, TEE
+from app.services.fip_post import read_deadleg_probes
 from app.services.acoustic_diagnostics import pressure_window_diagnostics, pressure_probe_coherence
 
 
@@ -66,6 +67,21 @@ def measure(raw, spec):
         metrics.append(m)
     return dict(sample_rows=len(t), native_supported_fs_hz=native_fs,
                 analysis_duration_s=float(t[-1]-t[0]), metrics=metrics)
+
+
+def measure_fip_histories(case: Path, spec: dict, period: float) -> dict:
+    pressure = read_deadleg_probes(case, spec)
+    force = read_restarts(case / "postProcessing" / "teeForces", "force.dat", read_force)
+    fs, cutoff = spec["target_fs_hz"], spec["lowpass_cutoff_hz"]
+    _, [(_, fluct, _)] = resample_histories([pressure], spec["burn_in_s"], fs, cutoff)
+    return {
+        "pressure": measure(pressure, spec),
+        "force": measure(force, spec),
+        "history_rows": len(pressure),
+        "final_time_s": float(min(pressure[-1, 0], force[-1, 0])),
+        "acoustic_windows": pressure_window_diagnostics(fluct[:, 0], fs, 1 / period, cutoff),
+        "probe_coherence": pressure_probe_coherence(fluct, fs, 1 / period, cutoff),
+    }
 
 
 def execute(geometry, level, case, ranks, timeout, **fixture_options):
@@ -125,13 +141,8 @@ def execute(geometry, level, case, ranks, timeout, **fixture_options):
             receipt.update(force=measure(force,spec),moment=measure(moment,spec),history_rows=len(force))
             final_time=float(force[-1,0])
         else:
-            pressure=read_restarts(case/"postProcessing"/"deadlegProbes","p",read_probe)
-            force=read_restarts(case/"postProcessing"/"teeForces","force.dat",read_force)
-            receipt.update(pressure=measure(pressure,spec),force=measure(force,spec),history_rows=len(pressure))
-            _,[(_,fluct,_)] = resample_histories([pressure],spec["burn_in_s"],spec["target_fs_hz"],spec["lowpass_cutoff_hz"])
-            receipt["acoustic_windows"]=pressure_window_diagnostics(fluct[:,0],spec["target_fs_hz"],1/period,spec["lowpass_cutoff_hz"])
-            receipt["probe_coherence"]=pressure_probe_coherence(fluct,spec["target_fs_hz"],1/period,spec["lowpass_cutoff_hz"])
-            final_time=float(pressure[-1,0])
+            receipt.update(measure_fip_histories(case, spec, period))
+            final_time=receipt["final_time_s"]
         receipt.update(final_time_s=final_time,nominal_retained_periods=(final_time-spec["burn_in_s"])/period)
         if final_time < spec["sim_duration_s"]-max_dt*2:
             raise RuntimeError("Incomplete native history")

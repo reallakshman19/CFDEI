@@ -11,6 +11,7 @@ from pydantic import ValidationError
 from app.schemas import DeadLegSpec
 from app.services.acoustic_diagnostics import pressure_probe_coherence
 from app.services.deadleg_builder import build_deadleg_fip_case
+from app.services.fip_post import read_deadleg_probes
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from run_p3c_convergence import fixture
 
@@ -60,3 +61,31 @@ def test_cross_spectrum_controlled_phase_oracle_not_native_evidence():
     p,q=result["pairs"]
     assert p["coherence"]>.999 and abs(p["phase_deg"]-60)<.001
     assert q["status"]=="UNRESOLVED"
+
+
+def test_native_pressure_probe_columns_and_restart_order(tmp_path):
+    root = tmp_path / "postProcessing" / "deadlegProbes"
+    original = root / "0"
+    restart = root / "1"
+    original.mkdir(parents=True)
+    restart.mkdir()
+    (original / "p").write_text("# Time 0 1 2 3\n0 100 101 102 103\n1 200 201 202 203\n")
+    (restart / "p").write_text("# Time 0 1 2 3\n1 300 301 302 303\n2 400 401 402 403\n")
+    spec = {"dead_leg_spec": {"pressure_probe_fractions": [.15, .5, .85]}}
+    np.testing.assert_array_equal(read_deadleg_probes(tmp_path, spec), [
+        [0, 100, 101, 102, 103],
+        [1, 300, 301, 302, 303],
+        [2, 400, 401, 402, 403],
+    ])
+
+    (restart / "p").write_text("1 300 301\n2 400 401\n")
+    with pytest.raises(ValueError, match="Expected 4 scalar"):
+        read_deadleg_probes(tmp_path, spec)
+
+
+def test_dry_run_pressure_probe_remains_cap_only(tmp_path):
+    segment = tmp_path / "postProcessing" / "deadlegProbes" / "0"
+    segment.mkdir(parents=True)
+    (segment / "p").write_text("0 100\n1 200\n")
+    spec = {"dry_run": True, "dead_leg_spec": {"pressure_probe_fractions": [.15, .5, .85]}}
+    np.testing.assert_array_equal(read_deadleg_probes(tmp_path, spec), [[0, 100], [1, 200]])

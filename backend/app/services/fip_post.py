@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -52,8 +53,16 @@ def synthesize_deadleg_probe_p(case_dir: Path, spec: dict) -> Path:
     return fpath
 
 
+def read_deadleg_probes(case_dir: Path, spec: dict):
+    """Use the configured native layout, with the cap probe in the first column."""
+    fractions = (spec.get("dead_leg_spec") or {}).get("pressure_probe_fractions") or []
+    probe_count = 1 if spec.get("dry_run") else 1 + len(fractions)
+    parser = partial(read_probe, probe_count=probe_count)
+    return read_restarts(case_dir / "postProcessing" / "deadlegProbes", "p", parser)
+
+
 def analyze_deadleg_fip(case_dir: Path, spec: dict) -> dict:
-    raw = read_restarts(case_dir/"postProcessing"/"deadlegProbes","p",read_probe)
+    raw = read_deadleg_probes(case_dir, spec)
     fs=float(spec["target_fs_hz"])
     cutoff=float(spec.get("lowpass_cutoff_hz",.45*fs))
     t, [(mean, fluct, native_fs)] = resample_histories([raw],float(spec["burn_in_s"]),fs,cutoff)

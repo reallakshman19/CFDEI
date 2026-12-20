@@ -89,13 +89,13 @@ def transform_force_moment(force, moment, rotation, old_origin_from_new):
     return transformed, moment@rotation.T + np.cross(arm,transformed)
 
 
-def read_probe(path: Path):
+def read_probe(path: Path, probe_count: int = 1):
     rows = []
     for line in path.read_text().splitlines():
         if line.strip() and not line.lstrip().startswith("#"):
             parts = line.split()
-            if len(parts) != 2:
-                raise ValueError(f"Expected one scalar pressure probe in {path}")
+            if len(parts) != probe_count + 1:
+                raise ValueError(f"Expected {probe_count} scalar pressure probe(s) in {path}")
             rows.append([float(x) for x in parts])
     return validate_rows(rows,path)
 
