@@ -1,0 +1,10 @@
+FoamFile { version 2.0; format ascii; class dictionary; object setFieldsDict; }
+defaultFieldValues ( volVectorFieldValue U ({{ spec.inlet_velocity_m_s }} 0 0) );
+regions
+(
+ boxToCell
+ {
+    box (-1e6 {{ dl.cap_y }} -1e6) (1e6 1e6 1e6);
+    fieldValues ( volVectorFieldValue U (0 0 0) );
+ }
+);

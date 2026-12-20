@@ -1,0 +1,71 @@
+{
+  "suite": "Energy Institute AVIFF & CFD/FSI Benchmark Validation Suite (v5)",
+  "total": 7,
+  "passed": 7,
+  "all_passed": true,
+  "checks": [
+    {
+      "id": "BM-1",
+      "name": "EI AVIFF Section T2.2.3 FIT (4-Class Stiffness Table)",
+      "reference": "Stiff=0.16, MedStiff=0.34, Med=0.63, Flex=2.71 (IJCET 2023 EI Benchmark)",
+      "computed": "stiff=0.16, medium_stiff=0.34, medium=0.62, flexible=2.69",
+      "max_error": "1.27%",
+      "tolerance": "<= 3.0%",
+      "passed": true
+    },
+    {
+      "id": "BM-2",
+      "name": "EI AVIFF Gas FVF & Table T2-1 Support Span Classifier",
+      "reference": "FVF=0.1225 (mu=1.5e-5 Pa.s), 4 span classes at OD=323.85mm",
+      "computed": "FVF=0.1225, 4/4 span bands exact=True",
+      "max_error": "0.000%",
+      "tolerance": "<= 0.1% & exact classes",
+      "passed": true
+    },
+    {
+      "id": "BM-3",
+      "name": "Carucci-Mueller / EI Section T2 AIV PWL & 155 dB Floor",
+      "reference": "PWL_src=172.28 dB, PWL_node=170.28 dB, <=155 dB screened out",
+      "computed": "PWL_src=172.28 dB, PWL_node=170.28 dB, LOF=0.82 (low=0.05)",
+      "max_error": "0.00 dB",
+      "tolerance": "<= 0.10 dB",
+      "passed": true
+    },
+    {
+      "id": "BM-4",
+      "name": "ASME PTC 19.3 TW Official Worked Example (Steam Thermowell)",
+      "reference": "fn_c=2176 Hz, Hc=0.7746, fs=778.8 Hz, r=0.358 < 0.40 (PASS, Re>1e5 gate)",
+      "computed": "fn_c=2176.6 Hz, Hc=0.7746, fs=778.8 Hz, r=0.358 (limit=0.4, risk=False)",
+      "max_error": "0.03%",
+      "tolerance": "<= 3.0% & PASS verdict",
+      "passed": true
+    },
+    {
+      "id": "BM-5",
+      "name": "90-Deg Elbow FIT O-Grid, Momentum Balance & St=0.5 PSD Gate",
+      "reference": "15/15 RH hexes, +Fx/-Fy momentum balance, St=0.5 peak=36.09 Hz",
+      "computed": "15/15 RH hexes (min_det=0.0023494), mom_ok=True, peak=36.25 Hz",
+      "max_error": "0.45%",
+      "tolerance": "<= 5.0% & sign check PASS",
+      "passed": true
+    },
+    {
+      "id": "BM-6",
+      "name": "TNO / Belfroid Dead-Leg FIP Quarter-Wave & Chamfer Drop",
+      "reference": "f1=74.11 Hz (+/-5%), Chamfer SPL drop >= 6 dB",
+      "computed": "f1=73.75 Hz, Sharp=174.58 dB -> Chamfered=165.04 dB (-9.5 dB)",
+      "max_error": "0.49%",
+      "tolerance": "<= 5.0% & >= 6 dB reduction",
+      "passed": true
+    },
+    {
+      "id": "BM-7",
+      "name": "Thermowell preCICE FSI + STL snappyHexMesh Case Integrity",
+      "reference": "Valid precice-config.xml + C3D8 .inp + STL snappyHexMeshDict",
+      "computed": "TW stress=259.98 MPa (SF=0.63), STL tris=1",
+      "max_error": "0.0%",
+      "tolerance": "100% schema/XML/dict pass",
+      "passed": true
+    }
+  ]
+}

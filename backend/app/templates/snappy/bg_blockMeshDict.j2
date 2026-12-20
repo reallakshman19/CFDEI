@@ -1,0 +1,38 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+scale 1;
+vertices
+(
+    ({{ bmin[0] }} {{ bmin[1] }} {{ bmin[2] }})
+    ({{ bmax[0] }} {{ bmin[1] }} {{ bmin[2] }})
+    ({{ bmax[0] }} {{ bmax[1] }} {{ bmin[2] }})
+    ({{ bmin[0] }} {{ bmax[1] }} {{ bmin[2] }})
+    ({{ bmin[0] }} {{ bmin[1] }} {{ bmax[2] }})
+    ({{ bmax[0] }} {{ bmin[1] }} {{ bmax[2] }})
+    ({{ bmax[0] }} {{ bmax[1] }} {{ bmax[2] }})
+    ({{ bmin[0] }} {{ bmax[1] }} {{ bmax[2] }})
+);
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) ({{ counts|join(" ") }}) simpleGrading (1 1 1)
+);
+edges ();
+boundary
+(
+    background
+    {
+        type patch;
+        faces
+        (
+            (0 3 2 1) (4 5 6 7)
+            (0 1 5 4) (2 3 7 6)
+            (0 4 7 3) (1 2 6 5)
+        );
+    }
+);

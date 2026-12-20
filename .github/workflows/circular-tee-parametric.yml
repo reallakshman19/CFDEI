@@ -1,0 +1,50 @@
+name: P3C circular saddle parametric native sweep
+on:
+  pull_request:
+    paths:
+      - 'backend/scripts/run_p3c_convergence.py'
+      - '.github/workflows/circular-tee-parametric.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        length: [0.18, 0.22, 0.30]
+        velocity: [5, 10, 15]
+        level: [coarse, medium, fine]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pinned native worker
+        run: docker build -f backend/Dockerfile.cfd_worker --build-arg OPENFOAM_TAG=2512@sha256:c00f5e69cb3e8f6b89a28d4768420511cdaebdac31ebbf2fb836ca4d7c572c14 -t cfdei-circular:local backend
+      - name: Actual native circular saddle run
+        env:
+          LENGTH: ${{ matrix.length }}
+          VELOCITY: ${{ matrix.velocity }}
+          LEVEL: ${{ matrix.level }}
+        run: |
+          mkdir -p evidence
+          set -o pipefail
+          docker run --rm -v "$PWD/evidence:/evidence" -e LENGTH -e VELOCITY -e LEVEL --entrypoint /bin/bash cfdei-circular:local -lc '
+            set +e; set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -eo pipefail
+            export PYTHONPATH=/app
+            python3 scripts/run_p3c_convergence.py --geometry circular-tee --level "$LEVEL" --output /evidence/case --ranks 2 --timeout 4800 --branch-length "$LENGTH" --branch-diameter 0.055 --velocity "$VELOCITY" --burn-periods 6 --retained-periods 12 --sample-rate 4000 --cutoff 1600 --probe-fractions 0.15,0.5,0.85
+          ' 2>&1 | tee evidence/launcher.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: circular-L${{ matrix.length }}-U${{ matrix.velocity }}-${{ matrix.level }}
+          path: |
+            evidence/launcher.log
+            evidence/**/receipt.json
+            evidence/**/fixture.json
+            evidence/**/log.*
+            evidence/**/postProcessing/**
+          retention-days: 14

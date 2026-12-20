@@ -1,0 +1,94 @@
+name: P4 actual coupled OpenFOAM preCICE CalculiX
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/Dockerfile.fsi_worker"
+      - "backend/scripts/run_p4_coupled.py"
+      - "backend/app/services/thermowell*"
+      - "backend/app/services/coupling_observations.py"
+      - "backend/app/services/calculix_history.py"
+      - "backend/app/templates/thermowell/**"
+      - ".github/workflows/p4-coupled-native.yml"
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build both native adapters
+        run: |
+          mkdir -p evidence
+          set -o pipefail
+          docker build --progress=plain -f backend/Dockerfile.fsi_worker -t cfdei-fsi:local backend 2>&1 | tee evidence/build.log
+      - name: Fetch pinned upstream reference case
+        id: reference
+        timeout-minutes: 4
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          sha=df72a0666bd7080302b3f650392354066ed39a25
+          mkdir -p tutorial
+          # Bound transport time and extract only the exact pinned reference.
+          curl --fail --location --connect-timeout 15 --max-time 150 --retry 1 --retry-max-time 210 \
+            "https://codeload.github.com/precice/tutorials/tar.gz/$sha" -o tutorial.tar.gz
+          tar -xzf tutorial.tar.gz -C tutorial --strip-components=1 --wildcards "tutorials-$sha/perpendicular-flap/*"
+          test -f tutorial/perpendicular-flap/precice-config.xml
+          echo "$sha" | tee evidence/tutorial-sha.txt
+          sha256sum tutorial.tar.gz | tee evidence/tutorial-archive-sha256.txt
+      - name: Execute real coupled participants, retain each outcome
+        run: |
+          set -o pipefail
+          mkdir -p tutorial
+          docker run --rm -e REFERENCE_OUTCOME='${{ steps.reference.outcome }}' -v "$PWD/evidence:/evidence" -v "$PWD/tutorial:/tutorial:ro" --entrypoint /bin/bash cfdei-fsi:local -lc '
+            set +e; set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -uo pipefail
+            export PATH=/opt/cfdei-venv/bin:$PATH PYTHONPATH=/app LD_LIBRARY_PATH=/opt/precice-openfoam/lib:$LD_LIBRARY_PATH OMP_NUM_THREADS=1
+            echo "OpenFOAM $WM_PROJECT_VERSION"; precice-version
+            command -v ccx_preCICE; ldd /usr/local/bin/ccx_preCICE
+            status=0
+            if [ "$REFERENCE_OUTCOME" = success ]; then
+              python3 scripts/run_p4_coupled.py --level tutorial --output /evidence/tutorial --tutorial /tutorial --timeout 900 || status=1
+            else
+              mkdir -p /evidence/tutorial
+              printf "{\"status\":\"NOT_RUN\",\"reason\":\"Pinned upstream retrieval failed\"}\n" > /evidence/tutorial/receipt.json
+              status=1
+            fi
+            coarse_success=0
+            for level in coarse medium fine; do
+              if python3 scripts/run_p4_coupled.py --level "$level" --output "/evidence/$level" --tutorial /tutorial --timeout 900; then
+                if [ "$level" = coarse ]; then coarse_success=1; fi
+              else
+                status=1
+              fi
+            done
+            # Separate longer native response observation from the short smoke.
+            if [ "$coarse_success" = 1 ]; then
+              python3 scripts/run_p4_coupled.py --level coarse --output /evidence/coarse-long --duration-s .08 --burn-in-s .02 --timeout 1800 || status=1
+            fi
+            exit "$status"
+          ' 2>&1 | tee evidence/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-coupled-fsi-evidence
+          path: |
+            evidence/*log
+            evidence/*txt
+            evidence/**/receipt.json
+            evidence/**/fixture.json
+            evidence/**/CASE_MODEL.json
+            evidence/**/log.*
+            evidence/**/precice-config.xml
+            evidence/**/preciceDict
+            evidence/**/config.yml
+            evidence/**/*.inp
+            evidence/**/*.dat
+            evidence/**/*.sta
+            evidence/**/*.csv
+            evidence/**/precice-*.log
+            evidence/**/postProcessing/**
+          if-no-files-found: warn

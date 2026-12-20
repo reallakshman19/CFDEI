@@ -1,0 +1,69 @@
+{
+  "provenance": "EI T2-2 flexible small OD corrected independently using 45-digit Decimal arithmetic. Original fixtures unchanged.",
+  "rows": {
+    "4": {
+      "original_fv_pa": 5551.414433075643,
+      "source_corrected_fv_pa": 5034.007907148002
+    },
+    "8": {
+      "original_fv_pa": 1852.1671138905906,
+      "source_corrected_fv_pa": 1700.5916764423362
+    },
+    "12": {
+      "original_fv_pa": 1114.8369413012442,
+      "source_corrected_fv_pa": 1029.515783772944
+    },
+    "16": {
+      "original_fv_pa": 560.948194194409,
+      "source_corrected_fv_pa": 522.0706195370766
+    },
+    "20": {
+      "original_fv_pa": 5554.239386004431,
+      "source_corrected_fv_pa": 5037.742519824225
+    },
+    "24": {
+      "original_fv_pa": 1853.8653159751716,
+      "source_corrected_fv_pa": 1702.4877321952529
+    },
+    "28": {
+      "original_fv_pa": 1116.0423247355473,
+      "source_corrected_fv_pa": 1030.816463015155
+    },
+    "32": {
+      "original_fv_pa": 561.6641720396892,
+      "source_corrected_fv_pa": 522.8210072233483
+    },
+    "36": {
+      "original_fv_pa": 5385.300547367109,
+      "source_corrected_fv_pa": 5766.239518811911
+    },
+    "40": {
+      "original_fv_pa": 1946.6964110696604,
+      "source_corrected_fv_pa": 2067.5948395173777
+    },
+    "44": {
+      "original_fv_pa": 1211.5484400332862,
+      "source_corrected_fv_pa": 1281.945463301594
+    },
+    "48": {
+      "original_fv_pa": 635.1831873995291,
+      "source_corrected_fv_pa": 668.6468067737661
+    },
+    "52": {
+      "original_fv_pa": 2463.7676769941645,
+      "source_corrected_fv_pa": 7584.7823955395515
+    },
+    "56": {
+      "original_fv_pa": 1065.215157427742,
+      "source_corrected_fv_pa": 2906.3396554402584
+    },
+    "60": {
+      "original_fv_pa": 717.9447590735588,
+      "source_corrected_fv_pa": 1850.6682118934557
+    },
+    "64": {
+      "original_fv_pa": 417.7650480537984,
+      "source_corrected_fv_pa": 996.116217546019
+    }
+  }
+}

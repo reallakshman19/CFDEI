@@ -1,0 +1,40 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+application     pimpleFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         {{ sim_t }};
+deltaT          {{ "%.16g"|format(delta_t) }};
+writeControl    runTime;
+writeInterval   0.05;
+adjustTimeStep  no;
+writePrecision 12;
+timePrecision 12;
+purgeWrite 4;
+
+functions
+{
+    thermowellForces
+    {
+        type forces;
+        libs ("libforces.so");
+        patches (thermowell_wall);
+        rho rhoInf;
+        rhoInf {{ spec.density_kg_m3 }};
+        CofR (0 0 0);
+        writeControl timeStep;
+        writeInterval 1;
+    }
+    preCICE_Adapter
+    {
+        type preciceAdapterFunctionObject;
+        libs ("libpreciceAdapterFunctionObject.so");
+    }
+}

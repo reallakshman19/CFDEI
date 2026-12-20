@@ -1,0 +1,75 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+application     rhoPimpleFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         {{ spec.sim_duration_s }};
+deltaT          {{ "%.6g"|format(delta_t) }};
+writeControl    adjustableRunTime;
+writeInterval   0.1;
+purgeWrite      4;
+writeFormat     binary;
+writePrecision 12;
+timePrecision 12;
+adjustTimeStep  yes;
+maxCo           0.5;
+maxDeltaT       {{ "%.6g"|format(delta_t) }};
+
+functions
+{
+    wallYPlus
+    {
+        type yPlus;
+        libs ("libfieldFunctionObjects.so");
+        writeControl timeStep;
+        writeInterval 100;
+        writeFields false;
+        log true;
+    }
+    deadlegProbes
+    {
+        type            probes;
+        libs            ("libsampling.so");
+        writeControl    timeStep;
+        writeInterval   1;
+        fields          (p U);
+        probeLocations
+        (
+            ({{ dl.cap_probe[0] }} {{ dl.cap_probe[1] }} {{ dl.cap_probe[2] }})
+{% for probe in dl.extra_pressure_probes|default([]) %}
+            ({{ probe[0] }} {{ probe[1] }} {{ probe[2] }})
+{% endfor %}
+        );
+    }
+    teeForces
+    {
+        type            forces;
+        libs            ("libforces.so");
+        writeControl    timeStep;
+        writeInterval   1;
+        patches         (tee_junction_wall deadleg_cap);
+        rho             rho;
+        CofR            (0 0 0);
+        log             false;
+    }
+{% if dl.enable_libacoustics %}
+    curleAcoustics
+    {
+        type            Curle;
+        libs            ("libAcoustics.so");
+        writeControl    timeStep;
+        writeInterval   1;
+        patches         (tee_junction_wall deadleg_cap);
+        c0              {{ dl.sound_speed_m_s }};
+        rhoInf          {{ spec.density_kg_m3 }};
+        observerPositions ((0 2.0 0));
+    }
+{% endif %}
+}

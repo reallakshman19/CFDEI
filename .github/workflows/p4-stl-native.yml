@@ -1,0 +1,57 @@
+name: P4 native STL spool v2512
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  real-solver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [binary, bend, multi]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build actual CFD worker on pinned v2512
+        run: |
+          docker build -f backend/Dockerfile.cfd_worker --build-arg OPENFOAM_TAG=2512@sha256:c00f5e69cb3e8f6b89a28d4768420511cdaebdac31ebbf2fb836ca4d7c572c14 -t cfdei-cfd:p4-base backend
+          printf 'FROM cfdei-cfd:p4-base\nRUN apt-get update && apt-get install -y --no-install-recommends calculix-ccx\n' | docker build -t cfdei-cfd:p4 -
+      - name: Actual mesh and solver benchmark
+        run: |
+          mkdir -p p4-stl-evidence
+          set -o pipefail
+          docker run --rm -v "$PWD/p4-stl-evidence:/evidence" --entrypoint /bin/bash cfdei-cfd:p4 -lc '
+            set +e
+            set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -eo pipefail
+            echo "OpenFOAM version: ${WM_PROJECT_VERSION:-not-set}"
+            case "$WM_PROJECT_VERSION" in 2512|v2512) ;; *) echo "Unexpected OpenFOAM version"; exit 2;; esac
+            command -v blockMesh checkMesh snappyHexMesh pimpleFoam
+            export PYTHONPATH=/app
+            python3 scripts/run_p4_stl_native.py --kind ${{ matrix.kind }} --output /evidence/case
+          ' 2>&1 | tee p4-stl-evidence/launcher.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p4-stl-v2512-${{ matrix.kind }}
+          path: |
+            p4-stl-evidence/**/receipt*.json
+            p4-stl-evidence/launcher.log
+            p4-stl-evidence/**/fixture.json
+            p4-stl-evidence/**/CASE_MODEL.json
+            p4-stl-evidence/**/log.*
+            p4-stl-evidence/**/postProcessing/**
+            p4-stl-evidence/**/exports/**
+            p4-stl-evidence/**/CCX/**
+            p4-stl-evidence/**/system/**
+            p4-stl-evidence/**/constant/triSurface/**
+            p4-stl-evidence/**/constant/polyMesh/boundary
+            p4-stl-evidence/**/STL_ORIGINAL.stl
+            p4-stl-evidence/**/constant/transportProperties
+            p4-stl-evidence/**/constant/turbulenceProperties
+            p4-stl-evidence/**/precursor_dicts/**
+            p4-stl-evidence/**/0/**
+          if-no-files-found: warn

@@ -1,0 +1,2 @@
+Exact first ten lines of native force.dat and moment.dat from OpenFOAM v2512, published GitHub Actions run 50569810709 artifact 17342409435 (elbow-r15/coarse); full archive SHA256 b52e74e89c22bf0a6fae101c186e5fa38ec883d79368b310af22930db91b818b. Real generated solver output, not analytic synthetic.
+Exact first ten lines of native tee pressure probe from same run, artifact 17342509196 (tee-short/coarse); full ZIP SHA256 c796be1635caf6dce5961d67b738fc2f56cb44290b1b44e87c4e4d7b06600c0d.

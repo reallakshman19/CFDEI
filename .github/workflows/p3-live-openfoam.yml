@@ -1,0 +1,52 @@
+name: P3 live OpenFOAM v2512
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  real-solver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [elbow-r1, elbow-r15, elbow-r25, tee-short, tee-long, tee-chamfer]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build actual CFD worker on pinned v2512
+        run: |
+          docker build -f backend/Dockerfile.cfd_worker --build-arg OPENFOAM_TAG=2512@sha256:c00f5e69cb3e8f6b89a28d4768420511cdaebdac31ebbf2fb836ca4d7c572c14 -t cfdei-cfd:p3 backend
+      - name: Actual mesh and solver benchmark
+        run: |
+          mkdir -p p3-evidence
+          set -o pipefail
+          docker run --rm -v "$PWD/p3-evidence:/evidence" --entrypoint /bin/bash cfdei-cfd:p3 -lc '
+            set +e
+            set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -eo pipefail
+            echo "OpenFOAM version: ${WM_PROJECT_VERSION:-not-set}"
+            case "$WM_PROJECT_VERSION" in 2512|v2512) ;; *) echo "Unexpected OpenFOAM version"; exit 2;; esac
+            command -v blockMesh checkMesh simpleFoam pimpleFoam rhoPimpleFoam
+            export PYTHONPATH=/app
+            python3 scripts/run_p3_live_benchmarks.py --variant ${{ matrix.variant }} --output /evidence
+          ' 2>&1 | tee p3-evidence/launcher.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p3-v2512-${{ matrix.variant }}
+          path: |
+            p3-evidence/**/receipt*.json
+            p3-evidence/launcher.log
+            p3-evidence/**/fixture.json
+            p3-evidence/**/CASE_MODEL.json
+            p3-evidence/**/log.*
+            p3-evidence/**/postProcessing/**
+            p3-evidence/**/exports/**
+            p3-evidence/**/system/**
+            p3-evidence/**/constant/thermophysicalProperties
+            p3-evidence/**/constant/turbulenceProperties
+            p3-evidence/**/precursor_dicts/**
+            p3-evidence/**/0/**
+          if-no-files-found: warn

@@ -1,0 +1,34 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      preciceDict;
+}
+preciceConfig "../precice-config.xml";
+participant Fluid;
+modules (FSI);
+interfaces
+{
+    ForceInterface
+    {
+        mesh Fluid-Force;
+        patches (thermowell_wall);
+        locations faceCenters;
+        writeData (Force);
+    }
+    DisplacementInterface
+    {
+        mesh Fluid-Displacement;
+        patches (thermowell_wall);
+        locations faceNodes;
+        readData (Displacement);
+    }
+}
+FSI
+{
+    // Adapter FSI expects named dimensioned scalars, not forces function-object syntax.
+    rho rho [1 -3 0 0 0 0 0] {{ spec.density_kg_m3 }};
+    nu nu [0 2 -1 0 0 0 0] {{ "%.12g"|format(tw.nu_f) }};
+}

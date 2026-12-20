@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PipingSystem project="Topsides-Gas-Compression" units="m">
+  <Line id="12-PG-1042-A1A" pipe_id_m="0.3048" wall_thickness_m="0.0095">
+    <Elbow id="ELB_01" patch_name="elbow_01_wall" node_id="1050" bend_radius_d="1.5">
+      <CenterOfRotation x="12.450" y="4.200" z="18.750" />
+      <InletTangent x="1.0" y="0.0" z="0.0" />
+      <OutletTangent x="0.0" y="1.0" z="0.0" />
+    </Elbow>
+    <Elbow id="ELB_02" patch_name="elbow_02_wall" node_id="1080" bend_radius_d="1.5">
+      <CenterOfRotation x="12.450" y="9.800" z="18.750" />
+      <InletTangent x="0.0" y="1.0" z="0.0" />
+      <OutletTangent x="0.0" y="0.0" z="1.0" />
+    </Elbow>
+  </Line>
+</PipingSystem>

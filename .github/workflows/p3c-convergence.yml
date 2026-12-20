@@ -1,0 +1,63 @@
+name: P3C native spatial and temporal sensitivity
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/app/services/openfoam_builder.py"
+      - "backend/app/services/deadleg_builder.py"
+      - "backend/app/services/openfoam_runtime.py"
+      - "backend/app/services/signal_history.py"
+      - "backend/app/templates/openfoam/**"
+      - "backend/app/templates/deadleg/**"
+      - "backend/scripts/run_p3c_convergence.py"
+      - ".github/workflows/p3c-convergence.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-solver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        geometry: [elbow, tee]
+        level: [coarse, medium, fine, medium-half-dt]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build actual CFD worker on pinned v2512
+        run: |
+          docker build -f backend/Dockerfile.cfd_worker --build-arg OPENFOAM_TAG=2512@sha256:c00f5e69cb3e8f6b89a28d4768420511cdaebdac31ebbf2fb836ca4d7c572c14 -t cfdei-cfd:p3c backend
+      - name: Actual mesh and solver benchmark
+        run: |
+          mkdir -p p3c-evidence
+          set -o pipefail
+          docker run --rm -v "$PWD/p3c-evidence:/evidence" --entrypoint /bin/bash cfdei-cfd:p3c -lc '
+            set +e
+            set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -eo pipefail
+            echo "OpenFOAM version: ${WM_PROJECT_VERSION:-not-set}"
+            case "$WM_PROJECT_VERSION" in 2512|v2512) ;; *) echo "Unexpected OpenFOAM version"; exit 2;; esac
+            command -v blockMesh checkMesh simpleFoam pimpleFoam rhoPimpleFoam
+            export PYTHONPATH=/app
+            python3 scripts/run_p3c_convergence.py --geometry ${{ matrix.geometry }} --level ${{ matrix.level }} --output /evidence/case --ranks 2 --timeout 4800
+          ' 2>&1 | tee p3c-evidence/launcher.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p3c-v2512-${{ matrix.geometry }}-${{ matrix.level }}
+          path: |
+            p3c-evidence/**/receipt*.json
+            p3c-evidence/launcher.log
+            p3c-evidence/**/fixture.json
+            p3c-evidence/**/CASE_MODEL.json
+            p3c-evidence/**/log.*
+            p3c-evidence/**/postProcessing/**
+            p3c-evidence/**/exports/**
+            p3c-evidence/**/system/**
+            p3c-evidence/**/constant/thermophysicalProperties
+            p3c-evidence/**/constant/turbulenceProperties
+            p3c-evidence/**/precursor_dicts/**
+            p3c-evidence/**/0/**
+          if-no-files-found: warn

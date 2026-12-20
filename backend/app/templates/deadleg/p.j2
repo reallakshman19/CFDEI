@@ -1,0 +1,26 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      p;
+}
+dimensions      [1 -1 -2 0 0 0 0];
+internalField   uniform {{ dl.operating_pressure_pa }};
+boundaryField
+{
+    inlet { type zeroGradient; }
+    outlet
+    {
+        type            waveTransmissive;
+        gamma           {{ dl.gamma }};
+        fieldInf        {{ dl.operating_pressure_pa }};
+        lInf            1.0;
+        value           uniform {{ dl.operating_pressure_pa }};
+    }
+    "(tee_junction_wall|deadleg_cap)"
+    {
+        type            zeroGradient;
+    }
+}

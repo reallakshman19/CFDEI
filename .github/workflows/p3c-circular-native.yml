@@ -1,0 +1,50 @@
+name: P3C native circular saddle tee comparison
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/scripts/circular_tee_fixture.py"
+      - "backend/scripts/run_p3c_convergence.py"
+      - ".github/workflows/p3c-circular-native.yml"
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [coarse, medium, fine]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pinned actual v2512
+        run: docker build -f backend/Dockerfile.cfd_worker --build-arg OPENFOAM_TAG=2512@sha256:c00f5e69cb3e8f6b89a28d4768420511cdaebdac31ebbf2fb836ca4d7c572c14 -t cfdei-circular:local backend
+      - name: Same flow, sound speed, nominal branch length, dt and retained period as square tee
+        run: |
+          mkdir -p evidence
+          set -o pipefail
+          docker run --rm -v "$PWD/evidence:/evidence" --entrypoint /bin/bash cfdei-circular:local -lc '
+            set +e; set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -eo pipefail
+            export PYTHONPATH=/app
+            python3 scripts/run_p3c_convergence.py --geometry circular-tee --level ${{ matrix.level }} --output /evidence/case --ranks 2 --timeout 4800
+          ' 2>&1 | tee evidence/launcher.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p3c-native-circular-tee-${{ matrix.level }}
+          path: |
+            evidence/**/log.*
+            evidence/launcher.log
+            evidence/**/fixture.json
+            evidence/**/CASE_MODEL.json
+            evidence/**/receipt.json
+            evidence/**/system/**
+            evidence/**/0/**
+            evidence/**/constant/triSurface/**
+            evidence/**/constant/thermophysicalProperties
+            evidence/**/constant/polyMesh/boundary
+            evidence/**/postProcessing/**
+          if-no-files-found: warn

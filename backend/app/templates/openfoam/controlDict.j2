@@ -1,0 +1,50 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+application     pimpleFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         {{ spec.sim_duration_s }};
+deltaT          {{ "%.6g"|format(ic.delta_t) }};
+writeControl    adjustableRunTime;
+writeInterval   0.25;
+purgeWrite      4;
+writeFormat     binary;
+writePrecision  12;
+timePrecision 12;
+adjustTimeStep  yes;
+maxCo           0.8;
+maxDeltaT       {{ "%.6g"|format(ic.delta_t) }};
+
+functions
+{
+    wallYPlus
+    {
+        type yPlus;
+        libs ("libfieldFunctionObjects.so");
+        writeControl timeStep;
+        writeInterval 100;
+        writeFields false;
+        log true;
+    }
+{% for b in spec.bends %}
+    forces_{{ b.bend_id }}
+    {
+        type            forces;
+        libs            ("libforces.so");
+        writeControl    timeStep;
+        writeInterval   {{ write_interval }};
+        patches         ({{ b.patch_name }});
+        rho             rhoInf;
+        rhoInf          {{ spec.density_kg_m3 }};
+        CofR            ({{ b.cof_r[0] }} {{ b.cof_r[1] }} {{ b.cof_r[2] }});
+        log             false;
+    }
+{% endfor %}
+}
