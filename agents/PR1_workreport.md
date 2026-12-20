@@ -47,3 +47,6 @@ Parent PR head ae423c5acd32e3c1a966bc7cfd49daabd80ee3ac, tree 261ed091a1684fd9cd
 - Two additional actual filesystem falsifiers: missing force history raises rather
   than publishing empty outputs; a symlink/parent traversal cannot access the target.
   40 integrated + 2 standalone = 42 passing tests (not 42 in one invocation).
+
+### P2 closeout — 20 Dec 2026 05:59 Muscat
+Exact tested P2 commit 8773f61083f403fc4243f2eba635c906ff9fa380, tree d6e15e98d4a44ebcab30e2bbd2aa7716e0cc462f. Drive evidence ZIP: https://drive.google.com/file/d/1gJo-QeCaPSz5ALplDFqbrCtUDFn3yb2n/view (909014 bytes, 115 members, SHA256 cf297cc08e90e081e77f2a159b4877936bd563ed85052842d6f35cf58aeaa9b4; verified from Drive metadata); manifest https://drive.google.com/file/d/1REu10grgETukvnlIWjoyF_lnZLUT0v0U/view; roadmap https://docs.google.com/document/d/1kd2k6-OYi_swMXjHt8r6aXwjDq0bXrfq/edit. Owner explicitly deferred IR until P3 live-solver evidence. P2 integration complete for observed local development runtime; Docker actual build not observed, no GitHub workflow runs returned at first check. Draft PR remains unmerged; no deployment.
