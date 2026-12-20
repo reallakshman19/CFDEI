@@ -26,8 +26,8 @@ jobs:
             set +u
             source /usr/lib/openfoam/openfoam2512/etc/bashrc
             set -eo pipefail
-            test "$WM_PROJECT_VERSION" = 2512
-            echo "OpenFOAM version: $WM_PROJECT_VERSION"
+            echo "OpenFOAM version: ${WM_PROJECT_VERSION:-not-set}"
+            case "$WM_PROJECT_VERSION" in 2512|v2512) ;; *) echo "Unexpected OpenFOAM version"; exit 2;; esac
             command -v blockMesh checkMesh simpleFoam pimpleFoam rhoPimpleFoam
             export PYTHONPATH=/app
             python3 scripts/run_p3_live_benchmarks.py --variant ${{ matrix.variant }} --output /evidence

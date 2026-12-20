@@ -286,6 +286,8 @@ def _render_set(env: Environment, ctx: dict, mapping: dict[str, Path]) -> None:
 
 def build_openfoam_case(case_dir: Path, spec: dict, mpi_procs: int = 4, *, mesh_counts=None, precursor_iterations=250) -> dict:
     """Create complete DES OpenFOAM case + optional steady simpleFoam RANS precursor dicts."""
+    if len(spec.get("bends", [])) != 1:
+        raise ValueError("Parametric elbow supports exactly one bend; separate geometries or use a validated spool")
     for sub in ("0", "constant", "system", "precursor_dicts"):
         (case_dir / sub).mkdir(parents=True, exist_ok=True)
 

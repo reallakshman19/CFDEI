@@ -76,3 +76,49 @@ def test_mesh_receipt_and_serial():
     with pytest.raises(RuntimeError):
         mesh_receipt(log.replace("0.01","-0.01"))
     assert solver_command("pimpleFoam",Path("/case"),1)==["pimpleFoam","-case","/case"]
+
+
+def test_native_export_static_dynamic_mean_and_amplitudes(tmp_path):
+    from app.services.post_processor import export_fea_packages
+    t=np.arange(0,2,.001)
+    p=tmp_path/"postProcessing"/"forces_E"/"0"/"force.dat"
+    p.parent.mkdir(parents=True)
+    p.write_text("# Time total pressure viscous\n"+"\n".join(
+        f"{x:.6f} ({20+math.sin(2*math.pi*25*x):.12g} -10 0) ({20+math.sin(2*math.pi*25*x):.12g} -9 0) (0 -1 0)"
+        for x in t))
+    spec={"line_id":"reference-sine", "density_kg_m3":998, "pipe_id_m":.1,"inlet_velocity_m_s":2,
+          "target_fs_hz":200, "lowpass_cutoff_hz":60,"burn_in_s":0,"dry_run":False,
+          "plant_rotation_deg":{"rz_deg":90},"bends":[{"bend_id":"E","node_id":100}]}
+    r=export_fea_packages(tmp_path,spec)
+    axes=r["summary"]["bends"]["E"]["axes"]
+    assert axes["fx"]["static_mean_n"]==pytest.approx(10,abs=1e-8)
+    assert axes["fy"]["static_mean_n"]==pytest.approx(20,abs=.01)
+    assert axes["fy"]["rms_n"]==pytest.approx(1/math.sqrt(2),rel=.02)
+    assert axes["fz"]["peak_freq_hz"] is None
+    data=np.loadtxt(r["caesar_csv"],delimiter=",",skiprows=1)
+    assert np.all(np.diff(data[:,0])>0) and abs(data[:,2].mean())<1e-10
+    inp=Path(r["calculix_inp"]).read_text()
+    assert inp.rfind("*AMPLITUDE")<inp.find("*CLOAD")
+    assert "100, 2, 1.0" in inp
+
+
+def test_consistent_ideal_gas_sound_speed(tmp_path):
+    from app.services.deadleg_builder import build_deadleg_fip_case
+    spec={"pipe_id_m":.12,"density_kg_m3":1.2,"viscosity_pa_s":1.8e-5,"inlet_velocity_m_s":10,
+          "target_fs_hz":1000,"sim_duration_s":.1,"dead_leg_spec":{"branch_id_m":.05,
+          "branch_length_m":.3,"operating_pressure_pa":101325,"operating_temp_k":300,
+          "molar_mass_kg_kmol":28.97,"sound_speed_m_s":347.2}}
+    meta=build_deadleg_fip_case(tmp_path,spec)
+    model=meta["ideal_gas_model"]
+    R=8314.462618/28.97
+    assert math.sqrt(model["gamma"]*R*300)==pytest.approx(347.2)
+    assert model["cp_j_kg_k"]/(model["cp_j_kg_k"]-R)==pytest.approx(model["gamma"])
+    assert model["density_kg_m3"]==pytest.approx(101325/(R*300))
+    assert meta["delta_t"]*(347.2+10)/meta["mesh_orientation_qa"]["min_cell_spacing_estimate_m"]<=.4+1e-12
+    assert set(p.name for p in (tmp_path/"0").iterdir())=={"U","p","T","nut","alphat"}
+
+
+def test_single_elbow_patch_contract(tmp_path):
+    from app.services.openfoam_builder import build_openfoam_case
+    with pytest.raises(ValueError,match="exactly one bend"):
+        build_openfoam_case(tmp_path,{"bends":[{},{}]})
