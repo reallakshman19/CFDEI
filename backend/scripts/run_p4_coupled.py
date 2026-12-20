@@ -9,8 +9,9 @@ import time
 import numpy as np
 from app.services.thermowell_builder import build_thermowell_viv_case
 from app.services.openfoam_runtime import mesh_receipt,solver_diagnostics
-from app.services.signal_history import read_force,read_restarts
+from app.services.signal_history import read_force,read_restarts,resample_histories,spectrum
 from app.services.calculix_history import extract_tip_displacement
+from app.services.coupling_observations import observe_coupling
 
 
 def process_pair(commands, timeout):
@@ -42,14 +43,14 @@ def run(cmd,cwd,log):
     return log.read_text(errors="replace")
 
 
-def native_tw(level,case,timeout):
+def native_tw(level,case,timeout,duration=.006,burn=.001):
     case=case.resolve();case.mkdir(parents=True,exist_ok=False)
     rec=dict(status="FAIL",level=level,provenance="NATIVE_TWO_PARTICIPANT_ATTEMPT",coupled_fsi=False)
     try:
         i=("coarse","medium","fine").index(level)
         spec=dict(line_id="tw-coupled",case_type="thermowell_viv_fsi",pipe_id_m=.3334,
            density_kg_m3=998.,viscosity_pa_s=.001,inlet_velocity_m_s=3.,
-           sim_duration_s=.006,burn_in_s=.001,target_fs_hz=2000.,lowpass_cutoff_hz=800.,
+           sim_duration_s=duration,burn_in_s=burn,target_fs_hz=2000.,lowpass_cutoff_hz=800.,
            dry_run=False,thermowell_spec=dict(insertion_length_m=.20,root_od_m=.024,
            tip_od_m=.024,bore_id_m=.008,tip_thickness_m=.003,youngs_modulus_pa=193e9,
            solid_density_kg_m3=8000.,poisson_ratio=.30,structural_damping_ratio=.0005))
@@ -84,7 +85,17 @@ def native_tw(level,case,timeout):
             raise RuntimeError("Incomplete coupled histories")
         if rec["max_tip_displacement_m"]<=0 or rec["fluid_peak_force_n"]<=0:
             raise RuntimeError("No resolved coupled response")
-        rec.update(coupled_fsi=True,status="PASS",qualification="Short adapter execution only, not wet-mode or interface-work validation")
+        rec["interface_observations"]=observe_coupling(fluid,solid)
+        # Report a resolved response spectrum only if actual retained history
+        # supports it. It is not an eigenfrequency or a validated wet mode.
+        try:
+            times,[(_,fluct,_)] = resample_histories([disp],burn,spec["target_fs_hz"],spec["lowpass_cutoff_hz"])
+            _,_,metrics=spectrum(fluct[:,1],spec["target_fs_hz"])
+            rec["response_spectrum"]={**metrics,"retained_s":float(times[-1]-times[0]),
+                "basis":"Actual transverse tip response; not a wet eigenmode"}
+        except ValueError as exc:
+            rec["response_spectrum"]={"status":"UNRESOLVED","reason":str(exc)}
+        rec.update(coupled_fsi=True,status="PASS",qualification="Short adapter execution only, not wet-mode or full fluid/solid work-balance validation")
     except BaseException as e:rec["error"]=str(e);raise
     finally:
         (case/"receipt.json").write_text(json.dumps(rec,indent=2)); print("COUPLED_RECEIPT",json.dumps(rec),flush=True)
@@ -95,7 +106,19 @@ def tutorial(root,output,timeout):
     case=output.resolve();case.mkdir(parents=True,exist_ok=False)
     rec=dict(status="FAIL",provenance="UPSTREAM_COUPLED_SHORT_REPLAY")
     try:
-        shutil.copytree(root.resolve()/"perpendicular-flap",case,dirs_exist_ok=True)
+        # Copy only actual participant inputs. The pinned tutorial root has
+        # dangling cleanup-script symlinks when extracted without shared tools.
+        reference=root.resolve()/"perpendicular-flap"
+        shutil.copy2(reference/"precice-config.xml",case/"precice-config.xml")
+        for participant in ("fluid-openfoam","solid-calculix"):
+            shutil.copytree(reference/participant,case/participant,
+                            ignore_dangling_symlinks=True)
+        for required in ("fluid-openfoam/system/blockMeshDict","fluid-openfoam/system/controlDict",
+                         "fluid-openfoam/0/U","fluid-openfoam/0/p",
+                         "solid-calculix/flap.inp","solid-calculix/all.msh",
+                         "solid-calculix/fix1_beam.nam","solid-calculix/interface_beam.nam"):
+            if not (case/required).is_file():
+                raise FileNotFoundError(f"Pinned upstream solver input missing: {required}")
         # Use the unchanged upstream participants with a short explicitly reported
         # end-time only, not an entire reference transient.
         xml=case/"precice-config.xml"
@@ -105,6 +128,15 @@ def tutorial(root,output,timeout):
         if n!=1:raise RuntimeError("Upstream max-time format changed")
         xml.write_text(changed)
         fluid,solid=case/"fluid-openfoam",case/"solid-calculix"
+        # Both solver end times must match the shortened upstream exchange.
+        control=fluid/"system/controlDict"
+        ctrl,n=re.subn(r"(\bendTime\s+)[^;]+;",r"\g<1>0.05;",control.read_text(),count=1)
+        if n!=1:raise RuntimeError("Upstream controlDict endTime missing")
+        control.write_text(ctrl)
+        deck=solid/"flap.inp"
+        text,n=re.subn(r"(\*DYNAMIC[^\n]*\n[^,\n]+,\s*)[^\n]+",r"\g<1>0.05",deck.read_text(),count=1)
+        if n!=1:raise RuntimeError("Upstream CalculiX dynamic step missing")
+        deck.write_text(text)
         run(["blockMesh","-case",str(fluid)],fluid,case/"log.blockMesh")
         process_pair([(["pimpleFoam","-case",str(fluid)],fluid,case/"log.fluid"),
                       (["ccx_preCICE","-i","flap","-precice-participant","Solid"],solid,case/"log.solid")],timeout)
@@ -121,7 +153,9 @@ def tutorial(root,output,timeout):
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--level",choices=("coarse","medium","fine","tutorial"),required=True)
     p.add_argument("--output",type=Path,required=True);p.add_argument("--tutorial",type=Path)
-    p.add_argument("--timeout",type=int,default=1800);a=p.parse_args()
+    p.add_argument("--timeout",type=int,default=1800)
+    p.add_argument("--duration-s",type=float,default=.006);p.add_argument("--burn-in-s",type=float,default=.001);a=p.parse_args()
+    if not 0<=a.burn_in_s<a.duration_s:raise ValueError("Invalid coupled observation interval")
     if os.environ.get("WM_PROJECT_VERSION") not in ("2512","v2512"):raise RuntimeError("v2512 required")
     if a.level=="tutorial":tutorial(a.tutorial,a.output,a.timeout)
-    else:native_tw(a.level,a.output,a.timeout)
+    else:native_tw(a.level,a.output,a.timeout,a.duration_s,a.burn_in_s)

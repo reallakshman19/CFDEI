@@ -8,7 +8,7 @@ type AxisReport = {rms_n:number; peak_freq_hz:number|null; freq_hz:number[]; psd
   native_window_rms_n?:number; filtered_to_native_rms_ratio?:number|null};
 type Bend = {axes:Record<Axis,AxisReport>; momentum_check:{sign_convention_ok:boolean|null}; native_supported_fs_hz?:number};
 type ForceReport = {bends:Record<string,Bend>; fs_hz:number; burn_in_s:number; lowpass_cutoff_hz:number;
-  plant_rotation_deg:Rotation; analysis_window_s?:[number,number]; bandwidth_note?:string};
+  plant_rotation_deg:Rotation; analysis_window_s?:[number,number]; bandwidth_note?:string; selected_region_resultant?:{regions:string[];axes:Record<Axis,{rms_n:number;rss_uncorrelated_rms_n:number;static_mean_n:number;peak_freq_hz:number|null}>;basis:string}};
 const axes:Axis[]=["fx","fy","fz"];
 
 export function ForceResults({report,reprocess,download}:{report:ForceReport;
@@ -56,6 +56,7 @@ export function ForceResults({report,reprocess,download}:{report:ForceReport;
     </div>
     {metric.native_window_rms_n!==undefined && <p role="status">Native window RMS: {fmt(metric.native_window_rms_n)} N. Filtered/native RMS: {metric.filtered_to_native_rms_ratio==null?"unresolved":fmt(100*metric.filtered_to_native_rms_ratio)+"%"}.
       {" "}{report.bandwidth_note}</p>}
+    {report.selected_region_resultant && <p role="status">Selected region resultant ({report.selected_region_resultant.regions.join(", ")}): {fmt(report.selected_region_resultant.axes[axis].rms_n)} N RMS; uncorrelated RSS: {fmt(report.selected_region_resultant.axes[axis].rss_uncorrelated_rms_n)} N. {report.selected_region_resultant.basis}</p>}
     <InteractiveChart title={active+" Plant "+axis.toUpperCase()+" Welch PSD"} xValues={metric.freq_hz} yValues={metric.psd_n2_hz}
       xLabel="Frequency (Hz)" yLabel="PSD (N²/Hz)" color="#4ade80" allowLogToggle/>
   </div>;

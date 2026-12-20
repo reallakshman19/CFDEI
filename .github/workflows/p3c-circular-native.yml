@@ -11,7 +11,11 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [coarse, medium, fine]
     steps:
       - uses: actions/checkout@v4
       - name: Build pinned actual v2512
@@ -25,12 +29,12 @@ jobs:
             source /usr/lib/openfoam/openfoam2512/etc/bashrc
             set -eo pipefail
             export PYTHONPATH=/app
-            python3 scripts/run_p3c_convergence.py --geometry circular-tee --level coarse --output /evidence/case --ranks 2 --timeout 4800
+            python3 scripts/run_p3c_convergence.py --geometry circular-tee --level ${{ matrix.level }} --output /evidence/case --ranks 2 --timeout 4800
           ' 2>&1 | tee evidence/launcher.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p3c-native-circular-tee
+          name: p3c-native-circular-tee-${{ matrix.level }}
           path: |
             evidence/**/log.*
             evidence/launcher.log

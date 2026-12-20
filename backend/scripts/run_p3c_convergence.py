@@ -20,6 +20,7 @@ from app.services.openfoam_runtime import (decompose, mesh_receipt, run_precurso
 from app.services.signal_history import read_force, read_probe, read_restarts, resample_histories, spectrum
 from run_p3_live_benchmarks import ELBOW, TEE
 from circular_tee_fixture import build_circular_mesh
+from app.services.acoustic_diagnostics import pressure_window_diagnostics
 
 
 def fixture(geometry, level):
@@ -124,6 +125,8 @@ def execute(geometry, level, case, ranks, timeout):
             pressure=read_restarts(case/"postProcessing"/"deadlegProbes","p",read_probe)
             force=read_restarts(case/"postProcessing"/"teeForces","force.dat",read_force)
             receipt.update(pressure=measure(pressure,spec),force=measure(force,spec),history_rows=len(pressure))
+            _,[(_,fluct,_)] = resample_histories([pressure],spec["burn_in_s"],spec["target_fs_hz"],spec["lowpass_cutoff_hz"])
+            receipt["acoustic_windows"]=pressure_window_diagnostics(fluct[:,0],spec["target_fs_hz"],1/period,spec["lowpass_cutoff_hz"])
             final_time=float(pressure[-1,0])
         receipt.update(final_time_s=final_time,nominal_retained_periods=(final_time-spec["burn_in_s"])/period)
         if final_time < spec["sim_duration_s"]-max_dt*2:

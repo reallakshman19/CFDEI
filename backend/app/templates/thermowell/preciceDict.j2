@@ -28,6 +28,7 @@ interfaces
 }
 FSI
 {
-    rho rhoInf;
-    rhoInf {{ spec.density_kg_m3 }};
+    // Adapter FSI expects named dimensioned scalars, not forces function-object syntax.
+    rho rho [1 -3 0 0 0 0 0] {{ spec.density_kg_m3 }};
+    nu nu [0 2 -1 0 0 0 0] {{ "%.12g"|format(tw.nu_f) }};
 }

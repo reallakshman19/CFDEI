@@ -21,3 +21,17 @@ Check exact native-window RMS against independent integration, filtered ratios,
 settings/export revisions, owner/job isolation, silent socket polling fallback.
 Repeat native two-participant FSI, distinguish adapter compilation from coupling
 and preserve missing upstream reference. No IR initiation until owner approval.
+
+## N2 review delta — active native defects and actual evidence
+Prior f2c9919 12/12 actual end-to-end live browser runs, 6/6 native STL repeat;
+coupled 3/3 first-force-exchange failures (FSI/rho dimensioned syntax), upstream
+dangling symlink. Correct candidate uses dimensioned rho/nu, exact pinned
+participant inputs and common explicit case end time; independent observation
+of actual mapped force sums and solid nodal work, no fluid-side work residual
+claim. Verify input meaning, energy, accepted windows and wet eigenmode separately.
+FIP report preserves primary SPL and shows nominal band, half-window/drift
+diagnostics; distinguish low-bin startup from physical mode. Multi-wall UI maps
+each additional wall to explicit physical node and centre; phase-aligned sum
+not RMS sum nor duplicate extra FEA load. Check at least 4 Welch segments,
+all axes/pairs, and 16-cpd native refinement. Reviewer remains passive until
+owner explicitly authorizes.

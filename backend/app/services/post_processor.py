@@ -192,18 +192,46 @@ def export_fea_packages(case_dir: Path, spec: dict, export_dir: Path | None = No
         caesar_frames.append(bend_df.set_index("time_s"))
 
     bend_ids = list(fluct_series_by_bend.keys())
-    for i in range(len(bend_ids) - 1):
-        b1, b2 = bend_ids[i], bend_ids[i + 1]
-        _, cxy = coherence(fluct_series_by_bend[b1]["fx"], fluct_series_by_bend[b2]["fx"], fs=fs)
-        max_coh = float(np.nanmax(cxy)) if np.isfinite(cxy).any() else 0.0
-        if max_coh > 0.30:
-            psd_summary["coherence_alerts"].append(
-                {
-                    "pair": f"{b1}-{b2}",
-                    "max_coherence": round(max_coh, 3),
-                    "note": "Coherence > 0.30: prefer phase-preserved time-history over uncorrelated PSD.",
-                }
-            )
+    if len(bend_ids)>1:
+        # Do not add RMS values or imply total spool/pipe load for unselected walls.
+        # Time-aligned regional histories preserve their actual phase/covariance.
+        distinct_patches=len({b["patch_name"] for b in spec["bends"]})==len(bend_ids)
+        if distinct_patches:
+            axes={}
+            for axis in ("fx","fy","fz"):
+                v=np.stack([fluct_series_by_bend[b][axis] for b in bend_ids])
+                resultant=v.sum(axis=0)
+                _,_,m=spectrum(resultant,fs)
+                axes[axis]={"rms_n":m["rms"],"peak_freq_hz":m["peak_freq_hz"],
+                    "rss_uncorrelated_rms_n":float(np.sqrt(np.mean(v*v,axis=1).sum())),
+                    "static_mean_n":sum(psd_summary["bends"][b]["axes"][axis]["static_mean_n"] for b in bend_ids)}
+            psd_summary["selected_region_resultant"]={"regions":bend_ids,"axes":axes,
+                "basis":"Vector sum of distinct selected wall regions on common time grid; diagnostic only, not additional FEA load."}
+        # A single Welch segment produces identically unit coherence at nonzero
+        # power, regardless of dependence. Use >=4 overlapping segments with an
+        # explicit frequency resolution or label the evidence insufficient.
+        nperseg=min(256,2*len(t_shared)//5)
+        if nperseg<16:
+            psd_summary["coherence_observation"]="Unresolved: fewer than four usable Welch segments"
+        else:
+            overlap=nperseg//2
+            segments=1+(len(t_shared)-nperseg)//(nperseg-overlap)
+            psd_summary["coherence_observation"]={"segments":segments,"resolution_hz":fs/nperseg,
+                "note":"Estimated magnitude-squared coherence; not statistical proof of coupling."}
+            if segments>=4:
+                for i,b1 in enumerate(bend_ids):
+                    for b2 in bend_ids[i+1:]:
+                        for axis in ("fx","fy","fz"):
+                            with np.errstate(divide="ignore",invalid="ignore"):
+                                freq,cxy=coherence(fluct_series_by_bend[b1][axis],fluct_series_by_bend[b2][axis],
+                                    fs=fs,nperseg=nperseg,noverlap=overlap)
+                            valid=(freq>0)&(freq<=cutoff)&np.isfinite(cxy)
+                            if not valid.any():continue
+                            max_coh=float(np.max(cxy[valid]))
+                            if max_coh>0.30:
+                                psd_summary["coherence_alerts"].append({"pair":f"{b1}-{b2}","axis":axis,
+                                    "max_coherence":round(max_coh,3),"segments":segments,
+                                    "note":"Estimated coherence > 0.30: retain phase-preserved time history."})
 
     psd_path = export_dir / "psd_spectra.json"
     psd_path.write_text(json.dumps(psd_summary, indent=2), encoding="utf-8")

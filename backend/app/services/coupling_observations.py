@@ -1,0 +1,70 @@
+"""Physical native preCICE CSV observations on accepted coupling windows.
+
+Force is total nodal/face load (N); no second multiplication by area.
+Solid-side work is the trapezoidal sum F_i dot du_i, not a fluid/solid
+energy residual. Fluid face loads and boundary-node displacements are
+not co-located; full work balance requires the solver face-motion mapping.
+"""
+from pathlib import Path
+import re
+import numpy as np
+
+_WINDOW=re.compile(r"\.(init|dt(\d+))\.csv$")
+
+
+def _frames(directory:Path, prefix:str, columns:tuple[str,...]):
+    frames={}
+    for path in directory.glob(prefix+".*.csv"):
+        match=_WINDOW.search(path.name)
+        if not match:continue
+        index=int(match[2] or 0)
+        if index in frames:raise ValueError("Duplicate native coupling window")
+        data=np.genfromtxt(path,delimiter=";",names=True,dtype=float)
+        data=np.atleast_1d(data)
+        names=data.dtype.names or ()
+        pos=np.column_stack([data[x] for x in ("PosX","PosY","PosZ")])
+        order=np.lexsort((pos[:,2],pos[:,1],pos[:,0]))
+        values=np.column_stack([data[x] for x in columns])
+        if not len(data) or not np.isfinite(pos).all() or not np.isfinite(values).all():
+            raise ValueError("Missing or nonfinite coupling export")
+        if len(np.unique(pos,axis=0))!=len(pos):
+            raise ValueError("Nonunique native export coordinates")
+        frames[index]=(pos[order],values[order])
+    return frames
+
+
+def observe_coupling(fluid:Path,solid:Path):
+    """Measure mapped loads and solid work only on native accepted windows."""
+    force_columns=tuple("Force"+a for a in "XYZ")
+    displacement_columns=tuple("Displacement"+a for a in "XYZ")
+    try:
+        ff=_frames(fluid/"precice-exports","Fluid-Force-Fluid",force_columns)
+        ss=_frames(solid/"precice-exports","Solid-Mesh-Solid",force_columns+displacement_columns)
+        common=sorted(set(ff)&set(ss))
+        if len(common)<2 or common!=list(range(common[-1]+1)) or set(ff)!=set(ss):
+            raise ValueError("Missing or unequal accepted-window exports")
+        rf=[];work=0.;previous=None
+        for index in common:
+            pos,solid_data=ss[index]
+            fsolid=solid_data[:,:3];disp=solid_data[:,3:]
+            ffluid=ff[index][1]
+            fs=fsolid.sum(axis=0);ffsum=ffluid.sum(axis=0)
+            absolute=float(np.linalg.norm(fs-ffsum))
+            scale=float(np.linalg.norm(ffluid,axis=1).sum())
+            if previous is not None:
+                last_pos,last_force,last_disp=previous
+                if not np.array_equal(last_pos,pos):
+                    raise ValueError("Solid reference coordinates changed between exports")
+                work+=float(np.sum(.5*(last_force+fsolid)*(disp-last_disp)))
+            previous=pos,fsolid,disp
+            rf.append(dict(window=index,fluid_force_n=ffsum.tolist(),solid_force_n=fs.tolist(),
+                residual_n=absolute,relative_to_sum_face_load_magnitudes=absolute/scale if scale else None,
+                cumulative_solid_work_j=work))
+        return dict(status="OBSERVED",windows=len(common)-1,
+            max_force_residual_n=max(r["residual_n"] for r in rf),
+            solid_work_j=work,fluid_work_j=None,work_balance_verified=False,
+            force_basis="Sum of native mapped nodal/face total loads; no area weighting",
+            work_basis="Solid trapezoidal nodal load dot displacement increment; fluid-side face-motion work not yet measured",
+            observations=rf)
+    except (ValueError,OSError,KeyError) as exc:
+        return dict(status="UNRESOLVED",reason=str(exc),work_balance_verified=False)

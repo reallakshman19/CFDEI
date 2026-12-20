@@ -1,13 +1,13 @@
-# Next five — N2 development and engineering closure
+# Next five — N3 native engineering verification
 | Priority | Batch | Engineering scope | Quantitative objective | Effort |
 |---|---|---|---|---|
-| 1 | P4A-N2 | Complete actual adapter coupling and interface work | upstream flap + 3 TW levels; both participants, force/work, exchange and wet-frequency assessment | 35% / 105 min |
-| 2 | P5A-N2 | Real UI-to-worker after dependency RCA | 12 desktop/mobile live jobs; 2 repeated mount series; native exports and revision/provenance | 25% / 75 min |
-| 3 | P3C-N2 | Separate acoustic startup/window and mesh effects | 4 same-geometry/window comparisons; 3 elbow and 3 circular resolution levels where practical; report <=10% target, retain failures | 20% / 60 min |
-| 4 | P4B-N2 | Layered STL physical load sensitivity | 4 regions × 3 axes across native paired runs; Co/y+ and 3 bandwidths; prioritize large sensitivity rather than extra shapes | 10% / 30 min |
-| 5 | P5B-N2 | Owner-confirmed engineering independent review | 3 levels, 7 falsifiers, external/hand calculation benchmark provenance; no merge | 10% / 30 min |
-
-Prioritize runnable coupled and worker paths over additional synthetic or
-decorative UI work. Native runs exist but mesh convergence does not; preserve
-the data and diagnose startup, bandwidth and geometry before comparing peaks.
-The 10% objective is diagnostic, not a proof of compliance.
+| 1 | P4A-N3 | Corrected native coupled exchange and work evidence | 1 upstream + 3 thermowell short cases; 1 longer response; per-window mapped load balance, fluid-side work counterpart and independently derived wet-frequency basis | 35% / 105 min |
+| 2 | P3C-N3 | Circular saddle geometry / window convergence | 3 native circular resolutions, 4 same-geometry/window comparisons, pressure band and nominal-frequency sensitivity | 25% / 75 min |
+| 3 | P4B-N3 | Native layered regional resultant and fine resolution | 3 additional 16-cpd meshes, 4 regions x 3 axes; 3 bandwidths, Co and y+, phase-preserving resultant | 20% / 60 min |
+| 4 | P5A-N3 | Explicit multi-wall UI and end-to-end interoperability | 4 multi-wall native browser jobs, 2 viewports, both mapped node IDs, exports, revision preservation; reuse other 8 live receipts | 10% / 30 min |
+| 5 | P5B-N3 | Independent engineering review when owner confirms | 3 levels, five critical/two general falsifiers, qualified standards/engineering reference basis; no merge | 10% / 30 min |
+Prioritize physics and coupling over extra shapes or decorative UI. N2 exact
+prior candidate demonstrated 12 actual worker journeys; the changed candidate
+must independently prove new multi-wall behaviour. Do not infer a wet mode or
+convergence from completion. Preserve all actual failures and relative versus
+absolute force differences. Target 10% mesh sensitivity is a diagnostic.

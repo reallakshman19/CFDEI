@@ -204,3 +204,29 @@ native information, not requested as achieved. No deployment, merge, or reviewer
   reference retrieval fails, state missing external reference explicitly.
 - Independent review not authorized separately; concept, prompts and roadmap
   updated passively. No merge/deploy, no plant qualification.
+
+## N2 — Native browser completion, coupled RCA, phase-resolved engineering observations (20 Dec)
+- Exact prior head f2c9919: local PostgreSQL+Redis+Celery concurrency=4 95/95;
+  hosted standard CI 50583634365 3/3. Hosted P5 50583634362 all 6 jobs and all
+  12 actual native browser-to-worker journeys succeeded. Preserve original full
+  native artefacts, distinct from archival replay. Hosted layered 50583634348
+  6/6 repeat native runs. P3C repeat remains underway.
+- Coupled workflow 50583634373: retrieved pinned upstream; reference copy failed
+  dangling clean-tutorial.sh symlink. Three native TW meshes valid (3040, 10128,
+  24512 cells), preCICE initialization and first fluid/solid solve occurred,
+  first force exchange failed FATAL IO at FSI/rho. Adapter expects named
+  dimensioned rho/nu scalars, not force function-object rhoInf syntax. Repair
+  pinned tutorial participant copying, verify required inputs and synchronize
+  shortened XML/fluid/solid end time; leave production solver settings unchanged.
+  New native observed map force sums, accepted-window solid nodal work; explicitly
+  unresolved full fluid-side work balance and wet eigenmode. Longer coarse
+  response attempt if coarse short native case succeeds.
+- P3C nominal acoustic-band/window diagnostics, same primary SPL, actual circular
+  3-resolution matrix. P4B add 16-cells-per-diameter grid to original 8/12 runs.
+  Phase-aligned selected-region resultant and multi-axis coherence require
+  >=4 overlapping segments (not single-window automatic unity); distinct walls.
+  Multi-region STL UI explicit additional node/centre mapping rather than
+  invented defaults; actual live multi-region browser tests requested.
+- N2 targeted analytic contracts and native archive replays; exact new candidate
+  CI and native results tracked separately in Drive/index. No merge or release.
+  Independent reviewer launch requires separate affirmative authorization.

@@ -55,9 +55,18 @@ jobs:
               printf "{\"status\":\"NOT_RUN\",\"reason\":\"Pinned upstream retrieval failed\"}\n" > /evidence/tutorial/receipt.json
               status=1
             fi
+            coarse_success=0
             for level in coarse medium fine; do
-              python3 scripts/run_p4_coupled.py --level "$level" --output "/evidence/$level" --tutorial /tutorial --timeout 900 || status=1
+              if python3 scripts/run_p4_coupled.py --level "$level" --output "/evidence/$level" --tutorial /tutorial --timeout 900; then
+                if [ "$level" = coarse ]; then coarse_success=1; fi
+              else
+                status=1
+              fi
             done
+            # Separate longer native response observation from the short smoke.
+            if [ "$coarse_success" = 1 ]; then
+              python3 scripts/run_p4_coupled.py --level coarse --output /evidence/coarse-long --duration-s .08 --burn-in-s .02 --timeout 1800 || status=1
+            fi
             exit "$status"
           ' 2>&1 | tee evidence/run.log
       - uses: actions/upload-artifact@v4

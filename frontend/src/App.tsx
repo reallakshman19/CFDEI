@@ -216,7 +216,11 @@ export default function App() {
   }
   async function launchJob() {
     setReportState(null);setError(null);
-    if(caseType==="stl_spool_des"&&(!stl||!spoolInput)){setError("Define inlet, outlet, and an interior fluid point before launching STL.");return;}
+    if(caseType==="stl_spool_des"&&(!stl||!spoolInput)){setError("Define inlet, outlet, interior fluid point and any selected region mappings before launching STL.");return;}
+    if(caseType==="stl_spool_des"&&spoolInput){
+      const nodes=[nodeId,...spoolInput.additional_walls.map(b=>b.node_id)];
+      if(new Set(nodes).size!==nodes.length){setError("Assign distinct FEA nodes to the selected wall regions.");return;}
+    }
     try {
     const res = await call(`/jobs/des`, {
       method: "POST",
@@ -258,7 +262,8 @@ export default function App() {
             : null,
         stl_spool_spec: caseType==="stl_spool_des" && stl && spoolInput ? {stl_filename:stl.filename,...spoolInput}:null,
         dry_run: dryRun,
-        bends: [{ bend_id: "ELB_01", patch_name: caseType==="stl_spool_des"&&spoolInput?spoolInput.force_patch:"elbow_01_wall", node_id: nodeId, cof_r: cofR }],
+        bends: [{ bend_id: "ELB_01", patch_name: caseType==="stl_spool_des"&&spoolInput?spoolInput.force_patch:"elbow_01_wall", node_id: nodeId, cof_r: cofR },
+          ...(caseType==="stl_spool_des"&&spoolInput?spoolInput.additional_walls.map(b=>({...b,bend_id:"STL_"+b.patch_name.toUpperCase()})):[])],
       }),
     });
     const data = await res.json();

@@ -57,7 +57,11 @@ def execute(kind,view,out):
                     if kind=="binary":
                         for label,val in [("Inlet plane point XYZ (m)","0,0,0"),("Inlet outward normal XYZ","-1,0,0"),
                             ("Outlet plane point XYZ (m)",".36,0,0"),("Outlet outward normal XYZ","1,0,0")]:fill(label,val)
-                    if kind=="multi":page.get_by_label("Force integration wall").select_option("wall_1")
+                    if kind=="multi":
+                        page.get_by_label("Force integration wall").select_option("wall_1")
+                        page.get_by_label("Include ",exact=False).check()
+                        fill("wall_0 FEA node ID",1030)
+                        fill("wall_0 force centre XYZ (m)","0,0,0")
                     page.get_by_text("Synthetic regression mode",exact=False).locator("xpath=..").locator("input").uncheck()
                     rec["viewport"]=page.evaluate("({scroll:document.documentElement.scrollWidth, viewport:innerWidth})")
                     assert rec["viewport"]["scroll"]<=rec["viewport"]["viewport"]+1
@@ -84,6 +88,10 @@ def execute(kind,view,out):
                     report=json.loads(reportfile.read_text())
                     assert report["run_kind"]=="LIVE_SOLVER" and report["case_type"]=="stl_spool_des"
                     assert report["fs_hz"]==500 and report["burn_in_s"]==.02
+                    if kind=="multi":
+                        assert len(report["bends"])==2
+                        assert len(report["selected_region_resultant"]["regions"])==2
+                        page.get_by_text("Selected region resultant",exact=False).wait_for()
                     with zipfile.ZipFile(bundle) as z:
                         names=z.namelist()
                         def member(s):return next(n for n in names if n.endswith(s))
