@@ -432,7 +432,7 @@ export default function App() {
             <label>Burn-in trim (s)<input type="number" min={0} step="any" max={simDuration} value={burnIn} onChange={(e) => setBurnIn(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Output sampling (Hz)<input type="number" min={50} value={targetFs} onChange={e=>setTargetFs(+e.target.value)} style={{ width:"100%",padding:6 }}/></label>
             <label>Low-pass (Hz)<input type="number" min={10} max={targetFs/2} value={cutoffHz} onChange={e=>setCutoffHz(+e.target.value)} style={{ width:"100%",padding:6 }}/></label>
-            {caseType!=="stl_spool_des" && <label>Mesh resolution<select value={meshProfile} onChange={e=>setMeshProfile(e.target.value as typeof meshProfile)}><option value="">Existing builder mesh</option><option value="coarse">Coarse benchmark</option><option value="medium">Medium benchmark</option><option value="fine">Fine benchmark</option></select></label>}
+            {caseType!=="stl_spool_des" && <label>Mesh resolution<select aria-label="Mesh resolution" value={meshProfile} onChange={e=>setMeshProfile(e.target.value as typeof meshProfile)}><option value="">Existing builder mesh</option><option value="coarse">Coarse benchmark</option><option value="medium">Medium benchmark</option><option value="fine">Fine benchmark</option></select></label>}
             {caseType === "elbow_fit_des" && (
               <>
                 <label>Bend Radius (xD)<input type="number" step="0.5" value={bendRadiusD} onChange={(e) => setBendRadiusD(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
@@ -442,7 +442,7 @@ export default function App() {
             )}
             {caseType === "deadleg_fip_les" && (
               <>
-                <label>Tee fluid geometry<select value={dlGeometry} onChange={e=>{setDlGeometry(e.target.value as typeof dlGeometry);setDlEdge("sharp");}}><option value="square_surrogate">Area-equivalent square surrogate</option><option value="circular_saddle">Circular sharp saddle</option></select></label>
+                <label>Tee fluid geometry<select aria-label="Tee fluid geometry" value={dlGeometry} onChange={e=>{setDlGeometry(e.target.value as typeof dlGeometry);setDlEdge("sharp");}}><option value="square_surrogate">Area-equivalent square surrogate</option><option value="circular_saddle">Circular sharp saddle</option></select></label>
                 {dlGeometry==="circular_saddle"&&!meshProfile&&<label>Background cells per diameter<input type="number" min={4} max={40} value={dlCells} onChange={e=>setDlCells(+e.target.value)}/></label>}
                 <label>Stub Length (m)<input type="number" step="0.05" value={dlBranchLen} onChange={(e) => setDlBranchLen(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
                 <label>Stub ID (m)<input type="number" step="0.005" value={dlBranchId} onChange={(e) => setDlBranchId(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
