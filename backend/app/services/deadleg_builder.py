@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import json
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
@@ -22,7 +23,7 @@ def generate_deadleg_block_mesh_dict(
     if min(main_id_m, branch_id_m, branch_length_m) <= 0 or branch_id_m >= main_id_m:
         raise ValueError("branch must be smaller than header, with positive dimensions")
     hm, hb = math.sqrt(math.pi) / 4 * main_id_m, math.sqrt(math.pi) / 4 * branch_id_m
-    chamfer = min(chamfer_radius_m, .25 * branch_id_m) if junction_edge == "chamfered" else 0.
+    chamfer = chamfer_radius_m if junction_edge == "chamfered" else 0.
     mouth = hb + chamfer
     if not 0 <= chamfer < branch_length_m or mouth >= hm:
         raise ValueError("chamfer exceeds branch or header geometry")
@@ -168,7 +169,7 @@ def build_deadleg_fip_case(case_dir: Path, spec: dict, mpi_procs: int = 4, *, me
     for tpl, out_p in tpl_map.items():
         out_p.write_text(env.get_template(tpl).render(**ctx), encoding="utf-8")
 
-    return {
+    result = {
         "delta_t": delta_t,
         "ideal_gas_model": {"gamma":gamma,"cp_j_kg_k":cp,"density_kg_m3":ideal_density,
             "input_density_kg_m3":float(spec["density_kg_m3"]), "geometry_warning":"Square surrogate, not plant-qualified"},
@@ -176,3 +177,5 @@ def build_deadleg_fip_case(case_dir: Path, spec: dict, mpi_procs: int = 4, *, me
         "expected_third_harmonic_hz": round(3.0 * f_quarter, 2),
         "mesh_orientation_qa": qa,
     }
+    (case_dir / "CASE_MODEL.json").write_text(json.dumps(result,indent=2))
+    return result

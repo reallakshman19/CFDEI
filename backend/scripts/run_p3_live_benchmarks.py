@@ -9,7 +9,7 @@ import traceback
 
 from app.services.openfoam_builder import build_openfoam_case
 from app.services.deadleg_builder import build_deadleg_fip_case
-from app.services.openfoam_runtime import decompose, mesh_receipt, run_precursor, solver_command
+from app.services.openfoam_runtime import decompose, mesh_receipt, run_precursor, solver_command, solver_diagnostics
 from app.services.post_processor import export_fea_packages
 from app.services.fip_post import analyze_deadleg_fip
 from app.services.signal_history import read_restarts, read_force, read_probe
@@ -77,6 +77,7 @@ def execute(variant, output):
                     run(["setFields","-case",str(case)],"log.setFields")
                     decompose(case,ranks,run)
                 log=run(solver_command(solver,case,ranks),f"log.{solver}")
+                rec["solver_diagnostics"]=solver_diagnostics(log)
                 if "\nEnd" not in log:
                     raise RuntimeError("No normal solver completion marker")
                 if elbow:

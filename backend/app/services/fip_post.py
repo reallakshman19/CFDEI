@@ -69,6 +69,7 @@ def analyze_deadleg_fip(case_dir: Path, spec: dict) -> dict:
 
     report = {
         "line_id": spec["line_id"],
+        "run_kind":"SYNTHETIC_REGRESSION" if spec.get("dry_run") else "UNQUALIFIED_LIVE_OR_EXTERNAL",
         "case_type": "deadleg_fip_les",
         "junction_edge": dl.get("junction_edge", "sharp"),
         "expected_quarter_wave_hz": round(f1_theory, 2),
@@ -88,6 +89,9 @@ def analyze_deadleg_fip(case_dir: Path, spec: dict) -> dict:
         },
     }
 
+    model_file=case_dir/"CASE_MODEL.json"
+    if model_file.exists():
+        report["case_model"] = json.loads(model_file.read_text())
     export_dir = case_dir / "exports"
     export_dir.mkdir(parents=True, exist_ok=True)
     out_path = export_dir / "fip_spl_report.json"

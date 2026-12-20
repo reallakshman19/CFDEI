@@ -122,3 +122,21 @@ def test_single_elbow_patch_contract(tmp_path):
     from app.services.openfoam_builder import build_openfoam_case
     with pytest.raises(ValueError,match="exactly one bend"):
         build_openfoam_case(tmp_path,{"bends":[{},{}]})
+
+
+@pytest.mark.parametrize("name,expected",[
+    ("force.dat",[-122.5454473026,152.0221647749,.1087520052339]),
+    ("moment.dat",[.01600301078642,-.01921046517535,21.55120492692]),
+])
+def test_actual_v2512_native_flat_columns(name,expected):
+    path=Path(__file__).parent/"fixtures"/"openfoam-v2512"/name
+    data=read_force(path)
+    assert len(data)==6 and data[0,1:]==pytest.approx(expected,rel=1e-12)
+
+
+def test_actual_v2512_flat_scalar_probe():
+    path=Path(__file__).parent/"fixtures"/"openfoam-v2512"/"tee_probe_p"
+    data=read_probe(path)
+    assert data.shape==(8,2)
+    assert data[0,0]==pytest.approx(1.36462882096e-05)
+    assert data[0,1]==101325

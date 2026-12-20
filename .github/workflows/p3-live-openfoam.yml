@@ -40,6 +40,7 @@ jobs:
             p3-evidence/**/receipt*.json
             p3-evidence/launcher.log
             p3-evidence/**/fixture.json
+            p3-evidence/**/CASE_MODEL.json
             p3-evidence/**/log.*
             p3-evidence/**/postProcessing/**
             p3-evidence/**/exports/**

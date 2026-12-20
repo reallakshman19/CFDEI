@@ -73,3 +73,12 @@ def run_precursor(case_dir: Path, ranks, run):
             shutil.rmtree(p)
     decompose(case_dir,ranks,run)
     return {"precursor_time":latest.name,"fields":list(updates_p.name for updates_p in updates)}
+
+
+def solver_diagnostics(output):
+    """Numerical observations, not engineering convergence or validation."""
+    courant = [float(x) for x in re.findall(r"Courant Number mean:\s*[0-9.eE+-]+\s+max:\s*([0-9.eE+-]+)", output)]
+    residuals = {}
+    for field, initial, final in re.findall(r"Solving for ([^,]+), Initial residual = ([0-9.eE+-]+), Final residual = ([0-9.eE+-]+)", output):
+        residuals[field] = {"initial":float(initial),"final":float(final)}
+    return {"max_convective_courant":max(courant,default=None),"last_linear_residuals":residuals}

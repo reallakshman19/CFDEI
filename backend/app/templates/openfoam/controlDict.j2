@@ -24,6 +24,15 @@ maxDeltaT       {{ "%.6g"|format(ic.delta_t) }};
 
 functions
 {
+    wallYPlus
+    {
+        type yPlus;
+        libs ("libfieldFunctionObjects.so");
+        writeControl timeStep;
+        writeInterval 100;
+        writeFields false;
+        log true;
+    }
 {% for b in spec.bends %}
     forces_{{ b.bend_id }}
     {

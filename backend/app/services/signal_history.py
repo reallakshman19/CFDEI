@@ -18,20 +18,34 @@ def read_force(path: Path):
         if not line:
             continue
         vectors = re.findall(r"\(([^()]*)\)",line)
-        if not vectors:
-            raise ValueError(f"No force vector at {path}: {line[:80]}")
+        fields = header.lstrip("#").split()[1:]
+        # v2512 native ASCII has flat total_x/y/z, pressure_x/y/z,
+        # viscous_x/y/z (and optional porous_x/y/z). Older output uses tuples.
+        flat_groups = [f"{group}_{axis}" for group in ("total","pressure","viscous") for axis in "xyz"]
+        porous = [f"porous_{axis}" for axis in "xyz"]
         time = float(line.split()[0])
-        data = np.array([[float(v) for v in vector.split()] for vector in vectors])
-        if data.ndim != 2 or data.shape[1] != 3:
-            raise ValueError(f"Invalid force vectors in {path}")
-        if "total_x" in header and len(data)==1:
-            total = data[0]
-        elif all(label in header for label in ("total","pressure","viscous")) and len(data) in (3,4):
-            total = data[0]
-            if not np.all(np.abs(total-data[1:].sum(axis=0)) <= 2e-5*np.abs(data[1:]).sum(axis=0)+1e-10):
-                raise ValueError(f"Total force does not equal components: {path}")
+        if vectors:
+            data = np.array([[float(v) for v in vector.split()] for vector in vectors])
+            expected = (["total","pressure","viscous"],["total","pressure","viscous","porous"])
+            if fields == ["total_x","total_y","total_z"] and len(data)==1:
+                groups=1
+            elif fields in expected:
+                groups=len(fields)
+            else:
+                raise ValueError(f"Unsupported parenthesized force header: {header}")
         else:
-            raise ValueError(f"Unsupported force header/vector layout: {header}")
+            if fields not in (flat_groups,flat_groups+porous):
+                raise ValueError(f"Unsupported flat force header: {header}")
+            values = [float(v) for v in line.split()[1:]]
+            groups=len(fields)//3
+            if len(values)!=len(fields):
+                raise ValueError(f"Wrong number of flat force columns in {path}")
+            data=np.asarray(values).reshape(groups,3)
+        if data.shape != (groups,3):
+            raise ValueError(f"Invalid force vectors in {path}")
+        total=data[0]
+        if groups>1 and not np.all(np.abs(total-data[1:].sum(axis=0)) <= 2e-5*np.abs(data[1:]).sum(axis=0)+1e-10):
+            raise ValueError(f"Total force does not equal components: {path}")
         rows.append([time,*total])
     return validate_rows(rows,path)
 
