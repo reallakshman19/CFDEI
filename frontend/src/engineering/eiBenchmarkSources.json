@@ -1,0 +1,111 @@
+{
+  "EI-D2-FIT-RECYCLE-SUCTION-6IN": {
+    "caseId": "EI08-FIT-D2-06",
+    "locator": "EI08-STD pp.49–51; EI08-APP pp.177–180",
+    "published": {
+      "standard_lof": 0.276
+    }
+  },
+  "EI-D2-FIT-STREAM-4-SUPPLY-COOLER-14IN": {
+    "caseId": "EI08-FIT-D2-01",
+    "locator": "EI08-STD pp.49–51; EI08-APP pp.177–180",
+    "published": {
+      "standard_lof": 0.014
+    }
+  },
+  "EI-D2-FIT-STREAM-5-SUCTION-SCRUBBER-14IN": {
+    "caseId": "EI08-FIT-D2-02",
+    "locator": "EI08-STD pp.49–51; EI08-APP pp.177–180",
+    "published": {
+      "standard_lof": 0.007
+    }
+  },
+  "EI-D2-FIT-STREAM-6-COMPRESSOR-SUCTION-14IN": {
+    "caseId": "EI08-FIT-D2-03",
+    "locator": "EI08-STD pp.49–51; EI08-APP pp.177–180",
+    "published": {
+      "standard_lof": 0.006
+    }
+  },
+  "EI-D2-FIT-STREAM-7-COMPRESSOR-DISCHARGE-8IN": {
+    "caseId": "EI08-FIT-D2-04",
+    "locator": "EI08-STD pp.49–51; EI08-APP pp.177–180",
+    "published": {
+      "standard_lof": 0.019
+    }
+  },
+  "EI-D2-FIT-RECYCLE-DISCHARGE-8IN": {
+    "caseId": "EI08-FIT-D2-05",
+    "locator": "EI08-STD pp.49–51; EI08-APP pp.177–180",
+    "published": {
+      "standard_lof": 0.019
+    }
+  },
+  "EI-D2-FIT-RELIEF-UPSTREAM-4IN": {
+    "caseId": "EI08-FIT-D2-07",
+    "locator": "EI08-STD pp.49–51; EI08-APP pp.177–180",
+    "published": {
+      "standard_lof": 0.338
+    }
+  },
+  "EI-D2-FIT-RELIEF-DOWNSTREAM-6IN": {
+    "caseId": "EI08-FIT-D2-08",
+    "locator": "EI08-STD pp.49–51; EI08-APP pp.177–180",
+    "published": {
+      "standard_lof": 0.881
+    }
+  },
+  "EI-D4-FIT-SEPARATOR-INLET-20IN": {
+    "caseId": "EI08-FIT-D4-01",
+    "locator": "EI08-STD pp.49–51; EI08-APP pp.197–202",
+    "published": {
+      "standard_lof": 0.26
+    }
+  },
+  "EI-D4-FIT-PRODUCED-WATER-10IN": {
+    "caseId": "EI08-FIT-D4-02",
+    "locator": "EI08-STD pp.49–51; EI08-APP pp.197–202",
+    "published": {
+      "standard_lof": 3.15
+    }
+  },
+  "FIP-record-4": {
+    "caseId": "EI08-FIP-D2-1",
+    "locator": "EI08-APP pp.180–183; EI08-STD pp.57–58",
+    "published": {
+      "acoustic_hz": 18.4,
+      "excitation_hz": 52.2,
+      "frequency_ratio": 2.83,
+      "lof": 1.0
+    }
+  },
+  "FIP-record-7": {
+    "caseId": "EI08-FIP-D2-2",
+    "locator": "EI08-APP pp.180–183; EI08-STD pp.57–58",
+    "published": {
+      "acoustic_hz": 313.4,
+      "excitation_hz": 293.4,
+      "frequency_ratio": 0.94,
+      "lof": 0.29
+    }
+  },
+  "FIP-record-8": {
+    "caseId": "EI08-FIP-D2-3",
+    "locator": "EI08-APP pp.180–183; EI08-STD pp.57–58",
+    "published": {
+      "acoustic_hz": 80.2,
+      "excitation_hz": 1076.8,
+      "frequency_ratio": 13.42,
+      "lof": 1.0
+    }
+  },
+  "TW-TT-001": {
+    "caseId": "EI08-TW-D2",
+    "locator": "EI08-APP pp.186–188; EI08-STD T4 p.85 ff",
+    "published": {
+      "excitation_hz": 100.8,
+      "frequency_ratio": 0.48,
+      "lof": 0.29
+    }
+  }
+}

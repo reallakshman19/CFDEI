@@ -13,7 +13,7 @@ def classify_ei_support_span(od_mm: float, span_length_m: float) -> str:
         -1.1886e-5 * od_mm**2 + .025262 * od_mm + 3.3601,
         -1.5968e-5 * od_mm**2 + .033583 * od_mm + 4.4290,
     )
-    return next((c for c, limit in zip(CLASSES, limits) if span_length_m <= limit), "flexible")
+    return next((c for c, limit in zip(CLASSES, limits) if span_length_m <= limit + 4 * math.ulp(limit)), "flexible")
 
 
 def compute_ei_fv(d_over_t: float, support_class: str, od_mm: float) -> float:

@@ -1,11 +1,16 @@
+import {benchmarkComparisons,type Benchmark} from "./benchmarks.ts";
 import {methods,type Method} from "./runner.ts";
 import type {EngineeringResult,FieldValues} from "./values.ts";
 export const schemaVersion="CFDEI-local-case/1";
-export const methodRevision="IR-N1-N5-2026-12-20-r2";
+export const methodRevision="IR02-static-r1";
 export type LocalDraft={method:Method;inputs:FieldValues;benchmarkId?:string};
-export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;error?:string;elapsed_ms?:number};
-export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number):LocalProject{
- return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms};
+export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;error?:string;elapsed_ms?:number;benchmark?:ReturnType<typeof benchmarkEvidence>};
+export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark):LocalProject{
+ return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
+}
+function benchmarkEvidence(b:Benchmark,result:EngineeringResult|null) {
+ return {id:b.id,source:b.source,edition:b.edition,locator:b.locator,originId:b.originId,
+   comparisons:benchmarkComparisons(b,result?.values)};
 }
 export function readProject(raw:string):{method:Method;inputs:FieldValues}{
   const p=JSON.parse(raw);
@@ -20,6 +25,8 @@ export function resultCsv(p:LocalProject){
     ...Object.entries(p.inputs).map(([k,x])=>["input",k,x]),
     ...Object.entries(p.result?.values??{}).map(([k,x])=>["result",k,x]),
     ...(p.result?.series??[]).flatMap(s=>s.x.map((x,i)=>["series",s.label,JSON.stringify({x,y:s.y[i]})])),
+    ...(p.benchmark?[["benchmark","source",JSON.stringify({...p.benchmark,comparisons:undefined})],
+      ...p.benchmark.comparisons.map(row=>["comparison",row.key,JSON.stringify(row)])]:[]),
     ...(p.result?.warnings??[]).map(x=>["warning","",x]),...(p.error?[["error","",p.error]]:[])].map(r=>r.map(q).join(",")).join("\n")+"\n";
 }
 export function meshCsv(r:EngineeringResult){

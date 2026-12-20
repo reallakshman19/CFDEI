@@ -32,3 +32,11 @@ input[type="file"] { width: 100%; }
 .benchmark-note table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;}
 .benchmark-note th,.benchmark-note td{text-align:left;overflow-wrap:anywhere;padding:6px;border-bottom:1px solid #475569;}
 @media(max-width:480px){.benchmark-note th,.benchmark-note td{padding:4px;font-size:11px;}}
+
+.mechanism-workbench{margin-block:16px;min-width:0}
+.mechanism-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.mechanism-tabs button{padding:8px 12px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;cursor:pointer}
+.mechanism-tabs button[aria-selected="true"]{background:#075985;border-color:#7dd3fc}
+.mechanism-tabs button:focus-visible,.comparison-scroll:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+.comparison-scroll{max-width:100%;overflow-x:auto}
+.benchmark-note .comparison-scroll table{min-width:680px;table-layout:auto}

@@ -10,7 +10,7 @@ import { Pipe3DPreview } from "./components/Pipe3DPreview";
 import { useJobTelemetry } from "./hooks/useJobTelemetry";
 import { downloadArtifact, loadApiBase, request } from "./apiClient";
 import { type LocalDraft } from "./engineering/project";
-import { LocalEngineeringWorkbench } from "./components/LocalEngineeringWorkbench";
+import { MechanismWorkbench } from "./components/MechanismWorkbench";
 import { ApiConnection } from "./components/ApiConnection";
 import type {NativeBenchmark} from "./engineering/nativeBenchmarks";
 import {NativeBenchmarkPicker} from "./components/NativeBenchmarkPicker";
@@ -386,7 +386,7 @@ export default function App() {
       <nav style={{ display: "flex", gap: 8, marginTop: 20, flexWrap: "wrap" }}>
         {([["screen","1. EI Screening Register"],["builder","2. CFD / FSI Case Builder"],["monitor","3. Live Compute Monitor"],["exports","4. Results & FEA Exports"],["local","Local engineering workbench"]] as const).map(([id,label])=>tabBtn(id,label))}
       </nav>
-      {tab === "local" && <LocalEngineeringWorkbench draft={localDraft}/>}
+      {tab === "local" && <MechanismWorkbench draft={localDraft}/>}
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
@@ -425,6 +425,7 @@ export default function App() {
           </div>
           <p style={{fontSize:12,color:"#cbd5e1"}}>Supply composition JSON and EOS, or entered fluid properties. FIT can calculate with the applicable density, flow and gas viscosity; other missing properties leave only the affected mechanisms unassessed. Save or open an editable local draft.</p>
           {!backendReady&&<p>Server batch and file import require a connected backend. The local reference batch below is fully available.</p>}
+          <MechanismWorkbench screening/>
           <LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>{setLocalDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id});setTab("local");}}/>
           {screenResults.length > 0 && <ScreeningTable rows={screenResults} onTransfer={escalateToBuilder} onLocal={openLocalDraft}/>}
         </section>
