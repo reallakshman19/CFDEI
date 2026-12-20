@@ -1,3 +1,5 @@
+> Historical supplied v5 report; superseded for screening by P1 evidence. Synthetic solver checks do not prove a live solve.
+
 # Energy Institute (EI AVIFF) & CFD/FSI Benchmark Validation Report (v5)
 
 **Overall Result:** 7 / 7 Benchmarks **PASSED**

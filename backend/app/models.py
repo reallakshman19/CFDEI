@@ -29,7 +29,7 @@ class ScreeningLineRecord(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     batch_id: Mapped[str] = mapped_column(ForeignKey("screening_batches.id", ondelete="CASCADE"), index=True)
     line_id: Mapped[str] = mapped_column(String(128), index=True)
-    fit_lof: Mapped[float] = mapped_column(Float)
+    fit_lof: Mapped[float | None] = mapped_column(Float, nullable=True)
     aiv_lof: Mapped[float | None] = mapped_column(Float, nullable=True)
     aiv_pwl_db: Mapped[float | None] = mapped_column(Float, nullable=True)
     fip_lockin_risk: Mapped[bool] = mapped_column(Boolean, default=False)

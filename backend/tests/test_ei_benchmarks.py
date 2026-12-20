@@ -1,7 +1,9 @@
 from scripts.run_ei_benchmark_suite import run_all_benchmarks
 
 
-def test_all_published_ei_and_asme_benchmarks_pass():
-    report = run_all_benchmarks()
-    failures = [c for c in report["checks"] if not c["passed"]]
-    assert report["all_passed"], f"Failed EI benchmarks: {failures}"
+def test_p1_analytical_screening_regressions():
+    report=run_all_benchmarks()
+    assert report["all_passed"], [x for x in report["checks"] if not x["passed"]]
+    assert report["coverage"]["FIT"]==96
+    assert report["coverage"]["AIV"]==12
+    assert report["coverage"]["TW"]==22

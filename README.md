@@ -1,9 +1,9 @@
-# EI Piping Vibration & OpenFOAM CFD/FSI Web Platform (v5 — 100% Complete & EI Benchmark-Validated)
+# EI Piping Vibration & OpenFOAM CFD/FSI Web Platform (v5 — P1 screening remediation draft)
 
-Production-ready containerized web platform implementing **Energy Institute (EI) AVIFF** piping vibration workflows end-to-end:
+Development-stage containerized web platform implementing **Energy Institute (EI) AVIFF** piping vibration workflows end-to-end:
 
 1. **Automated EI Level 1/2 Screening (`equinor/neqsim` + CSV/XLSX):**
-   - Single-phase & **Multiphase (slug/churn GVF)** FIT LOF screening
+   - Single-phase & **Multiphase homogeneous diagnostic** FIT LOF screening
    - **AIV** internal sound power level ($PWL$ dB) & LOF (Carucci-Mueller / EI Section T2)
    - **Dead-Leg FIP** 1st & 3rd quarter-wave harmonics vs. Strouhal lock-in
    - **Thermowell VIV** pre-screening (ASME PTC 19.3 TW / EI Section T4 natural frequency, frequency ratio, and Scruton number $N_{SC}$)
@@ -16,6 +16,8 @@ Production-ready containerized web platform implementing **Energy Institute (EI)
    - PostgreSQL + SQLAlchemy 2.0 + Alembic migrations + Redis Pub/Sub live WebSocket telemetry
    - One-click **Case Bundle ZIP** download (`GET /api/v1/jobs/{job_id}/export/case_bundle_zip`)
    - Live OpenFOAM container V&V qualification script (`backend/scripts/verify_openfoam_benchmark.py`)
+
+**P1 warning:** No complete EI/ASME compliance or production solver qualification. Missing process inputs remain unassessed; provide sourced fluid properties or composition/EOS. The original validation report is historical, not current acceptance.
 
 ## Quick Start (Docker Compose)
 ```bash
@@ -41,8 +43,8 @@ pip install -r requirements-cfd.txt fastapi httpx python-multipart openpyxl pyte
 DATABASE_URL=sqlite:///./test_local.db pytest -v
 ```
 
-## EI Benchmark Validation Suite (7/7 Passing)
-Run the automated published-standard validation suite (EI AVIFF Section T2.2.3 FIT, Table T2-1 spans, Carucci-Mueller AIV, ASME PTC 19.3 TW official steam worked example, TNO/Belfroid dead-leg FIP, 90° bend FIT $St\approx 0.5$, and preCICE/snappyHexMesh integrity):
+## Engineering screening regression suite (not plant qualification)
+Run the analytical screening benchmark suite; live solver validation remains separate:
 ```bash
 python3 backend/scripts/run_ei_benchmark_suite.py
 ```

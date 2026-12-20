@@ -1,3 +1,6 @@
+import { SolverReportDetails } from "./components/SolverReportDetails";
+import { SAMPLE_LINES } from "./sampleLines";
+import { ScreeningTable, canTransfer, type ScreeningResult, type ScreeningInput } from "./components/ScreeningTable";
 import { useEffect, useState } from "react";
 import { InteractiveChart } from "./components/InteractiveChart";
 import { Pipe3DPreview } from "./components/Pipe3DPreview";
@@ -7,82 +10,6 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 
 type TabId = "screen" | "builder" | "monitor" | "exports";
 type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "stl_spool_des";
-
-interface ScreeningResult {
-  line_id: string;
-  fluid_type: string;
-  density_kg_m3: number;
-  viscosity_pa_s: number;
-  sound_speed_m_s: number;
-  velocity_m_s: number;
-  d_over_t: number;
-  fit_lof: number;
-  fit_band: string;
-  aiv_pwl_db: number | null;
-  aiv_lof: number | null;
-  fip_lockin_risk: boolean;
-  fip_quarter_wave_hz: number | null;
-  tw_viv_risk: boolean;
-  tw_freq_ratio: number | null;
-  escalate_to_cfd: boolean;
-  recommended_module: string;
-  recommendation: string;
-}
-
-const SAMPLE_LINES = [
-  {
-    line_id: "12-PG-1042-A1A",
-    fluid_type: "gas",
-    temp_c: 45,
-    press_bara: 65,
-    mass_flow_kg_s: 82,
-    pipe_id_m: 0.3048,
-    wall_thickness_m: 0.0095,
-    support_class: "flexible",
-    dead_leg_length_m: 1.4,
-    dead_leg_id_m: 0.102,
-    eos: "srk",
-  },
-  {
-    line_id: "10-BD-3004-A1A",
-    fluid_type: "gas",
-    temp_c: 30,
-    press_bara: 18,
-    mass_flow_kg_s: 55,
-    pipe_id_m: 0.2545,
-    wall_thickness_m: 0.00635,
-    support_class: "medium",
-    valve_p1_bara: 95,
-    valve_p2_bara: 18,
-    eos: "srk",
-  },
-  {
-    line_id: "16-MP-5201-A1A",
-    fluid_type: "multiphase",
-    temp_c: 60,
-    press_bara: 42,
-    mass_flow_kg_s: 115,
-    pipe_id_m: 0.381,
-    wall_thickness_m: 0.0111,
-    support_class: "medium",
-    gvf: 0.68,
-    eos: "pr",
-  },
-  {
-    line_id: "14-HG-4105-A1A",
-    fluid_type: "gas",
-    temp_c: 55,
-    press_bara: 72,
-    mass_flow_kg_s: 125,
-    pipe_id_m: 0.3334,
-    wall_thickness_m: 0.0103,
-    support_class: "medium",
-    tw_insertion_length_m: 0.24,
-    tw_root_od_m: 0.026,
-    tw_tip_od_m: 0.016,
-    eos: "srk",
-  },
-];
 
 export default function App() {
   const [tab, setTab] = useState<TabId>("screen");
@@ -96,6 +23,8 @@ export default function App() {
   const [batches, setBatches] = useState<any[]>([]);
   const [jobsList, setJobsList] = useState<any[]>([]);
   const [screenBusy, setScreenBusy] = useState(false);
+  const [screenInput, setScreenInput] = useState<ScreeningInput | null>(null);
+  const [screenMw, setScreenMw] = useState<number | null>(null);
 
   // Builder State (supports all 3 physics modules)
   const [caseType, setCaseType] = useState<CaseType>("elbow_fit_des");
@@ -242,6 +171,7 @@ export default function App() {
     const data = await res.json();
     const first = data?.lines?.[0];
     if (first) {
+      setScreenInput(null);
       setLineId(first.line_id);
       setPipeIdM(first.pipe_id_m);
       setBendRadiusD(first.bend_radius_d);
@@ -254,14 +184,17 @@ export default function App() {
   }
 
   function escalateToBuilder(row: ScreeningResult) {
-    setLineId(row.line_id);
-    setDensity(row.density_kg_m3);
-    setViscosity(row.viscosity_pa_s);
-    setVelocity(row.velocity_m_s);
-    setDlSoundSpeed(row.sound_speed_m_s);
-    if (row.recommended_module === "deadleg_fip_les") setCaseType("deadleg_fip_les");
-    else if (row.recommended_module === "thermowell_viv_fsi") setCaseType("thermowell_viv_fsi");
-    else setCaseType("elbow_fit_des");
+    if (!canTransfer(row) || !row.input_data) return;
+    const input=row.input_data;
+    setScreenInput(input); setScreenMw(row.molar_mass_kg_kmol??null);
+    setLineId(row.line_id); setPipeIdM(input.pipe_id_m);
+    setDensity(row.density_kg_m3!); setViscosity(row.viscosity_pa_s!);
+    setVelocity(row.velocity_m_s!); setDlSoundSpeed(row.sound_speed_m_s!);
+    if (row.recommended_module === "deadleg_fip_les") {
+      setCaseType("deadleg_fip_les"); setDlBranchId(input.dead_leg_id_m!); setDlBranchLen(input.dead_leg_length_m!);
+    } else if (row.recommended_module === "thermowell_viv_fsi") {
+      setCaseType("thermowell_viv_fsi"); setTwLen(input.tw_insertion_length_m!); setTwRootOd(input.tw_root_od_m!); setTwTipOd(input.tw_tip_od_m!);
+    } else setCaseType("elbow_fit_des");
     setTab("builder");
   }
 
@@ -291,6 +224,9 @@ export default function App() {
                 branch_length_m: dlBranchLen,
                 junction_edge: dlEdge,
                 sound_speed_m_s: dlSoundSpeed,
+                ...(screenInput?.press_bara != null ? {operating_pressure_pa:screenInput.press_bara*1e5}:{}),
+                ...(screenInput?.temp_c != null ? {operating_temp_k:screenInput.temp_c+273.15}:{}),
+                ...(screenInput && screenMw != null ? {molar_mass_kg_kmol:screenMw}:{}),
               }
             : null,
         thermowell_spec:
@@ -299,6 +235,7 @@ export default function App() {
                 insertion_length_m: twLen,
                 root_od_m: twRootOd,
                 tip_od_m: twTipOd,
+                ...(screenInput?.tw_bore_id_m != null ? {bore_id_m:screenInput.tw_bore_id_m,fillet_radius_m:screenInput.tw_fillet_radius_m,youngs_modulus_pa:screenInput.tw_youngs_modulus_pa,solid_density_kg_m3:screenInput.tw_solid_density_kg_m3,structural_damping_ratio:screenInput.tw_damping_ratio,sensor_density_kg_m3:screenInput.tw_sensor_density_kg_m3}:{}),
               }
             : null,
         dry_run: dryRun,
@@ -446,45 +383,8 @@ export default function App() {
             </div>
           </div>
 
-          {screenResults.length > 0 && (
-            <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 16, fontSize: 13 }}>
-              <thead>
-                <tr style={{ borderBottom: "1px solid #475569", textAlign: "left" }}>
-                  <th style={{ padding: 8 }}>Line ID</th>
-                  <th>Phase</th>
-                  <th>FIT LOF</th>
-                  <th>AIV (PWL/LOF)</th>
-                  <th>FIP Dead-Leg</th>
-                  <th>TW VIV (r)</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {screenResults.map((r) => (
-                  <tr key={r.line_id} style={{ borderBottom: "1px solid #334155" }}>
-                    <td style={{ padding: 8, fontWeight: 600 }}>{r.line_id}</td>
-                    <td>{r.fluid_type}</td>
-                    <td style={{ color: r.fit_lof >= 0.5 ? "#f87171" : "#4ade80", fontWeight: 700 }}>{r.fit_lof} ({r.fit_band})</td>
-                    <td style={{ color: (r.aiv_lof ?? 0) >= 0.5 ? "#fb923c" : "#94a3b8" }}>{r.aiv_pwl_db ? `${r.aiv_pwl_db} dB / ${r.aiv_lof}` : "—"}</td>
-                    <td>{r.fip_lockin_risk ? `LOCK-IN (${r.fip_quarter_wave_hz} Hz)` : "Low"}</td>
-                    <td style={{ color: r.tw_viv_risk ? "#f87171" : "#94a3b8" }}>{r.tw_freq_ratio ? `${r.tw_freq_ratio} ${r.tw_viv_risk ? "FAIL" : "OK"}` : "—"}</td>
-                    <td>
-                      <button
-                        onClick={() => escalateToBuilder(r)}
-                        style={{ padding: "4px 10px", background: r.escalate_to_cfd ? "#dc2626" : "#475569", color: "#fff", border: "none", borderRadius: 5, cursor: "pointer" }}
-                      >
-                        {r.recommended_module === "thermowell_viv_fsi"
-                          ? "Run VIV FSI"
-                          : r.recommended_module === "deadleg_fip_les"
-                          ? "Run FIP LES"
-                          : "Run Elbow DES"}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          <p style={{fontSize:12,color:"#cbd5e1"}}>Supply composition JSON and EOS, or sourced fluid properties (density kg/m³, viscosity Pa·s, sound speed m/s, molar mass kg/kmol and source). Missing values remain unassessed.</p>
+          {screenResults.length > 0 && <ScreeningTable rows={screenResults} onTransfer={escalateToBuilder}/>}
         </section>
       )}
 
@@ -493,7 +393,7 @@ export default function App() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>Parameterized OpenFOAM / preCICE Case Builder</h2>
             <div style={{ display: "flex", gap: 8 }}>
-              <select value={caseType} onChange={(e) => setCaseType(e.target.value as CaseType)} style={{ padding: 7, borderRadius: 6, fontWeight: 600 }}>
+              <select value={caseType} onChange={(e) => {setScreenInput(null);setCaseType(e.target.value as CaseType);}} style={{ padding: 7, borderRadius: 6, fontWeight: 600 }}>
                 <option value="elbow_fit_des">Elbow FIT (OpenFOAM kOmegaSSTIDDES)</option>
                 <option value="deadleg_fip_les">Dead-Leg FIP (Compressible LES rhoPimpleFoam)</option>
                 <option value="thermowell_viv_fsi">Thermowell VIV (OpenFOAM + preCICE + CalculiX FSI)</option>
@@ -509,7 +409,7 @@ export default function App() {
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: 12, marginTop: 14 }}>
-            <label>Line ID<input value={lineId} onChange={(e) => setLineId(e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
+            <label>Line ID<input value={lineId} onChange={(e) => {setScreenInput(null);setLineId(e.target.value);}} style={{ width: "100%", padding: 6 }} /></label>
             <label>Pipe ID (m)<input type="number" step="0.001" value={pipeIdM} onChange={(e) => setPipeIdM(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Density (kg/m&sup3;)<input type="number" step="0.1" value={density} onChange={(e) => setDensity(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Viscosity (Pa&middot;s)<input type="number" step="1e-6" value={viscosity} onChange={(e) => setViscosity(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
@@ -681,48 +581,7 @@ export default function App() {
             </div>
           )}
 
-          {jobId && reportData?.case_type === "deadleg_fip_les" && (
-            <div style={{ marginTop: 14 }}>
-              <p>
-                Edge: <strong>{reportData.junction_edge}</strong> | Expected f1: <strong>{reportData.expected_quarter_wave_hz} Hz</strong> | Measured Peak: <strong>{reportData.measured_peak_freq_hz} Hz</strong> | SPL: <strong>{reportData.spl_db} dB</strong> (P_rms = {reportData.p_rms_pa} Pa)
-              </p>
-              <p style={{ color: reportData.lockin_confirmed ? "#f87171" : "#4ade80", fontWeight: 600 }}>{reportData.mitigation_guidance}</p>
-              <a href={exportUrl("fip_spl_json")} style={{ display: "inline-block", marginBottom: 12, padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>
-                Download FIP SPL Report JSON
-              </a>
-              <InteractiveChart
-                title="Dead-Leg Closed-Cap Acoustic Pressure PSD"
-                xValues={reportData.spectrum.freq_hz}
-                yValues={reportData.spectrum.psd_pa2_hz}
-                xLabel="Frequency (Hz)"
-                yLabel="PSD (Pa²/Hz)"
-                color="#f59e0b"
-                allowLogToggle
-              />
-            </div>
-          )}
-
-          {jobId && reportData?.case_type === "thermowell_viv_fsi" && (
-            <div style={{ marginTop: 14 }}>
-              <p>
-                Tip Peak: <strong>{reportData.tip_peak_disp_mm} mm</strong> (A/D = {reportData.a_over_d}) | Dominant Freq: <strong>{reportData.dominant_response_hz} Hz</strong> | Root Stress: <strong>{reportData.root_dynamic_stress_mpa} MPa</strong> | Fatigue SF: <strong>{reportData.fatigue_safety_factor}</strong>
-              </p>
-              <p style={{ color: reportData.passed_fatigue ? "#4ade80" : "#f87171", fontWeight: 600 }}>{reportData.verdict}</p>
-              <a href={exportUrl("viv_report_json")} style={{ display: "inline-block", marginBottom: 12, padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>
-                Download Thermowell VIV Fatigue Report JSON
-              </a>
-              <InteractiveChart
-                title="Thermowell Tip Displacement PSD (mm²/Hz)"
-                xValues={reportData.spectrum.freq_hz}
-                yValues={reportData.spectrum.psd_mm2_hz}
-                xLabel="Frequency (Hz)"
-                yLabel="PSD (mm²/Hz)"
-                color="#a78bfa"
-                allowLogToggle
-              />
-            </div>
-          )}
-
+          <SolverReportDetails jobId={jobId} reportData={reportData} exportUrl={exportUrl}/>
           {!reportData && <p style={{ color: "#94a3b8", marginTop: 14 }}>Complete a job (or Dry-Run) to view interactive Plotly charts and download FEA/CFD packages.</p>}
         </section>
       )}

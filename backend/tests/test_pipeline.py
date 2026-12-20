@@ -15,39 +15,14 @@ from app.services.thermowell_builder import build_thermowell_viv_case
 from app.services.viv_post import analyze_thermowell_viv, synthesize_viv_displacement
 
 
-def test_ei_screening_fit_multiphase_aiv_fip_and_thermowell():
-    mp = screen_line(
-        LineScreeningInput(
-            line_id="16-MP-5201-A1A",
-            fluid_type="multiphase",
-            temp_c=60.0,
-            press_bara=42.0,
-            mass_flow_kg_s=115.0,
-            pipe_id_m=0.381,
-            wall_thickness_m=0.0111,
-            gvf=0.68,
-        )
-    )
-    assert mp.fvf == 1.0
-    assert mp.fit_lof >= 0.5
-
-    tw = screen_line(
-        LineScreeningInput(
-            line_id="14-HG-4105-A1A",
-            temp_c=55.0,
-            press_bara=72.0,
-            mass_flow_kg_s=125.0,
-            pipe_id_m=0.3334,
-            wall_thickness_m=0.0103,
-            tw_insertion_length_m=0.28,
-            tw_root_od_m=0.024,
-            tw_tip_od_m=0.014,
-            valve_p1_bara=95.0,
-            valve_p2_bara=18.0,
-        )
-    )
-    assert tw.aiv_pwl_db is not None and tw.aiv_pwl_db > 170.0
-    assert tw.tw_natural_freq_hz is not None and tw.tw_viv_risk is True
+def test_missing_fluid_and_tw_inputs_are_unassessed():
+    item=LineScreeningInput(line_id="MISSING",fluid_type="multiphase",temp_c=60,
+        press_bara=42,mass_flow_kg_s=115,pipe_id_m=.381,wall_thickness_m=.0111,
+        gvf=.68,support_class="medium")
+    result=screen_line(item)
+    assert result.fit_lof is None and result.assessment_status=="INCOMPLETE"
+    assert not result.escalate_to_cfd
+    assert "Fluid/flow unavailable" in " ".join(result.warnings)
 
 
 def test_deadleg_fip_builder_and_chamfer_ab_mitigation(tmp_path: Path):

@@ -1,63 +1,127 @@
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class SuppliedFluidProperties(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+    density_kg_m3: float = Field(gt=0)
+    viscosity_pa_s: float = Field(gt=0)
+    sound_speed_m_s: float = Field(gt=0)
+    molar_mass_kg_kmol: float = Field(gt=0)
+    source: str = Field(min_length=1)
+
+
+class PhaseFlow(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+    phase: Literal["gas","oil","aqueous","liquid"]
+    actual_volume_flow_m3_s: float = Field(gt=0)
+    density_kg_m3: float = Field(gt=0)
+
+
+class MultiphaseFlowBasis(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+    phases: list[PhaseFlow] = Field(min_length=2)
+    effective_viscosity_pa_s: float = Field(gt=0)
+    effective_sound_speed_m_s: float = Field(gt=0)
+    molar_mass_kg_kmol: float = Field(gt=0)
+    source: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def check_phase_set(self):
+        kinds=[p.phase for p in self.phases]
+        if len(set(kinds))!=len(kinds) or "gas" not in kinds or len(kinds)<2:
+            raise ValueError("Explicit gas and distinct liquid phase flows required")
+        return self
 
 
 class LineScreeningInput(BaseModel):
-    line_id: str = Field(..., examples=["12-PG-1042-A1A"])
-    fluid_type: Literal["gas", "liquid", "multiphase"] = "gas"
-    composition: dict[str, float] = Field(
-        default_factory=lambda: {"methane": 0.90, "ethane": 0.07, "propane": 0.03}
-    )
-    temp_c: float = Field(..., examples=[45.0])
-    press_bara: float = Field(..., gt=0, examples=[65.0])
-    mass_flow_kg_s: float = Field(..., gt=0, examples=[75.0])
-    pipe_id_m: float = Field(..., gt=0, examples=[0.3048])
-    wall_thickness_m: float = Field(..., gt=0, examples=[0.0103])
-    # All 4 Energy Institute AVIFF Table T2-1 support classes (or auto-classify via span_length_m)
-    support_class: Literal["stiff", "medium_stiff", "medium", "flexible"] = "medium"
+    model_config = ConfigDict(allow_inf_nan=False)
+    line_id: str = Field(min_length=1)
+    fluid_type: Literal["gas", "liquid", "multiphase"] | None = None
+    composition: dict[str, float] | None = None
+    fluid_properties: SuppliedFluidProperties | None = None
+    multiphase_flow_basis: MultiphaseFlowBasis | None = None
+    temp_c: float | None = Field(default=None, gt=-273.15)
+    press_bara: float | None = Field(default=None, gt=0)
+    mass_flow_kg_s: float | None = Field(default=None, gt=0)
+    pipe_id_m: float = Field(gt=0)
+    wall_thickness_m: float = Field(gt=0)
+    support_class: Literal["stiff", "medium_stiff", "medium", "flexible"] | None = None
     span_length_m: float | None = Field(default=None, gt=0)
-    # Optional multiphase gas void fraction (0 < gvf < 1)
-    gvf: float | None = Field(default=None, ge=0.0, le=1.0)
-    # Optional dead-leg FIP inputs
+    gvf: float | None = Field(default=None, ge=0, le=1)
     dead_leg_length_m: float | None = Field(default=None, gt=0)
     dead_leg_id_m: float | None = Field(default=None, gt=0)
-    # Optional AIV pressure-reducing device inputs (Carucci-Mueller / EI Section T2)
     valve_p1_bara: float | None = Field(default=None, gt=0)
     valve_p2_bara: float | None = Field(default=None, gt=0)
-    sonic_at_branch: bool = False
-    branch_angle_deg: Literal[45, 60, 90] = 90
-    downstream_branch_type: Literal["full_bore_tee", "small_bore_weldolet", "sweepolet"] = "small_bore_weldolet"
-    # Optional Thermowell VIV inputs (ASME PTC 19.3 TW-2016 / EI Section T4)
+    sonic_at_branch: bool | None = None
+    branch_angle_deg: Literal[45, 60, 90] | None = None
+    downstream_branch_type: Literal["full_bore_tee", "small_bore_weldolet", "sweepolet"] | None = None
+    aiv_attenuation_db: float | None = Field(default=None, ge=0)
+    aiv_other_node_sources_db: list[float] = Field(default_factory=list)
     tw_insertion_length_m: float | None = Field(default=None, gt=0)
     tw_root_od_m: float | None = Field(default=None, gt=0)
     tw_tip_od_m: float | None = Field(default=None, gt=0)
-    tw_bore_id_m: float = Field(default=0.0066, gt=0)
-    tw_fillet_radius_m: float = Field(default=0.0, ge=0.0)
-    eos: Literal["srk", "pr"] = "srk"
+    tw_bore_id_m: float | None = Field(default=None, gt=0)
+    tw_fillet_radius_m: float | None = Field(default=None, ge=0)
+    tw_youngs_modulus_pa: float | None = Field(default=None, gt=0)
+    tw_solid_density_kg_m3: float | None = Field(default=None, gt=0)
+    tw_sensor_density_kg_m3: float | None = Field(default=None, ge=0)
+    tw_damping_ratio: float | None = Field(default=None, gt=0)
+    tw_mounting: Literal["semi_infinite","threaded"] | None = None
+    tw_step_length_m: float | None = Field(default=None, gt=0)
+    eos: Literal["srk", "pr"] | None = None
+
+    @model_validator(mode="after")
+    def validate_geometry(self):
+        if self.multiphase_flow_basis is not None:
+            import math
+            if self.fluid_type!="multiphase" or self.fluid_properties is not None:
+                raise ValueError("Phase flow basis requires multiphase, without competing bulk properties")
+            phases=self.multiphase_flow_basis.phases
+            total=sum(p.actual_volume_flow_m3_s for p in phases)
+            mass=sum(p.actual_volume_flow_m3_s*p.density_kg_m3 for p in phases)
+            gvf=sum(p.actual_volume_flow_m3_s for p in phases if p.phase=="gas")/total
+            if self.mass_flow_kg_s is not None and not math.isclose(self.mass_flow_kg_s,mass,rel_tol=1e-4):
+                raise ValueError("Supplied mass flow conflicts with phase-flow balance")
+            if self.gvf is not None and not math.isclose(self.gvf,gvf,rel_tol=1e-4):
+                raise ValueError("Supplied GVF conflicts with phase-flow balance")
+        if self.composition is not None:
+            import math
+            if not self.composition or any(not math.isfinite(v) or v < 0 for v in self.composition.values()) or not math.isclose(sum(self.composition.values()), 1, abs_tol=1e-6):
+                raise ValueError("Composition must contain nonnegative mole fractions summing to 1")
+        if self.tw_tip_od_m is not None:
+            if self.tw_bore_id_m is not None and self.tw_bore_id_m >= self.tw_tip_od_m:
+                raise ValueError("Thermowell bore must be smaller than tip")
+            if self.tw_root_od_m is not None and self.tw_tip_od_m > self.tw_root_od_m:
+                raise ValueError("Thermowell tip exceeds root diameter")
+        if self.tw_step_length_m is not None and self.tw_insertion_length_m is not None and self.tw_step_length_m >= self.tw_insertion_length_m:
+            raise ValueError("Reduced shank length must be less than insertion length")
+        return self
 
 
 class LineScreeningResult(BaseModel):
     line_id: str
-    thermo_engine: Literal["neqsim", "analytical_fallback"]
-    fluid_type: str
-    support_class_used: str
-    density_kg_m3: float
-    viscosity_pa_s: float
-    sound_speed_m_s: float
-    velocity_m_s: float
-    reynolds_number: float
-    rho_v2_pa: float
+    thermo_engine: Literal["neqsim", "supplied", "unavailable"]
+    fluid_type: str | None
+    support_class_used: str | None = None
+    density_kg_m3: float | None = None
+    viscosity_pa_s: float | None = None
+    sound_speed_m_s: float | None = None
+    molar_mass_kg_kmol: float | None = None
+    velocity_m_s: float | None = None
+    reynolds_number: float | None = None
+    rho_v2_pa: float | None = None
     d_over_t: float
-    fvf: float
-    fv_pa: float
-    fit_lof: float
-    fit_band: Literal["LOW", "MEDIUM", "HIGH", "VERY_HIGH"]
-    multiphase_slug_factor: float = 1.0
+    fvf: float | None = None
+    fv_pa: float | None = None
+    fit_lof: float | None = None
+    fit_band: Literal["LOW", "MEDIUM", "HIGH", "VERY_HIGH", "UNASSESSED"] = "UNASSESSED"
     aiv_pwl_db: float | None = None
     aiv_pwl_at_node_db: float | None = None
     aiv_lof: float | None = None
     aiv_action: str | None = None
-    fip_lockin_risk: bool
+    aiv_review_required: bool = False
+    fip_lockin_risk: bool = False
     fip_quarter_wave_hz: float | None = None
     fip_third_harmonic_hz: float | None = None
     fip_strouhal: float | None = None
@@ -66,9 +130,15 @@ class LineScreeningResult(BaseModel):
     tw_wake_freq_hz: float | None = None
     tw_freq_ratio: float | None = None
     tw_scruton_number: float | None = None
-    escalate_to_cfd: bool
-    recommended_module: Literal["none", "elbow_fit_des", "deadleg_fip_les", "thermowell_viv_fsi", "stl_spool_des"]
+    escalate_to_cfd: bool = False
+    recommended_module: Literal["none", "elbow_fit_des", "deadleg_fip_les", "thermowell_viv_fsi", "stl_spool_des"] = "none"
     recommendation: str
+    assessment_status: Literal["PROVISIONAL","INCOMPLETE"]
+    warnings: list[str]
+    input_data: LineScreeningInput
+    input_sha256: str
+    methodology_revision: str
+    fluid_provenance: str | None = None
 
 
 class BendPatchSpec(BaseModel):
@@ -107,6 +177,14 @@ class ThermowellSpec(BaseModel):
     solid_density_kg_m3: float = Field(default=8000.0, gt=500.0)
     endurance_limit_mpa: float = Field(default=165.0, gt=10.0)
     structural_damping_ratio: float = Field(default=0.0005, gt=0.0, lt=0.2)
+    sensor_density_kg_m3: float = Field(default=2707.1, ge=0)
+
+
+    @model_validator(mode="after")
+    def check_dimensions(self):
+        if not 0 < self.bore_id_m < self.tip_od_m <= self.root_od_m:
+            raise ValueError("Thermowell bore < tip <= root required")
+        return self
 
 
 class StlSpoolSpec(BaseModel):

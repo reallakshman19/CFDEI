@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import json
 import math
 import xml.etree.ElementTree as ET
 from typing import Any
@@ -30,13 +31,17 @@ def parse_line_list_file(filename: str, raw_bytes: bytes) -> list[LineScreeningI
         df = pd.read_csv(io.BytesIO(raw_bytes))
 
     df.columns = [_norm_col(c) for c in df.columns]
+    if len(set(df.columns)) != len(df.columns):
+        raise ValueError("Ambiguous duplicate normalized column names")
     items: list[LineScreeningInput] = []
 
     for idx, rec in enumerate(df.to_dict(orient="records"), start=1):
-        line_id = str(_pick(rec, ["lineid", "linenumber", "tag", "line"], f"LINE-{idx:03d}")).strip()
-        fluid_type = str(_pick(rec, ["fluidtype", "phase", "service"], "gas")).lower().strip()
-        if fluid_type not in {"gas", "liquid", "multiphase"}:
-            fluid_type = "gas"
+        line_id_raw = _pick(rec, ["lineid", "linenumber", "tag", "line"])
+        if line_id_raw is None:
+            raise ValueError(f"Row {idx}: missing line identifier")
+        line_id = str(line_id_raw).strip()
+        fluid_type = _pick(rec, ["fluidtype", "phase", "service"])
+        fluid_type = str(fluid_type).lower().strip() if fluid_type is not None else None
 
         pipe_id_m = _pick(rec, ["pipeidm", "idm", "internaldiameterm"])
         if pipe_id_m is None:
@@ -69,38 +74,62 @@ def parse_line_list_file(filename: str, raw_bytes: bytes) -> list[LineScreeningI
         tw_tip_mm = _pick(rec, ["twtipodmm"])
         gvf = _pick(rec, ["gvf", "gasvoidfraction"])
 
-        support = str(_pick(rec, ["supportclass", "support", "stiffness"], "medium")).lower().strip()
-        if support not in {"stiff", "medium", "flexible"}:
-            support = "medium"
+        def optional(aliases):
+            v = _pick(rec, aliases)
+            return float(v) if v is not None else None
 
-        eos = str(_pick(rec, ["eos"], "srk")).lower().strip()
-        if eos not in {"srk", "pr"}:
-            eos = "srk"
-
-        p1 = _pick(rec, ["valvep1bara", "p1bara", "upstreampbara"])
-        p2 = _pick(rec, ["valvep2bara", "p2bara", "downstreampbara"])
-
-        items.append(
-            LineScreeningInput(
-                line_id=line_id,
-                fluid_type=fluid_type,
-                temp_c=float(_pick(rec, ["tempc", "temperaturec", "tc"], 40.0)),
-                press_bara=float(_pick(rec, ["pressbara", "pressurebara", "pbara"], 50.0)),
-                mass_flow_kg_s=float(_pick(rec, ["massflowkgs", "flowkgs", "mdotkgs"], 25.0)),
-                pipe_id_m=pipe_id_m,
-                wall_thickness_m=wt_m,
-                support_class=support,
-                gvf=float(gvf) if gvf is not None else None,
-                dead_leg_length_m=float(dl_len) if dl_len is not None else None,
-                dead_leg_id_m=dl_id_m,
-                valve_p1_bara=float(p1) if p1 is not None else None,
-                valve_p2_bara=float(p2) if p2 is not None else None,
-                tw_insertion_length_m=float(tw_len_mm) / 1000.0 if tw_len_mm is not None else None,
-                tw_root_od_m=float(tw_root_mm) / 1000.0 if tw_root_mm is not None else None,
-                tw_tip_od_m=float(tw_tip_mm) / 1000.0 if tw_tip_mm is not None else None,
-                eos=eos,
-            )
-        )
+        support = _pick(rec, ["supportclass","support","stiffness"])
+        if support is not None:
+            support = str(support).lower().strip().replace("-", "_").replace(" ", "_")
+        eos = _pick(rec, ["eos"])
+        composition = _pick(rec, ["compositionjson", "composition"])
+        phase_basis = _pick(rec, ["multiphaseflowbasisjson"])
+        prop_values = {
+            "density_kg_m3": optional(["densitykgm3"]),
+            "viscosity_pa_s": optional(["viscositypas"]),
+            "sound_speed_m_s": optional(["soundspeedms"]),
+            "molar_mass_kg_kmol": optional(["molarmasskgkmol"]),
+            "source": _pick(rec, ["fluidpropertysource"]),
+        }
+        supplied = prop_values if any(v is not None for v in prop_values.values()) else None
+        sonic = _pick(rec, ["sonicatbranch"])
+        if sonic is not None:
+            if str(sonic).strip().lower() not in {"true","false","1","0"}:
+                raise ValueError(f"Row {idx}: invalid sonic flag")
+            sonic = str(sonic).strip().lower() in {"true","1"}
+        bore_mm=optional(["twboreidmm"])
+        fillet_mm=optional(["twfilletradiusmm"])
+        step_mm=optional(["twsteplengthmm"])
+        def mm_to_m(v):
+            return float(v)/1000 if v is not None else None
+        items.append(LineScreeningInput(
+            line_id=line_id,fluid_type=fluid_type,
+            composition=json.loads(str(composition)) if composition is not None else None,
+            fluid_properties=supplied,
+            multiphase_flow_basis=json.loads(str(phase_basis)) if phase_basis is not None else None,
+            temp_c=optional(["tempc","temperaturec","tc"]),
+            press_bara=optional(["pressbara","pressurebara","pbara"]),
+            mass_flow_kg_s=optional(["massflowkgs","flowkgs","mdotkgs"]),
+            pipe_id_m=pipe_id_m,wall_thickness_m=wt_m,support_class=support,
+            span_length_m=optional(["spanlengthm","spanm"]),
+            gvf=float(gvf) if gvf is not None else None,
+            dead_leg_length_m=float(dl_len) if dl_len is not None else None,dead_leg_id_m=dl_id_m,
+            valve_p1_bara=optional(["valvep1bara","p1bara","upstreampbara"]),
+            valve_p2_bara=optional(["valvep2bara","p2bara","downstreampbara"]),
+            sonic_at_branch=sonic,
+            aiv_attenuation_db=optional(["aivattenuationdb"]),
+            branch_angle_deg=optional(["branchangledeg"]),
+            downstream_branch_type=_pick(rec, ["downstreambranchtype"]),
+            tw_insertion_length_m=mm_to_m(tw_len_mm),tw_root_od_m=mm_to_m(tw_root_mm),
+            tw_tip_od_m=mm_to_m(tw_tip_mm),tw_bore_id_m=mm_to_m(bore_mm),
+            tw_fillet_radius_m=mm_to_m(fillet_mm),tw_step_length_m=mm_to_m(step_mm),
+            tw_youngs_modulus_pa=optional(["twyoungsmoduluspa"]),
+            tw_solid_density_kg_m3=optional(["twsoliddensitykgm3"]),
+            tw_sensor_density_kg_m3=optional(["twsensordensitykgm3"]),
+            tw_damping_ratio=optional(["twdampingratio"]),
+            tw_mounting=_pick(rec, ["twmounting"]),
+            eos=str(eos).lower().strip() if eos is not None else None,
+        ))
     if not items:
         raise ValueError("Uploaded line list contained zero valid rows.")
     return items
