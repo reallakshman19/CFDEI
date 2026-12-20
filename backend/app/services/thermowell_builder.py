@@ -8,6 +8,7 @@ from app.services.ei_screening import screen_thermowell_ptc193
 from app.services.openfoam_builder import compute_turbulence_ic
 from app.services.thermowell_mesh import fluid_block_mesh
 from app.services.thermowell_solid import build_solid
+from app.services.mesh_profiles import resolve_profile
 
 TEMPLATES=Path(__file__).resolve().parent.parent/"templates"
 
@@ -36,7 +37,10 @@ def build_thermowell_viv_case(case_dir:Path,spec:dict,mpi_procs:int=4,*,mesh_cou
     max_dt=min(1/(45*fref),.4/float(spec["target_fs_hz"]),ic["delta_t"],.3*tip/(8*u))
     sim_t=float(spec["sim_duration_s"])
     # Exact integer number of time windows, shared by both participants.
-    delta_t=sim_t/math.ceil(sim_t/max_dt)
+    windows=math.ceil(sim_t/max_dt)
+    delta_t=sim_t/windows
+    mesh_counts=mesh_counts or resolve_profile(spec,"tw-fluid")
+    solid_counts=solid_counts or resolve_profile(spec,"tw-solid")
     bmd,mesh=fluid_block_mesh(d,length,root,tip,**(mesh_counts or {}))
     (fluid/"system/blockMeshDict").write_text(bmd)
     deck,modal,solid_meta=build_solid(length,root,tip,bore,thickness,e,poisson,solid_density,
@@ -44,7 +48,7 @@ def build_thermowell_viv_case(case_dir:Path,spec:dict,mpi_procs:int=4,*,mesh_cou
     (solid/"thermowell.inp").write_text(deck)
     (solid/"thermowell_modal.inp").write_text(modal)
     env=Environment(loader=FileSystemLoader(str(TEMPLATES/"thermowell")),trim_blocks=True,lstrip_blocks=True)
-    ctx=dict(spec=spec,tw=dict(nu_f=mu/rho),delta_t=delta_t,sim_t=sim_t,mpi_procs=mpi_procs,ic=ic)
+    ctx=dict(spec=spec,tw=dict(nu_f=mu/rho),delta_t=delta_t,sim_t=sim_t,windows=windows,mpi_procs=mpi_procs,ic=ic)
     for tpl,dst in {"precice-config.xml":case_dir/"precice-config.xml","calculix_config.yml":solid/"config.yml",
       "preciceDict":fluid/"system/preciceDict","controlDict":fluid/"system/controlDict",
       "dynamicMeshDict":fluid/"constant/dynamicMeshDict","transportProperties":fluid/"constant/transportProperties",
@@ -60,7 +64,7 @@ def build_thermowell_viv_case(case_dir:Path,spec:dict,mpi_procs:int=4,*,mesh_cou
         if name=="fvSolution":
             text=text.replace("solvers\n{","solvers\n{\n    cellDisplacement { solver PCG; preconditioner DIC; tolerance 1e-9; relTol 0; }\n    cellDisplacementFinal { $cellDisplacement; }\n    pcorr { solver PCG; preconditioner DIC; tolerance 1e-8; relTol 0; }\n    pcorrFinal { $pcorr; }")
         target.write_text(text)
-    result=dict(delta_t=delta_t,ptc193_prescreen=ptc,coupling="preCICE v3 candidate; separate face Force / node Displacement",
+    result=dict(delta_t=delta_t,planned_time_windows=windows,requested_duration_s=sim_t,mesh_profile=spec.get("mesh_profile"),ptc193_prescreen=ptc,coupling="preCICE v3 candidate; separate face Force / node Displacement",
                 mesh=mesh,solid=solid_meta,engineering_qualified=False,
                 limitations=["Area-equivalent square channel; no circular pipe confinement",
                  "No fillet or internal sensor contact model","Rayleigh mass damping calibrated to prescreen frequency",

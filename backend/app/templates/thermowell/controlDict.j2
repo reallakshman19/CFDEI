@@ -11,7 +11,7 @@ startFrom       startTime;
 startTime       0;
 stopAt          endTime;
 endTime         {{ sim_t }};
-deltaT          {{ "%.12g"|format(delta_t) }};
+deltaT          {{ "%.16g"|format(delta_t) }};
 writeControl    runTime;
 writeInterval   0.05;
 adjustTimeStep  no;

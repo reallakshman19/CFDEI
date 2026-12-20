@@ -12,6 +12,7 @@ from app.services.openfoam_runtime import mesh_receipt,solver_diagnostics
 from app.services.signal_history import resample_histories,spectrum
 from app.services.calculix_history import extract_tip_displacement
 from app.services.coupling_observations import observe_coupling,accepted_force_history
+from app.services.viv_post import analyze_thermowell_viv
 
 
 def process_pair(commands, timeout):
@@ -79,19 +80,13 @@ def native_tw(level,case,timeout,duration=.006,burn=.001):
         spec=dict(line_id="tw-coupled",case_type="thermowell_viv_fsi",pipe_id_m=.3334,
            density_kg_m3=998.,viscosity_pa_s=.001,inlet_velocity_m_s=3.,
            sim_duration_s=duration,burn_in_s=burn,target_fs_hz=2000.,lowpass_cutoff_hz=800.,
-           dry_run=False,thermowell_spec=dict(insertion_length_m=.20,root_od_m=.024,
+           dry_run=False,capture_interface_windows=True,thermowell_spec=dict(insertion_length_m=.20,root_od_m=.024,
            tip_od_m=.024,bore_id_m=.008,tip_thickness_m=.003,youngs_modulus_pa=193e9,
            solid_density_kg_m3=8000.,poisson_ratio=.30,structural_damping_ratio=.0005))
         meta=build_thermowell_viv_case(case,spec,mpi_procs=1,
             mesh_counts=dict(n_side=(4,6,8)[i],n_radial=(5,8,12)[i],n_axial=(8,12,16)[i],n_clear=(3,4,5)[i]),
             solid_counts=dict(n_axial=(8,12,16)[i],n_sector=(8,16,24)[i]))
-        # Benchmark-only native interface observations. Force is nodal/face total
-        # (N), not traction density; direct sums must not be area-weighted again.
         cfg=case/"precice-config.xml"
-        content=cfg.read_text()
-        content=content.replace('    <write-data name="Force" mesh="Fluid-Force" />','    <write-data name="Force" mesh="Fluid-Force" />\n    <watch-integral name="NetForce" mesh="Fluid-Force" scale-with-connectivity="false" />\n    <export:csv directory="precice-exports" every-n-time-windows="1" />')
-        content=content.replace('    <write-data name="Displacement" mesh="Solid-Mesh" />','    <write-data name="Displacement" mesh="Solid-Mesh" />\n    <watch-integral name="NetForce" mesh="Solid-Mesh" scale-with-connectivity="false" />\n    <export:csv directory="precice-exports" every-n-time-windows="1" />')
-        cfg.write_text(content)
         (case/"fixture.json").write_text(json.dumps(dict(spec=spec,meta=meta),indent=2))
         fluid,solid=case/"Fluid",case/"Solid"
         run(["blockMesh","-case",str(fluid)],fluid,case/"log.blockMesh")
@@ -104,7 +99,11 @@ def native_tw(level,case,timeout,duration=.006,burn=.001):
         if "\nEnd" not in flog:raise RuntimeError("Native fluid did not complete")
         rec["solver_diagnostics"]=solver_diagnostics(flog)
         measure_completed_tw(fluid,solid,meta,spec,rec)
-    except BaseException as e:rec["error"]=str(e);raise
+        app_report=analyze_thermowell_viv(case,spec)["summary"]
+        rec["production_report"]={k:app_report[k] for k in ("spectrum_status","observed_peak_tip_resultant_mm","coupling_observations")}
+        if app_report["coupling_observations"]["windows"]!=meta["planned_time_windows"]:
+            raise ValueError("Production report missed planned native windows")
+    except BaseException as e:rec.update(status="FAIL",error=str(e));raise
     finally:
         (case/"receipt.json").write_text(json.dumps(rec,indent=2)); print("COUPLED_RECEIPT",json.dumps(rec),flush=True)
 

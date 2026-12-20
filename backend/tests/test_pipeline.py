@@ -61,6 +61,7 @@ def test_thermowell_viv_precice_fsi_and_stl_snappy(tmp_path: Path):
     spec = {
         "line_id": "14-HG-4105-A1A",
         "case_type": "thermowell_viv_fsi",
+        "dry_run": True,
         "pipe_id_m": 0.3334,
         "density_kg_m3": 52.0,
         "viscosity_pa_s": 1.4e-5,

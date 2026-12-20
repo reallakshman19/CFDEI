@@ -14,7 +14,7 @@ export function SolverReportDetails({jobId,reportData,download}:{jobId:string|nu
                 <p>Nominal-band peak: {reportData.window_diagnostics.full.nominal_band_peak_hz?.toFixed(2) ?? "unresolved"} Hz; band energy: {reportData.window_diagnostics.full.nominal_band_energy_fraction == null ? "unresolved" : (100*reportData.window_diagnostics.full.nominal_band_energy_fraction).toFixed(1)+"%"}; low-frequency energy: {reportData.window_diagnostics.full.low_frequency_energy_fraction == null ? "unresolved" : (100*reportData.window_diagnostics.full.low_frequency_energy_fraction).toFixed(1)+"%"}.</p>
                 <p>Linear-detrended RMS: {reportData.window_diagnostics.full.linear_detrended_rms_pa.toFixed(2)} Pa (diagnostic only). Primary SPL unchanged.</p>
               </div>}
-              <p>Square area-equivalent tee; ideal gas. Not a plant clearance or AIV sound-power result.</p>
+              <p>{reportData.geometry==="circular_intersecting_cylinders"?"Circular sharp saddle (polygonal mesh)":"Square area-equivalent tee"}; ideal gas. Not a plant clearance or AIV sound-power result.</p>
               <button onClick={()=>download("fip_spl_json")} style={{ display: "inline-block", marginBottom: 12, padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>
                 Download FIP SPL Report JSON
               </button>
@@ -33,13 +33,15 @@ export function SolverReportDetails({jobId,reportData,download}:{jobId:string|nu
           {jobId && reportData?.case_type === "thermowell_viv_fsi" && (
             <div style={{ marginTop: 14 }}>
               <p>
-                Tip Peak: <strong>{reportData.tip_peak_disp_mm} mm</strong> (A/D = {reportData.a_over_d}) | Dominant Freq: <strong>{reportData.dominant_response_hz} Hz</strong> | Root Stress Proxy: <strong>{reportData.root_dynamic_stress_mpa} MPa</strong> | Proxy SF (not clearance): <strong>{reportData.fatigue_safety_factor}</strong>
+                Observed resultant tip peak: <strong>{reportData.observed_peak_tip_resultant_mm?.toPrecision(5) ?? "unresolved"} mm</strong> | Native transverse RMS: <strong>{reportData.native_window_rms_uy_mm?.toPrecision(5) ?? "unresolved"} mm</strong> | Dominant response: <strong>{reportData.dominant_response_hz ?? "unresolved"} Hz</strong> | Root stress proxy: <strong>{reportData.root_dynamic_stress_mpa?.toPrecision(5) ?? "unresolved"} MPa</strong>
               </p>
               <p style={{ color: reportData.passed_fatigue === true ? "#4ade80" : reportData.passed_fatigue === false ? "#f87171" : "#fbbf24", fontWeight: 600 }}>{reportData.verdict}</p>
               <button onClick={()=>download("viv_report_json")} style={{ display: "inline-block", marginBottom: 12, padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>
                 Download Thermowell VIV Fatigue Report JSON
               </button>
-              <InteractiveChart
+              {reportData.coupling_observations && <p>Accepted coupling windows: <strong>{reportData.coupling_observations.windows}</strong>; fluid peak force {reportData.coupling_observations.fluid_peak_force_n.toPrecision(5)} N; mapped net-force residual {reportData.coupling_observations.net_force_residual_n.toPrecision(5)} N (printed precision). Solid work {reportData.coupling_observations.solid_work_j?.toPrecision(5) ?? "not observed"} J; full work balance unresolved.</p>}
+              {reportData.response_time_history && <InteractiveChart title="Native transverse tip displacement" xValues={reportData.response_time_history.time_s} yValues={reportData.response_time_history.axes_mm.uy_m} xLabel="Time (s)" yLabel="Displacement (mm)" color="#a78bfa"/>}
+              {reportData.spectrum ? <InteractiveChart
                 title="Thermowell Tip Displacement PSD (mm²/Hz)"
                 xValues={reportData.spectrum.freq_hz}
                 yValues={reportData.spectrum.psd_mm2_hz}
@@ -47,7 +49,7 @@ export function SolverReportDetails({jobId,reportData,download}:{jobId:string|nu
                 yLabel="PSD (mm²/Hz)"
                 color="#a78bfa"
                 allowLogToggle
-              />
+              /> : <p>Response spectrum unresolved: {reportData.spectrum_reason ?? "No supported record"}</p>}
             </div>
           )}
 

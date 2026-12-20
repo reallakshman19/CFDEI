@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from app.services.mesh_profiles import resolve_profile
 from jinja2 import Environment, FileSystemLoader
 
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "templates" / "openfoam"
@@ -307,7 +308,7 @@ def build_openfoam_case(case_dir: Path, spec: dict, mpi_procs: int = 4, *, mesh_
         bend_radius_d=float(spec.get("bend_radius_d", 1.5)),
         upstream_len_d=float(spec.get("upstream_len_d", 5.0)),
         downstream_len_d=float(spec.get("downstream_len_d", 10.0)),
-        elbow_patch_name=elbow_patch, **(mesh_counts or {}),
+        elbow_patch_name=elbow_patch, **(mesh_counts or resolve_profile(spec,"elbow") or {}),
     )
     (case_dir / "system" / "blockMeshDict").write_text(bmd, encoding="utf-8")
 

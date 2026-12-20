@@ -82,7 +82,7 @@ def analyze_deadleg_fip(case_dir: Path, spec: dict) -> dict:
         "analysis_window_s":[float(t[0]),float(t[-1])],"fs_hz":fs,"lowpass_cutoff_hz":cutoff,
         "window_diagnostics":pressure_window_diagnostics(fluct[:,0],fs,f1_theory,cutoff),
         "quarter_wave_resolved":bool(resolved),"quarter_wave_candidate":near_quarter,
-        "geometry":"area_equivalent_square_surrogate",
+        "geometry":"circular_intersecting_cylinders" if dl.get("geometry")=="circular_saddle" else "area_equivalent_square_surrogate",
         "p_rms_pa": round(p_rms, 2),
         "spl_db": round(spl_db, 2) if spl_db is not None else None,
         "lockin_confirmed": False,

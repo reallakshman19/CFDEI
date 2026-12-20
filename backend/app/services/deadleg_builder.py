@@ -5,6 +5,8 @@ import math
 import json
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
+from app.services.circular_tee_mesh import build_circular_mesh
+from app.services.mesh_profiles import resolve_profile
 
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "templates" / "deadleg"
 
@@ -114,6 +116,10 @@ def build_deadleg_fip_case(case_dir: Path, spec: dict, mpi_procs: int = 4, *, me
     chamfer_r = float(dl.get("chamfer_radius_m", 0.015))
     enable_acoustics = bool(dl.get("enable_libacoustics", False))
 
+    circular = dl.get("geometry") == "circular_saddle"
+    if circular and edge_style != "sharp":
+        raise ValueError("Circular saddle requires sharp junction")
+    mesh_counts = mesh_counts or resolve_profile(spec,"tee")
     bmd, qa = generate_deadleg_block_mesh_dict(
         main_id_m=main_d,
         branch_id_m=branch_d,
@@ -169,10 +175,17 @@ def build_deadleg_fip_case(case_dir: Path, spec: dict, mpi_procs: int = 4, *, me
     for tpl, out_p in tpl_map.items():
         out_p.write_text(env.get_template(tpl).render(**ctx), encoding="utf-8")
 
+    if circular:
+        qa = build_circular_mesh(case_dir,spec,resolve_profile(spec,"circular") or int(dl.get("circular_cells_per_diameter",8)))
+        delta_t = min(delta_t, .4 * main_d / (2 * qa["cells_per_diameter"]) / (abs(u_in)+c_sound))
+        ctx["delta_t"]=delta_t
+        ctx["dl"].update(cap_probe=qa["cap_probe_xyz"],cap_y=main_d/2)
+        for name in ("controlDict","setFieldsDict"):
+            (case_dir/"system"/name).write_text(env.get_template(name+".j2").render(**ctx))
     result = {
         "delta_t": delta_t,
         "ideal_gas_model": {"gamma":gamma,"cp_j_kg_k":cp,"density_kg_m3":ideal_density,
-            "input_density_kg_m3":float(spec["density_kg_m3"]), "geometry_warning":"Square surrogate, not plant-qualified"},
+            "input_density_kg_m3":float(spec["density_kg_m3"]), "geometry_warning":"Circular sharp saddle; polygonal geometry, not plant-qualified" if circular else "Square surrogate, not plant-qualified"},
         "expected_quarter_wave_hz": round(f_quarter, 2),
         "expected_third_harmonic_hz": round(3.0 * f_quarter, 2),
         "mesh_orientation_qa": qa,

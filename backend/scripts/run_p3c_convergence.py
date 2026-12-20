@@ -19,7 +19,6 @@ from app.services.openfoam_runtime import (decompose, mesh_receipt, run_precurso
                                            solver_command, solver_diagnostics)
 from app.services.signal_history import read_force, read_probe, read_restarts, resample_histories, spectrum
 from run_p3_live_benchmarks import ELBOW, TEE
-from circular_tee_fixture import build_circular_mesh
 from app.services.acoustic_diagnostics import pressure_window_diagnostics
 
 
@@ -85,12 +84,9 @@ def execute(geometry, level, case, ranks, timeout):
             max_dt = min(meta["delta_t"],.0002)
             solver="pimpleFoam"
         else:
-            meta = build_deadleg_fip_case(case,spec,ranks,mesh_counts=TEE[idx])
             if geometry=="circular-tee":
-                circ=build_circular_mesh(case,spec,cells_per_diameter=(6,8,10)[idx])
-                meta["mesh_orientation_qa"]=circ
-                meta["ideal_gas_model"]["geometry_warning"]="Circular sharp saddle; polygonal geometry and native mesh sensitivity remain"
-                (case/"CASE_MODEL.json").write_text(json.dumps(meta,indent=2))
+                spec["dead_leg_spec"].update(geometry="circular_saddle",circular_cells_per_diameter=(6,8,10)[idx])
+            meta = build_deadleg_fip_case(case,spec,ranks,mesh_counts=TEE[idx])
             # Fine nominal cell spacing at short-tee level gives dt ~ O(10 us).
             # Use a common acoustic step, not a convective CFL alone.
             max_dt = min(meta["delta_t"], 6.5e-6)

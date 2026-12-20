@@ -162,6 +162,8 @@ class DeadLegSpec(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
     branch_id_m: float = Field(default=0.102, gt=0)
     branch_length_m: float = Field(default=1.40, gt=0)
+    geometry: Literal["square_surrogate", "circular_saddle"] = "square_surrogate"
+    circular_cells_per_diameter: int = Field(default=8, ge=4, le=40)
     junction_edge: Literal["sharp", "chamfered"] = "sharp"
     chamfer_radius_m: float = Field(default=0.015, ge=0.0)
     sound_speed_m_s: float = Field(default=415.0, gt=50.0)
@@ -229,7 +231,9 @@ class DesJobCreateRequest(BaseModel):
     density_kg_m3: float = Field(..., gt=0, examples=[48.5])
     viscosity_pa_s: float = Field(..., gt=0, examples=[1.45e-5])
     inlet_velocity_m_s: float = Field(..., gt=0, examples=[22.0])
-    sim_duration_s: float = Field(default=2.0, gt=0.05)
+    sim_duration_s: float = Field(default=2.0, gt=0)
+    mesh_profile: Literal["coarse", "medium", "fine"] | None = None
+    capture_interface_windows: bool = False
     burn_in_s: float = Field(default=0.4, ge=0.0)
     target_fs_hz: float = Field(default=400.0, ge=50.0)
     lowpass_cutoff_hz: float = Field(default=180.0, ge=10.0)
@@ -248,6 +252,10 @@ class DesJobCreateRequest(BaseModel):
 
     @model_validator(mode="after")
     def validate_resources(self):
+        if self.case_type != "thermowell_viv_fsi" and self.sim_duration_s <= .05:
+            raise ValueError("FIT/FIP duration must exceed 0.05 s")
+        if self.dead_leg_spec and self.dead_leg_spec.geometry == "circular_saddle" and self.dead_leg_spec.junction_edge != "sharp":
+            raise ValueError("Circular saddle currently supports sharp junction only; select square surrogate for chamfer")
         if self.burn_in_s >= self.sim_duration_s or self.lowpass_cutoff_hz >= self.target_fs_hz / 2:
             raise ValueError("Burn-in must precede end time; cutoff below Nyquist")
         if self.sim_duration_s * self.target_fs_hz > settings.max_history_samples:

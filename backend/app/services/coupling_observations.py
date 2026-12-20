@@ -97,3 +97,29 @@ def accepted_force_history(fluid:Path,solid:Path):
         or not np.all(windows[:,3]==1)):
         raise ValueError("Missing, nonmonotonic, or unconverged accepted coupling window")
     return forces
+
+
+def summarize_accepted_coupling(case:Path, expected_windows:int, duration_s:float, capture_nodes:bool):
+    """Validate both native participants' accepted-window force histories."""
+    fluid,solid=case/"Fluid",case/"Solid"
+    load=accepted_force_history(fluid,solid)
+    path=solid/"precice-Solid-watchintegral-NetForce.log"
+    with path.open() as f:
+        if f.readline().split()!=["Time","Force0","Force1","Force2","Displacement0","Displacement1","Displacement2"]:
+            raise ValueError("Unexpected Solid watch-integral header")
+        mapped=np.loadtxt(f,ndmin=2)
+    if (mapped.shape!=(len(load),7) or not np.isfinite(mapped).all()
+        or not np.array_equal(mapped[:,0],load[:,0]) or len(load)!=expected_windows+1
+        or not np.isclose(load[-1,0],duration_s,rtol=1e-8,atol=1e-12)):
+        raise ValueError("Incomplete or mismatched accepted native coupling history")
+    result=dict(status="OBSERVED",windows=len(load)-1,last_time_s=float(load[-1,0]),
+        fluid_peak_force_n=float(np.linalg.norm(load[:,1:],axis=1).max()),
+        net_force_residual_n=float(np.linalg.norm(load[:,1:]-mapped[:,1:4],axis=1).max()),
+        force_basis="Native preCICE accepted window total loads, N; printed watch-integral precision",
+        work_balance_verified=False,fluid_work_j=None,solid_work_j=None)
+    if capture_nodes:
+        observed=observe_coupling(fluid,solid)
+        result["nodal_observations"]=observed
+        if observed.get("windows")==expected_windows:
+            result["solid_work_j"]=observed["solid_work_j"]
+    return result

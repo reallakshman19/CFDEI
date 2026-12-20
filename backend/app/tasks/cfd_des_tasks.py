@@ -113,6 +113,8 @@ def run_openfoam_des(self, job_id: str, spec: dict) -> dict:
                 synthesize_deadleg_probe_p(case_dir, spec)
             else:
                 run_command(job_id, ["blockMesh", "-case", str(case_dir)], case_dir)
+                if (spec.get("dead_leg_spec") or {}).get("geometry") == "circular_saddle":
+                    run_command(job_id,["snappyHexMesh","-overwrite","-case",str(case_dir)],case_dir)
                 qa_metrics = run_check_mesh_gate(job_id, case_dir)
                 publish_progress(job_id, "MESH_QA_PASSED", 20.0, qa_metrics, qa_metrics=qa_metrics)
                 run_command(job_id, ["setFields", "-case", str(case_dir)], case_dir)

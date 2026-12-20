@@ -15,6 +15,10 @@
     <provide-mesh name="Fluid-Displacement" />
     <receive-mesh name="Solid-Mesh" from="Solid" />
     <write-data name="Force" mesh="Fluid-Force" />
+    <watch-integral name="NetForce" mesh="Fluid-Force" scale-with-connectivity="false" />
+{% if spec.get("capture_interface_windows",false) %}
+    <export:csv directory="precice-exports" every-n-time-windows="1" />
+{% endif %}
     <read-data name="Displacement" mesh="Fluid-Displacement" />
     <mapping:nearest-neighbor direction="read" from="Solid-Mesh" to="Fluid-Displacement" constraint="consistent" />
   </participant>
@@ -24,6 +28,10 @@
     <receive-mesh name="Fluid-Force" from="Fluid" />
     <read-data name="Force" mesh="Solid-Mesh" />
     <write-data name="Displacement" mesh="Solid-Mesh" />
+    <watch-integral name="NetForce" mesh="Solid-Mesh" scale-with-connectivity="false" />
+{% if spec.get("capture_interface_windows",false) %}
+    <export:csv directory="precice-exports" every-n-time-windows="1" />
+{% endif %}
     <mapping:nearest-neighbor direction="read" from="Fluid-Force" to="Solid-Mesh" constraint="conservative" />
   </participant>
 
@@ -31,8 +39,8 @@
 
   <coupling-scheme:parallel-implicit>
     <participants first="Fluid" second="Solid" />
-    <max-time value="{{ sim_t }}" />
-    <time-window-size value="{{ "%.12g"|format(delta_t) }}" />
+    <max-time-windows value="{{ windows }}" />
+    <time-window-size value="{{ "%.16g"|format(delta_t) }}" />
     <max-iterations value="25" />
     <relative-convergence-measure limit="1e-4" data="Displacement" mesh="Solid-Mesh" />
     <relative-convergence-measure limit="1e-4" data="Force" mesh="Fluid-Force" />

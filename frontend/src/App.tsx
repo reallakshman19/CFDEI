@@ -3,7 +3,7 @@ import { StlSpoolControls, type StlInfo, type SpoolInput } from "./components/St
 import { SolverReportDetails } from "./components/SolverReportDetails";
 import { ForceResults, type ReprocessInput } from "./components/ForceResults";
 import { SAMPLE_LINES } from "./sampleLines";
-import { ScreeningTable, canTransfer, type ScreeningResult, type ScreeningInput } from "./components/ScreeningTable";
+import { ScreeningTable, canTransfer, type ScreeningResult } from "./components/ScreeningTable";
 import { useEffect, useRef, useState } from "react";
 import { InteractiveChart } from "./components/InteractiveChart";
 import { Pipe3DPreview } from "./components/Pipe3DPreview";
@@ -29,7 +29,6 @@ export default function App() {
   const [batches, setBatches] = useState<any[]>([]);
   const [jobsList, setJobsList] = useState<any[]>([]);
   const [screenBusy, setScreenBusy] = useState(false);
-  const [screenInput, setScreenInput] = useState<ScreeningInput | null>(null);
   // Builder State (supports all 3 physics modules)
   const [caseType, setCaseType] = useState<CaseType>("elbow_fit_des");
   const [lineId, setLineId] = useState("12-PG-1042-A1A");
@@ -48,6 +47,10 @@ export default function App() {
   const [runPrecursor, setRunPrecursor] = useState(true);
   const [dryRun, setDryRun] = useState(true);
   // Dead-Leg FIP fields
+  const [meshProfile,setMeshProfile]=useState<""|"coarse"|"medium"|"fine">("");
+  const [dlGeometry,setDlGeometry]=useState<"square_surrogate"|"circular_saddle">("square_surrogate");
+  const [dlCells,setDlCells]=useState(8);
+  const [captureWindows,setCaptureWindows]=useState(false);
   const [dlBranchLen, setDlBranchLen] = useState(1.4);
   const [dlBranchId, setDlBranchId] = useState(0.102);
   const [dlEdge, setDlEdge] = useState<"sharp" | "chamfered">("sharp");
@@ -61,6 +64,7 @@ export default function App() {
   const [twRootOd, setTwRootOd] = useState(0.026);
   const [twTipOd, setTwTipOd] = useState(0.016);
   const [twTipThickness,setTwTipThickness]=useState(.003);
+  const [twMaterial,setTwMaterial]=useState({bore_id_m:.0066,fillet_radius_m:0,youngs_modulus_pa:1.93e11,solid_density_kg_m3:8000,poisson_ratio:.30,structural_damping_ratio:.0005,sensor_density_kg_m3:2707.1,endurance_limit_mpa:165});
   const [jobId, setJobId] = useState<string | null>(null);
   const [reportState, setReportState] = useState<{jobId:string; data:any}|null>(null);
   const reportData=reportState?.jobId===jobId?reportState.data:null;
@@ -181,7 +185,6 @@ export default function App() {
     const data = await res.json();
     const first = data?.lines?.[0];
     if (first) {
-      setScreenInput(null);
       setLineId(first.line_id);
       setPipeIdM(first.pipe_id_m);
       setBendRadiusD(first.bend_radius_d);
@@ -201,7 +204,6 @@ export default function App() {
   function escalateToBuilder(row: ScreeningResult) {
     if (!canTransfer(row) || !row.input_data) return;
     const input=row.input_data;
-    setScreenInput(input);
     if(input.press_bara!=null)setDlPressure(input.press_bara*1e5); if(input.temp_c!=null)setDlTemperature(input.temp_c+273.15);
     if(row.molar_mass_kg_kmol!=null)setDlMolarMass(row.molar_mass_kg_kmol);
     setLineId(row.line_id); setPipeIdM(input.pipe_id_m);
@@ -211,6 +213,7 @@ export default function App() {
       setCaseType("deadleg_fip_les"); setDlBranchId(input.dead_leg_id_m!); setDlBranchLen(input.dead_leg_length_m!);
     } else if (row.recommended_module === "thermowell_viv_fsi") {
       setCaseType("thermowell_viv_fsi"); setTwLen(input.tw_insertion_length_m!); setTwRootOd(input.tw_root_od_m!); setTwTipOd(input.tw_tip_od_m!);
+      setTwMaterial(m=>({...m,bore_id_m:input.tw_bore_id_m??m.bore_id_m,fillet_radius_m:input.tw_fillet_radius_m??m.fillet_radius_m,youngs_modulus_pa:input.tw_youngs_modulus_pa??m.youngs_modulus_pa,solid_density_kg_m3:input.tw_solid_density_kg_m3??m.solid_density_kg_m3,structural_damping_ratio:input.tw_damping_ratio??m.structural_damping_ratio,sensor_density_kg_m3:input.tw_sensor_density_kg_m3??m.sensor_density_kg_m3}));
     } else setCaseType("elbow_fit_des");
     setTab("builder");
   }
@@ -234,6 +237,8 @@ export default function App() {
         viscosity_pa_s: viscosity,
         inlet_velocity_m_s: velocity,
         sim_duration_s: simDuration,
+        mesh_profile:caseType==="stl_spool_des"?null:meshProfile||null,
+        capture_interface_windows:caseType==="thermowell_viv_fsi"&&captureWindows,
         burn_in_s: burnIn,
         target_fs_hz: targetFs,
         lowpass_cutoff_hz: cutoffHz,
@@ -244,7 +249,8 @@ export default function App() {
             ? {
                 branch_id_m: dlBranchId,
                 branch_length_m: dlBranchLen,
-                junction_edge: dlEdge,
+                geometry:dlGeometry,circular_cells_per_diameter:dlCells,
+                junction_edge: dlGeometry==="circular_saddle"?"sharp":dlEdge,
                 sound_speed_m_s: dlSoundSpeed,
                 operating_pressure_pa:dlPressure, operating_temp_k:dlTemperature,
                 molar_mass_kg_kmol:dlMolarMass, chamfer_radius_m:dlChamfer,
@@ -257,7 +263,7 @@ export default function App() {
                 root_od_m: twRootOd,
                 tip_od_m: twTipOd,
                 tip_thickness_m:twTipThickness,
-                ...(screenInput?.tw_bore_id_m != null ? {bore_id_m:screenInput.tw_bore_id_m,fillet_radius_m:screenInput.tw_fillet_radius_m,youngs_modulus_pa:screenInput.tw_youngs_modulus_pa,solid_density_kg_m3:screenInput.tw_solid_density_kg_m3,structural_damping_ratio:screenInput.tw_damping_ratio,sensor_density_kg_m3:screenInput.tw_sensor_density_kg_m3}:{}),
+                ...twMaterial,
               }
             : null,
         stl_spool_spec: caseType==="stl_spool_des" && stl && spoolInput ? {stl_filename:stl.filename,...spoolInput}:null,
@@ -400,7 +406,7 @@ export default function App() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>Parameterized OpenFOAM / preCICE Case Builder</h2>
             <div className="case-controls" style={{ display: "flex", flexWrap:"wrap", gap: 8, minWidth:0, maxWidth:"100%" }}>
-              <select value={caseType} onChange={(e) => {setScreenInput(null);setCaseType(e.target.value as CaseType);}} style={{ padding: 7, borderRadius: 6, fontWeight: 600 }}>
+              <select value={caseType} onChange={(e) => {setCaseType(e.target.value as CaseType);}} style={{ padding: 7, borderRadius: 6, fontWeight: 600 }}>
                 <option value="elbow_fit_des">Elbow FIT (OpenFOAM kOmegaSSTIDDES)</option>
                 <option value="deadleg_fip_les">Dead-Leg FIP (Compressible LES rhoPimpleFoam)</option>
                 <option value="thermowell_viv_fsi">Thermowell VIV (OpenFOAM + preCICE + CalculiX FSI)</option>
@@ -417,15 +423,16 @@ export default function App() {
           </div>
           {caseType==="stl_spool_des"&&stl&&<StlSpoolControls key={stl.filename} info={stl} onChange={setSpoolInput}/>}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: 12, marginTop: 14 }}>
-            <label>Line ID<input value={lineId} onChange={(e) => {setScreenInput(null);setLineId(e.target.value);}} style={{ width: "100%", padding: 6 }} /></label>
+            <label>Line ID<input value={lineId} onChange={(e) => {setLineId(e.target.value);}} style={{ width: "100%", padding: 6 }} /></label>
             <label>Pipe ID (m)<input type="number" step="0.001" value={pipeIdM} onChange={(e) => setPipeIdM(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Density (kg/m&sup3;)<input type="number" step="0.1" value={density} onChange={(e) => setDensity(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Viscosity (Pa&middot;s)<input type="number" step="1e-6" value={viscosity} onChange={(e) => setViscosity(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Inlet Velocity (m/s)<input type="number" step="0.5" value={velocity} onChange={(e) => setVelocity(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
-            <label>Duration (s)<input type="number" step="0.5" value={simDuration} onChange={(e) => setSimDuration(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
-            <label>Burn-in trim (s)<input type="number" min={0} step="0.01" max={simDuration} value={burnIn} onChange={(e) => setBurnIn(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
+            <label>Duration (s)<input type="number" step="any" value={simDuration} onChange={(e) => setSimDuration(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
+            <label>Burn-in trim (s)<input type="number" min={0} step="any" max={simDuration} value={burnIn} onChange={(e) => setBurnIn(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Output sampling (Hz)<input type="number" min={50} value={targetFs} onChange={e=>setTargetFs(+e.target.value)} style={{ width:"100%",padding:6 }}/></label>
             <label>Low-pass (Hz)<input type="number" min={10} max={targetFs/2} value={cutoffHz} onChange={e=>setCutoffHz(+e.target.value)} style={{ width:"100%",padding:6 }}/></label>
+            {caseType!=="stl_spool_des" && <label>Mesh resolution<select value={meshProfile} onChange={e=>setMeshProfile(e.target.value as typeof meshProfile)}><option value="">Existing builder mesh</option><option value="coarse">Coarse benchmark</option><option value="medium">Medium benchmark</option><option value="fine">Fine benchmark</option></select></label>}
             {caseType === "elbow_fit_des" && (
               <>
                 <label>Bend Radius (xD)<input type="number" step="0.5" value={bendRadiusD} onChange={(e) => setBendRadiusD(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
@@ -435,6 +442,8 @@ export default function App() {
             )}
             {caseType === "deadleg_fip_les" && (
               <>
+                <label>Tee fluid geometry<select value={dlGeometry} onChange={e=>{setDlGeometry(e.target.value as typeof dlGeometry);setDlEdge("sharp");}}><option value="square_surrogate">Area-equivalent square surrogate</option><option value="circular_saddle">Circular sharp saddle</option></select></label>
+                {dlGeometry==="circular_saddle"&&!meshProfile&&<label>Background cells per diameter<input type="number" min={4} max={40} value={dlCells} onChange={e=>setDlCells(+e.target.value)}/></label>}
                 <label>Stub Length (m)<input type="number" step="0.05" value={dlBranchLen} onChange={(e) => setDlBranchLen(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
                 <label>Stub ID (m)<input type="number" step="0.005" value={dlBranchId} onChange={(e) => setDlBranchId(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
                 <label>Sound Speed (m/s)<input type="number" step="5" value={dlSoundSpeed} onChange={(e) => setDlSoundSpeed(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
@@ -443,7 +452,7 @@ export default function App() {
                 <label>Molar mass (kg/kmol)<input type="number" value={dlMolarMass} onChange={e=>setDlMolarMass(+e.target.value)} style={{width:"100%",padding:6}}/></label>
                 {dlEdge==="chamfered" && <label>Chamfer (m)<input type="number" step=".001" value={dlChamfer} onChange={e=>setDlChamfer(+e.target.value)} style={{width:"100%",padding:6}}/></label>}
                 <label>Tee Edge Geometry
-                  <select value={dlEdge} onChange={(e) => setDlEdge(e.target.value as "sharp" | "chamfered")} style={{ width: "100%", padding: 6 }}>
+                  <select disabled={dlGeometry==="circular_saddle"} value={dlEdge} onChange={(e) => setDlEdge(e.target.value as "sharp" | "chamfered")} style={{ width: "100%", padding: 6 }}>
                     <option value="sharp">Sharp Edge (Baseline)</option>
                     <option value="chamfered">Chamfered Edge (candidate)</option>
                   </select>
@@ -456,6 +465,8 @@ export default function App() {
                 <label>Root OD (m)<input type="number" step="0.001" value={twRootOd} onChange={(e) => setTwRootOd(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
                 <label>Closed tip thickness (m)<input type="number" step=".001" value={twTipThickness} onChange={e=>setTwTipThickness(+e.target.value)} style={{width:"100%",padding:6}}/></label>
                 <label>Tip OD (m)<input type="number" step="0.001" value={twTipOd} onChange={(e) => setTwTipOd(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
+                {([["bore_id_m","Bore ID (m)"],["fillet_radius_m","Fillet radius (m; prescreen only)"],["youngs_modulus_pa","Young’s modulus (Pa)"],["solid_density_kg_m3","Solid density (kg/m³)"],["poisson_ratio","Poisson ratio"],["structural_damping_ratio","Damping ratio"],["sensor_density_kg_m3","Sensor density (kg/m³; prescreen only)"],["endurance_limit_mpa","Endurance limit (MPa; proxy only)"]] as const).map(([key,label])=><label key={key}>{label}<input type="number" step="any" value={twMaterial[key]} onChange={e=>setTwMaterial(m=>({...m,[key]:+e.target.value}))}/></label>)}
+                <label><input type="checkbox" checked={captureWindows} onChange={e=>setCaptureWindows(e.target.checked)}/> Capture every accepted interface window (large native CSV archive)</label>
               </>
             )}
           </div>
