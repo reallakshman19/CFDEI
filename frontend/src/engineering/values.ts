@@ -27,5 +27,5 @@ export type EngineeringResult = {
   values: Record<string, number | string | null>;
   warnings: string[];
   series?: {label: string; x: number[]; y: number[]}[];
-  mesh?: {nx: number; ny: number; lx: number; ly: number; active: number[]; field: number[]};
+  mesh?: {nx: number; ny: number; lx: number; ly: number; active: number[]; field: number[]; origin_x_m?:number; origin_y_m?:number; dx_m?:number; dy_m?:number};
 };

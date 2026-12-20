@@ -4,7 +4,7 @@ export function LocalResult({result}:{result:EngineeringResult}){
  const canvas=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{
    const ctx=canvas.current?.getContext("2d"),m=result.mesh;if(!ctx||!m)return;
-   const W=ctx.canvas.width,H=ctx.canvas.height,scale=Math.max(...m.field.map(Math.abs),1e-20);
+   const W=ctx.canvas.width,H=ctx.canvas.height,scale=m.field.reduce((a,v)=>Math.max(a,Math.abs(v)),1e-20);
    ctx.clearRect(0,0,W,H);
    for(let j=0;j<m.ny;j++)for(let i=0;i<m.nx;i++){
      const k=j*m.nx+i,z=m.field[k]/scale;
@@ -15,7 +15,7 @@ export function LocalResult({result}:{result:EngineeringResult}){
  return <>
   <h3>Calculated result</h3>
   <div className="local-results">{Object.entries(result.values).map(([k,x])=><div key={k}><span>{k.replace(/_/g," ")}</span><strong data-result={k}>{typeof x==="number"?x.toPrecision(8):x??"Not assessed"}</strong></div>)}</div>
-  {result.mesh&&<div><h4>Computed cell field · {result.mesh.nx} × {result.mesh.ny}</h4><canvas ref={canvas} width={720} height={300} aria-label="Computed numerical mesh field" style={{width:"100%",maxHeight:300}}/><p>Dark cells are solid; color intensity represents field magnitude. Numerical values and cell centers are available in the mesh CSV.</p></div>}
+  {result.mesh&&<div><h4>Computed cell field · {result.mesh.nx} × {result.mesh.ny}</h4><canvas ref={canvas} width={720} height={300} aria-label="Computed numerical mesh field" style={{width:"100%",maxHeight:300}}/><p>Dark cells are solid; color intensity represents field magnitude. Numerical values and sample coordinates are available in the mesh CSV.</p></div>}
   {result.series?.map(s=><ResultPlot key={s.label} s={s}/>)}
   <ul className="local-warnings">{result.warnings.map((w,i)=><li key={i}>{w}</li>)}</ul>
  </>;

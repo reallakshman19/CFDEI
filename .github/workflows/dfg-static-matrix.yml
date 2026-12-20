@@ -1,0 +1,35 @@
+name: Static DFG open-boundary numerical matrix
+on:
+  pull_request:
+    paths:
+      - 'frontend/src/engineering/dfgFlow.ts'
+      - 'frontend/scripts/run-dfg-matrix.mjs'
+      - '.github/workflows/dfg-static-matrix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dfg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        reynolds: [20, 100]
+        resolution: [10, 20, 30]
+        lattice_speed: [0.04, 0.06, 0.08]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Actual static numerical solve
+        working-directory: frontend
+        run: node --experimental-strip-types scripts/run-dfg-matrix.mjs dfg-matrix.jsonl ${{ matrix.reynolds }} ${{ matrix.resolution }} ${{ matrix.lattice_speed }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dfg-Re${{ matrix.reynolds }}-N${{ matrix.resolution }}-U${{ matrix.lattice_speed }}
+          path: frontend/dfg-matrix.jsonl
+          retention-days: 14

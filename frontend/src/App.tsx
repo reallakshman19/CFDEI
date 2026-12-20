@@ -54,6 +54,7 @@ export default function App() {
   const [dlGeometry,setDlGeometry]=useState<"square_surrogate"|"circular_saddle">("square_surrogate");
   const [dlCells,setDlCells]=useState(8);
   const [captureWindows,setCaptureWindows]=useState(false);
+  const [dlProbeFractions,setDlProbeFractions]=useState("");
   const [dlBranchLen, setDlBranchLen] = useState(1.4);
   const [dlBranchId, setDlBranchId] = useState(0.102);
   const [dlEdge, setDlEdge] = useState<"sharp" | "chamfered">("sharp");
@@ -265,6 +266,7 @@ export default function App() {
             ? {
                 branch_id_m: dlBranchId,
                 branch_length_m: dlBranchLen,
+                pressure_probe_fractions:dlProbeFractions.trim()?dlProbeFractions.split(",").map(x=>Number(x.trim())):null,
                 geometry:dlGeometry,circular_cells_per_diameter:dlCells,
                 junction_edge: dlGeometry==="circular_saddle"?"sharp":dlEdge,
                 sound_speed_m_s: dlSoundSpeed,
@@ -466,6 +468,7 @@ export default function App() {
                 {dlGeometry==="circular_saddle"&&!meshProfile&&<label>Background cells per diameter<input type="number" min={4} max={40} value={dlCells} onChange={e=>setDlCells(+e.target.value)}/></label>}
                 <label>Stub Length (m)<input type="number" step="0.05" value={dlBranchLen} onChange={(e) => setDlBranchLen(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
                 <label>Stub ID (m)<input type="number" step="0.005" value={dlBranchId} onChange={(e) => setDlBranchId(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
+                <label>Additional pressure probe fractions (optional, 0–0.98)<input aria-label="Additional pressure probe fractions" value={dlProbeFractions} onChange={e=>setDlProbeFractions(e.target.value)} placeholder="e.g. 0.15, 0.5, 0.85" /></label>
                 <label>Sound Speed (m/s)<input type="number" step="5" value={dlSoundSpeed} onChange={(e) => setDlSoundSpeed(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
                 <label>Pressure (Pa absolute)<input type="number" value={dlPressure} onChange={e=>setDlPressure(+e.target.value)} style={{width:"100%",padding:6}}/></label>
                 <label>Temperature (K)<input type="number" value={dlTemperature} onChange={e=>setDlTemperature(+e.target.value)} style={{width:"100%",padding:6}}/></label>

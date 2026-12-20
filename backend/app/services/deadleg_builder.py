@@ -182,11 +182,21 @@ def build_deadleg_fip_case(case_dir: Path, spec: dict, mpi_procs: int = 4, *, me
         ctx["dl"].update(cap_probe=qa["cap_probe_xyz"],cap_y=main_d/2)
         for name in ("controlDict","setFieldsDict"):
             (case_dir/"system"/name).write_text(env.get_template(name+".j2").render(**ctx))
+    # The native cap probe remains column zero. Optional, explicit fractions
+    # use branch length measured from the main crown; no default change.
+    fractions=dl.get("pressure_probe_fractions") or []
+    if len(fractions)>8 or len(set(fractions))!=len(fractions) or any(not math.isfinite(f) or not 0<f<.98 for f in fractions):
+        raise ValueError("Pressure probe fractions must be unique and strictly between 0 and .98")
+    crown=main_d/2 if circular else math.sqrt(math.pi)/4*main_d
+    probes=[qa["cap_probe_xyz"]]+[[0.,crown+f*branch_l,0.] for f in fractions]
+    ctx["dl"]["extra_pressure_probes"]=probes[1:]
+    if fractions:(case_dir/"system"/"controlDict").write_text(env.get_template("controlDict.j2").render(**ctx))
     result = {
         "delta_t": delta_t,
         "ideal_gas_model": {"gamma":gamma,"cp_j_kg_k":cp,"density_kg_m3":ideal_density,
             "input_density_kg_m3":float(spec["density_kg_m3"]), "geometry_warning":"Circular sharp saddle; polygonal geometry, not plant-qualified" if circular else "Square surrogate, not plant-qualified"},
         "expected_quarter_wave_hz": round(f_quarter, 2),
+        "pressure_probe_xyz":probes,
         "expected_third_harmonic_hz": round(3.0 * f_quarter, 2),
         "mesh_orientation_qa": qa,
     }

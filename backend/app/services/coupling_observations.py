@@ -8,6 +8,7 @@ not co-located; full work balance requires the solver face-motion mapping.
 from pathlib import Path
 import re
 import numpy as np
+from .coupling_face_work import geometric_face_work
 
 _WINDOW=re.compile(r"\.(init|dt(\d+))\.csv$")
 
@@ -60,11 +61,19 @@ def observe_coupling(fluid:Path,solid:Path):
             rf.append(dict(window=index,fluid_force_n=ffsum.tolist(),solid_force_n=fs.tolist(),
                 residual_n=absolute,relative_to_sum_face_load_magnitudes=absolute/scale if scale else None,
                 cumulative_solid_work_j=work))
+        try:
+            fluid_displacements=_frames(fluid/"precice-exports","Fluid-Displacement-Fluid",displacement_columns)
+            estimate=geometric_face_work(ff,fluid_displacements)
+            fw=estimate["fluid_face_work_j"]
+            estimate["relative_solid_fluid_work_difference"]=abs(work-fw)/max(abs(work),abs(fw),1e-30)
+        except (ValueError,OSError,KeyError) as exc:
+            estimate=dict(status="UNRESOLVED",reason=str(exc))
         return dict(status="OBSERVED",windows=len(common)-1,
+            fluid_face_work_estimate=estimate,
             max_force_residual_n=max(r["residual_n"] for r in rf),
             solid_work_j=work,fluid_work_j=None,work_balance_verified=False,
             force_basis="Sum of native mapped nodal/face total loads; no area weighting",
-            work_basis="Solid trapezoidal nodal load dot displacement increment; fluid-side face-motion work not yet measured",
+            work_basis="Solid trapezoidal nodal load dot displacement increment; fluid-side reconstructed face-motion estimate separate from native directly measured work",
             observations=rf)
     except (ValueError,OSError,KeyError) as exc:
         return dict(status="UNRESOLVED",reason=str(exc),work_balance_verified=False)

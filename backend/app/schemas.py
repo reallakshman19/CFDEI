@@ -184,6 +184,14 @@ class DeadLegSpec(BaseModel):
     operating_temp_k: float = Field(default=318.15, gt=100.0)
     molar_mass_kg_kmol: float = Field(default=18.2, gt=2.0)
     enable_libacoustics: bool = False
+    pressure_probe_fractions: list[float] | None = Field(default=None, max_length=8)
+
+    @model_validator(mode="after")
+    def check_probe_fractions(self):
+        values=self.pressure_probe_fractions or []
+        if len(set(values))!=len(values) or any(not 0<f<.98 for f in values):
+            raise ValueError("Pressure probe fractions must be unique and between 0 and .98")
+        return self
 
 
 class ThermowellSpec(BaseModel):

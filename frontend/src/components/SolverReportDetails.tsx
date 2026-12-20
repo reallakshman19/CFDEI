@@ -8,6 +8,7 @@ export function SolverReportDetails({jobId,reportData,download}:{jobId:string|nu
                 Edge: <strong>{reportData.junction_edge}</strong> | Expected f1: <strong>{reportData.expected_quarter_wave_hz} Hz</strong> | Measured Peak: <strong>{reportData.measured_peak_freq_hz ?? "unresolved"} Hz</strong> | SPL: <strong>{reportData.spl_db ?? "unresolved"} dB</strong> (P_rms = {reportData.p_rms_pa} Pa)
               </p>
               <p style={{ color: "#f59e0b", fontWeight: 600 }}>{reportData.mitigation_guidance}</p>
+              {reportData.probe_coherence && <div><p>Pressure probe coherence: {reportData.probe_coherence.status} {reportData.probe_coherence.reason??"(diagnostic only; not lock-in proof)"}.</p>{reportData.probe_coherence.pairs?.map((p:any,i:number)=><p key={i}>Probe {p.reference_probe} to {p.other_probe}: {p.coherence?.toFixed(3)??"unresolved"} at {p.frequency_hz?.toFixed(1)??"—"} Hz, phase {p.phase_deg?.toFixed(1)??"—"}°.</p>)}</div>}
               {reportData.window_diagnostics && <div style={{border:"1px solid #334155",borderRadius:6,padding:10,marginBottom:12}}>
                 <strong>Retained pressure-window diagnostics</strong>
                 <p>First / second half RMS: {reportData.window_diagnostics.first_half.rms_pa.toFixed(2)} / {reportData.window_diagnostics.second_half.rms_pa.toFixed(2)} Pa; mean shift: {reportData.window_diagnostics.mean_shift_pa.toFixed(2)} Pa.</p>
@@ -40,6 +41,7 @@ export function SolverReportDetails({jobId,reportData,download}:{jobId:string|nu
                 Download Thermowell VIV Fatigue Report JSON
               </button>
               {reportData.coupling_observations && <p>Accepted coupling windows: <strong>{reportData.coupling_observations.windows}</strong>; fluid peak force {reportData.coupling_observations.fluid_peak_force_n.toPrecision(5)} N; mapped net-force residual {reportData.coupling_observations.net_force_residual_n.toPrecision(5)} N (printed precision). Solid work {reportData.coupling_observations.solid_work_j?.toPrecision(5) ?? "not observed"} J; full work balance unresolved.</p>}
+              {reportData.coupling_observations?.nodal_observations?.fluid_face_work_estimate&&<p>Reconstructed fluid face work: {reportData.coupling_observations.nodal_observations.fluid_face_work_estimate.fluid_face_work_j?.toPrecision(5)??"unresolved"} J; relative solid/fluid difference {reportData.coupling_observations.nodal_observations.fluid_face_work_estimate.relative_solid_fluid_work_difference==null?"unresolved":(100*reportData.coupling_observations.nodal_observations.fluid_face_work_estimate.relative_solid_fluid_work_difference).toFixed(2)+"%"}. Geometric estimate, not native measured work conservation.</p>}
               {reportData.response_time_history && <InteractiveChart title="Native transverse tip displacement" xValues={reportData.response_time_history.time_s} yValues={reportData.response_time_history.axes_mm.uy_m} xLabel="Time (s)" yLabel="Displacement (mm)" color="#a78bfa"/>}
               {reportData.spectrum ? <InteractiveChart
                 title="Thermowell Tip Displacement PSD (mm²/Hz)"

@@ -1,0 +1,4 @@
+import {dfgSolve} from '../src/engineering/dfgFlow.ts';
+import fs from 'node:fs';
+const out=process.argv[2]||'dfg-matrix.jsonl';const re=Number(process.argv[3]);const n=Number(process.argv[4]);const levels=(process.argv[5]||'.04,.06,.08').split(',').map(Number);
+for(const u of levels){const input={re,resolution:n,uLattice:u,duration_s:re===20?25:12,sample_start_s:re===20?20:8,sample_interval_s:re===20?.05:.01,rho:1,nu:.001,diameter:.1,trt_magic:3/16};const start=performance.now();const result=dfgSolve(input);const receipt={input,values:result.values,warnings:result.warnings,series:result.series,elapsed_s:(performance.now()-start)/1000};fs.appendFileSync(out,JSON.stringify(receipt)+'\n');console.log(re,n,u,receipt.elapsed_s,result.values.drag_mean,result.values.drag_max,result.values.lift_max,result.values.pressure_difference_mean_pa,result.values.strouhal);}

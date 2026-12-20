@@ -31,3 +31,29 @@ def pressure_window_diagnostics(fluct,fs,nominal_hz,cutoff):
         half_rms_change_pct=100*(b["rms_pa"]/a["rms_pa"]-1) if a["rms_pa"]>0 else None,
         nominal_band_hz=[band_lo,band_hi],
         interpretation="Window and nominal-band diagnostics only; coherent physical lock-in remains unverified.")
+
+
+def pressure_probe_coherence(fluct,fs,nominal_hz,cutoff):
+    """Cross spectra from actual synchronized probes at the nominal band.
+
+    Four-period overlapping Hann segments provide a diagnostic, not a claim
+    of lock-in; insufficient probe/window/frequency support is explicit.
+    """
+    from scipy.signal import coherence, csd
+    v=np.asarray(fluct,dtype=float)
+    if v.ndim!=2 or not np.isfinite(v).all() or fs<=0 or nominal_hz<=0 or cutoff<=0:
+        raise ValueError("Invalid synchronized probe history")
+    if v.shape[1]<2:return dict(status="UNRESOLVED",reason="Fewer than two actual pressure probes")
+    n=max(16,int(round(4*fs/nominal_hz)))
+    if len(v)<2*n or cutoff<1.12*nominal_hz:return dict(status="UNRESOLVED",reason="Insufficient resolved pressure windows",samples=len(v))
+    pairs=[]
+    for j in range(1,v.shape[1]):
+        if np.std(v[:,0])==0 or np.std(v[:,j])==0:
+            pairs.append(dict(reference_probe=0,other_probe=j,status="UNRESOLVED",reason="Zero fluctuation"));continue
+        f,c=coherence(v[:,0],v[:,j],fs=fs,nperseg=n,noverlap=n//2)
+        ff,z=csd(v[:,0],v[:,j],fs=fs,nperseg=n,noverlap=n//2)
+        i=int(np.argmin(np.abs(f-nominal_hz)))
+        if not np.isfinite(c[i]) or not np.isfinite(z[i]):
+            pairs.append(dict(reference_probe=0,other_probe=j,status="UNRESOLVED",reason="Nonfinite cross-spectrum"));continue
+        pairs.append(dict(reference_probe=0,other_probe=j,status="OBSERVED",frequency_hz=float(f[i]),coherence=float(c[i]),phase_deg=float(np.angle(z[i],deg=True))))
+    return dict(status="DIAGNOSTIC",samples=len(v),segment_samples=n,bin_width_hz=fs/n,pairs=pairs,interpretation="Native probe cross-spectrum only; not physical lock-in proof")

@@ -19,29 +19,36 @@ from app.services.openfoam_runtime import (decompose, mesh_receipt, run_precurso
                                            solver_command, solver_diagnostics)
 from app.services.signal_history import read_force, read_probe, read_restarts, resample_histories, spectrum
 from run_p3_live_benchmarks import ELBOW, TEE
-from app.services.acoustic_diagnostics import pressure_window_diagnostics
+from app.services.acoustic_diagnostics import pressure_window_diagnostics, pressure_probe_coherence
 
 
-def fixture(geometry, level):
+def fixture(geometry, level, *, velocity=None, branch_length=None, branch_diameter=None, retained_periods=None, burn_periods=None, sample_rate=None, cutoff=None, probe_fractions=None):
     elbow = geometry == "elbow"
     d, u = .12, 5. if elbow else 10.
+    if velocity is not None:u=velocity
+    length=.22 if branch_length is None else branch_length
+    diameter=.055 if branch_diameter is None else branch_diameter
+    if not u>0 or not length>0 or not 0<diameter<d: raise ValueError("Invalid explicit fixture velocity/branch dimensions")
     # One full nominal flow-through removed, then five retained. For tee,
     # ten periods removed plus fifty retained at the nominal 1-D frequency.
-    period = (15 + 1.5 * math.pi / 2) * d / u if elbow else 4*.22/347.2
-    burn = period if elbow else 10*period
-    duration = burn + (5 if elbow else 50)*period
+    period = (15 + 1.5 * math.pi / 2) * d / u if elbow else 4*length/347.2
+    burn_count=(1 if elbow else 10) if burn_periods is None else burn_periods
+    retained=(5 if elbow else 50) if retained_periods is None else retained_periods
+    if not burn_count>=0 or not retained>0:raise ValueError("Invalid requested periods")
+    burn=burn_count*period
+    duration=burn+retained*period
     spec = dict(line_id=f"{geometry}-{level}", case_type="elbow_fit_des" if elbow else "deadleg_fip_les",
                 pipe_id_m=d, density_kg_m3=998. if elbow else 1.1766,
                 viscosity_pa_s=.001 if elbow else 1.85e-5,
                 inlet_velocity_m_s=u, sim_duration_s=duration, burn_in_s=burn,
-                target_fs_hz=500. if elbow else 2000., lowpass_cutoff_hz=200. if elbow else 800.,
+                target_fs_hz=(500. if elbow else 2000.) if sample_rate is None else sample_rate, lowpass_cutoff_hz=(200. if elbow else 800.) if cutoff is None else cutoff,
                 dry_run=False, run_precursor_rans=True, bend_radius_d=1.5,
                 bends=[dict(bend_id="ELB_01",patch_name="elbow_01_wall",node_id=1050,cof_r=[0,0,0])])
     if not elbow:
-        spec["dead_leg_spec"] = dict(branch_length_m=.22,branch_id_m=.055,junction_edge="sharp",
+        spec["dead_leg_spec"] = dict(branch_length_m=length,branch_id_m=diameter,junction_edge="sharp",
                                     chamfer_radius_m=0.,sound_speed_m_s=347.2,
                                     operating_pressure_pa=101325.,operating_temp_k=300.,
-                                    molar_mass_kg_kmol=28.97,enable_libacoustics=False)
+                                    molar_mass_kg_kmol=28.97,enable_libacoustics=False,pressure_probe_fractions=probe_fractions)
     return spec, period
 
 
@@ -61,18 +68,18 @@ def measure(raw, spec):
                 analysis_duration_s=float(t[-1]-t[0]), metrics=metrics)
 
 
-def execute(geometry, level, case, ranks, timeout):
+def execute(geometry, level, case, ranks, timeout, **fixture_options):
     if os.environ.get("WM_PROJECT_VERSION") not in ("2512","v2512"):
         raise RuntimeError("Real OpenFOAM v2512 environment required")
     case = case.resolve()
     case.mkdir(parents=True,exist_ok=False)
-    spec, period = fixture(geometry,level)
+    spec, period = fixture(geometry,level,**fixture_options)
     idx = {"coarse":0,"medium":1,"fine":2,"medium-half-dt":1}[level]
     elbow = geometry == "elbow"
     # Keep one common maximum step for the three spatial levels, sized for
     # the fine mesh; halve it only for the separate medium time experiment.
     receipt = dict(geometry=geometry,level=level,ranks=ranks,
-                   period_s=period,fixture_kind="ACTUAL_SOLVER",engineering_qualified=False)
+                   period_s=period,fixture_inputs={"velocity_m_s":spec["inlet_velocity_m_s"],"dead_leg_spec":spec.get("dead_leg_spec"),"duration_s":spec["sim_duration_s"],"burn_in_s":spec["burn_in_s"]},fixture_kind="ACTUAL_SOLVER",engineering_qualified=False)
     started = time.monotonic()
     def run(args,name):
         with (case/name).open("wb") as log:
@@ -123,6 +130,7 @@ def execute(geometry, level, case, ranks, timeout):
             receipt.update(pressure=measure(pressure,spec),force=measure(force,spec),history_rows=len(pressure))
             _,[(_,fluct,_)] = resample_histories([pressure],spec["burn_in_s"],spec["target_fs_hz"],spec["lowpass_cutoff_hz"])
             receipt["acoustic_windows"]=pressure_window_diagnostics(fluct[:,0],spec["target_fs_hz"],1/period,spec["lowpass_cutoff_hz"])
+            receipt["probe_coherence"]=pressure_probe_coherence(fluct,spec["target_fs_hz"],1/period,spec["lowpass_cutoff_hz"])
             final_time=float(pressure[-1,0])
         receipt.update(final_time_s=final_time,nominal_retained_periods=(final_time-spec["burn_in_s"])/period)
         if final_time < spec["sim_duration_s"]-max_dt*2:
@@ -144,5 +152,13 @@ if __name__=="__main__":
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--ranks",type=int,required=True)
     p.add_argument("--timeout",type=int,required=True)
+    p.add_argument("--velocity",type=float)
+    p.add_argument("--branch-length",type=float)
+    p.add_argument("--branch-diameter",type=float)
+    p.add_argument("--retained-periods",type=float)
+    p.add_argument("--burn-periods",type=float)
+    p.add_argument("--sample-rate",type=float)
+    p.add_argument("--cutoff",type=float)
+    p.add_argument("--probe-fractions",type=lambda s:[float(v) for v in s.split(",")])
     a=p.parse_args()
-    execute(a.geometry,a.level,a.output,a.ranks,a.timeout)
+    execute(a.geometry,a.level,a.output,a.ranks,a.timeout,velocity=a.velocity,branch_length=a.branch_length,branch_diameter=a.branch_diameter,retained_periods=a.retained_periods,burn_periods=a.burn_periods,sample_rate=a.sample_rate,cutoff=a.cutoff,probe_fractions=a.probe_fractions)

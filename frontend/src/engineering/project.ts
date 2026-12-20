@@ -1,7 +1,7 @@
 import {methods,type Method} from "./runner.ts";
 import type {EngineeringResult,FieldValues} from "./values.ts";
 export const schemaVersion="CFDEI-local-case/1";
-export const methodRevision="IR-N1-N5-2026-12-20";
+export const methodRevision="IR-N1-N5-2026-12-20-r2";
 export type LocalDraft={method:Method;inputs:FieldValues};
 export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;error?:string;elapsed_ms?:number};
 export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number):LocalProject{
@@ -24,7 +24,7 @@ export function resultCsv(p:LocalProject){
 }
 export function meshCsv(r:EngineeringResult){
   const m=r.mesh;if(!m)throw Error("No mesh calculated");
-  return "i,j,x_m,y_m,active,field\n"+m.field.map((v,k)=>[k%m.nx,Math.floor(k/m.nx),(k%m.nx+.5)*m.lx/m.nx,(Math.floor(k/m.nx)+.5)*m.ly/m.ny,m.active[k],v].join(",")).join("\n")+"\n";
+  return "i,j,x_m,y_m,active,field\n"+m.field.map((v,k)=>[k%m.nx,Math.floor(k/m.nx),(m.origin_x_m??m.lx/m.nx/2)+(k%m.nx)*(m.dx_m??m.lx/m.nx),(m.origin_y_m??m.ly/m.ny/2)+Math.floor(k/m.nx)*(m.dy_m??m.ly/m.ny),m.active[k],v].join(",")).join("\n")+"\n";
 }
 
 export async function withDigest(p:LocalProject){

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from app.services.signal_history import read_probe, read_restarts, resample_histories, spectrum, native_window_rms
 
-from app.services.acoustic_diagnostics import pressure_window_diagnostics
+from app.services.acoustic_diagnostics import pressure_window_diagnostics, pressure_probe_coherence
 
 P_REF_PA = 20e-6  # Standard acoustic reference pressure (20 uPa)
 
@@ -81,6 +81,7 @@ def analyze_deadleg_fip(case_dir: Path, spec: dict) -> dict:
         "native_window_rms_pa":float(native_window_rms(raw,t[0],t[-1])[0]),
         "analysis_window_s":[float(t[0]),float(t[-1])],"fs_hz":fs,"lowpass_cutoff_hz":cutoff,
         "window_diagnostics":pressure_window_diagnostics(fluct[:,0],fs,f1_theory,cutoff),
+        "probe_coherence":pressure_probe_coherence(fluct,fs,f1_theory,cutoff),
         "quarter_wave_resolved":bool(resolved),"quarter_wave_candidate":near_quarter,
         "geometry":"circular_intersecting_cylinders" if dl.get("geometry")=="circular_saddle" else "area_equivalent_square_surrogate",
         "p_rms_pa": round(p_rms, 2),
