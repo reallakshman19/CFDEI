@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from scipy.signal import welch
+from app.services.signal_history import validate_rows, resample_histories, spectrum
 
 from app.services.ei_screening import screen_thermowell_ptc193
 
@@ -59,13 +59,14 @@ def analyze_thermowell_viv(case_dir: Path, spec: dict) -> dict:
     if not disp_file.exists():
         raise FileNotFoundError(f"Missing tip displacement history: {disp_file}")
 
-    rows = [ln.split(",") for ln in disp_file.read_text(encoding="utf-8").splitlines()[1:] if ln.strip()]
-    t_arr = np.array([float(r[0]) for r in rows])
-    uy_arr = np.array([float(r[2]) for r in rows])
-
-    burn_in = float(spec.get("burn_in_s", 0.2))
-    mask = t_arr >= burn_in
-    t_arr, uy_arr = t_arr[mask], uy_arr[mask]
+    import csv
+    with disp_file.open(newline="") as stream:
+        reader=csv.DictReader(stream)
+        raw=validate_rows([[float(r["time_s"]),float(r["ux_m"]),float(r["uy_m"])] for r in reader],disp_file)
+    fs=float(spec["target_fs_hz"])
+    cutoff=float(spec.get("lowpass_cutoff_hz",.45*fs))
+    t_arr,[(mean,fluct,native_fs)]=resample_histories([raw],float(spec["burn_in_s"]),fs,cutoff)
+    uy_arr=fluct[:,1]
 
     tw = spec.get("thermowell_spec") or {}
     length_m = float(tw.get("insertion_length_m", 0.24))
@@ -80,29 +81,26 @@ def analyze_thermowell_viv(case_dir: Path, spec: dict) -> dict:
     root_stress_mpa = (1.758 * e_mod * (root_od / (length_m ** 2)) * tip_peak_m) / 1e6
     fatigue_sf = endurance_mpa / max(root_stress_mpa, 1e-6)
 
-    fs = 1.0 / float(np.median(np.diff(t_arr)))
-    nperseg = min(1024, len(uy_arr))
-    freqs, pxx = welch(uy_arr * 1000.0, fs=fs, window="hann", nperseg=nperseg, scaling="density")
-    f_lim = freqs <= 500.0
-    f_band, p_band = freqs[f_lim], pxx[f_lim]
-    peak_freq = float(f_band[int(np.argmax(p_band))]) if len(p_band) else 0.0
+    f_band,p_band,metrics=spectrum(uy_arr*1000.,fs)
+    peak_freq=metrics["peak_freq_hz"]
 
     report = {
         "line_id": spec["line_id"],
         "case_type": "thermowell_viv_fsi",
+        "run_kind":"SYNTHETIC_REGRESSION" if spec.get("dry_run") else "UNQUALIFIED_LIVE_OR_EXTERNAL",
+        "static_tip_mean_mm":(mean*1000).tolist(),
+        "native_supported_fs_hz":native_fs,
+        "spectral_resolution_hz":metrics["resolution_hz"],
         "tip_peak_disp_mm": round(tip_peak_m * 1000.0, 4),
         "tip_rms_disp_mm": round(tip_rms_m * 1000.0, 4),
         "a_over_d": round(tip_peak_m / tip_od, 4),
-        "dominant_response_hz": round(peak_freq, 2),
+        "dominant_response_hz":round(peak_freq,2) if peak_freq is not None else None,
         "root_dynamic_stress_mpa": round(root_stress_mpa, 2),
         "endurance_limit_mpa": endurance_mpa,
         "fatigue_safety_factor": round(fatigue_sf, 2),
-        "passed_fatigue": fatigue_sf >= 2.0,
-        "verdict": (
-            f"PASS (SF={fatigue_sf:.2f} >= 2.0): Thermowell safe under coupled two-way VIV FSI."
-            if fatigue_sf >= 2.0
-            else f"FAIL (SF={fatigue_sf:.2f} < 2.0): Shorten insertion length, add velocity collar, or fit helical strakes."
-        ),
+        "passed_fatigue": None,
+        "engineering_qualified":False,
+        "verdict":"Displacement-derived uniform cantilever stress proxy only; no fatigue clearance. Verify actual root stress, material fatigue, fillet, damping, wet modes and coupled force/work balance.",
         "spectrum": {
             "freq_hz": [round(float(x), 3) for x in f_band],
             "psd_mm2_hz": [float(f"{x:.6g}") for x in p_band],

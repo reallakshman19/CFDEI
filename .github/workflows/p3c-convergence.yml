@@ -41,7 +41,7 @@ jobs:
             case "$WM_PROJECT_VERSION" in 2512|v2512) ;; *) echo "Unexpected OpenFOAM version"; exit 2;; esac
             command -v blockMesh checkMesh simpleFoam pimpleFoam rhoPimpleFoam
             export PYTHONPATH=/app
-            python3 scripts/run_p3c_convergence.py --geometry ${{ matrix.geometry }} --level ${{ matrix.level }} --output /evidence/case --ranks 4 --timeout 4800
+            python3 scripts/run_p3c_convergence.py --geometry ${{ matrix.geometry }} --level ${{ matrix.level }} --output /evidence/case --ranks 2 --timeout 4800
           ' 2>&1 | tee p3c-evidence/launcher.log
       - uses: actions/upload-artifact@v4
         if: always()

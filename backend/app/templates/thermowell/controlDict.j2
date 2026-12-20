@@ -11,13 +11,24 @@ startFrom       startTime;
 startTime       0;
 stopAt          endTime;
 endTime         {{ sim_t }};
-deltaT          {{ "%.6g"|format(delta_t) }};
-writeControl    adjustableRunTime;
+deltaT          {{ "%.12g"|format(delta_t) }};
+writeControl    runTime;
 writeInterval   0.05;
 adjustTimeStep  no;
 
 functions
 {
+    thermowellForces
+    {
+        type forces;
+        libs ("libforces.so");
+        patches (thermowell_wall);
+        rho rhoInf;
+        rhoInf {{ spec.density_kg_m3 }};
+        CofR (0 0 0);
+        writeControl timeStep;
+        writeInterval 1;
+    }
     preCICE_Adapter
     {
         type preciceAdapterFunctionObject;

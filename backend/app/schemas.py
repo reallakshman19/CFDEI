@@ -177,6 +177,7 @@ class ThermowellSpec(BaseModel):
     root_od_m: float = Field(default=0.026, gt=0.008)
     tip_od_m: float = Field(default=0.016, gt=0.006)
     bore_id_m: float = Field(default=0.0066, gt=0.002)
+    tip_thickness_m: float = Field(default=0.003, gt=0.0)
     fillet_radius_m: float = Field(default=0.0, ge=0.0)
     youngs_modulus_pa: float = Field(default=1.93e11, gt=1e9)
     poisson_ratio: float = Field(default=0.30, gt=0.0, lt=0.5)
@@ -188,6 +189,8 @@ class ThermowellSpec(BaseModel):
 
     @model_validator(mode="after")
     def check_dimensions(self):
+        if not 0 < self.tip_thickness_m < self.insertion_length_m:
+            raise ValueError("Thermowell tip thickness must be smaller than insertion")
         if not 0 < self.bore_id_m < self.tip_od_m <= self.root_od_m:
             raise ValueError("Thermowell bore < tip <= root required")
         return self

@@ -68,7 +68,7 @@ def test_thermowell_viv_precice_fsi_and_stl_snappy(tmp_path: Path):
         "sim_duration_s": 0.5,
         "burn_in_s": 0.1,
         "target_fs_hz": 400.0,
-        "thermowell_spec": {"insertion_length_m": 0.24, "root_od_m": 0.026, "tip_od_m": 0.016, "bore_id_m": 0.0066},
+        "thermowell_spec": {"insertion_length_m": 0.24, "root_od_m": 0.026, "tip_od_m": 0.016, "bore_id_m": 0.0066, "tip_thickness_m":0.003},
     }
     build_thermowell_viv_case(tmp_path / "tw", spec, mpi_procs=4)
     xml.parsers.expat.ParserCreate().Parse((tmp_path / "tw" / "precice-config.xml").read_text(encoding="utf-8"), True)

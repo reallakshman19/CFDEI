@@ -20,6 +20,7 @@ from app.services.post_processor import export_fea_packages, synthesize_benchmar
 from app.services.snappy_builder import build_stl_snappy_case
 from app.services.storage_s3 import upload_artifact_to_s3
 from app.services.thermowell_builder import build_thermowell_viv_case
+from app.services.calculix_history import extract_tip_displacement
 from app.services.viv_post import analyze_thermowell_viv, synthesize_viv_displacement
 
 
@@ -132,11 +133,20 @@ def run_openfoam_des(self, job_id: str, spec: dict) -> dict:
                     return {"job_id": job_id, "stage": "CANCELLED"}
                 synthesize_viv_displacement(case_dir, spec)
             else:
-                # Launch coupled OpenFOAM Fluid + CalculiX Solid via preCICE sockets
+                fluid=case_dir/"Fluid"
+                run_command(job_id,["blockMesh","-case",str(fluid)],fluid)
+                qa_metrics=run_check_mesh_gate(job_id,fluid)
+                publish_progress(job_id,"MESH_QA_PASSED",20.0,qa_metrics,qa_metrics=qa_metrics)
+                ranks=settings.openfoam_mpi_procs
+                decompose(fluid,ranks,lambda args,name:run_command(job_id,args,fluid,name))
+                # Relative preCICE config and exchange directory are resolved from
+                # participant working directories, not the Celery worker CWD.
                 run_commands(job_id, [
-                    (["pimpleFoam", "-case", str(case_dir / "Fluid")], None, case_dir / "log.fluid"),
-                    (["ccx_preCICE", "-i", "thermowell", "-precice-participant", "Solid"], str(case_dir / "Solid"), case_dir / "log.solid"),
+                    (solver_command("pimpleFoam",fluid,ranks),str(fluid),case_dir/"log.fluid"),
+                    (["ccx_preCICE","-i","thermowell","-precice-participant","Solid"],str(case_dir/"Solid"),case_dir/"log.solid"),
                 ])
+                extract_tip_displacement(case_dir/"Solid/thermowell.dat",case_dir/"Solid/tip_displacement.csv",
+                                         meta["solid"]["tip_nodes"])
 
             publish_progress(job_id, "POST_PROCESSING", 92.0)
             artifacts = analyze_thermowell_viv(case_dir, spec)

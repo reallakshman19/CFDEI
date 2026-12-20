@@ -8,7 +8,7 @@ FoamFile
 }
 dynamicFvMesh   dynamicMotionSolverFvMesh;
 motionSolverLibs ("libfvMotionSolvers.so");
-motionSolver    displacementLaplacian;
+solver          displacementLaplacian;
 displacementLaplacianCoeffs
 {
     diffusivity inverseDistance (thermowell_wall);

@@ -11,21 +11,21 @@ participant Fluid;
 modules (FSI);
 interfaces
 {
-    Interface1
+    ForceInterface
     {
-        mesh              Fluid-Mesh;
-        patches           (thermowell_wall);
-        locations         faceCenters;
-        readData
-        (
-            Displacement
-        );
-        writeData
-        (
-            Force
-        );
-    };
-};
+        mesh Fluid-Force;
+        patches (thermowell_wall);
+        locations faceCenters;
+        writeData (Force);
+    }
+    DisplacementInterface
+    {
+        mesh Fluid-Displacement;
+        patches (thermowell_wall);
+        locations faceNodes;
+        readData (Displacement);
+    }
+}
 FSI
 {
     rho rhoInf;

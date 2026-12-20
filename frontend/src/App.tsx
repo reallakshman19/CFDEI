@@ -57,6 +57,7 @@ export default function App() {
   const [twLen, setTwLen] = useState(0.24);
   const [twRootOd, setTwRootOd] = useState(0.026);
   const [twTipOd, setTwTipOd] = useState(0.016);
+  const [twTipThickness,setTwTipThickness]=useState(.003);
   const [jobId, setJobId] = useState<string | null>(null);
   const [reportData, setReportData] = useState<any>(null);
   const [psdAxis, setPsdAxis] = useState<"fx" | "fy" | "fz">("fx");
@@ -248,6 +249,7 @@ export default function App() {
                 insertion_length_m: twLen,
                 root_od_m: twRootOd,
                 tip_od_m: twTipOd,
+                tip_thickness_m:twTipThickness,
                 ...(screenInput?.tw_bore_id_m != null ? {bore_id_m:screenInput.tw_bore_id_m,fillet_radius_m:screenInput.tw_fillet_radius_m,youngs_modulus_pa:screenInput.tw_youngs_modulus_pa,solid_density_kg_m3:screenInput.tw_solid_density_kg_m3,structural_damping_ratio:screenInput.tw_damping_ratio,sensor_density_kg_m3:screenInput.tw_sensor_density_kg_m3}:{}),
               }
             : null,
@@ -453,6 +455,7 @@ export default function App() {
               <>
                 <label>Insertion Length (m)<input type="number" step="0.01" value={twLen} onChange={(e) => setTwLen(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
                 <label>Root OD (m)<input type="number" step="0.001" value={twRootOd} onChange={(e) => setTwRootOd(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
+                <label>Closed tip thickness (m)<input type="number" step=".001" value={twTipThickness} onChange={e=>setTwTipThickness(+e.target.value)} style={{width:"100%",padding:6}}/></label>
                 <label>Tip OD (m)<input type="number" step="0.001" value={twTipOd} onChange={(e) => setTwTipOd(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
               </>
             )}
