@@ -34,7 +34,7 @@ jobs:
             set +e; set +u
             source /usr/lib/openfoam/openfoam2512/etc/bashrc
             set -uo pipefail
-            export PYTHONPATH=/app LD_LIBRARY_PATH=/opt/precice-openfoam/lib:$LD_LIBRARY_PATH OMP_NUM_THREADS=1
+            export PATH=/opt/cfdei-venv/bin:$PATH PYTHONPATH=/app LD_LIBRARY_PATH=/opt/precice-openfoam/lib:$LD_LIBRARY_PATH OMP_NUM_THREADS=1
             echo "OpenFOAM $WM_PROJECT_VERSION"; precice-version
             command -v ccx_preCICE; ldd /usr/local/bin/ccx_preCICE
             status=0

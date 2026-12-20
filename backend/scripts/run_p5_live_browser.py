@@ -63,7 +63,10 @@ def execute(kind,view,out):
                     assert rec["viewport"]["scroll"]<=rec["viewport"]["viewport"]+1
                     page.screenshot(path=str(out/f"{cells}-builder.png"),full_page=True)
                     page.get_by_role("button",name="Launch Solver Job").click()
-                    page.get_by_text("COMPLETED",exact=True).wait_for(timeout=900000)
+                    terminal=page.get_by_text("COMPLETED",exact=True).or_(page.get_by_text("FAILED",exact=True)).or_(page.get_by_text("CANCELLED",exact=True))
+                    terminal.first.wait_for(timeout=900000)
+                    if not page.get_by_text("COMPLETED",exact=True).is_visible():
+                        raise RuntimeError("Native worker reached non-completed terminal status: "+terminal.first.inner_text())
                     assert requests[-1]["dry_run"] is False and requests[-1]["stl_spool_spec"]["n_prism_layers"]==3
                     rec["spec"]=requests[-1]
                     page.get_by_role("button",name="Inspect Results & Download Packages").click()

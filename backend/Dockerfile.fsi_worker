@@ -30,7 +30,8 @@ RUN cd /opt/adapter-src && git init calculix && \
 ENV LD_LIBRARY_PATH=/opt/precice-openfoam/lib
 WORKDIR /app
 COPY requirements-cfd.txt .
-RUN pip3 install --no-cache-dir --break-system-packages -r requirements-cfd.txt
+RUN python3 -m venv /opt/cfdei-venv && /opt/cfdei-venv/bin/pip install --no-cache-dir -r requirements-cfd.txt
+ENV PATH=/opt/cfdei-venv/bin:$PATH
 COPY app ./app
 COPY scripts ./scripts
 COPY tests ./tests

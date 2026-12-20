@@ -162,3 +162,10 @@ native information, not requested as achieved. No deployment, merge, or reviewer
   RMS 32.015 / 24.804 / 14.345 / 13.973 Pa (coarse/medium/fine/medium dt/2).
   Peak 330.709 / 31.496 / 393.701 / 393.701 Hz. Medium temporal reduction 43.7%;
   numerical equivalence not established, but refinement trend approaches c/(4L).
+- First coupled adapter build (50580327764): native OpenFOAM adapter and native
+  CalculiX adapter compiled and linked. Python dependency setup failed because
+  development image Debian-managed NumPy 1.26.4 has no pip RECORD. Isolated
+  virtualenv in optional FSI image; no system package replacement. Also add
+  benchmark-only preCICE direct force sums and CSV exports on each participant
+  (not yet verified), to support actual interface-work diagnostics without
+  changing production solver settings. Archive first failure.

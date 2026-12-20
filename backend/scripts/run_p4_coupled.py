@@ -56,10 +56,19 @@ def native_tw(level,case,timeout):
         meta=build_thermowell_viv_case(case,spec,mpi_procs=1,
             mesh_counts=dict(n_side=(4,6,8)[i],n_radial=(5,8,12)[i],n_axial=(8,12,16)[i],n_clear=(3,4,5)[i]),
             solid_counts=dict(n_axial=(8,12,16)[i],n_sector=(8,16,24)[i]))
+        # Benchmark-only native interface observations. Force is nodal/face total
+        # (N), not traction density; direct sums must not be area-weighted again.
+        cfg=case/"precice-config.xml"
+        content=cfg.read_text()
+        content=content.replace('    <write-data name="Force" mesh="Fluid-Force" />','    <write-data name="Force" mesh="Fluid-Force" />\n    <watch-integral name="NetForce" mesh="Fluid-Force" scale-with-connectivity="false" />\n    <export:csv directory="precice-exports" every-n-time-windows="1" />')
+        content=content.replace('    <write-data name="Displacement" mesh="Solid-Mesh" />','    <write-data name="Displacement" mesh="Solid-Mesh" />\n    <watch-integral name="NetForce" mesh="Solid-Mesh" scale-with-connectivity="false" />\n    <export:csv directory="precice-exports" every-n-time-windows="1" />')
+        cfg.write_text(content)
         (case/"fixture.json").write_text(json.dumps(dict(spec=spec,meta=meta),indent=2))
         fluid,solid=case/"Fluid",case/"Solid"
         run(["blockMesh","-case",str(fluid)],fluid,case/"log.blockMesh")
         rec["mesh_qa"]=mesh_receipt(run(["checkMesh","-case",str(fluid)],fluid,case/"log.checkMesh"))
+        run(["precice-config-validate",str(cfg),"Fluid","1"],fluid,case/"log.validate-fluid")
+        run(["precice-config-validate",str(cfg),"Solid","1"],solid,case/"log.validate-solid")
         process_pair([(["pimpleFoam","-case",str(fluid)],fluid,case/"log.fluid"),
                       (["ccx_preCICE","-i","thermowell","-precice-participant","Solid"],solid,case/"log.solid")],timeout)
         flog=(case/"log.fluid").read_text(errors="replace");slog=(case/"log.solid").read_text(errors="replace")
