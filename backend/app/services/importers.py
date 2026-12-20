@@ -4,7 +4,9 @@ from __future__ import annotations
 import io
 import json
 import math
-import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as ET
+from zipfile import ZipFile
+from app.config import settings
 from typing import Any
 
 import pandas as pd
@@ -25,10 +27,21 @@ def _pick(row: dict[str, Any], aliases: list[str], default: Any = None) -> Any:
 
 def parse_line_list_file(filename: str, raw_bytes: bytes) -> list[LineScreeningInput]:
     ext = filename.lower().rsplit(".", 1)[-1] if "." in filename else "csv"
-    if ext in {"xlsx", "xls"}:
-        df = pd.read_excel(io.BytesIO(raw_bytes))
+    if len(raw_bytes) > settings.max_upload_bytes:
+        raise ValueError("File exceeds byte quota")
+    limit = settings.max_screening_rows
+    if ext == "xlsx":
+        with ZipFile(io.BytesIO(raw_bytes)) as archive:
+            infos = archive.infolist()
+            if len(infos) > 2048 or sum(i.file_size for i in infos) > settings.max_upload_bytes * 4:
+                raise ValueError("Workbook expansion exceeds quota")
+        df = pd.read_excel(io.BytesIO(raw_bytes), nrows=limit + 1)
+    elif ext == "csv":
+        df = pd.read_csv(io.BytesIO(raw_bytes), nrows=limit + 1)
     else:
-        df = pd.read_csv(io.BytesIO(raw_bytes))
+        raise ValueError("Only CSV and XLSX are supported")
+    if len(df) > limit or len(df.columns) > 128:
+        raise ValueError("Line list exceeds configured row/column quota")
 
     df.columns = [_norm_col(c) for c in df.columns]
     if len(set(df.columns)) != len(df.columns):
@@ -136,10 +149,17 @@ def parse_line_list_file(filename: str, raw_bytes: bytes) -> list[LineScreeningI
 
 
 def parse_piping_topology_xml(raw_bytes: bytes) -> dict:
-    root = ET.fromstring(raw_bytes)
+    if len(raw_bytes) > settings.max_upload_bytes:
+        raise ValueError("XML exceeds byte quota")
+    root = ET.fromstring(raw_bytes, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+    if sum(1 for _ in root.iter()) > settings.max_screening_rows * 100:
+        raise ValueError("Topology exceeds element quota")
     lines_out: list[dict] = []
 
-    for line_el in root.findall(".//Line"):
+    line_elements = root.findall(".//Line")
+    if len(line_elements) > settings.max_screening_rows:
+        raise ValueError("Topology exceeds line quota")
+    for line_el in line_elements:
         line_id = line_el.attrib.get("id", "UNKNOWN_LINE")
         pipe_id_m = float(line_el.attrib.get("pipe_id_m", 0.3048))
         bends: list[dict] = []
@@ -175,6 +195,8 @@ def parse_piping_topology_xml(raw_bytes: bytes) -> dict:
                 ).model_dump()
             )
 
+        if not math.isfinite(pipe_id_m) or pipe_id_m <= 0 or not math.isfinite(bend_radius_d) or bend_radius_d <= 0:
+            raise ValueError("Invalid topology dimensions")
         lines_out.append(
             {
                 "line_id": line_id,

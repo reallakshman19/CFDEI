@@ -1,4 +1,6 @@
 from celery import Celery
+from celery.signals import worker_process_init
+from app.db import engine
 from app.config import settings
 
 celery_app = Celery(
@@ -21,3 +23,8 @@ celery_app.conf.update(
         "ei.run_openfoam_des": {"queue": "cfd"},
     },
 )
+
+
+@worker_process_init.connect
+def reset_database_pool(**_):
+    engine.dispose(close=False)

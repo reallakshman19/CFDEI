@@ -21,3 +21,29 @@ Code candidate: 4a70230b5fcd28c7246b06f344453a048edb28a3; tested tree fca108d616
 Owner decision 20 Dec 2026: IR not onboarded — continue development validation first. Draft unmerged.
 
 Drive evidence (31 members, SHA256 89d528a1400667f5d879b5f75c52f96004d6365db9499a614dbafaa066262dd5): https://drive.google.com/file/d/1onARL5_vdDba0kadhdxVycu5Fd0M5b9t/view
+
+## P2 — authorized development (2026-12-20 05:42 Muscat)
+Parent PR head ae423c5acd32e3c1a966bc7cfd49daabd80ee3ac, tree 261ed091a1684fd9cdf1070cbf0e224f2a12930c. Owner approval: P2 only, actual tests, index and Drive evidence, draft/unmerged. IR deferred by owner. Scope: ownership/auth, upload containment, audited durable cancellation, migrations and reproducible Pages build. No solver default changes or deployment.
+
+### P2 development receipt — 20 Dec 2026
+- 40/40 pytest final exact-code replay; actual PostgreSQL 16.2, Redis 6.2.14,
+  Celery prefork c4, four real NeqSim JVMs, six persisted screening lines, zero duplicate
+  line rows. Original 177-assertion P1 arithmetic test included.
+- SQLite and PostgreSQL 0003→0004→0003→0004 preserve legacy nullable FIT and job
+  metadata, refuse destructive owned downgrade; fresh migration and alembic check pass.
+- Six simultaneous claim attempts → one claimant; queued/active/completed cancellation,
+  real silent process-group cancellation 0.17175 s, duplicate delivery, worker-loss
+  watchdog stops real child, stale Redis ignored, export revision success/failure,
+  Redis subscription cleanup. Synthetic QA not asserted.
+- Actual Chromium on /CFDEI/ static project base, offline/configured API, auth/STL upload,
+  real Redis/Celery synthetic-regression execution and authenticated provenance-marked ZIP.
+  First failure: test receipt accessed a detached ORM record (fixed). First browser
+  failure: cross-origin Content-Disposition unavailable (fixed and replayed).
+- Strict tsc/build, npm ci, normal and Pages builds pass. Docker unavailable locally;
+  CI Docker jobs configured (not claimed completed). No live OpenFOAM, preCICE/CalculiX
+  or plant qualification, no release, merge or Pages publication.
+- Owner scope respected. Stage 1/2 review prompts and concept note prepared only;
+  await explicit IR consent. P3 mesh/solver + common signal engine next.
+- Two additional actual filesystem falsifiers: missing force history raises rather
+  than publishing empty outputs; a symlink/parent traversal cannot access the target.
+  40 integrated + 2 standalone = 42 passing tests (not 42 in one invocation).

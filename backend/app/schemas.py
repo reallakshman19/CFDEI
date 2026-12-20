@@ -1,4 +1,6 @@
 from typing import Literal
+from app.config import settings
+from app.resource_security import IDENTIFIER, PATCH, STL_ID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -36,7 +38,7 @@ class MultiphaseFlowBasis(BaseModel):
 
 class LineScreeningInput(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
-    line_id: str = Field(min_length=1)
+    line_id: str = Field(min_length=1, max_length=128, pattern=r"^[^\r\n\x00-\x1f]+$")
     fluid_type: Literal["gas", "liquid", "multiphase"] | None = None
     composition: dict[str, float] | None = None
     fluid_properties: SuppliedFluidProperties | None = None
@@ -142,19 +144,22 @@ class LineScreeningResult(BaseModel):
 
 
 class BendPatchSpec(BaseModel):
-    bend_id: str = Field(..., examples=["ELB_01"])
-    patch_name: str = Field(default="elbow_01_wall")
-    node_id: int = Field(default=1050)
+    model_config = ConfigDict(allow_inf_nan=False)
+    bend_id: str = Field(..., pattern=IDENTIFIER, examples=["ELB_01"])
+    patch_name: str = Field(default="elbow_01_wall", pattern=PATCH)
+    node_id: int = Field(default=1050, gt=0)
     cof_r: tuple[float, float, float] = (0.0, 0.0, 0.0)
 
 
 class RotationAnglesDeg(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     rx_deg: float = 0.0
     ry_deg: float = 0.0
     rz_deg: float = 0.0
 
 
 class DeadLegSpec(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     branch_id_m: float = Field(default=0.102, gt=0)
     branch_length_m: float = Field(default=1.40, gt=0)
     junction_edge: Literal["sharp", "chamfered"] = "sharp"
@@ -167,6 +172,7 @@ class DeadLegSpec(BaseModel):
 
 
 class ThermowellSpec(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     insertion_length_m: float = Field(default=0.24, gt=0.02)
     root_od_m: float = Field(default=0.026, gt=0.008)
     tip_od_m: float = Field(default=0.016, gt=0.006)
@@ -188,7 +194,8 @@ class ThermowellSpec(BaseModel):
 
 
 class StlSpoolSpec(BaseModel):
-    stl_filename: str = Field(default="spool.stl")
+    model_config = ConfigDict(allow_inf_nan=False)
+    stl_filename: str = Field(pattern=STL_ID)
     n_prism_layers: int = Field(default=5, ge=1, le=15)
     first_layer_thickness_m: float = Field(default=0.0005, gt=1e-6)
     expansion_ratio: float = Field(default=1.2, gt=1.0, le=1.5)
@@ -196,7 +203,8 @@ class StlSpoolSpec(BaseModel):
 
 
 class DesJobCreateRequest(BaseModel):
-    line_id: str = Field(..., examples=["12-PG-1042-A1A"])
+    model_config = ConfigDict(allow_inf_nan=False)
+    line_id: str = Field(..., min_length=1, max_length=128, pattern=r"^[^\r\n\x00-\x1f]+$", examples=["12-PG-1042-A1A"])
     case_type: Literal["elbow_fit_des", "deadleg_fip_les", "thermowell_viv_fsi", "stl_spool_des"] = "elbow_fit_des"
     pipe_id_m: float = Field(..., gt=0, examples=[0.3048])
     bend_radius_d: float = Field(default=1.5, gt=0.5, le=10.0)
@@ -216,13 +224,27 @@ class DesJobCreateRequest(BaseModel):
     stl_spool_spec: StlSpoolSpec | None = None
     dry_run: bool = Field(default=False)
     bends: list[BendPatchSpec] = Field(
+        min_length=1, max_length=64,
         default_factory=lambda: [
             BendPatchSpec(bend_id="ELB_01", patch_name="elbow_01_wall", node_id=1050)
         ]
     )
 
+    @model_validator(mode="after")
+    def validate_resources(self):
+        if self.burn_in_s >= self.sim_duration_s or self.lowpass_cutoff_hz >= self.target_fs_hz / 2:
+            raise ValueError("Burn-in must precede end time; cutoff below Nyquist")
+        if self.sim_duration_s * self.target_fs_hz > settings.max_history_samples:
+            raise ValueError("Requested history exceeds configured sample quota")
+        if len({b.bend_id for b in self.bends}) != len(self.bends) or len({b.patch_name for b in self.bends}) != len(self.bends):
+            raise ValueError("Bend IDs and patches must be unique")
+        if self.case_type == "stl_spool_des" and self.stl_spool_spec is None:
+            raise ValueError("Upload an STL before submitting a spool case")
+        return self
+
 
 class ReprocessRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     burn_in_s: float = Field(..., ge=0.0)
     lowpass_cutoff_hz: float = Field(default=180.0, ge=10.0)
     target_fs_hz: float = Field(default=400.0, ge=50.0)
@@ -236,6 +258,7 @@ class JobStatusResponse(BaseModel):
     celery_state: str
     stage: str
     progress_pct: float
+    run_kind: str | None = None
     latest_telemetry: dict | None = None
     artifacts: dict | None = None
 

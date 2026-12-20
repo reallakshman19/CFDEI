@@ -1,6 +1,6 @@
 import { InteractiveChart } from "./InteractiveChart";
 
-export function SolverReportDetails({jobId,reportData,exportUrl}:{jobId:string|null;reportData:any;exportUrl:(format:string)=>string}) {
+export function SolverReportDetails({jobId,reportData,download}:{jobId:string|null;reportData:any;download:(format:string)=>void}) {
   return <>
           {jobId && reportData?.case_type === "deadleg_fip_les" && (
             <div style={{ marginTop: 14 }}>
@@ -8,9 +8,9 @@ export function SolverReportDetails({jobId,reportData,exportUrl}:{jobId:string|n
                 Edge: <strong>{reportData.junction_edge}</strong> | Expected f1: <strong>{reportData.expected_quarter_wave_hz} Hz</strong> | Measured Peak: <strong>{reportData.measured_peak_freq_hz} Hz</strong> | SPL: <strong>{reportData.spl_db} dB</strong> (P_rms = {reportData.p_rms_pa} Pa)
               </p>
               <p style={{ color: reportData.lockin_confirmed ? "#f87171" : "#4ade80", fontWeight: 600 }}>{reportData.mitigation_guidance}</p>
-              <a href={exportUrl("fip_spl_json")} style={{ display: "inline-block", marginBottom: 12, padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>
+              <button onClick={()=>download("fip_spl_json")} style={{ display: "inline-block", marginBottom: 12, padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>
                 Download FIP SPL Report JSON
-              </a>
+              </button>
               <InteractiveChart
                 title="Dead-Leg Closed-Cap Acoustic Pressure PSD"
                 xValues={reportData.spectrum.freq_hz}
@@ -29,9 +29,9 @@ export function SolverReportDetails({jobId,reportData,exportUrl}:{jobId:string|n
                 Tip Peak: <strong>{reportData.tip_peak_disp_mm} mm</strong> (A/D = {reportData.a_over_d}) | Dominant Freq: <strong>{reportData.dominant_response_hz} Hz</strong> | Root Stress: <strong>{reportData.root_dynamic_stress_mpa} MPa</strong> | Fatigue SF: <strong>{reportData.fatigue_safety_factor}</strong>
               </p>
               <p style={{ color: reportData.passed_fatigue ? "#4ade80" : "#f87171", fontWeight: 600 }}>{reportData.verdict}</p>
-              <a href={exportUrl("viv_report_json")} style={{ display: "inline-block", marginBottom: 12, padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>
+              <button onClick={()=>download("viv_report_json")} style={{ display: "inline-block", marginBottom: 12, padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>
                 Download Thermowell VIV Fatigue Report JSON
-              </a>
+              </button>
               <InteractiveChart
                 title="Thermowell Tip Displacement PSD (mm²/Hz)"
                 xValues={reportData.spectrum.freq_hz}

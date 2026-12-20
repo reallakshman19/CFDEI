@@ -53,3 +53,34 @@ python3 backend/scripts/run_ei_benchmark_suite.py
 ```bash
 docker compose --profile enterprise up --build -d
 ```
+
+### P2 — secure backend and GitHub Pages build
+- GitHub Pages hosts **only** the static interface: `cd frontend && npm ci && npm run build:pages`.
+  Set a trusted HTTPS backend ending in `/api/v1` in the connection control; the Pages site
+  does not launch Celery, NeqSim, PostgreSQL, or OpenFOAM. The Pages workflow only builds an
+  artifact; it does not publish or merge.
+- Copy `.env.example` to a private `.env`, set unique database credentials, a random JWT key
+  (at least 32 bytes), an administrator username/password and explicit `CORS_ORIGINS`
+  (JSON array, e.g. the Pages origin). Do not expose `AUTH_ENABLED=false` beyond an isolated
+  development environment; it is a single shared demo identity. The API listens behind
+  the same-origin reverse proxy or a separately managed TLS endpoint. Do not store a token
+  in a URL. API and export requests use Bearer headers; the WebSocket sends the authentication
+  frame after a trusted connection opens. Login provisioning remains single-administrator.
+- Run `alembic upgrade head` before starting API/workers. `0004_resource_ownership` deliberately
+  leaves legacy records unowned and inaccessible until an operator explicitly verifies ownership.
+  Never stamp an unversioned `create_all` database blindly: back up, inventory schema and migrate
+  verified records into a migrated database. No old record is assigned to a guessed account.
+- Runtime settings (environment): `MAX_UPLOAD_BYTES`, `MAX_REQUEST_BYTES`, `MAX_SCREENING_ROWS`,
+  `MAX_STL_TRIANGLES`, `MAX_HISTORY_SAMPLES`. CSV/XLSX, XML and STL are bounded; legacy XLS is
+  not accepted. STL uploads are immutable generated IDs scoped to the authenticated identity.
+- Cancel is cooperative and persisted: queued jobs are cancelled atomically; active jobs stop
+  their local solver process groups even if silent. Duplicate deliveries do not start a second
+  run. The local watchdog marks worker-child loss; it cannot prove remote or whole-host death.
+  Do not automatically resubmit ambiguous active records without inspecting worker/process custody.
+  External Slurm lifecycle is not connected; use a local worker until actual remote cancel/status
+  integration exists. The original case bundle is immutable; reprocessing publishes a separate
+  export revision. Synthetic regression downloads are marked, not solver results.
+- Test: `bash scripts/run_p2_integration.sh` from backend with an isolated migrated PostgreSQL,
+  Redis and test case root configured. `scripts/p2_migration_replay.py` requires a disposable
+  empty database and tests pre-existing data, down/up and security-aware downgrade refusal.
+  The CI container job builds API/frontend; OpenFOAM v2512/FSI solver qualification remains P3/P4.

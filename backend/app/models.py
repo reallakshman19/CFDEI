@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import Index, Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -11,8 +11,12 @@ def _utcnow() -> datetime:
 
 class ScreeningBatch(Base):
     __tablename__ = "screening_batches"
+    __table_args__ = (Index("uq_screening_batches_task_id", "task_id", unique=True),)
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    owner: Mapped[str | None] = mapped_column(String(128), index=True, nullable=True)
+    task_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    status: Mapped[str | None] = mapped_column(String(32), nullable=True)
     source_name: Mapped[str] = mapped_column(String(255), default="manual")
     line_count: Mapped[int] = mapped_column(Integer, default=0)
     escalated_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -44,6 +48,10 @@ class CfdJobRecord(Base):
 
     job_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     line_id: Mapped[str] = mapped_column(String(128), index=True)
+    owner: Mapped[str | None] = mapped_column(String(128), index=True, nullable=True)
+    run_kind: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    export_revision: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    telemetry_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     case_type: Mapped[str] = mapped_column(String(64))
     stage: Mapped[str] = mapped_column(String(64), default="QUEUED", index=True)
     progress_pct: Mapped[float] = mapped_column(Float, default=0.0)

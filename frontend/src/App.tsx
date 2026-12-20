@@ -1,31 +1,31 @@
 import { SolverReportDetails } from "./components/SolverReportDetails";
 import { SAMPLE_LINES } from "./sampleLines";
 import { ScreeningTable, canTransfer, type ScreeningResult, type ScreeningInput } from "./components/ScreeningTable";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { InteractiveChart } from "./components/InteractiveChart";
 import { Pipe3DPreview } from "./components/Pipe3DPreview";
 import { useJobTelemetry } from "./hooks/useJobTelemetry";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api/v1";
-
+import { downloadArtifact, loadApiBase, request } from "./apiClient";
+import { ApiConnection } from "./components/ApiConnection";
 type TabId = "screen" | "builder" | "monitor" | "exports";
 type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "stl_spool_des";
-
 export default function App() {
+  const [apiBase]=useState(loadApiBase);
+  const [apiStatus,setApiStatus]=useState("Checking API");
+  const [error,setError]=useState<string|null>(null);
+  const [stl,setStl]=useState<{filename:string;original_name:string;triangles:number}|null>(null);
   const [tab, setTab] = useState<TabId>("screen");
   const [authRequired, setAuthRequired] = useState(false);
-  const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt"));
-  const [username, setUsername] = useState("engineer");
-  const [password, setPassword] = useState("changeme_demo");
+  const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
-
   const [screenResults, setScreenResults] = useState<ScreeningResult[]>([]);
   const [batches, setBatches] = useState<any[]>([]);
   const [jobsList, setJobsList] = useState<any[]>([]);
   const [screenBusy, setScreenBusy] = useState(false);
   const [screenInput, setScreenInput] = useState<ScreeningInput | null>(null);
   const [screenMw, setScreenMw] = useState<number | null>(null);
-
   // Builder State (supports all 3 physics modules)
   const [caseType, setCaseType] = useState<CaseType>("elbow_fit_des");
   const [lineId, setLineId] = useState("12-PG-1042-A1A");
@@ -42,62 +42,64 @@ export default function App() {
   const [cofR, setCofR] = useState<[number, number, number]>([0, 0, 0]);
   const [runPrecursor, setRunPrecursor] = useState(true);
   const [dryRun, setDryRun] = useState(true);
-
   // Dead-Leg FIP fields
   const [dlBranchLen, setDlBranchLen] = useState(1.4);
   const [dlBranchId, setDlBranchId] = useState(0.102);
   const [dlEdge, setDlEdge] = useState<"sharp" | "chamfered">("sharp");
   const [dlSoundSpeed, setDlSoundSpeed] = useState(415.0);
-
   // Thermowell VIV FSI fields
   const [twLen, setTwLen] = useState(0.24);
   const [twRootOd, setTwRootOd] = useState(0.026);
   const [twTipOd, setTwTipOd] = useState(0.016);
-
   const [jobId, setJobId] = useState<string | null>(null);
   const [reportData, setReportData] = useState<any>(null);
   const [psdAxis, setPsdAxis] = useState<"fx" | "fy" | "fz">("fx");
   const [reprocBusy, setReprocBusy] = useState(false);
-  const { latest, history, connected } = useJobTelemetry(jobId, token);
-
-  const authHeaders = (): Record<string, string> => (token ? { Authorization: `Bearer ${token}` } : {});
-  const exportUrl = (fmt: string) =>
-    `${API_BASE}/jobs/${jobId}/export/${fmt}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
-
-  const refreshHistory = () => {
-    fetch(`${API_BASE}/screening/batches`, { headers: authHeaders() })
-      .then((r) => (r.ok ? r.json() : []))
-      .then(setBatches)
-      .catch(() => {});
-    fetch(`${API_BASE}/jobs`, { headers: authHeaders() })
-      .then((r) => (r.ok ? r.json() : []))
-      .then(setJobsList)
-      .catch(() => {});
+  const { latest, history, connected, error: telemetryError } = useJobTelemetry(jobId, token, apiBase);
+  const epoch=useRef(0);
+  const call = async (route:string, options:RequestInit={}) => {
+    const current=epoch.current;
+    const result=await request(apiBase,route,token,options);
+    if(current!==epoch.current)throw new Error("Connection changed");
+    return result;
   };
-
-  useEffect(() => {
-    fetch("/health")
-      .then((r) => r.json())
-      .then((h) => setAuthRequired(Boolean(h.auth_enabled)))
-      .catch(() => {});
+  const download = (fmt:string) => {if(jobId)void downloadArtifact(apiBase,jobId,fmt,token).catch(e=>setError(String(e)));};
+  const resetConnection=(_base:string)=>{
+    epoch.current++;sessionStorage.removeItem("ei_jwt");sessionStorage.removeItem("ei_jwt_base");
+    // The connection control saved the selected base; reload clears all tenant-specific builder data.
+    window.location.reload();
+  };
+  const refreshHistory = () => {
+    if(!apiBase)return;
+    const handle=(e:unknown)=>setError(String(e));
+    void call("/screening/batches").then(r=>r.json()).then(setBatches).catch(handle);
+    void call("/jobs").then(r=>r.json()).then(setJobsList).catch(handle);
+  };
+  useEffect(()=>{
+    let active=true;
+    if(!apiBase){setApiStatus("Disconnected");return;}
+    const controller=new AbortController();
+    void request(apiBase,"/health",null,{signal:controller.signal}).then(r=>r.json()).then(h=>{
+      if(!active)return;
+      setAuthRequired(Boolean(h.auth_enabled));setApiStatus(h.status==="ok"?(h.demo_mode?"Isolated demo API":"Authenticated API"):"API degraded");
+      if(!h.auth_enabled||token)refreshHistory();
+    }).catch(e=>{if(active){setApiStatus("API unavailable");setError(String(e));}});
+    return()=>{active=false;controller.abort();};
+  },[apiBase,token]);
+  useEffect(()=>{
+    setReportData(null);
+    if(!jobId||latest?.stage!=="COMPLETED"||latest.job_id!==jobId)return;
+    let active=true;
+    const controller=new AbortController();
     refreshHistory();
-  }, [token]);
-
-  useEffect(() => {
-    if (jobId && latest?.stage === "COMPLETED") {
-      refreshHistory();
-      fetch(`${API_BASE}/jobs/${jobId}/report`, { headers: authHeaders() })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => {
-          if (d) setReportData(d);
-        });
-    }
-  }, [jobId, latest?.stage]);
-
+    void call(`/jobs/${jobId}/report`,{signal:controller.signal}).then(r=>r.json()).then(d=>{if(active)setReportData(d);}).catch(e=>{if(active)setError(String(e));});
+    return()=>{active=false;controller.abort();};
+  },[jobId,latest?.stage,token,apiBase]);
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setAuthError(null);
-    const res = await fetch(`${API_BASE}/auth/token`, {
+    try {
+    const res = await request(apiBase,"/auth/token",null,{
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password }),
@@ -107,38 +109,38 @@ export default function App() {
       return;
     }
     const data = await res.json();
-    sessionStorage.setItem("ei_jwt", data.access_token);
-    setToken(data.access_token);
+    sessionStorage.setItem("ei_jwt", data.access_token);sessionStorage.setItem("ei_jwt_base",apiBase);
+    setToken(data.access_token); setPassword("");
+    } catch(e){setAuthError(String(e));}
   }
-
   async function pollScreeningTask(taskId: string) {
     for (let i = 0; i < 40; i++) {
       await new Promise((r) => setTimeout(r, 350));
-      const poll = await fetch(`${API_BASE}/screening/ei/${taskId}`, { headers: authHeaders() });
+      const poll = await call(`/screening/ei/${taskId}`, {  });
       const payload = await poll.json();
+      if (payload.status === "FAILURE") throw new Error("Screening failed");
       if (payload.status === "SUCCESS" && payload.results) {
         setScreenResults(payload.results);
         refreshHistory();
-        break;
+        return;
       }
     }
+    throw new Error("Screening still running; check batch history.");
   }
-
   async function runSampleScreening() {
     setScreenBusy(true);
     try {
-      const res = await fetch(`${API_BASE}/screening/ei`, {
+      const res = await call(`/screening/ei`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
+        headers: { "Content-Type": "application/json",  },
         body: JSON.stringify(SAMPLE_LINES),
       });
       const { task_id } = await res.json();
       await pollScreeningTask(task_id);
-    } finally {
+    } catch(e){setError(String(e));} finally {
       setScreenBusy(false);
     }
   }
-
   async function handleCsvUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (!f) return;
@@ -146,26 +148,24 @@ export default function App() {
     try {
       const fd = new FormData();
       fd.append("file", f);
-      const res = await fetch(`${API_BASE}/screening/upload/csv`, {
+      const res = await call(`/screening/upload/csv`, {
         method: "POST",
-        headers: authHeaders(),
         body: fd,
       });
       const data = await res.json();
       if (data.task_id) await pollScreeningTask(data.task_id);
-    } finally {
+    } catch(e){setError(String(e));} finally {
       setScreenBusy(false);
     }
   }
-
   async function handleXmlUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (!f) return;
     const fd = new FormData();
     fd.append("file", f);
-    const res = await fetch(`${API_BASE}/topology/upload/xml`, {
+    try {
+    const res = await call(`/topology/upload/xml`, {
       method: "POST",
-      headers: authHeaders(),
       body: fd,
     });
     const data = await res.json();
@@ -181,8 +181,13 @@ export default function App() {
         setCofR(first.bends[0].cof_r);
       }
     }
+    } catch(e){setError(String(e));}
   }
-
+  async function handleStlUpload(e:React.ChangeEvent<HTMLInputElement>){
+    const f=e.target.files?.[0];if(!f)return;setStl(null);
+    try{const fd=new FormData();fd.append("file",f);setStl(await(await call("/topology/upload/stl",{method:"POST",body:fd})).json());}
+    catch(err){setError(String(err));}
+  }
   function escalateToBuilder(row: ScreeningResult) {
     if (!canTransfer(row) || !row.input_data) return;
     const input=row.input_data;
@@ -197,12 +202,12 @@ export default function App() {
     } else setCaseType("elbow_fit_des");
     setTab("builder");
   }
-
   async function launchJob() {
-    setReportData(null);
-    const res = await fetch(`${API_BASE}/jobs/des`, {
+    setReportData(null);setError(null);
+    try {
+    const res = await call(`/jobs/des`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...authHeaders() },
+      headers: { "Content-Type": "application/json",  },
       body: JSON.stringify({
         line_id: lineId,
         case_type: caseType,
@@ -238,6 +243,7 @@ export default function App() {
                 ...(screenInput?.tw_bore_id_m != null ? {bore_id_m:screenInput.tw_bore_id_m,fillet_radius_m:screenInput.tw_fillet_radius_m,youngs_modulus_pa:screenInput.tw_youngs_modulus_pa,solid_density_kg_m3:screenInput.tw_solid_density_kg_m3,structural_damping_ratio:screenInput.tw_damping_ratio,sensor_density_kg_m3:screenInput.tw_sensor_density_kg_m3}:{}),
               }
             : null,
+        stl_spool_spec: caseType==="stl_spool_des" && stl ? {stl_filename:stl.filename}:null,
         dry_run: dryRun,
         bends: [{ bend_id: "ELB_01", patch_name: "elbow_01_wall", node_id: nodeId, cof_r: cofR }],
       }),
@@ -246,15 +252,15 @@ export default function App() {
     setJobId(data.job_id);
     refreshHistory();
     setTab("monitor");
+    }catch(e){setError(String(e));}
   }
-
   async function reprocessLoads() {
     if (!jobId) return;
     setReprocBusy(true);
     try {
-      const res = await fetch(`${API_BASE}/jobs/${jobId}/reprocess`, {
+      const res = await call(`/jobs/${jobId}/reprocess`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
+        headers: { "Content-Type": "application/json",  },
         body: JSON.stringify({
           burn_in_s: burnIn,
           lowpass_cutoff_hz: cutoffHz,
@@ -263,14 +269,14 @@ export default function App() {
         }),
       });
       if (res.ok) setReportData(await res.json());
-    } finally {
+    } catch(e){setError(String(e));} finally {
       setReprocBusy(false);
     }
   }
-
   if (authRequired && !token) {
     return (
       <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 400, margin: "6rem auto", padding: 24, background: "#1e293b", borderRadius: 12, border: "1px solid #334155" }}>
+        <ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection}/>
         <h2 style={{ marginTop: 0 }}>EI Piping CFD Sign-In</h2>
         <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <label>Username<input value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: "100%", padding: 8 }} /></label>
@@ -283,7 +289,6 @@ export default function App() {
       </main>
     );
   }
-
   const cardStyle: React.CSSProperties = {
     background: "#1e293b",
     border: "1px solid #334155",
@@ -291,7 +296,6 @@ export default function App() {
     padding: 20,
     marginTop: 16,
   };
-
   const tabBtn = (id: TabId, label: string) => (
     <button
       key={id}
@@ -309,9 +313,7 @@ export default function App() {
       {label}
     </button>
   );
-
   const bend0 = reportData?.bends?.ELB_01;
-
   return (
     <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1160, margin: "0 auto", padding: "1.5rem" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
@@ -328,8 +330,7 @@ export default function App() {
           {token && (
             <button
               onClick={() => {
-                sessionStorage.removeItem("ei_jwt");
-                setToken(null);
+                resetConnection(apiBase);
               }}
               style={{ padding: "4px 10px", background: "#334155", color: "#fff", border: "none", borderRadius: 5, cursor: "pointer" }}
             >
@@ -338,14 +339,14 @@ export default function App() {
           )}
         </div>
       </header>
-
+      <ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection}/>
+      {(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       <nav style={{ display: "flex", gap: 8, marginTop: 20, flexWrap: "wrap" }}>
         {tabBtn("screen", "1. EI Screening Register")}
         {tabBtn("builder", "2. CFD / FSI Case Builder")}
         {tabBtn("monitor", "3. Live Compute Monitor")}
         {tabBtn("exports", "4. Results & FEA Exports")}
       </nav>
-
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
@@ -353,7 +354,7 @@ export default function App() {
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
               <label style={{ padding: "0.5rem 0.9rem", background: "#334155", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
                 Upload CSV / XLSX
-                <input type="file" accept=".csv,.xlsx,.xls" onChange={handleCsvUpload} style={{ display: "none" }} />
+                <input type="file" accept=".csv,.xlsx" onChange={handleCsvUpload} style={{ display: "none" }} />
               </label>
               <button
                 onClick={runSampleScreening}
@@ -365,9 +366,9 @@ export default function App() {
               {batches.length > 0 && (
                 <select
                   onChange={(e) => {
-                    fetch(`${API_BASE}/screening/batches/${e.target.value}`, { headers: authHeaders() })
+                    call(`/screening/batches/${e.target.value}`, {  })
                       .then((r) => r.json())
-                      .then((d) => setScreenResults(d.results || []));
+                      .then((d) => setScreenResults(d.results || [])).catch(e=>setError(String(e)));
                   }}
                   defaultValue=""
                   style={{ padding: 6, borderRadius: 6 }}
@@ -382,12 +383,10 @@ export default function App() {
               )}
             </div>
           </div>
-
           <p style={{fontSize:12,color:"#cbd5e1"}}>Supply composition JSON and EOS, or sourced fluid properties (density kg/m³, viscosity Pa·s, sound speed m/s, molar mass kg/kmol and source). Missing values remain unassessed.</p>
           {screenResults.length > 0 && <ScreeningTable rows={screenResults} onTransfer={escalateToBuilder}/>}
         </section>
       )}
-
       {tab === "builder" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
@@ -399,6 +398,7 @@ export default function App() {
                 <option value="thermowell_viv_fsi">Thermowell VIV (OpenFOAM + preCICE + CalculiX FSI)</option>
                 <option value="stl_spool_des">Arbitrary Multi-Bend Spool (STL + snappyHexMesh DES)</option>
               </select>
+              {caseType==="stl_spool_des" && <label>Upload STL <input type="file" accept=".stl" onChange={handleStlUpload}/>{stl && <span>{stl.original_name}: {stl.triangles} triangles</span>}</label>}
               {caseType === "elbow_fit_des" && (
                 <label style={{ padding: "0.45rem 0.85rem", background: "#4f46e5", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
                   Import 3D Piping XML
@@ -407,7 +407,6 @@ export default function App() {
               )}
             </div>
           </div>
-
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: 12, marginTop: 14 }}>
             <label>Line ID<input value={lineId} onChange={(e) => {setScreenInput(null);setLineId(e.target.value);}} style={{ width: "100%", padding: 6 }} /></label>
             <label>Pipe ID (m)<input type="number" step="0.001" value={pipeIdM} onChange={(e) => setPipeIdM(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
@@ -415,7 +414,6 @@ export default function App() {
             <label>Viscosity (Pa&middot;s)<input type="number" step="1e-6" value={viscosity} onChange={(e) => setViscosity(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Inlet Velocity (m/s)<input type="number" step="0.5" value={velocity} onChange={(e) => setVelocity(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Duration (s)<input type="number" step="0.5" value={simDuration} onChange={(e) => setSimDuration(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
-
             {caseType === "elbow_fit_des" && (
               <>
                 <label>Bend Radius (xD)<input type="number" step="0.5" value={bendRadiusD} onChange={(e) => setBendRadiusD(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
@@ -423,7 +421,6 @@ export default function App() {
                 <label>Plant Z-Rotation (deg)<input type="number" step="5" value={rzDeg} onChange={(e) => setRzDeg(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
               </>
             )}
-
             {caseType === "deadleg_fip_les" && (
               <>
                 <label>Stub Length (m)<input type="number" step="0.05" value={dlBranchLen} onChange={(e) => setDlBranchLen(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
@@ -437,7 +434,6 @@ export default function App() {
                 </label>
               </>
             )}
-
             {caseType === "thermowell_viv_fsi" && (
               <>
                 <label>Insertion Length (m)<input type="number" step="0.01" value={twLen} onChange={(e) => setTwLen(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
@@ -446,7 +442,6 @@ export default function App() {
               </>
             )}
           </div>
-
           <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8, fontSize: 13 }}>
             {caseType === "elbow_fit_des" && (
               <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -456,12 +451,10 @@ export default function App() {
             )}
             <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <input type="checkbox" checked={dryRun} onChange={(e) => setDryRun(e.target.checked)} />
-              <span>Dry-Run Verification Mode (generates full real OpenFOAM/preCICE case bundle + benchmark signals in ~4s)</span>
+              <span>Synthetic regression mode — generated signals; no solver or mesh QA performed</span>
             </label>
           </div>
-
           <Pipe3DPreview caseType={caseType} pipeIdM={pipeIdM} bendRadiusD={bendRadiusD} branchLenM={dlBranchLen} twLenM={twLen} />
-
           <button
             onClick={launchJob}
             style={{ marginTop: 16, padding: "0.7rem 1.4rem", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 700 }}
@@ -470,7 +463,6 @@ export default function App() {
           </button>
         </section>
       )}
-
       {tab === "monitor" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
@@ -486,9 +478,9 @@ export default function App() {
                   ))}
                 </select>
               )}
-              {jobId && latest?.stage === "RUNNING_SOLVER" && (
+              {jobId && latest && !["COMPLETED","FAILED","CANCELLED","CANCEL_REQUESTED","REPROCESSING"].includes(latest.stage) && (
                 <button
-                  onClick={() => fetch(`${API_BASE}/jobs/${jobId}/cancel`, { method: "POST", headers: authHeaders() })}
+                  onClick={() => void call(`/jobs/${jobId}/cancel`, {method:"POST"}).catch(e=>setError(String(e)))}
                   style={{ padding: "6px 12px", background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}
                 >
                   Cancel Job
@@ -498,7 +490,7 @@ export default function App() {
           </div>
           {latest ? (
             <>
-              <p>Stage: <strong>{latest.stage}</strong> | Progress: <strong>{latest.progress_pct}%</strong></p>
+              <p>Run: <strong>{latest.run_kind}</strong> | Stage: <strong>{latest.stage}</strong> | Progress: <strong>{latest.progress_pct}%</strong></p>
               <div style={{ width: "100%", height: 10, background: "#0f172a", borderRadius: 6, overflow: "hidden", marginBottom: 16 }}>
                 <div style={{ width: `${latest.progress_pct}%`, height: "100%", background: "#38bdf8", transition: "width 0.2s" }} />
               </div>
@@ -523,18 +515,17 @@ export default function App() {
           )}
         </section>
       )}
-
       {tab === "exports" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>Analysis Results &amp; Download Packages</h2>
             {jobId && (
-              <a href={exportUrl("case_bundle_zip")} style={{ padding: "8px 14px", background: "#f59e0b", color: "#0f172a", borderRadius: 6, textDecoration: "none", fontWeight: 700, fontSize: 13 }}>
+              <button onClick={()=>download("case_bundle_zip")} style={{ padding: "8px 14px", background: "#f59e0b", color: "#0f172a", borderRadius: 6, textDecoration: "none", fontWeight: 700, fontSize: 13 }}>
                 Download Full OpenFOAM/preCICE Case (.zip)
-              </a>
+              </button>
             )}
           </div>
-
+          {reportData?.run_kind && <p><strong>{reportData.run_kind}</strong> — {reportData.run_kind==="SYNTHETIC_REGRESSION"?"Not a live solver result or plant qualification.":"Engineering qualification remains pending."}</p>}
           {jobId && bend0 && (
             <div style={{ marginTop: 14 }}>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, padding: 12, background: "#0f172a", borderRadius: 8, marginBottom: 14 }}>
@@ -554,10 +545,10 @@ export default function App() {
                 </div>
               </div>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
-                <a href={exportUrl("calculix")} style={{ padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>CalculiX (.inp)</a>
-                <a href={exportUrl("caesar_csv")} style={{ padding: "8px 12px", background: "#0f766e", color: "#fff", borderRadius: 6, textDecoration: "none" }}>CAESAR II CSV</a>
-                <a href={exportUrl("neutral_xml")} style={{ padding: "8px 12px", background: "#4f46e5", color: "#fff", borderRadius: 6, textDecoration: "none" }}>Neutral XML</a>
-                <a href={exportUrl("psd_json")} style={{ padding: "8px 12px", background: "#334155", color: "#fff", borderRadius: 6, textDecoration: "none" }}>PSD JSON</a>
+                <button onClick={()=>download("calculix")} style={{ padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>CalculiX (.inp)</button>
+                <button onClick={()=>download("caesar_csv")} style={{ padding: "8px 12px", background: "#0f766e", color: "#fff", borderRadius: 6, textDecoration: "none" }}>CAESAR II CSV</button>
+                <button onClick={()=>download("neutral_xml")} style={{ padding: "8px 12px", background: "#4f46e5", color: "#fff", borderRadius: 6, textDecoration: "none" }}>Neutral XML</button>
+                <button onClick={()=>download("psd_json")} style={{ padding: "8px 12px", background: "#334155", color: "#fff", borderRadius: 6, textDecoration: "none" }}>PSD JSON</button>
               </div>
               <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center" }}>
                 {(["fx", "fy", "fz"] as const).map((ax) => (
@@ -580,8 +571,7 @@ export default function App() {
               />
             </div>
           )}
-
-          <SolverReportDetails jobId={jobId} reportData={reportData} exportUrl={exportUrl}/>
+          <SolverReportDetails jobId={jobId} reportData={reportData} download={download}/>
           {!reportData && <p style={{ color: "#94a3b8", marginTop: 14 }}>Complete a job (or Dry-Run) to view interactive Plotly charts and download FEA/CFD packages.</p>}
         </section>
       )}

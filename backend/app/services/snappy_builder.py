@@ -1,7 +1,8 @@
 """Arbitrary multi-bend 3D piping STL inspector & OpenFOAM snappyHexMesh case builder."""
 from __future__ import annotations
 
-import struct
+from app.services.stl_inspector import inspect_stl_bytes
+from app.resource_security import contained
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
@@ -11,80 +12,19 @@ SNAPPY_TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "templates" / "sn
 DES_TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "templates" / "openfoam"
 
 
-def inspect_stl_bytes(raw: bytes) -> dict:
-    """
-    Parse ASCII or Binary STL geometry without external CAD dependencies:
-      - Returns triangle count, bounding box (min/max XYZ), geometric centroid, and named solids/patches.
-    """
-    if len(raw) >= 84:
-        tri_count = struct.unpack("<I", raw[80:84])[0]
-        if 84 + tri_count * 50 == len(raw) and tri_count > 0:
-            xs, ys, zs = [], [], []
-            offset = 84
-            for _ in range(tri_count):
-                # 12 bytes normal + 3 vertices (9 floats) + 2 bytes attr
-                floats = struct.unpack("<12f", raw[offset : offset + 48])
-                for i in (3, 6, 9):
-                    xs.append(floats[i])
-                    ys.append(floats[i + 1])
-                    zs.append(floats[i + 2])
-                offset += 50
-            bmin = [round(min(xs), 5), round(min(ys), 5), round(min(zs), 5)]
-            bmax = [round(max(xs), 5), round(max(ys), 5), round(max(zs), 5)]
-            ctr = [round(0.5 * (a + b), 5) for a, b in zip(bmin, bmax)]
-            return {"format": "binary", "triangles": tri_count, "bbox_min": bmin, "bbox_max": bmax, "centroid": ctr, "solids": ["spool_wall"]}
-
-    # ASCII STL parser
-    text = raw.decode("utf-8", errors="ignore")
-    xs, ys, zs = [], [], []
-    solids: list[str] = []
-    for line in text.splitlines():
-        s = line.strip()
-        if s.startswith("solid "):
-            solids.append(s.split(None, 1)[1].strip() or "spool_wall")
-        elif s.startswith("vertex "):
-            parts = s.split()
-            if len(parts) >= 4:
-                xs.append(float(parts[1]))
-                ys.append(float(parts[2]))
-                zs.append(float(parts[3]))
-    if not xs:
-        raise ValueError("Invalid STL file: zero triangles/vertices found")
-    bmin = [round(min(xs), 5), round(min(ys), 5), round(min(zs), 5)]
-    bmax = [round(max(xs), 5), round(max(ys), 5), round(max(zs), 5)]
-    ctr = [round(0.5 * (a + b), 5) for a, b in zip(bmin, bmax)]
-    return {
-        "format": "ascii",
-        "triangles": len(xs) // 3,
-        "bbox_min": bmin,
-        "bbox_max": bmax,
-        "centroid": ctr,
-        "solids": solids or ["spool_wall"],
-    }
-
-
 def build_stl_snappy_case(case_dir: Path, spec: dict, stl_bytes: bytes | None = None, mpi_procs: int = 4) -> dict:
     """Generate background blockMeshDict + snappyHexMeshDict + kOmegaSSTIDDES case for arbitrary STL spools."""
     for sub in ("0", "constant/triSurface", "system"):
         (case_dir / sub).mkdir(parents=True, exist_ok=True)
 
     stl_cfg = spec.get("stl_spool_spec") or {}
-    stl_name = stl_cfg.get("stl_filename", "spool.stl")
-    stl_path = case_dir / "constant" / "triSurface" / stl_name
-
-    if stl_bytes is not None:
-        stl_path.write_bytes(stl_bytes)
-        stl_qa = inspect_stl_bytes(stl_bytes)
-    else:
-        pipe_d = float(spec["pipe_id_m"])
-        stl_qa = {
-            "format": "placeholder",
-            "triangles": 0,
-            "bbox_min": [-pipe_d, -pipe_d, -pipe_d],
-            "bbox_max": [3 * pipe_d, 3 * pipe_d, pipe_d],
-            "centroid": [pipe_d, pipe_d, 0.0],
-            "solids": ["spool_wall"],
-        }
+    # Uploaded file identifier never enters a dictionary or output pathname.
+    stl_name = "spool_surface.stl"
+    stl_path = contained(case_dir, "constant", "triSurface", stl_name)
+    if stl_bytes is None:
+        raise ValueError("Actual STL geometry required, including dry-run")
+    stl_qa = inspect_stl_bytes(stl_bytes)
+    stl_path.write_bytes(stl_bytes)
 
     pad = 0.25 * float(spec["pipe_id_m"])
     bmin = [v - pad for v in stl_qa["bbox_min"]]

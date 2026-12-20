@@ -101,8 +101,8 @@ def synthesize_benchmark_force_dat(case_dir: Path, spec: dict) -> list[Path]:
     return created
 
 
-def export_fea_packages(case_dir: Path, spec: dict) -> dict:
-    export_dir = case_dir / "exports"
+def export_fea_packages(case_dir: Path, spec: dict, export_dir: Path | None = None) -> dict:
+    export_dir = export_dir or case_dir / "exports"
     export_dir.mkdir(parents=True, exist_ok=True)
 
     fs = float(spec["target_fs_hz"])
@@ -115,7 +115,9 @@ def export_fea_packages(case_dir: Path, spec: dict) -> dict:
         rz_deg=float(rot_cfg.get("rz_deg", 0.0)),
     )
 
+    run_kind = "SYNTHETIC_REGRESSION" if spec.get("dry_run") else "UNQUALIFIED_LIVE_OR_EXTERNAL"
     psd_summary: dict = {
+        "run_kind": run_kind,
         "line_id": spec["line_id"],
         "fs_hz": fs,
         "burn_in_s": burn_in,
@@ -126,6 +128,7 @@ def export_fea_packages(case_dir: Path, spec: dict) -> dict:
     }
     caesar_frames: list[pd.DataFrame] = []
     calculix_lines = [
+        f"** {run_kind}; NOT ENGINEERING QUALIFIED",
         f"** Auto-generated EI DES Dynamic Pipe Forces (N) for {spec['line_id']}",
         f"** Burn-in trim={burn_in}s | Low-pass={cutoff}Hz | Plant rotation={rot_cfg}",
         "** Zero-mean fluctuating loads (apply static_mean_n in operating static load case)",
@@ -134,6 +137,7 @@ def export_fea_packages(case_dir: Path, spec: dict) -> dict:
         "DynamicPipeLoads",
         attrib={
             "line_id": spec["line_id"],
+            "run_kind": run_kind,
             "fs_hz": str(fs),
             "burn_in_s": str(burn_in),
             "lowpass_cutoff_hz": str(cutoff),
@@ -148,7 +152,7 @@ def export_fea_packages(case_dir: Path, spec: dict) -> dict:
         node_id = int(b["node_id"])
         fpath = case_dir / "postProcessing" / f"forces_{bend_id}" / "0" / "force.dat"
         if not fpath.exists():
-            continue
+            raise FileNotFoundError(f"Missing force history for {bend_id}")
 
         df = parse_force_dat(fpath)
         df = df[df["time"] >= burn_in].copy()

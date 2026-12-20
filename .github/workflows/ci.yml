@@ -1,33 +1,56 @@
 name: EI Piping CFD Platform CI
-
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
-
+    branches: [main]
+permissions:
+  contents: read
 jobs:
-  backend-tests:
+  backend-integration:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cfdei
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: cfdei
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: backend
+    env:
+      DATABASE_URL: postgresql+psycopg://cfdei:ci-only-password@localhost:5432/cfdei
+      REDIS_URL: redis://localhost:6379/0
+      CELERY_BROKER_URL: redis://localhost:6379/1
+      CELERY_RESULT_BACKEND: redis://localhost:6379/2
+      JWT_SECRET_KEY: ci-only-jwt-signing-key-not-for-production
+      ADMIN_USERNAME: engineer
+      ADMIN_PASSWORD: ci-only-administrator-password
+      CASES_ROOT: /tmp/cfdei-ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - name: Install backend test dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-cfd.txt fastapi httpx python-multipart sqlalchemy openpyxl pytest
-      - name: Compile check & run pytest suite
-        env:
-          DATABASE_URL: sqlite:///./test_ci.db
-        run: |
-          python -m compileall app tests
-          pytest -v
-
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -r requirements-api.txt httpx pytest
+      - run: python -m compileall app tests
+      - run: bash scripts/run_p2_integration.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: broker-worker-log
+          path: backend/p2-worker.log
   frontend-typecheck:
     runs-on: ubuntu-latest
     defaults:
@@ -38,7 +61,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install & TypeScript build check
-        run: |
-          npm install
-          npm run build
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+  container-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --file backend/Dockerfile.api --tag cfdei-api:ci backend
+      - run: docker build --tag cfdei-frontend:ci frontend

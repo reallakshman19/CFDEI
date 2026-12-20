@@ -27,7 +27,7 @@ export function InteractiveChart({
     const el = containerRef.current;
     if (!el || !xValues.length || !yValues.length) return;
 
-    Plotly.react(
+    void Plotly.react(
       el,
       [
         {
@@ -53,12 +53,15 @@ export function InteractiveChart({
         },
       },
       { responsive: true, displaylogo: false }
-    );
+    ).catch(console.error);
 
-    return () => {
-      if (el) Plotly.purge(el);
-    };
   }, [title, xValues, yValues, xLabel, yLabel, color, logScale]);
+
+  const showChart = xValues.length > 0 && yValues.length > 0;
+  useEffect(() => {
+    const el = containerRef.current;
+    return () => { if (el) Plotly.purge(el); };
+  }, [showChart]);
 
   return (
     <div style={{ padding: 14, border: "1px solid #334155", borderRadius: 8, background: "#1e293b" }}>
@@ -70,7 +73,7 @@ export function InteractiveChart({
           </label>
         </div>
       )}
-      {xValues.length ? (
+      {showChart ? (
         <div ref={containerRef} style={{ width: "100%", height: 320 }} />
       ) : (
         <div style={{ color: "#94a3b8", fontSize: 13, padding: 16 }}>Waiting for telemetry or spectral samples...</div>
