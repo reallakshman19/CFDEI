@@ -1,9 +1,9 @@
-# CFDEI P1 workreport — draft PR pending
+# CFDEI P1 workreport — draft PR #1
 Owner approval: Basic Coding Hygiene + P1, 20 Dec 2026 Muscat.
 Base: upstream main aa169f5251a5b9dc8df8f2b2c20f5ee3ef954760; audited ZIP SHA256 99cc692c08783c7bad42e4c5770d093c8f4416c4e720209afe2aac2672450937; 94 files.
-Status: IN_PROGRESS. No merge/deploy. Scope B01 B02 H01 H02 H10(part).
+Status: P1 implemented and development-validated; qualification gaps retained. No merge/deploy. Scope B01 B02 H01 H02 H10(part).
 Plan: https://drive.google.com/open?id=13hXByvxdy30BTWc-QtAntF-8jJ1JzOaT; index https://docs.google.com/spreadsheets/d/1bOvI4ePx7P_4yBbsH6y482hrM2IVo8BXAcRxlopXEl0/edit#gid=251221.
-Evidence: pending actual commands, input/output and falsifier receipts. No solver or plant qualification implied.
+Code candidate: 4a70230b5fcd28c7246b06f344453a048edb28a3; tested tree fca108d6162436847d9fe5a52fff8dc53a75dad3. Draft PR: https://github.com/reallakshman19/CFDEI/pull/1. No solver or plant qualification implied.
 
 ## Implementation and evidence — P1
 - Exact source remote seed bcb1280f3df315891760c5f95efcac3b2b9b5cde, tree e2b2f8242793cbfb9638bc29da1c25835d4e389b equals original 94-entry local Git tree.
@@ -17,3 +17,7 @@ Evidence: pending actual commands, input/output and falsifier receipts. No solve
 - 5 critical groups: C1 FIT 96 plus OD gap; C2 span edges/FVF/phase mass-flow two-phase balance; C3 AIV 12 plus sonic/155/source sum/explicit path loss; C4 TW 22 incl examples and false suppression counterexample; C5 actual NeqSim and real prefork worker with persisted NULL. G1 source hashes + original five-row CSV preserved; G2 negative/nonfinite and reproducible receipts + real build/browser.
 - Sources: EI 2008 Table T2-2 secondary public transcription https://pdfcoffee.com/energy-institute-guidelines-for-the-avoidance-of-vibration-induced-fatigue-failure-in-process-pipework-2nd-edition-january-2008pdf-5-pdf-free.html (not a licensed controlled copy); WIKA verification https://portal.wika.com/thermowell/resource/WFCClient/Verification_ASME_PTC19.3_TW2016_results.pdf; NeqSim https://equinor.github.io/neqsim/thermo/reading_fluid_properties. ASME frequency correlations provisional pending controlled copy validation. Full design and validation not claimed.
 - Next P2: auth, path security, worker idempotence/cancel, Redis and PostgreSQL deployment, Pages static build shell; no solver/default change or merge/deploy authorized.
+
+Owner decision 20 Dec 2026: IR not onboarded — continue development validation first. Draft unmerged.
+
+Drive evidence (31 members, SHA256 89d528a1400667f5d879b5f75c52f96004d6365db9499a614dbafaa066262dd5): https://drive.google.com/file/d/1onARL5_vdDba0kadhdxVycu5Fd0M5b9t/view
