@@ -19,6 +19,7 @@ from app.services.openfoam_runtime import (decompose, mesh_receipt, run_precurso
                                            solver_command, solver_diagnostics)
 from app.services.signal_history import read_force, read_probe, read_restarts, resample_histories, spectrum
 from run_p3_live_benchmarks import ELBOW, TEE
+from circular_tee_fixture import build_circular_mesh
 
 
 def fixture(geometry, level):
@@ -84,6 +85,11 @@ def execute(geometry, level, case, ranks, timeout):
             solver="pimpleFoam"
         else:
             meta = build_deadleg_fip_case(case,spec,ranks,mesh_counts=TEE[idx])
+            if geometry=="circular-tee":
+                circ=build_circular_mesh(case,spec,cells_per_diameter=(6,8,10)[idx])
+                meta["mesh_orientation_qa"]=circ
+                meta["ideal_gas_model"]["geometry_warning"]="Circular sharp saddle; polygonal geometry and native mesh sensitivity remain"
+                (case/"CASE_MODEL.json").write_text(json.dumps(meta,indent=2))
             # Fine nominal cell spacing at short-tee level gives dt ~ O(10 us).
             # Use a common acoustic step, not a convective CFL alone.
             max_dt = min(meta["delta_t"], 6.5e-6)
@@ -96,6 +102,8 @@ def execute(geometry, level, case, ranks, timeout):
         (case/"fixture.json").write_text(json.dumps(dict(spec=spec,meta=meta,max_delta_t_s=max_dt,
                                                         period_s=period,ranks=ranks),indent=2))
         run(["blockMesh","-case",str(case)],"log.blockMesh")
+        if geometry=="circular-tee":
+            run(["snappyHexMesh","-overwrite","-case",str(case)],"log.snappyHexMesh")
         receipt["mesh_qa"] = mesh_receipt(run(["checkMesh","-case",str(case)],"log.checkMesh"))
         if elbow:
             receipt["precursor"] = run_precursor(case,ranks,run)
@@ -132,7 +140,7 @@ def execute(geometry, level, case, ranks, timeout):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("--geometry",choices=("elbow","tee"),required=True)
+    p.add_argument("--geometry",choices=("elbow","tee","circular-tee"),required=True)
     p.add_argument("--level",choices=("coarse","medium","fine","medium-half-dt"),required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--ranks",type=int,required=True)

@@ -152,3 +152,13 @@ Separate browser matrix uses 3 STL regions/geometries × 2 viewports × 2 mesh d
 real API/Redis/Celery/OpenFOAM workers, with selected 3 requested prism layers.
 UI burn-in control added (existing value preserved). Layer receipt reports observed
 native information, not requested as achieved. No deployment, merge, or reviewer launch.
+- P3C circular comparison extension: analytical sharp intersecting cylinders share
+  saddle vertices. Exact oriented two-manifold and positive volume/winding/port-area
+  tests pass at 16/32/64 facets; three invalid cases rejected. Same compressible
+  physics, main/branch IDs, crown-to-cap length, common maximum time step and
+  retained 50 periods; snappy discretization is independently checked. Actual
+  circular mesh/solver campaign is separate from the original square matrix.
+- The 7/8 original native histories now include medium dt/2 and fine tee: pressure
+  RMS 32.015 / 24.804 / 14.345 / 13.973 Pa (coarse/medium/fine/medium dt/2).
+  Peak 330.709 / 31.496 / 393.701 / 393.701 Hz. Medium temporal reduction 43.7%;
+  numerical equivalence not established, but refinement trend approaches c/(4L).
