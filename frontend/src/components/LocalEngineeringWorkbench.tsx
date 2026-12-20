@@ -4,6 +4,7 @@ import {profiles} from "../engineering/profiles";
 import {project,readProject,resultCsv,meshCsv,withDigest,type LocalDraft} from "../engineering/project";
 import {type EngineeringResult,type FieldValues} from "../engineering/values";
 import {LocalResult} from "./LocalResult";
+import {benchmarks,benchmarkInputs,describeExpected,referenceDifference,type Benchmark} from "../engineering/benchmarks";
 const storage="cfdei-local-project-v1";
 function download(filename:string,content:string,type:string){
  const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -12,11 +13,13 @@ export function LocalEngineeringWorkbench({draft}:{draft?:LocalDraft|null}){
  const [method,setMethod]=useState<Method|null>(draft?.method??null),[values,setValues]=useState<FieldValues>(draft?.inputs??{});
  const [result,setResult]=useState<EngineeringResult|null>(null),[status,setStatus]=useState(draft?"Imported screening inputs; complete or save draft":"Choose a method");
  const [error,setError]=useState(""),[elapsed,setElapsed]=useState<number|undefined>();
+ const [selectedBenchmark,setSelectedBenchmark]=useState(""),[loadedBenchmark,setLoadedBenchmark]=useState<Benchmark|null>(null);
  const worker=useRef<Worker|null>(null),generation=useRef(0),started=useRef(0),busy=useRef(false);
  const terminate=()=>{generation.current++;worker.current?.terminate();worker.current=null;busy.current=false;};
  useEffect(()=>()=>{worker.current?.terminate();},[]);
- function edit(next:FieldValues){if(busy.current)terminate();else generation.current++;setValues(next);setResult(null);setError("");setElapsed(undefined);setStatus("Inputs edited; run to refresh");}
- function choose(m:Method|null){setMethod(m);edit({});setStatus(m?"Enter inputs":"Choose a method");}
+ function edit(next:FieldValues){setLoadedBenchmark(null);if(busy.current)terminate();else generation.current++;setValues(next);setResult(null);setError("");setElapsed(undefined);setStatus("Inputs edited; run to refresh");}
+ function choose(m:Method|null){setSelectedBenchmark("");setMethod(m);edit({});setStatus(m?"Enter inputs":"Choose a method");}
+ function loadBenchmark(){const b=benchmarks.find(x=>x.id===selectedBenchmark);if(!b)return;setMethod(b.method);edit(benchmarkInputs(b));setLoadedBenchmark(b);setStatus("Benchmark inputs loaded; calculate to compare");}
  function solve(){
    if(!method)return;if(busy.current)terminate();else generation.current++;setResult(null);setError("");setStatus("Running local worker");started.current=performance.now();
    const id=generation.current;
@@ -28,7 +31,7 @@ export function LocalEngineeringWorkbench({draft}:{draft?:LocalDraft|null}){
      w.postMessage({id,method,values});
    }catch(e){terminate();setError(String(e));setStatus("Worker error");}
  }
- function restore(raw:string){try{const p=readProject(raw);setMethod(p.method);edit(p.inputs);setStatus("Inputs loaded; recompute to verify");}catch(e){setError(String(e));}}
+ function restore(raw:string){try{const p=readProject(raw);setSelectedBenchmark("");setMethod(p.method);edit(p.inputs);setStatus("Inputs loaded; recompute to verify");}catch(e){setError(String(e));}}
  const fieldLabel=(label:string)=>method==="FIT"&&values.units==="US"?label.replace("(m)","(in)").replace("span (in)","span (ft)").replace("kg/m³","lb/ft³").replace("kg/s","lb/s").replace("Pa·s","cP").replace("m/s","ft/s"):label;
  const visible=(key:string)=>{
    if(method==="FIT"&&/^(gas|liquid)_(mass|density)/.test(key))return values.phase==="multiphase";
@@ -44,6 +47,8 @@ export function LocalEngineeringWorkbench({draft}:{draft?:LocalDraft|null}){
  return <section className="local-workbench">
   <h2>Local engineering workbench</h2><p>Runs in this browser without API or login. Native CFD/FSI remains a separate solver path.</p>
   <label>Method<select aria-label="Local method" value={method??""} onChange={e=>choose(e.target.value as Method||null)}><option value="">Choose method</option>{methods.map(m=><option key={m} value={m}>{profiles[m].title}</option>)}</select></label>
+  <div className="benchmark-controls"><label>Benchmark<select aria-label="Local benchmark" value={selectedBenchmark} onChange={e=>setSelectedBenchmark(e.target.value)}><option value="">Choose a benchmark</option>{methods.map(m=><optgroup key={m} label={profiles[m].title}>{benchmarks.filter(b=>b.method===m).map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</optgroup>)}</select></label><button onClick={loadBenchmark} disabled={!selectedBenchmark}>Load benchmark</button></div>
+  {loadedBenchmark&&<div className="benchmark-note" data-benchmark-loaded><strong>{loadedBenchmark.label}</strong><p>{loadedBenchmark.source}. Inputs are editable; editing clears the reference comparison.</p>{loadedBenchmark.note&&<p>{loadedBenchmark.note}</p>}<table aria-label="Benchmark comparison"><thead><tr><th>Metric</th><th>Reference</th><th>Calculated</th><th>Difference</th></tr></thead><tbody>{Object.entries(loadedBenchmark.expected).map(([k,v])=><tr key={k}><td>{k.replace(/_/g," ")}</td><td>{describeExpected(v)}</td><td>{result?describeExpected(result.values[k]??null):"—"}</td><td>{result?referenceDifference(v,result.values[k]):"—"}</td></tr>)}</tbody></table></div>}
   <div className="local-actions"><label className="local-file">Import case JSON<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];if(file)restore(await file.text());e.target.value="";}}/></label>
     <button onClick={()=>{try{const raw=localStorage.getItem(storage);if(raw)restore(raw);else setStatus("No saved local case");}catch(e){setError(String(e));}}}>Restore saved case</button></div>
   {method&&<>

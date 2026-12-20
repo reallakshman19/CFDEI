@@ -12,6 +12,8 @@ import { downloadArtifact, loadApiBase, request } from "./apiClient";
 import { type LocalDraft } from "./engineering/project";
 import { LocalEngineeringWorkbench } from "./components/LocalEngineeringWorkbench";
 import { ApiConnection } from "./components/ApiConnection";
+import type {NativeBenchmark} from "./engineering/nativeBenchmarks";
+import {NativeBenchmarkPicker} from "./components/NativeBenchmarkPicker";
 type TabId = "screen" | "builder" | "monitor" | "exports" | "local";
 type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "stl_spool_des";
 export default function App() {
@@ -34,6 +36,7 @@ export default function App() {
   const [screenBusy, setScreenBusy] = useState(false);
   // Builder State (supports all 3 physics modules)
   const [caseType, setCaseType] = useState<CaseType>("elbow_fit_des");
+  const [nativeBenchmarkLoaded,setNativeBenchmarkLoaded]=useState("");
   const [lineId, setLineId] = useState("12-PG-1042-A1A");
   const [pipeIdM, setPipeIdM] = useState(0.3048);
   const [bendRadiusD, setBendRadiusD] = useState(1.5);
@@ -207,6 +210,7 @@ export default function App() {
     catch(err){setError(String(err));}
   }
   function escalateToBuilder(row: ScreeningResult) {
+    setNativeBenchmarkLoaded("");
     if (!canTransfer(row) || !row.input_data) return;
     const input=row.input_data;
     if(input.press_bara!=null)setDlPressure(input.press_bara*1e5); if(input.temp_c!=null)setDlTemperature(input.temp_c+273.15);
@@ -233,6 +237,15 @@ export default function App() {
       setLocalDraft({method:"FIT",inputs:{...fields,units:"SI",phase:row.fluid_type??undefined,od_m:i.wall_thickness_m===undefined?undefined:i.pipe_id_m+2*i.wall_thickness_m,id_m:i.pipe_id_m,wall_m:i.wall_thickness_m,span_m:i.span_length_m??undefined,support:i.support_class??undefined,fn_hz:i.fit_natural_frequency_hz??undefined,mass_flow_kg_s:i.mass_flow_kg_s??undefined,source:row.fluid_provenance??undefined}});
     }
     setTab("local");
+  }
+  function loadNativeBenchmark(b:NativeBenchmark){
+    setCaseType(b.kind);setLineId(b.id);setPipeIdM(b.pipeId);setDensity(b.density);setViscosity(b.viscosity);setVelocity(b.velocity);
+    setSimDuration(b.duration);setBurnIn(b.burn);setTargetFs(b.fs);setCutoffHz(b.cutoff);setMeshProfile(b.mesh);
+    setRunPrecursor(b.precursor);setDryRun(false);setNodeId(1050);setRzDeg(0);setCofR([0,0,0]);setCaptureWindows(b.kind==="thermowell_viv_fsi");setError(null);
+    if(b.kind==="elbow_fit_des")setBendRadiusD(b.radius);
+    if(b.kind==="deadleg_fip_les"){setDlGeometry(b.geometry);setDlCells(b.cells);setDlBranchLen(b.length);setDlBranchId(b.diameter);setDlEdge("sharp");setDlChamfer(0);setDlSoundSpeed(347.2);setDlPressure(101325);setDlTemperature(300);setDlMolarMass(28.97);setDlProbeFractions(b.probes);}
+    if(b.kind==="thermowell_viv_fsi"){setTwLen(.2);setTwRootOd(.024);setTwTipOd(.024);setTwTipThickness(.003);setTwSectors(String(b.sectors));setTwAxial(String(b.axial));setTwMaterial({bore_id_m:.008,fillet_radius_m:0,youngs_modulus_pa:1.93e11,solid_density_kg_m3:8000,poisson_ratio:.3,structural_damping_ratio:.0005,sensor_density_kg_m3:2707.1,endurance_limit_mpa:165});}
+    setNativeBenchmarkLoaded(b.label+" — "+b.source);
   }
   async function launchJob() {
     setReportState(null);setError(null);
@@ -376,11 +389,7 @@ export default function App() {
       <ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection}/>
       {(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       <nav style={{ display: "flex", gap: 8, marginTop: 20, flexWrap: "wrap" }}>
-        {tabBtn("screen", "1. EI Screening Register")}
-        {tabBtn("builder", "2. CFD / FSI Case Builder")}
-        {tabBtn("monitor", "3. Live Compute Monitor")}
-        {tabBtn("exports", "4. Results & FEA Exports")}
-        {tabBtn("local", "Local engineering workbench")}
+        {([["screen","1. EI Screening Register"],["builder","2. CFD / FSI Case Builder"],["monitor","3. Live Compute Monitor"],["exports","4. Results & FEA Exports"],["local","Local engineering workbench"]] as const).map(([id,label])=>tabBtn(id,label))}
       </nav>
       {tab === "local" && <LocalEngineeringWorkbench draft={localDraft}/>}
       {tab === "screen" && (
@@ -428,7 +437,7 @@ export default function App() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>Parameterized OpenFOAM / preCICE Case Builder</h2>
             <div className="case-controls" style={{ display: "flex", flexWrap:"wrap", gap: 8, minWidth:0, maxWidth:"100%" }}>
-              <select value={caseType} onChange={(e) => {setCaseType(e.target.value as CaseType);}} style={{ padding: 7, borderRadius: 6, fontWeight: 600 }}>
+              <select value={caseType} onChange={(e) => {setCaseType(e.target.value as CaseType);setNativeBenchmarkLoaded("");}} style={{ padding: 7, borderRadius: 6, fontWeight: 600 }}>
                 <option value="elbow_fit_des">Elbow FIT (OpenFOAM kOmegaSSTIDDES)</option>
                 <option value="deadleg_fip_les">Dead-Leg FIP (Compressible LES rhoPimpleFoam)</option>
                 <option value="thermowell_viv_fsi">Thermowell VIV (OpenFOAM + preCICE + CalculiX FSI)</option>
@@ -443,6 +452,7 @@ export default function App() {
               )}
             </div>
           </div>
+          <NativeBenchmarkPicker loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark}/>
           {caseType==="stl_spool_des"&&stl&&<StlSpoolControls key={stl.filename} info={stl} onChange={setSpoolInput}/>}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: 12, marginTop: 14 }}>
             <label>Line ID<input value={lineId} onChange={(e) => {setLineId(e.target.value);}} style={{ width: "100%", padding: 6 }} /></label>
