@@ -65,3 +65,45 @@ Parent aa8eb68e74ea2f10bb5b691927c3872ec2c28763 / tree af247e44f79f0f6dfb01445a7
 P3 first hosted candidate dbf214a53dce5538b998b37e934a75765632d092: 18 local tests passed. All six pinned v2512 worker images built; first solver launch failed before any geometry execution because Bash errexit aborted upstream etc/config.sh/setup (pop_var_context). Preserved complete first-run job logs. Corrected shell initialization and added launcher log artifact; no actual mesh or solver outcome inferred. FIP UI now exposes EOS inputs and sample rate and replaces unsafe clearance badges with warnings.
 Second launch fe571d07692ce4e1f6738cae70c062e22f7fb407: all six builds completed, shell no longer emitted pop_var_context; launch stopped at strict version string test before solver. OpenCFD version spelling can be v2512 as well as 2512; echo before assertion and accept those two exact spellings. Added single-bend geometry contract, independent ideal-gas and signed native load export tests (21 targeted local tests passed). No solver output yet, failures retained.
 Third hosted run 50569810709, a03ced4ad7989204b79901c61ef93c1599c15158: actual v2512 string confirmed. All nine elbow meshes passed checkMesh, 6 actual simpleFoam/pimpleFoam runs produced 360 native force and moment rows each and reached .12 s, across 1 and 2 ranks. Original parser rejected native v2512 flat total_x/pressure_x/viscous_x layout. Archived actual solver ZIPs; replaced parser based on exact native records (embedded a small exact-head regression fixture). Replayed six original elbow histories successfully; R/D=1.5 axial RMS 204.34 to 92.33 N coarse to medium, not mesh-converged. Actual short-tee rhoPimpleFoam coarse/medium completed, native pressure and force parsed on replay, f1=394.55 Hz; peak 380/396.04 Hz, pressure RMS 38.80/28.81 Pa; not lock-in clearance. All 24 targeted tests pass. Fourth campaign includes native parser, y+ logging, residual & Courant receipts, model metadata. Full raw solver artifacts retained separately from analytic checks.
+
+### P3A/P3B closeout — 20 Dec 2026 06:35 Asia/Muscat
+- Exact tested production code: 115bca058c27dafcf9b7308ae5cd4c2ca3fdb604;
+  tree 1d624dfee1a48baccc898647ad4575bd5d653e6a. Native workflow
+  https://github.com/reallakshman19/CFDEI/actions/runs/50570320707 all six geometry jobs green.
+  Standard CI https://github.com/reallakshman19/CFDEI/actions/runs/50570320752
+  59/59 actual PostgreSQL/Redis/Celery hosted tests; API/frontend Docker images,
+  actual in-container NeqSim, migrations and nginx config. Pages static build
+  https://github.com/reallakshman19/CFDEI/actions/runs/50570320698 passed; no deployment.
+- 18/18 actual native checkMesh, 12/12 actual transient histories (six elbow RANS/IDDES
+  and six compressible tee WALE); 45,600 force rows, 45,600 moment rows, 43,440 scalar
+  pressure rows, 12 actual y+ histories. Serial and two-rank MPI exercised. Positive
+  min cell volume 1.11637996772e-7 m³, max nonorth 50.38931176°, max convective Co
+  0.487034579302. Independent offline replay checked incidence and outward patch normals,
+  pressure+viscous total, restart/time invariants and zero-mean export; all 18/12 passed.
+- Native v2512 flat force/moment columns were identified by actual solver execution,
+  corrected, and exact observed fixtures committed. First two failed image-launch
+  attempts and third real-solver/native-parser failure all archived.
+- Physical falsifiers: coarse→medium elbow Fx RMS 198.199→90.489, 204.342→92.315,
+  216.245→97.548 N (~54–55% reduction); peaks 141.509→84.906 Hz. Final sampled
+  elbow average y+ about 451–456 coarse, 298–300 medium. Short tee c/(4L)=394.55 Hz,
+  measured 380→396.04 Hz and pRMS 38.80→28.81 Pa; long sharp 248 Hz reference,
+  measured 220→220 Hz, pRMS 55.65→38.53 Pa; chamfer 40→237.62 Hz, pRMS 57.31→28.22 Pa.
+  No physical convergence or chamfer mitigation proven. Square area-equivalent tee is
+  explicit surrogate. Fine meshes checked only; short-run durations and 40-iteration RANS
+  fixture are not actual long-duration converged plant predictions. Live API-to-CFD
+  end-to-end not tested; actual Chromium + real broker used deliberately synthetic job.
+- 24 targeted tests passed locally; actual Chromium UI transmitted edited P/T/MW,
+  FS/cutoff/chamfer correctly and showed warning only. 5 critical +2 general falsifier
+  groups executed; physical hypothesis of mesh independence failed, preserved as gap.
+- Final exact-code Drive ZIP https://drive.google.com/file/d/1deYzGJPZCsmNMbnqLPFimAsyP7VVk_0n/view
+  30,105,782 bytes, 33 members, SHA256 b42c767bb6783723e37a780ee1489efbd3d8dc7f58bd0f51d8fc122f72b64554 verified.
+  Prior native/failure archive https://drive.google.com/file/d/1_7UkNtlanvlQTSd_e1_vTU-i_R-wy1y6/view
+  30,166,140 bytes, 79 members, SHA256 3bd00371573bbde72be665555edf20a4f912de9f3f75e6964ce51c2811e87c7e verified.
+  Benchmark CSV https://drive.google.com/file/d/1ffVquQXOMGreooqLXhGDAcCWYdlgrYC6/view;
+  manifest https://drive.google.com/file/d/1H289kjV9RiyfIcDl7J8Scdt8F23jFiu6/view.
+  Reconciled roadmap https://docs.google.com/document/d/1Art0OzxD8Q6tKPt6Q7dr384QmVn1xCg3/edit.
+- Existing CFDEI tab row 5 DONE, row 8 P3C PLANNED, Master Index row 9 updated/re-read;
+  owner input preserved. Passive IR Stage 1/2 and concept note shared in Drive; owner
+  consent requested following actual solver evidence, no independent reviewer started.
+  Draft PR #1 remains unmerged, main base unchanged, no Pages deployment. P4 FSI/STL
+  and P5 interoperability/release work remain planned. No authorization for merger.
