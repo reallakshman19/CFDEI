@@ -21,7 +21,7 @@ def replay(export_dir:Path,case:Path):
            "1020,0,0,.1","1030,.02,0,.1","7,.02,.02,.1","8,0,.02,.1"]
     deck="*NODE\n"+"\n".join(nodes)+"\n*ELEMENT,TYPE=C3D8,ELSET=E\n1,1,2,3,4,1020,1030,7,8\n"
     deck+="*NSET,NSET=BASE\n1,2,3,4\n*NSET,NSET=TIP\n1020,1030\n*MATERIAL,NAME=STEEL\n*ELASTIC\n2e11,.3\n*DENSITY\n7850\n*SOLID SECTION,ELSET=E,MATERIAL=STEEL\n*BOUNDARY\nBASE,1,3\n"
-    deck+=amp+f"\n*STEP,INC=100000\n*DYNAMIC\n{dt},{end},{dt/100},{dt}\n"+load+"\n*NODE PRINT,NSET=TIP,FREQUENCY=1\nU\n*END STEP\n"
+    deck+=amp+f"\n*STEP,INC=100000\n*DYNAMIC\n{dt:.12g},{end:.12g},{dt/100:.12g},{dt:.12g}\n"+load+"\n*NODE PRINT,NSET=TIP,FREQUENCY=1\nU\n*END STEP\n"
     case.mkdir(exist_ok=True)
     (case/"actual_export_replay.inp").write_text(deck)
     with (case/"log.ccx-export").open("wb") as f:

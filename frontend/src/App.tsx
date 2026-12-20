@@ -406,7 +406,7 @@ export default function App() {
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>Parameterized OpenFOAM / preCICE Case Builder</h2>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div className="case-controls" style={{ display: "flex", flexWrap:"wrap", gap: 8, minWidth:0, maxWidth:"100%" }}>
               <select value={caseType} onChange={(e) => {setScreenInput(null);setCaseType(e.target.value as CaseType);}} style={{ padding: 7, borderRadius: 6, fontWeight: 600 }}>
                 <option value="elbow_fit_des">Elbow FIT (OpenFOAM kOmegaSSTIDDES)</option>
                 <option value="deadleg_fip_les">Dead-Leg FIP (Compressible LES rhoPimpleFoam)</option>

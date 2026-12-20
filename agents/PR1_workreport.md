@@ -116,3 +116,27 @@ refinement, 250-iteration RANS precursor, 6 nominal flow-through periods (1 disc
 and 60 quarter-wave periods (10 discarded). The 10% target is diagnostic, not a
 certification or release gate; the tee remains an area-equivalent square surrogate.
 P4 STL/FSI and P5 integration follow; no deployment or solver-default changes authorized.
+
+- P3C two launch failures retained: actual v2512 foamDictionary relative-path
+  error (run 50577184903) and MPI slots 4 >2 (50577526253), fixed absolute path
+  and 2 ranks. The 8-job long run 50577891371 completed both coarse cases at
+  snapshot; other six jobs pending. No physical convergence asserted.
+- P4B three native STL spool runs 50577526134 passed actual snappy/checkMesh/
+  pimpleFoam: 11,696–16,356 cells, four regional force histories, 726 force and
+  726 moment rows. Exact-head replay 50578209402 again solved all three CFD
+  jobs but binary CCX fixture failed its DYNAMIC card number formatting; bend
+  and multi imported actual exported forces. Formatted DYNAMIC numbers to
+  12 significant digits in replay fixture; exact native revalidation pending.
+- P4A first actual fluid mesh 3/3 but missing pcorr failed solver (50577891420);
+  fixed pcorr/pcorrFinal. Actual native preCICE 3.5 schema validation and coarse
+  fixed-fluid/dry-structure separate run passed on 50578209419; medium/fine
+  pending. No coupled adapter runtime demonstrated; no certified thermowell result.
+- P5 desktop/mobile real Chromium/Pages path linked API and real broker/worker
+  with explicitly synthetic jobs, correct regional mapping and actual downloads.
+  13 checkpoints passed following a hook-order bug; mobile screenshot uncovered
+  horizontal overflow and responsive fix/replay underway. Local targeted 40
+  tests and strict TypeScript passed; exact CI 50578209427 and Pages build
+  50578209430 green. No actual live UI-to-solver, native CAESAR import, heap
+  leak proof, or independent review yet. No merge or deployment.
+- Updated passive concept, Stage 1/2 prompts and next five tasks; owner approval
+  for independent review requested, not assumed.
