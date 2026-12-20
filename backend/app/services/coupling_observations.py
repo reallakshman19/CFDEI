@@ -68,3 +68,32 @@ def observe_coupling(fluid:Path,solid:Path):
             observations=rf)
     except (ValueError,OSError,KeyError) as exc:
         return dict(status="UNRESOLVED",reason=str(exc),work_balance_verified=False)
+
+
+def accepted_force_history(fluid:Path,solid:Path):
+    """Read accepted preCICE time windows rather than implicit iterate writes.
+
+    The Fluid watch-integral has a physical time and single row per accepted
+    window plus its initial state. Convergence of *each* corresponding Solid
+    iteration window is independently required. Ordinary force.dat remains
+    strict: do not deduplicate implicit iterations for uncoupled consumers.
+    """
+    force_path=fluid/"precice-Fluid-watchintegral-NetForce.log"
+    iteration_path=solid/"precice-Solid-iterations.log"
+    with force_path.open() as f:
+        if f.readline().split()!=["Time","Force0","Force1","Force2"]:
+            raise ValueError("Unexpected preCICE Force watch-integral header")
+        forces=np.loadtxt(f,ndmin=2)
+    with iteration_path.open() as f:
+        if f.readline().split()!=["TimeWindow","TotalIterations","Iterations","Convergence",
+                                   "QNColumns","DeletedQNColumns","DroppedQNColumns"]:
+            raise ValueError("Unexpected preCICE convergence history header")
+        windows=np.loadtxt(f,ndmin=2)
+    if (forces.shape[1]!=4 or windows.shape[1]!=7 or len(forces)<2
+        or not np.isfinite(forces).all() or not np.isfinite(windows).all()
+        or forces[0,0]!=0 or np.any(np.diff(forces[:,0])<=0)
+        or len(windows)!=len(forces)-1
+        or not np.array_equal(windows[:,0],np.arange(1,len(forces)))
+        or not np.all(windows[:,3]==1)):
+        raise ValueError("Missing, nonmonotonic, or unconverged accepted coupling window")
+    return forces

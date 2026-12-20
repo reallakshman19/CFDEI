@@ -76,3 +76,23 @@ def test_duplicate_position_is_unresolved(tmp_path):
     file=s/"precice-exports/Solid-Mesh-Solid.dt1.csv"
     file.write_text(file.read_text().replace("1;0;0;0;2.0", "0;0;0;0;2.0"))
     assert observe_coupling(f,s)["status"]=="UNRESOLVED"
+
+
+def test_actual_precice_accepted_window_contract(tmp_path):
+    from app.services.coupling_observations import accepted_force_history
+    # First two rows copied from the actual v2512 coarse native run 50586236737.
+    f=tmp_path/"Fluid";s=tmp_path/"Solid";f.mkdir();s.mkdir()
+    (f/"precice-Fluid-watchintegral-NetForce.log").write_text(
+        "Time Force0 Force1 Force2\n0 0 0 0\n"
+        "6.12244898e-05 2.30860098e+03 2.38506620e-04 -3.61165406e+01\n"
+        "1.22448980e-04 -1.12947155e+03 8.50215696e-04 2.12436964e+01\n")
+    log=s/"precice-Solid-iterations.log"
+    header="TimeWindow TotalIterations Iterations Convergence QNColumns DeletedQNColumns DroppedQNColumns\n"
+    log.write_text(header+"1 6 6 1 4 1 0\n2 11 5 1 8 0 0\n")
+    a=accepted_force_history(f,s)
+    assert a.shape==(3,4) and a[1,1]==pytest.approx(2308.60098)
+    # An unaccepted or missing window must never become an accepted force row.
+    for text in ("1 6 6 1 4 1 0\n2 11 5 0 8 0 0\n","1 6 6 1 4 1 0\n"):
+        log.write_text(header+text)
+        with pytest.raises(ValueError,match="accepted coupling window"):
+            accepted_force_history(f,s)

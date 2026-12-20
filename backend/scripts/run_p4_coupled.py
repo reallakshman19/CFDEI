@@ -9,9 +9,9 @@ import time
 import numpy as np
 from app.services.thermowell_builder import build_thermowell_viv_case
 from app.services.openfoam_runtime import mesh_receipt,solver_diagnostics
-from app.services.signal_history import read_force,read_restarts,resample_histories,spectrum
+from app.services.signal_history import resample_histories,spectrum
 from app.services.calculix_history import extract_tip_displacement
-from app.services.coupling_observations import observe_coupling
+from app.services.coupling_observations import observe_coupling,accepted_force_history
 
 
 def process_pair(commands, timeout):
@@ -41,6 +41,34 @@ def process_pair(commands, timeout):
 def run(cmd,cwd,log):
     with log.open("wb") as f:subprocess.run(cmd,cwd=cwd,stdout=f,stderr=subprocess.STDOUT,check=True,timeout=600)
     return log.read_text(errors="replace")
+
+
+def measure_completed_tw(fluid,solid,meta,spec,rec):
+    rec["solver_completed"]=True
+    forces=accepted_force_history(fluid,solid)
+    rec["fluid_force_basis"]="Native preCICE accepted time-window watch-integral (N); excludes rejected implicit iterations"
+    out=extract_tip_displacement(solid/"thermowell.dat",solid/"tip_displacement.csv",meta["solid"]["tip_nodes"])
+    disp=np.loadtxt(out,delimiter=",",skiprows=1)
+    rec.update(fluid_rows=len(forces),solid_rows=len(disp),last_fluid_time_s=float(forces[-1,0]),
+        last_solid_time_s=float(disp[-1,0]),max_tip_displacement_m=float(np.max(np.linalg.norm(disp[:,1:],axis=1))),
+        fluid_peak_force_n=float(np.max(np.linalg.norm(forces[:,1:],axis=1))))
+    if min(forces[-1,0],disp[-1,0])<spec["sim_duration_s"]-2*meta["delta_t"]:
+        raise RuntimeError("Incomplete coupled histories")
+    if rec["max_tip_displacement_m"]<=0 or rec["fluid_peak_force_n"]<=0:
+        raise RuntimeError("No resolved coupled response")
+    rec["interface_observations"]=observe_coupling(fluid,solid)
+    if rec["interface_observations"].get("windows")!=len(forces)-1:
+        raise RuntimeError("Accepted coupling force and interface export windows differ")
+    # Report a resolved response spectrum only if actual retained history
+    # supports it. It is not an eigenfrequency or a validated wet mode.
+    try:
+        times,[(_,fluct,_)] = resample_histories([disp],spec["burn_in_s"],spec["target_fs_hz"],spec["lowpass_cutoff_hz"])
+        _,_,metrics=spectrum(fluct[:,1],spec["target_fs_hz"])
+        rec["response_spectrum"]={**metrics,"retained_s":float(times[-1]-times[0]),
+            "basis":"Actual transverse tip response; not a wet eigenmode"}
+    except ValueError as exc:
+        rec["response_spectrum"]={"status":"UNRESOLVED","reason":str(exc)}
+    rec.update(coupled_fsi=True,status="PASS",qualification="Short adapter execution only, not wet-mode or full fluid/solid work-balance validation")
 
 
 def native_tw(level,case,timeout,duration=.006,burn=.001):
@@ -75,27 +103,7 @@ def native_tw(level,case,timeout,duration=.006,burn=.001):
         flog=(case/"log.fluid").read_text(errors="replace");slog=(case/"log.solid").read_text(errors="replace")
         if "\nEnd" not in flog:raise RuntimeError("Native fluid did not complete")
         rec["solver_diagnostics"]=solver_diagnostics(flog)
-        forces=read_restarts(fluid/"postProcessing/thermowellForces","force.dat",read_force)
-        out=extract_tip_displacement(solid/"thermowell.dat",solid/"tip_displacement.csv",meta["solid"]["tip_nodes"])
-        disp=np.loadtxt(out,delimiter=",",skiprows=1)
-        rec.update(fluid_rows=len(forces),solid_rows=len(disp),last_fluid_time_s=float(forces[-1,0]),
-            last_solid_time_s=float(disp[-1,0]),max_tip_displacement_m=float(np.max(np.linalg.norm(disp[:,1:],axis=1))),
-            fluid_peak_force_n=float(np.max(np.linalg.norm(forces[:,1:],axis=1))))
-        if min(forces[-1,0],disp[-1,0])<spec["sim_duration_s"]-2*meta["delta_t"]:
-            raise RuntimeError("Incomplete coupled histories")
-        if rec["max_tip_displacement_m"]<=0 or rec["fluid_peak_force_n"]<=0:
-            raise RuntimeError("No resolved coupled response")
-        rec["interface_observations"]=observe_coupling(fluid,solid)
-        # Report a resolved response spectrum only if actual retained history
-        # supports it. It is not an eigenfrequency or a validated wet mode.
-        try:
-            times,[(_,fluct,_)] = resample_histories([disp],burn,spec["target_fs_hz"],spec["lowpass_cutoff_hz"])
-            _,_,metrics=spectrum(fluct[:,1],spec["target_fs_hz"])
-            rec["response_spectrum"]={**metrics,"retained_s":float(times[-1]-times[0]),
-                "basis":"Actual transverse tip response; not a wet eigenmode"}
-        except ValueError as exc:
-            rec["response_spectrum"]={"status":"UNRESOLVED","reason":str(exc)}
-        rec.update(coupled_fsi=True,status="PASS",qualification="Short adapter execution only, not wet-mode or full fluid/solid work-balance validation")
+        measure_completed_tw(fluid,solid,meta,spec,rec)
     except BaseException as e:rec["error"]=str(e);raise
     finally:
         (case/"receipt.json").write_text(json.dumps(rec,indent=2)); print("COUPLED_RECEIPT",json.dumps(rec),flush=True)

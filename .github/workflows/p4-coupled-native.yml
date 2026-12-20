@@ -6,6 +6,8 @@ on:
       - "backend/Dockerfile.fsi_worker"
       - "backend/scripts/run_p4_coupled.py"
       - "backend/app/services/thermowell*"
+      - "backend/app/services/coupling_observations.py"
+      - "backend/app/services/calculix_history.py"
       - "backend/app/templates/thermowell/**"
       - ".github/workflows/p4-coupled-native.yml"
 permissions:
