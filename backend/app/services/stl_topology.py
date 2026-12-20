@@ -6,6 +6,18 @@ import numpy as np
 from app.services.stl_inspector import inspect_stl_bytes
 
 
+def interior_winding(tri,loc,scale):
+    v=tri-loc
+    a,b,c=v.transpose(1,0,2)
+    na,nb,nc=(np.linalg.norm(x,axis=1) for x in (a,b,c))
+    if min(na.min(),nb.min(),nc.min())<1e-9*scale:
+        raise ValueError("location_in_mesh lies on a surface vertex")
+    numerator=np.einsum("ij,ij->i",a,np.cross(b,c))
+    denom=na*nb*nc+np.einsum("ij,ij->i",a,b)*nc+np.einsum("ij,ij->i",b,c)*na+np.einsum("ij,ij->i",c,a)*nb
+    winding=float(np.arctan2(numerator,denom).sum()/(2*math.pi))
+    return winding
+
+
 def prepare_fluid_stl(raw: bytes, cfg: dict):
     triangles, regions = [], []
     def collect(region, vertices):
@@ -44,14 +56,7 @@ def prepare_fluid_stl(raw: bytes, cfg: dict):
     loc=np.asarray(cfg.get("location_in_mesh"),dtype=float)
     if loc.shape!=(3,) or not np.isfinite(loc).all():
         raise ValueError("Supply an explicit interior location_in_mesh")
-    v=tri-loc
-    a,b,c=v.transpose(1,0,2)
-    na,nb,nc=(np.linalg.norm(x,axis=1) for x in (a,b,c))
-    if min(na.min(),nb.min(),nc.min())<1e-9*scale:
-        raise ValueError("location_in_mesh lies on a surface vertex")
-    numerator=np.einsum("ij,ij->i",a,np.cross(b,c))
-    denom=na*nb*nc+np.einsum("ij,ij->i",a,b)*nc+np.einsum("ij,ij->i",b,c)*na+np.einsum("ij,ij->i",c,a)*nb
-    winding=float(np.arctan2(numerator,denom).sum()/(2*math.pi))
+    winding=interior_winding(tri,loc,scale)
     if abs(winding-1)>1e-5:
         raise ValueError("location_in_mesh is outside the closed fluid volume")
     normals=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])

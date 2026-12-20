@@ -230,3 +230,8 @@ native information, not requested as achieved. No deployment, merge, or reviewer
 - N2 targeted analytic contracts and native archive replays; exact new candidate
   CI and native results tracked separately in Drive/index. No merge or release.
   Independent reviewer launch requires separate affirmative authorization.
+
+### N2 native refinement falsifier (20 Dec, 09:36 Muscat)
+* Actual run 50586236571, 16 cpd bend and multi: OpenFOAM v2512 snappyHexMesh rejected specified interior seed (-0.08,0,0) on exactly coincident background interfaces (72×76×24, 5 mm spacing). Actual failure receipts preserved.
+* Retain requested seed and cell counts; only on coincident grid faces choose bounded displacement (up to 1/64 width), verify closed-volume winding and record original/effective coordinates. No geometric, flow, or solver-default change. Tests use physical binary, bend and multi fixtures (17 passed, including 3 new seed tests). Native 16-cpd rerun still required, do not claim success.
+* At prior exact source a79683e: hosted CI 3/3, Pages build 1/1, local 102/102 real integration, 12/12 new archive-based browser/API checks; five native pressure archives 15 windows independently replayed. Previous f2c9919 12/12 live worker and 24/24 raw numeric reports. Draft remains unmerged.

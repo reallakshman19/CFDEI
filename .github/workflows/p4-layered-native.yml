@@ -5,6 +5,9 @@ on:
     paths:
       - "backend/scripts/run_p4_stl_native.py"
       - "backend/app/templates/snappy/**"
+      - "backend/app/services/snappy_builder.py"
+      - "backend/app/services/snappy_seed.py"
+      - "backend/app/services/stl_topology.py"
       - ".github/workflows/p4-layered-native.yml"
 permissions:
   contents: read

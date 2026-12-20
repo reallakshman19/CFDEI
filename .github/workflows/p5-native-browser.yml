@@ -6,6 +6,8 @@ on:
       - "frontend/src/**"
       - "backend/scripts/run_p5_live_browser.py"
       - "backend/app/services/snappy_builder.py"
+      - "backend/app/services/snappy_seed.py"
+      - "backend/app/services/stl_topology.py"
       - "backend/app/templates/snappy/**"
       - "backend/app/tasks/cfd_des_tasks.py"
       - ".github/workflows/p5-native-browser.yml"

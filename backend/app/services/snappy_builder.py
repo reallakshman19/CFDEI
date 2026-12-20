@@ -6,6 +6,7 @@ import re
 from jinja2 import Environment, FileSystemLoader
 
 from app.services.stl_topology import prepare_fluid_stl
+from app.services.snappy_seed import resolve_mesh_seed
 from app.services.openfoam_builder import compute_turbulence_ic
 
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
@@ -39,7 +40,8 @@ def build_stl_snappy_case(case_dir: Path, spec: dict, stl_bytes: bytes | None = 
                              float(spec["density_kg_m3"]),float(spec["viscosity_pa_s"]))
     ic["delta_t"]=min(ic["delta_t"],.4/float(spec["target_fs_hz"]),
                       .3*d/(n_d*2**level*float(spec["inlet_velocity_m_s"])))
-    ctx=dict(stl_name="spool_surface.stl",bmin=bmin,bmax=bmax,loc=cfg["location_in_mesh"],
+    mesh_loc=resolve_mesh_seed(normalized,cfg["location_in_mesh"],bmin,bmax,counts)
+    ctx=dict(stl_name="spool_surface.stl",bmin=bmin,bmax=bmax,loc=mesh_loc,
              n_layers=int(cfg.get("n_prism_layers",5)),n_grow=int(cfg.get("layer_grow_buffer",0)),first_layer=float(cfg.get("first_layer_thickness_m",.0005)),
              expansion=float(cfg.get("expansion_ratio",1.2)),counts=counts,level=level,
              patches=qa["patch_names"],walls=wall_names,wall_regex="|".join(wall_names),
@@ -56,6 +58,8 @@ def build_stl_snappy_case(case_dir: Path, spec: dict, stl_bytes: bytes | None = 
         text=text.replace("(upstream_wall|"+ctx["wall_regex"]+"|downstream_wall)","("+ctx["wall_regex"]+")")
         (case_dir/folder/name).write_text(text)
     meta={**ic,"stl_qa":qa,"background_counts":counts,"refinement_level":level,
+          "requested_location_in_mesh":cfg["location_in_mesh"],"effective_location_in_mesh":mesh_loc,
+          "location_in_mesh_adjusted":list(cfg["location_in_mesh"])!=mesh_loc,
           "geometry_warning":"Closed fluid-volume STL; verify dimensional units and mesh convergence"}
     (case_dir/"CASE_MODEL.json").write_text(json.dumps(meta,indent=2))
     return meta

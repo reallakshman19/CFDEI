@@ -34,3 +34,26 @@ def test_critical_falsifiers(fault):
     elif fault=="nan": raw=raw.replace(b"vertex ",b"vertex nan ",1)
     with pytest.raises((ValueError,UnicodeError)):
         prepare_fluid_stl(raw,cfg)
+
+
+@pytest.mark.parametrize("kind",["bend","multi","binary"])
+def test_native_16_cpd_face_coincident_seed(kind):
+    import math
+    import numpy as np
+    from app.services.snappy_seed import resolve_mesh_seed
+    raw,cfg=fixture(kind)
+    canonical,qa=prepare_fluid_stl(raw,cfg)
+    diameter=.08
+    lo=np.array(qa["bbox_min"])-.25*diameter
+    hi=np.array(qa["bbox_max"])+.25*diameter
+    counts=np.array([max(4,math.ceil((h-l)*16/diameter)) for l,h in zip(lo,hi)])
+    point=np.array(cfg["location_in_mesh"])
+    width=(hi-lo)/counts
+    effective=np.array(resolve_mesh_seed(canonical,point,lo,hi,counts))
+    index=(effective-lo)/width
+    assert (np.abs(index-np.rint(index))>1e-7).all()
+    assert (np.abs(effective-point)<=width/64+1e-14).all()
+    # Re-validate the new point against the original geometry and port ownership.
+    _,check=prepare_fluid_stl(raw,{**cfg,"location_in_mesh":effective.tolist()})
+    assert check["interior_winding"]==pytest.approx(1)
+    assert check["volume_m3"]==qa["volume_m3"]
