@@ -5,9 +5,10 @@ export function SolverReportDetails({jobId,reportData,download}:{jobId:string|nu
           {jobId && reportData?.case_type === "deadleg_fip_les" && (
             <div style={{ marginTop: 14 }}>
               <p>
-                Edge: <strong>{reportData.junction_edge}</strong> | Expected f1: <strong>{reportData.expected_quarter_wave_hz} Hz</strong> | Measured Peak: <strong>{reportData.measured_peak_freq_hz} Hz</strong> | SPL: <strong>{reportData.spl_db} dB</strong> (P_rms = {reportData.p_rms_pa} Pa)
+                Edge: <strong>{reportData.junction_edge}</strong> | Expected f1: <strong>{reportData.expected_quarter_wave_hz} Hz</strong> | Measured Peak: <strong>{reportData.measured_peak_freq_hz ?? "unresolved"} Hz</strong> | SPL: <strong>{reportData.spl_db ?? "unresolved"} dB</strong> (P_rms = {reportData.p_rms_pa} Pa)
               </p>
-              <p style={{ color: reportData.lockin_confirmed ? "#f87171" : "#4ade80", fontWeight: 600 }}>{reportData.mitigation_guidance}</p>
+              <p style={{ color: "#f59e0b", fontWeight: 600 }}>{reportData.mitigation_guidance}</p>
+              <p>Square area-equivalent tee; ideal gas. Not a plant clearance or AIV sound-power result.</p>
               <button onClick={()=>download("fip_spl_json")} style={{ display: "inline-block", marginBottom: 12, padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>
                 Download FIP SPL Report JSON
               </button>

@@ -25,7 +25,6 @@ export default function App() {
   const [jobsList, setJobsList] = useState<any[]>([]);
   const [screenBusy, setScreenBusy] = useState(false);
   const [screenInput, setScreenInput] = useState<ScreeningInput | null>(null);
-  const [screenMw, setScreenMw] = useState<number | null>(null);
   // Builder State (supports all 3 physics modules)
   const [caseType, setCaseType] = useState<CaseType>("elbow_fit_des");
   const [lineId, setLineId] = useState("12-PG-1042-A1A");
@@ -36,6 +35,7 @@ export default function App() {
   const [velocity, setVelocity] = useState(22.0);
   const [simDuration, setSimDuration] = useState(2.0);
   const [burnIn, setBurnIn] = useState(0.4);
+  const [targetFs, setTargetFs] = useState(400.0);
   const [cutoffHz, setCutoffHz] = useState(180.0);
   const [rzDeg, setRzDeg] = useState(0.0);
   const [nodeId, setNodeId] = useState(1050);
@@ -47,6 +47,10 @@ export default function App() {
   const [dlBranchId, setDlBranchId] = useState(0.102);
   const [dlEdge, setDlEdge] = useState<"sharp" | "chamfered">("sharp");
   const [dlSoundSpeed, setDlSoundSpeed] = useState(415.0);
+  const [dlPressure, setDlPressure] = useState(6.5e6);
+  const [dlTemperature, setDlTemperature] = useState(318.15);
+  const [dlMolarMass, setDlMolarMass] = useState(18.2);
+  const [dlChamfer, setDlChamfer] = useState(0.015);
   // Thermowell VIV FSI fields
   const [twLen, setTwLen] = useState(0.24);
   const [twRootOd, setTwRootOd] = useState(0.026);
@@ -191,7 +195,9 @@ export default function App() {
   function escalateToBuilder(row: ScreeningResult) {
     if (!canTransfer(row) || !row.input_data) return;
     const input=row.input_data;
-    setScreenInput(input); setScreenMw(row.molar_mass_kg_kmol??null);
+    setScreenInput(input);
+    if(input.press_bara!=null)setDlPressure(input.press_bara*1e5); if(input.temp_c!=null)setDlTemperature(input.temp_c+273.15);
+    if(row.molar_mass_kg_kmol!=null)setDlMolarMass(row.molar_mass_kg_kmol);
     setLineId(row.line_id); setPipeIdM(input.pipe_id_m);
     setDensity(row.density_kg_m3!); setViscosity(row.viscosity_pa_s!);
     setVelocity(row.velocity_m_s!); setDlSoundSpeed(row.sound_speed_m_s!);
@@ -218,7 +224,7 @@ export default function App() {
         inlet_velocity_m_s: velocity,
         sim_duration_s: simDuration,
         burn_in_s: burnIn,
-        target_fs_hz: 400.0,
+        target_fs_hz: targetFs,
         lowpass_cutoff_hz: cutoffHz,
         run_precursor_rans: runPrecursor,
         plant_rotation_deg: { rx_deg: 0, ry_deg: 0, rz_deg: rzDeg },
@@ -229,9 +235,8 @@ export default function App() {
                 branch_length_m: dlBranchLen,
                 junction_edge: dlEdge,
                 sound_speed_m_s: dlSoundSpeed,
-                ...(screenInput?.press_bara != null ? {operating_pressure_pa:screenInput.press_bara*1e5}:{}),
-                ...(screenInput?.temp_c != null ? {operating_temp_k:screenInput.temp_c+273.15}:{}),
-                ...(screenInput && screenMw != null ? {molar_mass_kg_kmol:screenMw}:{}),
+                operating_pressure_pa:dlPressure, operating_temp_k:dlTemperature,
+                molar_mass_kg_kmol:dlMolarMass, chamfer_radius_m:dlChamfer,
               }
             : null,
         thermowell_spec:
@@ -264,7 +269,7 @@ export default function App() {
         body: JSON.stringify({
           burn_in_s: burnIn,
           lowpass_cutoff_hz: cutoffHz,
-          target_fs_hz: 400.0,
+          target_fs_hz: targetFs,
           plant_rotation_deg: { rx_deg: 0, ry_deg: 0, rz_deg: rzDeg },
         }),
       });
@@ -414,6 +419,8 @@ export default function App() {
             <label>Viscosity (Pa&middot;s)<input type="number" step="1e-6" value={viscosity} onChange={(e) => setViscosity(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Inlet Velocity (m/s)<input type="number" step="0.5" value={velocity} onChange={(e) => setVelocity(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Duration (s)<input type="number" step="0.5" value={simDuration} onChange={(e) => setSimDuration(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
+            <label>Output sampling (Hz)<input type="number" min={50} value={targetFs} onChange={e=>setTargetFs(+e.target.value)} style={{ width:"100%",padding:6 }}/></label>
+            <label>Low-pass (Hz)<input type="number" min={10} max={targetFs/2} value={cutoffHz} onChange={e=>setCutoffHz(+e.target.value)} style={{ width:"100%",padding:6 }}/></label>
             {caseType === "elbow_fit_des" && (
               <>
                 <label>Bend Radius (xD)<input type="number" step="0.5" value={bendRadiusD} onChange={(e) => setBendRadiusD(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
@@ -426,10 +433,14 @@ export default function App() {
                 <label>Stub Length (m)<input type="number" step="0.05" value={dlBranchLen} onChange={(e) => setDlBranchLen(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
                 <label>Stub ID (m)<input type="number" step="0.005" value={dlBranchId} onChange={(e) => setDlBranchId(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
                 <label>Sound Speed (m/s)<input type="number" step="5" value={dlSoundSpeed} onChange={(e) => setDlSoundSpeed(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
+                <label>Pressure (Pa absolute)<input type="number" value={dlPressure} onChange={e=>setDlPressure(+e.target.value)} style={{width:"100%",padding:6}}/></label>
+                <label>Temperature (K)<input type="number" value={dlTemperature} onChange={e=>setDlTemperature(+e.target.value)} style={{width:"100%",padding:6}}/></label>
+                <label>Molar mass (kg/kmol)<input type="number" value={dlMolarMass} onChange={e=>setDlMolarMass(+e.target.value)} style={{width:"100%",padding:6}}/></label>
+                {dlEdge==="chamfered" && <label>Chamfer (m)<input type="number" step=".001" value={dlChamfer} onChange={e=>setDlChamfer(+e.target.value)} style={{width:"100%",padding:6}}/></label>}
                 <label>Tee Edge Geometry
                   <select value={dlEdge} onChange={(e) => setDlEdge(e.target.value as "sharp" | "chamfered")} style={{ width: "100%", padding: 6 }}>
                     <option value="sharp">Sharp Edge (Baseline)</option>
-                    <option value="chamfered">Chamfered Edge (Mitigated)</option>
+                    <option value="chamfered">Chamfered Edge (candidate)</option>
                   </select>
                 </label>
               </>
@@ -533,7 +544,7 @@ export default function App() {
                   <input type="range" min={0} max={Math.max(0.5, simDuration - 0.5)} step={0.05} value={burnIn} onChange={(e) => setBurnIn(+e.target.value)} style={{ width: "100%" }} />
                 </label>
                 <label style={{ fontSize: 12 }}>Low-Pass Cutoff (Hz): <strong>{cutoffHz}</strong>
-                  <input type="range" min={30} max={190} step={5} value={cutoffHz} onChange={(e) => setCutoffHz(+e.target.value)} style={{ width: "100%" }} />
+                  <input type="range" min={10} max={Math.max(10,targetFs/2-1)} step={5} value={cutoffHz} onChange={(e) => setCutoffHz(+e.target.value)} style={{ width: "100%" }} />
                 </label>
                 <label style={{ fontSize: 12 }}>Plant Z-Rotation (deg): <strong>{rzDeg}&deg;</strong>
                   <input type="range" min={-180} max={180} step={15} value={rzDeg} onChange={(e) => setRzDeg(+e.target.value)} style={{ width: "100%" }} />
@@ -546,7 +557,7 @@ export default function App() {
               </div>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
                 <button onClick={()=>download("calculix")} style={{ padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>CalculiX (.inp)</button>
-                <button onClick={()=>download("caesar_csv")} style={{ padding: "8px 12px", background: "#0f766e", color: "#fff", borderRadius: 6, textDecoration: "none" }}>CAESAR II CSV</button>
+                <button onClick={()=>download("caesar_csv")} style={{ padding: "8px 12px", background: "#0f766e", color: "#fff", borderRadius: 6, textDecoration: "none" }}>Neutral load CSV</button>
                 <button onClick={()=>download("neutral_xml")} style={{ padding: "8px 12px", background: "#4f46e5", color: "#fff", borderRadius: 6, textDecoration: "none" }}>Neutral XML</button>
                 <button onClick={()=>download("psd_json")} style={{ padding: "8px 12px", background: "#334155", color: "#fff", borderRadius: 6, textDecoration: "none" }}>PSD JSON</button>
               </div>
@@ -557,7 +568,7 @@ export default function App() {
                   </button>
                 ))}
                 <span style={{ fontSize: 13 }}>
-                  Momentum Check: <strong style={{ color: bend0.momentum_check.sign_convention_ok ? "#4ade80" : "#f87171" }}>{bend0.momentum_check.sign_convention_ok ? "PASSED" : "FAILED"}</strong> | Peak = {bend0.axes[psdAxis].peak_freq_hz} Hz | RMS = {bend0.axes[psdAxis].rms_n} N
+                  Inertial sign diagnostic (not a balance): <strong style={{ color: "#f59e0b" }}>{bend0.momentum_check.sign_convention_ok ? "expected sign" : "different sign"}</strong> | Peak = {bend0.axes[psdAxis].peak_freq_hz ?? "unresolved"} Hz | RMS = {bend0.axes[psdAxis].rms_n} N
                 </span>
               </div>
               <InteractiveChart

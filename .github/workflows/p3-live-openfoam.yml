@@ -20,20 +20,25 @@ jobs:
       - name: Actual mesh and solver benchmark
         run: |
           mkdir -p p3-evidence
+          set -o pipefail
           docker run --rm -v "$PWD/p3-evidence:/evidence" --entrypoint /bin/bash cfdei-cfd:p3 -lc '
-            set -eo pipefail
+            set +e
+            set +u
             source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -eo pipefail
+            test "$WM_PROJECT_VERSION" = 2512
             echo "OpenFOAM version: $WM_PROJECT_VERSION"
             command -v blockMesh checkMesh simpleFoam pimpleFoam rhoPimpleFoam
             export PYTHONPATH=/app
             python3 scripts/run_p3_live_benchmarks.py --variant ${{ matrix.variant }} --output /evidence
-          '
+          ' 2>&1 | tee p3-evidence/launcher.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: p3-v2512-${{ matrix.variant }}
           path: |
             p3-evidence/**/receipt*.json
+            p3-evidence/launcher.log
             p3-evidence/**/fixture.json
             p3-evidence/**/log.*
             p3-evidence/**/postProcessing/**
