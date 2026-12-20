@@ -48,7 +48,10 @@ def build_solid(length,root,tip,bore,tip_thickness,young,poisson,density,
     for name,ids in (("Nfix",fix),("Nsurface",wet),("Ntip",tipnodes)):
         deck+="\n*NSET, NSET="+name+"\n"+lines(ids)
     deck+=f"\n*MATERIAL, NAME=THERMOWELL\n*ELASTIC\n{young:.12g}, {poisson}\n*DENSITY\n{density:.12g}\n*SOLID SECTION, ELSET=Eall, MATERIAL=THERMOWELL\n*BOUNDARY\nNfix, 1, 3\n*DAMPING, ALPHA={damping_alpha:.12g}, BETA=0\n"
-    dynamic=f"*STEP, NLGEOM, INC=1000000\n*DYNAMIC, ALPHA=-0.05\n{delta_t:.16g}, {duration:.16g}, {delta_t*.1:.16g}, {delta_t:.16g}\n*CLOAD\nNsurface, 1, 0.0\nNsurface, 2, 0.0\nNsurface, 3, 0.0\n*NODE PRINT, NSET=Ntip, FREQUENCY=1\nU\n*NODE FILE\nU\n*EL FILE\nS\n*END STEP\n"
+    # CalculiX native input parser has bounded numeric fields. Use short
+    # scientific notation so the exponent is not truncated (observed 6.13e-5 s
+    # read as 6.13 s on the actual native unit-load run). Preserve step settings.
+    dynamic=f"*STEP, NLGEOM, INC=1000000\n*DYNAMIC, ALPHA=-0.05\n{delta_t:.10E}, {duration:.10E}, {delta_t*.1:.10E}, {delta_t:.10E}\n*CLOAD\nNsurface, 1, 0.0\nNsurface, 2, 0.0\nNsurface, 3, 0.0\n*NODE PRINT, NSET=Ntip, FREQUENCY=1\nU\n*NODE FILE\nU\n*EL FILE\nS\n*END STEP\n"
     # Independent native modal deck contains no coupling or dynamic load.
     modal=deck+ "*STEP\n*FREQUENCY\n6\n*END STEP\n"
     return deck+dynamic,modal,dict(nodes=len(nodes),elements=len(elements),wet_nodes=len(wet),
