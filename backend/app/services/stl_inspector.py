@@ -5,7 +5,7 @@ import struct
 from app.config import settings
 
 
-def inspect_stl_bytes(raw: bytes) -> dict:
+def inspect_stl_bytes(raw: bytes, *, collect=None) -> dict:
     if not raw or len(raw) > settings.max_upload_bytes:
         raise ValueError("STL byte quota or empty input")
     bmin = [math.inf] * 3
@@ -13,7 +13,7 @@ def inspect_stl_bytes(raw: bytes) -> dict:
     count = 0
     solids = []
 
-    def triangle(vertices):
+    def triangle(vertices, region):
         nonlocal count
         count += 1
         if count > settings.max_stl_triangles:
@@ -30,6 +30,8 @@ def inspect_stl_bytes(raw: bytes) -> dict:
             for i, x in enumerate(point):
                 bmin[i] = min(bmin[i], x)
                 bmax[i] = max(bmax[i], x)
+        if collect is not None:
+            collect(region, vertices)
 
     n = struct.unpack_from("<I", raw, 80)[0] if len(raw) >= 84 else 0
     if n and len(raw) == 84 + 50*n:
@@ -39,7 +41,7 @@ def inspect_stl_bytes(raw: bytes) -> dict:
             vals = struct.unpack_from("<12f", raw, 84 + 50*i)
             if not all(math.isfinite(v) for v in vals):
                 raise ValueError("Non-finite binary STL field")
-            triangle([vals[3:6], vals[6:9], vals[9:12]])
+            triangle([vals[3:6], vals[6:9], vals[9:12]], "spool_wall")
         fmt = "binary"
         solids = ["spool_wall"]
     else:
@@ -57,7 +59,10 @@ def inspect_stl_bytes(raw: bytes) -> dict:
             if parts[0] != "solid":
                 raise ValueError("Expected ASCII STL solid")
             name = parts[1] if len(parts) > 1 else ""
-            solids.append(name or "spool_wall")
+            region = name or "spool_wall"
+            if region in solids:
+                raise ValueError("Duplicate STL solid name")
+            solids.append(region)
             for facet in lines:
                 if facet.split()[0] == "endsolid":
                     ending = facet.split(maxsplit=1)
@@ -68,7 +73,7 @@ def inspect_stl_bytes(raw: bytes) -> dict:
                 if normal[:2] != ["facet", "normal"] or len(normal) != 5 or not all(math.isfinite(float(x)) for x in normal[2:]):
                     raise ValueError("Malformed STL facet normal")
                 take(["outer", "loop"], 2)
-                triangle([tuple(float(x) for x in take(["vertex"], 4)[1:]) for _ in range(3)])
+                triangle([tuple(float(x) for x in take(["vertex"], 4)[1:]) for _ in range(3)], region)
                 take(["endloop"], 1)
                 take(["endfacet"], 1)
             else:

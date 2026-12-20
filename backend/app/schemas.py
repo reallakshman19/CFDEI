@@ -193,13 +193,25 @@ class ThermowellSpec(BaseModel):
         return self
 
 
+class StlPortPlane(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+    point: tuple[float,float,float]
+    normal: tuple[float,float,float]
+
+
 class StlSpoolSpec(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
     stl_filename: str = Field(pattern=STL_ID)
-    n_prism_layers: int = Field(default=5, ge=1, le=15)
+    n_prism_layers: int = Field(default=5, ge=0, le=15)
     first_layer_thickness_m: float = Field(default=0.0005, gt=1e-6)
     expansion_ratio: float = Field(default=1.2, gt=1.0, le=1.5)
-    location_in_mesh: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    location_in_mesh: tuple[float, float, float]
+    inlet_region: str = "inlet"
+    outlet_region: str = "outlet"
+    inlet_plane: StlPortPlane | None = None
+    outlet_plane: StlPortPlane | None = None
+    cells_per_diameter: int = Field(default=12, ge=4, le=100)
+    refinement_level: int = Field(default=1, ge=0, le=3)
 
 
 class DesJobCreateRequest(BaseModel):

@@ -1,3 +1,4 @@
+import { StlSpoolControls, type StlInfo, type SpoolInput } from "./components/StlSpoolControls";
 import { SolverReportDetails } from "./components/SolverReportDetails";
 import { SAMPLE_LINES } from "./sampleLines";
 import { ScreeningTable, canTransfer, type ScreeningResult, type ScreeningInput } from "./components/ScreeningTable";
@@ -13,7 +14,8 @@ export default function App() {
   const [apiBase]=useState(loadApiBase);
   const [apiStatus,setApiStatus]=useState("Checking API");
   const [error,setError]=useState<string|null>(null);
-  const [stl,setStl]=useState<{filename:string;original_name:string;triangles:number}|null>(null);
+  const [stl,setStl]=useState<StlInfo|null>(null);
+  const [spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
   const [tab, setTab] = useState<TabId>("screen");
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
@@ -189,7 +191,7 @@ export default function App() {
   }
   async function handleStlUpload(e:React.ChangeEvent<HTMLInputElement>){
     const f=e.target.files?.[0];if(!f)return;setStl(null);
-    try{const fd=new FormData();fd.append("file",f);setStl(await(await call("/topology/upload/stl",{method:"POST",body:fd})).json());}
+    try{setStl(null);setSpoolInput(null);const fd=new FormData();fd.append("file",f);setStl(await(await call("/topology/upload/stl",{method:"POST",body:fd})).json());}
     catch(err){setError(String(err));}
   }
   function escalateToBuilder(row: ScreeningResult) {
@@ -210,6 +212,7 @@ export default function App() {
   }
   async function launchJob() {
     setReportData(null);setError(null);
+    if(caseType==="stl_spool_des"&&(!stl||!spoolInput)){setError("Define inlet, outlet, and an interior fluid point before launching STL.");return;}
     try {
     const res = await call(`/jobs/des`, {
       method: "POST",
@@ -248,9 +251,9 @@ export default function App() {
                 ...(screenInput?.tw_bore_id_m != null ? {bore_id_m:screenInput.tw_bore_id_m,fillet_radius_m:screenInput.tw_fillet_radius_m,youngs_modulus_pa:screenInput.tw_youngs_modulus_pa,solid_density_kg_m3:screenInput.tw_solid_density_kg_m3,structural_damping_ratio:screenInput.tw_damping_ratio,sensor_density_kg_m3:screenInput.tw_sensor_density_kg_m3}:{}),
               }
             : null,
-        stl_spool_spec: caseType==="stl_spool_des" && stl ? {stl_filename:stl.filename}:null,
+        stl_spool_spec: caseType==="stl_spool_des" && stl && spoolInput ? {stl_filename:stl.filename,...spoolInput}:null,
         dry_run: dryRun,
-        bends: [{ bend_id: "ELB_01", patch_name: "elbow_01_wall", node_id: nodeId, cof_r: cofR }],
+        bends: [{ bend_id: "ELB_01", patch_name: caseType==="stl_spool_des"&&spoolInput?spoolInput.force_patch:"elbow_01_wall", node_id: nodeId, cof_r: cofR }],
       }),
     });
     const data = await res.json();
@@ -412,6 +415,7 @@ export default function App() {
               )}
             </div>
           </div>
+          {caseType==="stl_spool_des"&&stl&&<StlSpoolControls key={stl.filename} info={stl} onChange={setSpoolInput}/>}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: 12, marginTop: 14 }}>
             <label>Line ID<input value={lineId} onChange={(e) => {setScreenInput(null);setLineId(e.target.value);}} style={{ width: "100%", padding: 6 }} /></label>
             <label>Pipe ID (m)<input type="number" step="0.001" value={pipeIdM} onChange={(e) => setPipeIdM(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>

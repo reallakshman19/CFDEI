@@ -91,7 +91,7 @@ def execute(geometry, level, case, ranks, timeout):
         if level == "medium-half-dt":
             max_dt *= .5
         for field in ("deltaT","maxDeltaT"):
-            run(["foamDictionary","-case",str(case),"system/controlDict","-entry",field,
+            run(["foamDictionary",str(case/"system"/"controlDict"),"-entry",field,
                  "-set",str(max_dt)],f"log.set-{field}")
         (case/"fixture.json").write_text(json.dumps(dict(spec=spec,meta=meta,max_delta_t_s=max_dt,
                                                         period_s=period,ranks=ranks),indent=2))

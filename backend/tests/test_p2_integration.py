@@ -111,7 +111,7 @@ def test_owner_and_real_stl(client):
     b=status(client,"POST","/api/v1/topology/upload/stl",200,headers=OTHER,files={"file":("same.stl",binary)}).json()
     assert a["filename"]!=b["filename"] and a["format"]=="ascii" and b["format"]=="binary"
     status(client,"POST","/api/v1/jobs/des",404,headers=OTHER,json={**JOB,"case_type":"stl_spool_des",
-           "stl_spool_spec":{"stl_filename":a["filename"]}})
+           "stl_spool_spec":{"stl_filename":a["filename"],"location_in_mesh":[0,0,0]}})
     # No synthetic geometry can stand in for absent upload.
     status(client,"POST","/api/v1/jobs/des",422,headers=AUTH,json={**JOB,"case_type":"stl_spool_des"})
 

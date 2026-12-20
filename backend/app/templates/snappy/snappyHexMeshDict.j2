@@ -8,7 +8,7 @@ FoamFile
 }
 castellatedMesh true;
 snap            true;
-addLayers       true;
+addLayers       {{ "true" if n_layers else "false" }};
 
 geometry
 {
@@ -16,6 +16,12 @@ geometry
     {
         type triSurfaceMesh;
         name spool_surface;
+        regions
+        {
+{% for patch in patches %}
+            {{ patch }} { name {{ patch }}; }
+{% endfor %}
+        }
     }
 }
 
@@ -31,8 +37,13 @@ castellatedMeshControls
     {
         spool_surface
         {
-            level (2 3);
-            patchInfo { type wall; }
+            level ({{ level }} {{ level }});
+            regions
+            {
+{% for patch in patches %}
+                {{ patch }} { level ({{ level }} {{ level }}); patchInfo { type {{ "patch" if patch in ("inlet","outlet") else "wall" }}; } }
+{% endfor %}
+            }
         }
     }
     resolveFeatureAngle 30;
@@ -54,7 +65,7 @@ addLayersControls
     relativeSizes false;
     layers
     {
-        "spool_surface.*"
+        "({{ wall_regex }})"
         {
             nSurfaceLayers {{ n_layers }};
         }

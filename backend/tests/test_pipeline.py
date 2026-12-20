@@ -1,3 +1,4 @@
+import pytest
 import json
 import xml.parsers.expat
 from pathlib import Path
@@ -76,8 +77,8 @@ def test_thermowell_viv_precice_fsi_and_stl_snappy(tmp_path: Path):
     assert rep["root_dynamic_stress_mpa"] > 0.0
 
     stl_bytes = b"solid s\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid s\n"
-    meta = build_stl_snappy_case(tmp_path / "stl", spec, stl_bytes=stl_bytes)
-    assert meta["stl_qa"]["triangles"] == 1
+    with pytest.raises(ValueError, match="three-dimensional|two-manifold"):
+        build_stl_snappy_case(tmp_path / "stl", spec, stl_bytes=stl_bytes)
 
 
 def test_importers_and_jwt():
