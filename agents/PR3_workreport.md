@@ -1,4 +1,4 @@
-# CFDEI static-first correction and numerical follow-on — PR PENDING
+# CFDEI static-first correction and numerical follow-on — PR #3
 Owner approved continuation; no merge, publication, solver-default change or independent review.
 Baseline: main 3fe8bbcc1e5ee2f509dd45aa4b0d22598db219e7.
 Workstream: existing CFDEI Master Index, rows 15–20 read; no timed owner input.
@@ -11,3 +11,5 @@ Evidence: retain actual outputs, distinguish physical observations from engineer
 - N3: 4 actual native archived histories, 1598 accepted windows; reconstructed fluid work remains separate, actual native CCX forced tip-response FFT added. Three 0.006 s runs bin spacing 166.667 Hz, long .08 s 12.5 Hz; long X response peak 487.5 Hz, force peak 500 Hz; not wet eigenfrequency. Optional direct face-centroid consumer implemented; native producer files absent so direct work remains null and conservation unverified. 25/25 targeted backend checks (including FIP controls and direct-work identities).
 - N4: 8 new actual DFG low-Mach full-duration solves, 270383 steps, N10 Re20/Re100 at U=.025/.03/.035, N20 pair at .035; max Mach .1169–.1850. Refined quadratic pressure and min-lift cycle diagnostics reported alongside legacy; exact-node probes coincide for these grids, no claimed accuracy improvement from diagnostic. Re100 N20 .035 Cdmax 3.29707, Clmax .94085, St .301295; drag and lift still outside reference ranges. 13 targeted JS assertions. No change to existing numerical defaults.
 - Source: public merged baseline 3fe8bbc and prior preserved native artifact ca24bac, exact observations and actual browser downloads in private CFDEI evidence folder. No merge or deploy.
+- Final authenticated API Chromium replay: 8/8, all 39 request downloads; actual POST auth/token 200, POST jobs/des 202, cancellation 200, state CANCELLED. Initial attempt 7/8 due Chromium repetitive-download throttling; reran in separate real browser sessions, no application mock.
+- Draft PR #3: https://github.com/reallakshman19/CFDEI/pull/3 ; production commit 94f67a1a98b8661ecbf6375eae028664d8e26b11. No merge or deploy; prior live main untouched.
