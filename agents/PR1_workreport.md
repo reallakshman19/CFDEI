@@ -58,3 +58,6 @@ not install openjdk-17-jre-headless (exit 100). Corrected base to explicit Bookw
 retaining Java 17 and resolving architecture-independent JAVA_HOME. Added actual
 API container script + JVM + Alembic smoke and frontend nginx config check to CI.
 Local P2 engineering code is unchanged. Replay against the corrected head pending.
+
+## P3A/P3B — authorized 20 Dec 2026 06:09 Muscat
+Parent aa8eb68e74ea2f10bb5b691927c3872ec2c28763 / tree af247e44f79f0f6dfb01445a78b473de412f5584. Owner authorized actual v2512 mesh and solver runs + shared signal engine, index and Drive evidence, no merge/deploy. P2 final hosted tests 42/42; API/frontend container and static build green. P3 targets six geometries × three meshes, twelve real histories, six analytical comparisons and seven falsifier groups. Actual solver executable/version, logs, mesh validity and provenance mandatory for numerical claims. IR deferred pending live evidence.

@@ -1,6 +1,5 @@
 import json
 import re
-import shutil
 
 import time
 import zipfile
@@ -16,6 +15,7 @@ from app.tasks.worker_watchdog import start_watchdog, stop_watchdog
 from app.services.deadleg_builder import build_deadleg_fip_case
 from app.services.fip_post import analyze_deadleg_fip, synthesize_deadleg_probe_p
 from app.services.openfoam_builder import build_openfoam_case
+from app.services.openfoam_runtime import decompose, mesh_receipt, run_precursor, solver_command
 from app.services.post_processor import export_fea_packages, synthesize_benchmark_force_dat
 from app.services.snappy_builder import build_stl_snappy_case
 from app.services.storage_s3 import upload_artifact_to_s3
@@ -30,13 +30,7 @@ NON_ORTHO_RE = re.compile(r"Mesh non-orthogonality Max:\s*([0-9.eE+-]+)")
 
 def run_check_mesh_gate(job_id: str, case_dir: Path) -> dict:
     out = run_command(job_id, ["checkMesh", "-case", str(case_dir)], case_dir)
-    max_non_ortho = None
-    if m := NON_ORTHO_RE.search(out):
-        max_non_ortho = float(m.group(1))
-    if "Failed" in out or "Mesh OK" not in out or max_non_ortho is None or max_non_ortho > 65.0:
-        raise RuntimeError("checkMesh QA not verified; inspect log.checkMesh")
-    return {"max_non_orthogonality_deg": max_non_ortho, "passed": True}
-
+    return mesh_receipt(out)
 
 def _pack_case_bundle_zip(case_dir: Path, job_id: str) -> str:
     export_dir = case_dir / "exports"
@@ -50,40 +44,10 @@ def _pack_case_bundle_zip(case_dir: Path, job_id: str) -> str:
 
 
 def _run_simplefoam_precursor(job_id: str, case_dir: Path, mpi_procs: int) -> None:
-    backup = case_dir / "des_dicts_backup"
-    backup.mkdir(exist_ok=True)
-    swap_pairs = [
-        (case_dir / "system" / "controlDict", case_dir / "precursor_dicts" / "controlDict"),
-        (case_dir / "system" / "fvSchemes", case_dir / "precursor_dicts" / "fvSchemes"),
-        (case_dir / "system" / "fvSolution", case_dir / "precursor_dicts" / "fvSolution"),
-        (case_dir / "constant" / "turbulenceProperties", case_dir / "precursor_dicts" / "turbulenceProperties"),
-    ]
-    for active, precursor in swap_pairs:
-        shutil.copy2(active, backup / active.name)
-        shutil.copy2(precursor, active)
-
-    try:
-        run_command(job_id, ["mpirun", "-np", str(mpi_procs), "simpleFoam", "-parallel", "-case", str(case_dir)], case_dir, "log.simpleFoam")
-        for proc_dir in sorted(case_dir.glob("processor*")):
-            num_dirs = sorted(
-                (p for p in proc_dir.iterdir() if p.is_dir() and p.name.isdigit() and int(p.name) > 0),
-                key=lambda p: int(p.name),
-            )
-            if num_dirs:
-                latest = num_dirs[-1]
-                for field in ("U", "p", "k", "omega", "nut"):
-                    src = latest / field
-                    if src.exists():
-                        shutil.copy2(src, proc_dir / "0" / field)
-                for old in num_dirs:
-                    shutil.rmtree(old, ignore_errors=True)
-    finally:
-        for active, _ in swap_pairs:
-            shutil.copy2(backup / active.name, active)
-
+    run_precursor(case_dir, mpi_procs, lambda args, name: run_command(job_id, args, case_dir, name))
 
 def _stream_openfoam_solver(job_id: str, case_dir: Path, solver: str, end_time: float, mpi_procs: int) -> bool:
-    cmd = ["mpirun", "-np", str(mpi_procs), solver, "-parallel", "-case", str(case_dir)]
+    cmd = solver_command(solver, case_dir, mpi_procs)
     sim_time = 0.0
 
     def receive(line):
@@ -150,7 +114,8 @@ def run_openfoam_des(self, job_id: str, spec: dict) -> dict:
                 run_command(job_id, ["blockMesh", "-case", str(case_dir)], case_dir)
                 qa_metrics = run_check_mesh_gate(job_id, case_dir)
                 publish_progress(job_id, "MESH_QA_PASSED", 20.0, qa_metrics, qa_metrics=qa_metrics)
-                run_command(job_id, ["decomposePar", "-force", "-case", str(case_dir)], case_dir)
+                run_command(job_id, ["setFields", "-case", str(case_dir)], case_dir)
+                decompose(case_dir, settings.openfoam_mpi_procs, lambda args, name: run_command(job_id, args, case_dir, name))
                 if not _stream_openfoam_solver(job_id, case_dir, "rhoPimpleFoam", end_time, settings.openfoam_mpi_procs):
                     return {"job_id": job_id, "stage": "CANCELLED"}
 
@@ -191,7 +156,7 @@ def run_openfoam_des(self, job_id: str, spec: dict) -> dict:
                 run_command(job_id, ["blockMesh", "-case", str(case_dir)], case_dir)
                 run_command(job_id, ["snappyHexMesh", "-overwrite", "-case", str(case_dir)], case_dir)
                 qa_metrics = run_check_mesh_gate(job_id, case_dir)
-                run_command(job_id, ["decomposePar", "-force", "-case", str(case_dir)], case_dir)
+                decompose(case_dir, settings.openfoam_mpi_procs, lambda args, name: run_command(job_id, args, case_dir, name))
                 if not _stream_openfoam_solver(job_id, case_dir, "pimpleFoam", end_time, settings.openfoam_mpi_procs):
                     return {"job_id": job_id, "stage": "CANCELLED"}
             publish_progress(job_id, "POST_PROCESSING", 92.0)
@@ -228,10 +193,11 @@ def run_openfoam_des(self, job_id: str, spec: dict) -> dict:
                 qa_metrics = run_check_mesh_gate(job_id, case_dir)
                 qa_metrics["mesh_orientation_qa"] = ic["mesh_orientation_qa"]
                 publish_progress(job_id, "MESH_QA_PASSED", 19.0, qa_metrics, qa_metrics=qa_metrics)
-                run_command(job_id, ["decomposePar", "-force", "-case", str(case_dir)], case_dir)
                 if spec.get("run_precursor_rans", True):
                     publish_progress(job_id, "PRECURSOR_RANS", 21.0, {"solver": "simpleFoam (kOmegaSST)"})
                     _run_simplefoam_precursor(job_id, case_dir, settings.openfoam_mpi_procs)
+                else:
+                    decompose(case_dir, settings.openfoam_mpi_procs, lambda args, name: run_command(job_id, args, case_dir, name))
                 if not _stream_openfoam_solver(job_id, case_dir, "pimpleFoam", end_time, settings.openfoam_mpi_procs):
                     return {"job_id": job_id, "stage": "CANCELLED"}
 

@@ -16,126 +16,88 @@ def generate_deadleg_block_mesh_dict(
     downstream_len_d: float = 8.0,
     junction_edge: str = "sharp",
     chamfer_radius_m: float = 0.015,
+    mesh_counts: tuple[int,int,int,int,int] | None = None,
 ) -> tuple[str, dict]:
-    """
-    Builds a verified right-handed multi-block 3D T-junction + closed dead-leg stub mesh:
-      - Main header runs along +X from x = -L_up to x = +L_down, centered at y=0, z=0
-      - Closed side-branch (dead-leg) extends along +Y from y = +H_main/2 to y = +H_main/2 + L_branch
-      - All 4 hex blocks use standard (dx, dy, dz) > 0 right-handed orientation.
-    """
-    # Hydraulic-equivalent square-to-round cross-section width for fast conformal 3D tee meshing
-    hm = 0.5 * main_id_m
-    hb = 0.5 * min(branch_id_m, main_id_m * 0.92)
-    chamfer = min(chamfer_radius_m, 0.25 * branch_id_m) if junction_edge == "chamfered" else 0.0
-    x0 = -upstream_len_d * main_id_m
-    x1 = -hb - chamfer
-    x2 = hb + chamfer
-    x3 = downstream_len_d * main_id_m
-    y0, y1, y2 = -hm, hm, hm + branch_length_m
-    z0, z1 = -hm, hm
-    zb0, zb1 = -hb, hb
-
-    # 4 conformal blocks:
-    # Block 0: Upstream main [x0..x1, y0..y1, z0..z1]
-    # Block 1: Junction core [x1..x2, y0..y1, z0..z1]
-    # Block 2: Downstream main [x2..x3, y0..y1, z0..z1]
-    # Block 3: Closed dead-leg stub [x1..x2, y1..y2, zb0..zb1] (conformal when zb=z; scaled to main width)
-    verts = [
-        # Main header y0..y1, z0..z1 at x0, x1, x2, x3 (16 vertices: 0..15)
-        (x0, y0, z0), (x1, y0, z0), (x2, y0, z0), (x3, y0, z0),
-        (x0, y1, z0), (x1, y1, z0), (x2, y1, z0), (x3, y1, z0),
-        (x0, y0, z1), (x1, y0, z1), (x2, y0, z1), (x3, y0, z1),
-        (x0, y1, z1), (x1, y1, z1), (x2, y1, z1), (x3, y1, z1),
-        # Dead-leg closed cap at y2 (4 vertices: 16..19)
-        (x1, y2, z0), (x2, y2, z0), (x1, y2, z1), (x2, y2, z1),
-    ]
-    verts_txt = [f"    ({p[0]:.6f} {p[1]:.6f} {p[2]:.6f}) // v{i}" for i, p in enumerate(verts)]
-
-    mesh_dict = f"""FoamFile
-{{
-    version     2.0;
-    format      ascii;
-    class       dictionary;
-    location    "system";
-    object      blockMeshDict;
-}}
-// Dead-Leg FIP T-Junction ({junction_edge} edge, chamfer={chamfer:.4f} m)
-scale 1;
-
-vertices
-(
-{chr(10).join(verts_txt)}
-);
-
-blocks
-(
-    hex (0 1 5 4 8 9 13 12) (28 20 20) simpleGrading (0.5 1 1)
-    hex (1 2 6 5 9 10 14 13) (20 20 20) simpleGrading (1 1 1)
-    hex (2 3 7 6 10 11 15 14) (48 20 20) simpleGrading (2.0 1 1)
-    hex (5 6 17 16 13 14 19 18) (20 48 20) simpleGrading (1 1.5 1)
-);
-
-edges
-(
-);
-
-boundary
-(
-    inlet
-    {{
-        type patch;
-        faces
-        (
-            (0 4 12 8)
-        );
-    }}
-    outlet
-    {{
-        type patch;
-        faces
-        (
-            (3 11 15 7)
-        );
-    }}
-    deadleg_cap
-    {{
-        type wall;
-        faces
-        (
-            (16 17 19 18)
-        );
-    }}
-    tee_junction_wall
-    {{
-        type wall;
-        faces
-        (
-            (0 1 9 8) (1 2 10 9) (2 3 11 10)
-            (4 12 13 5) (6 14 15 7)
-            (0 8 12 4) (1 5 13 9)
-            (5 16 18 13) (6 14 19 17)
-            (0 4 5 1) (1 5 6 2) (2 6 7 3)
-            (8 9 13 12) (9 10 14 13) (10 11 15 14)
-            (5 6 17 16) (13 18 19 14)
-        );
-    }}
-);
-
-mergePatchPairs
-(
-);
-"""
-    cap_probe = (0.0, y2 - 0.01 * branch_length_m, 0.0)
-    qa = {
-        "hex_blocks": 4,
-        "right_handed": True,
-        "junction_edge": junction_edge,
-        "cap_probe_xyz": [round(v, 4) for v in cap_probe],
+    """Conformal area-equivalent square tee; explicitly not a circular plant geometry."""
+    if min(main_id_m, branch_id_m, branch_length_m) <= 0 or branch_id_m >= main_id_m:
+        raise ValueError("branch must be smaller than header, with positive dimensions")
+    hm, hb = math.sqrt(math.pi) / 4 * main_id_m, math.sqrt(math.pi) / 4 * branch_id_m
+    chamfer = min(chamfer_radius_m, .25 * branch_id_m) if junction_edge == "chamfered" else 0.
+    mouth = hb + chamfer
+    if not 0 <= chamfer < branch_length_m or mouth >= hm:
+        raise ValueError("chamfer exceeds branch or header geometry")
+    xs = [-upstream_len_d * main_id_m, -mouth, mouth, downstream_len_d * main_id_m]
+    zs = [-hm, -mouth, mouth, hm]
+    if sorted(xs) != xs:
+        raise ValueError("header lengths too short for branch opening")
+    cap_y = hm + branch_length_m
+    vertices, ids, blocks, faces = [], {}, [], {}
+    nx0, nx1, nx2, nq, nb = mesh_counts or (28, 20, 48, 20, 48)
+    if min(nx0, nx1, nx2, nq, nb) < 1:
+        raise ValueError("mesh counts must be positive")
+    # Matching transverse subdivisions for all shared faces.
+    nz = [max(1, round(nq * (zs[i+1]-zs[i]) / (2*hm))) for i in range(3)]
+    ny = nq
+    dx = [((xs[i+1]-xs[i])/n) for i,n in enumerate((nx0,nx1,nx2))]
+    min_dx = min(*dx, 2*hm/ny, *((zs[i+1]-zs[i])/nz[i] for i in range(3)),
+                 2*hb/nx1, 2*hb/nz[1], (branch_length_m-chamfer)/nb)
+    def vertex(point):
+        if point not in ids:
+            ids[point] = len(vertices)
+            vertices.append(point)
+        return ids[point]
+    def block(lo, hi, counts, branch=False, top_half=None):
+        x0,y0,z0 = lo
+        x1,y1,z1 = hi
+        # Upper y-plane may taper symmetrically for a chamfer.
+        tx0,tx1,tz0,tz1 = (-top_half,top_half,-top_half,top_half) if top_half is not None else (x0,x1,z0,z1)
+        v = tuple(map(vertex, ((x0,y0,z0),(x1,y0,z0),(tx1,y1,tz0),(tx0,y1,tz0),
+                               (x0,y0,z1),(x1,y0,z1),(tx1,y1,tz1),(tx0,y1,tz1))))
+        blocks.append(f"    hex ({' '.join(map(str,v))}) ({' '.join(map(str,counts))}) simpleGrading (1 1 1)")
+        for f in ((0,4,7,3),(1,2,6,5),(0,1,5,4),(3,7,6,2),(0,3,2,1),(4,5,6,7)):
+            face = tuple(v[i] for i in f)
+            faces.setdefault(tuple(sorted(face)), []).append(face)
+    for i,nx in enumerate((nx0,nx1,nx2)):
+        for j,nzj in enumerate(nz):
+            block((xs[i],-hm,zs[j]), (xs[i+1],hm,zs[j+1]), (nx,ny,nzj))
+    if chamfer:
+        nc = max(1, math.ceil(chamfer/min_dx))
+        block((-mouth,hm,-mouth),(mouth,hm+chamfer,mouth),(nx1,nc,nz[1]),top_half=hb)
+        min_dx = min(min_dx,chamfer/nc)
+    block((-hb,hm+chamfer,-hb),(hb,cap_y,hb),(nx1,nb,nz[1]))
+    patches = {name: [] for name in ("inlet","outlet","deadleg_cap","tee_junction_wall")}
+    for occurrences in faces.values():
+        if len(occurrences) == 2:
+            continue
+        if len(occurrences) != 1:
+            raise ValueError("non-manifold tee topology")
+        f = occurrences[0]
+        points = [vertices[i] for i in f]
+        patch = ("inlet" if all(p[0]==xs[0] for p in points) else
+                 "outlet" if all(p[0]==xs[-1] for p in points) else
+                 "deadleg_cap" if all(p[1]==cap_y for p in points) else "tee_junction_wall")
+        patches[patch].append("        ("+" ".join(map(str,f))+")")
+    verts_txt = ["    ("+" ".join(f"{v:.12g}" for v in p)+")" for p in vertices]
+    boundary = []
+    for name, patch_faces in patches.items():
+        typ = "patch" if name in ("inlet","outlet") else "wall"
+        boundary.append(f"    {name} {{ type {typ}; faces (\n"+ "\n".join(patch_faces)+"\n    ); }")
+    mesh_dict = (
+        'FoamFile { version 2.0; format ascii; class dictionary; object blockMeshDict; }\n'
+        'scale 1;\nvertices (\n'+"\n".join(verts_txt)+'\n);\nblocks (\n'+"\n".join(blocks)
+        +'\n);\nedges ();\nboundary (\n'+"\n".join(boundary)+'\n);\nmergePatchPairs ();\n')
+    return mesh_dict, {
+        "hex_blocks":len(blocks),"internal_block_faces":sum(len(f)==2 for f in faces.values()),
+        "boundary_block_faces":{k:len(v) for k,v in patches.items()},
+        "geometry":"area_equivalent_square_surrogate","junction_edge":junction_edge,
+        "main_area_m2":4*hm**2, "branch_area_m2":4*hb**2,
+        "main_hydraulic_diameter_m":2*hm,"branch_hydraulic_diameter_m":2*hb,
+        "effective_chamfer_m":chamfer,"min_cell_spacing_estimate_m":min_dx,
+        "cap_probe_xyz":[0.,cap_y-0.01*branch_length_m,0.],
     }
-    return mesh_dict, qa
 
 
-def build_deadleg_fip_case(case_dir: Path, spec: dict, mpi_procs: int = 4) -> dict:
+def build_deadleg_fip_case(case_dir: Path, spec: dict, mpi_procs: int = 4, *, mesh_counts=None) -> dict:
     for sub in ("0", "constant", "system"):
         (case_dir / sub).mkdir(parents=True, exist_ok=True)
 
@@ -156,14 +118,20 @@ def build_deadleg_fip_case(case_dir: Path, spec: dict, mpi_procs: int = 4) -> di
         branch_id_m=branch_d,
         branch_length_m=branch_l,
         junction_edge=edge_style,
-        chamfer_radius_m=chamfer_r,
+        chamfer_radius_m=chamfer_r, mesh_counts=mesh_counts,
     )
     (case_dir / "system" / "blockMeshDict").write_text(bmd, encoding="utf-8")
 
     # Acoustic Courant sizing: resolve quarter-wave pressure wave smoothly
-    dx_est = branch_d / 20.0
+    dx_est = qa["min_cell_spacing_estimate_m"]
     u_in = float(spec["inlet_velocity_m_s"])
-    delta_t = 0.4 * dx_est / max(u_in + c_sound, 100.0)
+    delta_t = min(0.4 * dx_est / (abs(u_in) + c_sound), 0.4 / float(spec["target_fs_hz"]))
+    gas_r = 8314.462618 / mw
+    gamma = c_sound**2 / (gas_r*t_op)
+    if gamma <= 1.0:
+        raise ValueError("Sound speed, molar mass and temperature imply nonphysical ideal-gas gamma <= 1")
+    cp = gamma*gas_r/(gamma-1)
+    ideal_density = p_op/(gas_r*t_op)
     f_quarter = c_sound / (4.0 * branch_l)
 
     env = Environment(loader=FileSystemLoader(str(TEMPLATE_DIR)), trim_blocks=True, lstrip_blocks=True)
@@ -178,6 +146,7 @@ def build_deadleg_fip_case(case_dir: Path, spec: dict, mpi_procs: int = 4) -> di
             "molar_mass_kg_kmol": mw,
             "cap_probe": qa["cap_probe_xyz"],
             "enable_libacoustics": enable_acoustics,
+            "gamma": gamma, "cp": cp, "cap_y": math.sqrt(math.pi)/4*main_d,
         },
         "delta_t": delta_t,
         "mpi_procs": mpi_procs,
@@ -192,12 +161,17 @@ def build_deadleg_fip_case(case_dir: Path, spec: dict, mpi_procs: int = 4) -> di
         "U.j2": case_dir / "0" / "U",
         "p.j2": case_dir / "0" / "p",
         "T.j2": case_dir / "0" / "T",
+        "nut.j2": case_dir / "0" / "nut",
+        "alphat.j2": case_dir / "0" / "alphat",
+        "setFieldsDict.j2": case_dir / "system" / "setFieldsDict",
     }
     for tpl, out_p in tpl_map.items():
         out_p.write_text(env.get_template(tpl).render(**ctx), encoding="utf-8")
 
     return {
         "delta_t": delta_t,
+        "ideal_gas_model": {"gamma":gamma,"cp_j_kg_k":cp,"density_kg_m3":ideal_density,
+            "input_density_kg_m3":float(spec["density_kg_m3"]), "geometry_warning":"Square surrogate, not plant-qualified"},
         "expected_quarter_wave_hz": round(f_quarter, 2),
         "expected_third_harmonic_hz": round(3.0 * f_quarter, 2),
         "mesh_orientation_qa": qa,

@@ -10,20 +10,11 @@ dimensions      [1 -1 -2 0 0 0 0];
 internalField   uniform {{ dl.operating_pressure_pa }};
 boundaryField
 {
-    inlet
-    {
-        type            waveTransmissive;
-        field           p;
-        gamma           1.28;
-        fieldInf        {{ dl.operating_pressure_pa }};
-        lInf            1.0;
-        value           uniform {{ dl.operating_pressure_pa }};
-    }
+    inlet { type zeroGradient; }
     outlet
     {
         type            waveTransmissive;
-        field           p;
-        gamma           1.28;
+        gamma           {{ dl.gamma }};
         fieldInf        {{ dl.operating_pressure_pa }};
         lInf            1.0;
         value           uniform {{ dl.operating_pressure_pa }};

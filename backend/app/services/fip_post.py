@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from scipy.signal import welch
+from app.services.signal_history import read_probe, read_restarts, resample_histories, spectrum
 
 P_REF_PA = 20e-6  # Standard acoustic reference pressure (20 uPa)
 
@@ -51,58 +51,37 @@ def synthesize_deadleg_probe_p(case_dir: Path, spec: dict) -> Path:
 
 
 def analyze_deadleg_fip(case_dir: Path, spec: dict) -> dict:
-    probe_file = case_dir / "postProcessing" / "deadlegProbes" / "0" / "p"
-    if not probe_file.exists():
-        raise FileNotFoundError(f"Missing OpenFOAM probe file: {probe_file}")
-
-    times, vals = [], []
-    for line in probe_file.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        parts = line.split()
-        if len(parts) >= 2:
-            times.append(float(parts[0]))
-            vals.append(float(parts[1]))
-
-    t_arr = np.asarray(times)
-    p_arr = np.asarray(vals)
-    burn_in = float(spec.get("burn_in_s", 0.2))
-    mask = t_arr >= burn_in
-    t_arr, p_arr = t_arr[mask], p_arr[mask]
-
-    fs = 1.0 / float(np.median(np.diff(t_arr)))
-    p_fluct = p_arr - float(np.mean(p_arr))
-    p_rms = float(np.sqrt(np.mean(p_fluct ** 2)))
-    spl_db = 20.0 * math.log10(max(p_rms, 1e-9) / P_REF_PA)
-
-    nperseg = min(2048, len(p_fluct))
-    freqs, pxx = welch(p_fluct, fs=fs, window="hann", nperseg=nperseg, scaling="density")
-    f_lim = freqs <= 600.0
-    f_band, p_band = freqs[f_lim], pxx[f_lim]
-    peak_idx = int(np.argmax(p_band)) if len(p_band) else 0
-    peak_freq = float(f_band[peak_idx]) if len(f_band) else 0.0
+    raw = read_restarts(case_dir/"postProcessing"/"deadlegProbes","p",read_probe)
+    fs=float(spec["target_fs_hz"])
+    cutoff=float(spec.get("lowpass_cutoff_hz",.45*fs))
+    t, [(mean, fluct, native_fs)] = resample_histories([raw],float(spec["burn_in_s"]),fs,cutoff)
+    f_band,p_band,metrics = spectrum(fluct[:,0],fs)
+    p_rms=metrics["rms"]
+    spl_db=20*math.log10(p_rms/P_REF_PA) if p_rms>0 else None
+    peak_freq=metrics["peak_freq_hz"]
 
     dl = spec.get("dead_leg_spec") or {}
     branch_l = float(dl.get("branch_length_m", 1.40))
     c_sound = float(dl.get("sound_speed_m_s", 415.0))
     f1_theory = c_sound / (4.0 * branch_l)
-    lockin_confirmed = abs(peak_freq - f1_theory) / max(f1_theory, 1.0) <= 0.12 and spl_db >= 155.0
+    resolved = metrics["resolution_hz"] <= .12*f1_theory and cutoff > f1_theory and (t[-1]-t[0])*f1_theory >= 10
+    near_quarter = bool(resolved and peak_freq is not None and abs(peak_freq-f1_theory)<=.12*f1_theory)
 
     report = {
         "line_id": spec["line_id"],
         "case_type": "deadleg_fip_les",
         "junction_edge": dl.get("junction_edge", "sharp"),
         "expected_quarter_wave_hz": round(f1_theory, 2),
-        "measured_peak_freq_hz": round(peak_freq, 2),
+        "measured_peak_freq_hz": peak_freq,
+        "spectral_resolution_hz":metrics["resolution_hz"],
+        "native_supported_fs_hz":native_fs,"mean_pressure_pa":float(mean[0]),
+        "quarter_wave_resolved":bool(resolved),"quarter_wave_candidate":near_quarter,
+        "geometry":"area_equivalent_square_surrogate",
         "p_rms_pa": round(p_rms, 2),
-        "spl_db": round(spl_db, 2),
-        "lockin_confirmed": lockin_confirmed,
-        "mitigation_guidance": (
-            "Severe tonal quarter-wave lock-in detected: test chamfered tee edge, shorten dead-leg stub, or relocate isolation valve."
-            if lockin_confirmed
-            else "Tonal acoustic pulsation within acceptable threshold."
-        ),
+        "spl_db": round(spl_db, 2) if spl_db is not None else None,
+        "lockin_confirmed": False,
+        "mitigation_guidance": "Quarter-wave candidate; confirm coherence and geometry independently." if near_quarter else
+            "No resolved quarter-wave candidate; this is not evidence of safe acoustic pulsation.",
         "spectrum": {
             "freq_hz": [round(float(x), 3) for x in f_band],
             "psd_pa2_hz": [float(f"{x:.6g}") for x in p_band],

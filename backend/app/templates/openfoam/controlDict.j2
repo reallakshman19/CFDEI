@@ -16,10 +16,11 @@ writeControl    adjustableRunTime;
 writeInterval   0.25;
 purgeWrite      4;
 writeFormat     binary;
-writePrecision  6;
+writePrecision  12;
+timePrecision 12;
 adjustTimeStep  yes;
 maxCo           0.8;
-maxDeltaT       {{ "%.6g"|format(ic.delta_t * 2.0) }};
+maxDeltaT       {{ "%.6g"|format(ic.delta_t) }};
 
 functions
 {

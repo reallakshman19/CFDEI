@@ -25,7 +25,7 @@ def test_missing_fluid_and_tw_inputs_are_unassessed():
     assert "Fluid/flow unavailable" in " ".join(result.warnings)
 
 
-def test_deadleg_fip_builder_and_chamfer_ab_mitigation(tmp_path: Path):
+def test_deadleg_fip_builder_and_synthetic_chamfer_signal_regression(tmp_path: Path):
     base_spec = {
         "line_id": "12-PG-1042-A1A",
         "case_type": "deadleg_fip_les",

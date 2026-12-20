@@ -16,9 +16,11 @@ writeControl    adjustableRunTime;
 writeInterval   0.1;
 purgeWrite      4;
 writeFormat     binary;
+writePrecision 12;
+timePrecision 12;
 adjustTimeStep  yes;
 maxCo           0.5;
-maxDeltaT       {{ "%.6g"|format(delta_t * 2.0) }};
+maxDeltaT       {{ "%.6g"|format(delta_t) }};
 
 functions
 {
@@ -27,7 +29,7 @@ functions
         type            probes;
         libs            ("libsampling.so");
         writeControl    timeStep;
-        writeInterval   2;
+        writeInterval   1;
         fields          (p U);
         probeLocations
         (
@@ -39,7 +41,7 @@ functions
         type            forces;
         libs            ("libforces.so");
         writeControl    timeStep;
-        writeInterval   4;
+        writeInterval   1;
         patches         (tee_junction_wall deadleg_cap);
         rho             rho;
         CofR            (0 0 0);
@@ -51,7 +53,7 @@ functions
         type            Curle;
         libs            ("libAcoustics.so");
         writeControl    timeStep;
-        writeInterval   2;
+        writeInterval   1;
         patches         (tee_junction_wall deadleg_cap);
         c0              {{ dl.sound_speed_m_s }};
         rhoInf          {{ spec.density_kg_m3 }};

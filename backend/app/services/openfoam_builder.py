@@ -284,7 +284,7 @@ def _render_set(env: Environment, ctx: dict, mapping: dict[str, Path]) -> None:
         out_path.write_text(env.get_template(tpl_name).render(**ctx), encoding="utf-8")
 
 
-def build_openfoam_case(case_dir: Path, spec: dict, mpi_procs: int = 4) -> dict:
+def build_openfoam_case(case_dir: Path, spec: dict, mpi_procs: int = 4, *, mesh_counts=None, precursor_iterations=250) -> dict:
     """Create complete DES OpenFOAM case + optional steady simpleFoam RANS precursor dicts."""
     for sub in ("0", "constant", "system", "precursor_dicts"):
         (case_dir / sub).mkdir(parents=True, exist_ok=True)
@@ -296,7 +296,8 @@ def build_openfoam_case(case_dir: Path, spec: dict, mpi_procs: int = 4) -> dict:
         viscosity_pa_s=float(spec["viscosity_pa_s"]),
     )
 
-    write_interval = max(1, int(round(1.0 / (float(spec["target_fs_hz"]) * 2.0 * ic["delta_t"]))))
+    ic["delta_t"] = min(ic["delta_t"], 0.4 / float(spec["target_fs_hz"]))
+    write_interval = 1
     elbow_patch = spec["bends"][0]["patch_name"] if spec.get("bends") else "elbow_01_wall"
 
     bmd, mesh_qa = generate_elbow_block_mesh_dict(
@@ -304,7 +305,7 @@ def build_openfoam_case(case_dir: Path, spec: dict, mpi_procs: int = 4) -> dict:
         bend_radius_d=float(spec.get("bend_radius_d", 1.5)),
         upstream_len_d=float(spec.get("upstream_len_d", 5.0)),
         downstream_len_d=float(spec.get("downstream_len_d", 10.0)),
-        elbow_patch_name=elbow_patch,
+        elbow_patch_name=elbow_patch, **(mesh_counts or {}),
     )
     (case_dir / "system" / "blockMeshDict").write_text(bmd, encoding="utf-8")
 
@@ -313,6 +314,7 @@ def build_openfoam_case(case_dir: Path, spec: dict, mpi_procs: int = 4) -> dict:
         "spec": spec,
         "ic": ic,
         "write_interval": write_interval,
+        "precursor_iterations": precursor_iterations,
         "mpi_procs": mpi_procs,
         "elbow_patch": elbow_patch,
     }
@@ -329,6 +331,7 @@ def build_openfoam_case(case_dir: Path, spec: dict, mpi_procs: int = 4) -> dict:
             "turbulenceProperties.j2": case_dir / "constant" / "turbulenceProperties",
             "transportProperties.j2": case_dir / "constant" / "transportProperties",
             "U.j2": case_dir / "0" / "U",
+            "U_precursor.j2": case_dir / "precursor_dicts" / "U",
             "p.j2": case_dir / "0" / "p",
             "k.j2": case_dir / "0" / "k",
             "omega.j2": case_dir / "0" / "omega",

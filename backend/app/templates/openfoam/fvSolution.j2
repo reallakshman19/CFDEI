@@ -29,7 +29,7 @@ solvers
     }
     "(U|k|omega)Final"
     {
-        $U;
+        solver PBiCGStab; preconditioner DILU; tolerance 1e-6;
         relTol          0;
     }
 }
