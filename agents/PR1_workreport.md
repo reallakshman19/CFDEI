@@ -107,3 +107,12 @@ Third hosted run 50569810709, a03ced4ad7989204b79901c61ef93c1599c15158: actual v
   consent requested following actual solver evidence, no independent reviewer started.
   Draft PR #1 remains unmerged, main base unchanged, no Pages deployment. P4 FSI/STL
   and P5 interoperability/release work remain planned. No authorization for merger.
+
+### P3C / P4 / P5 continuation (20 December 2026)
+
+Preserve the exact P3 native evidence and unmerged draft. Start physical mesh/time
+sensitivity on two representative geometries, with explicitly independent time-step
+refinement, 250-iteration RANS precursor, 6 nominal flow-through periods (1 discarded)
+and 60 quarter-wave periods (10 discarded). The 10% target is diagnostic, not a
+certification or release gate; the tee remains an area-equivalent square surrogate.
+P4 STL/FSI and P5 integration follow; no deployment or solver-default changes authorized.
