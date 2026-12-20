@@ -275,8 +275,8 @@ class DesJobCreateRequest(BaseModel):
 
     @model_validator(mode="after")
     def validate_resources(self):
-        if self.case_type != "thermowell_viv_fsi" and self.sim_duration_s <= .05:
-            raise ValueError("FIT/FIP duration must exceed 0.05 s")
+        if self.case_type in ("elbow_fit_des", "stl_spool_des") and self.sim_duration_s <= .05:
+            raise ValueError("FIT/spool duration must exceed 0.05 s")
         if self.dead_leg_spec and self.dead_leg_spec.geometry == "circular_saddle" and self.dead_leg_spec.junction_edge != "sharp":
             raise ValueError("Circular saddle currently supports sharp junction only; select square surrogate for chamfer")
         if self.burn_in_s >= self.sim_duration_s or self.lowpass_cutoff_hz >= self.target_fs_hz / 2:

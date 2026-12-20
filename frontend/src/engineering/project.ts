@@ -2,7 +2,7 @@ import {methods,type Method} from "./runner.ts";
 import type {EngineeringResult,FieldValues} from "./values.ts";
 export const schemaVersion="CFDEI-local-case/1";
 export const methodRevision="IR-N1-N5-2026-12-20-r2";
-export type LocalDraft={method:Method;inputs:FieldValues};
+export type LocalDraft={method:Method;inputs:FieldValues;benchmarkId?:string};
 export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;error?:string;elapsed_ms?:number};
 export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number):LocalProject{
  return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms};
