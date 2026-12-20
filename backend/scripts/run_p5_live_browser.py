@@ -1,0 +1,109 @@
+"""Actual Pages UI -> authenticated HTTP -> real Celery CFD -> native export.
+No synthetic jobs; each journey requires native raw logs and force/moment data.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import zipfile
+from playwright.sync_api import sync_playwright
+from stl_benchmark_fixtures import fixture
+from app.services.snappy_builder import layer_receipt
+
+
+def execute(kind,view,out):
+    out.mkdir(parents=True,exist_ok=True)
+    raw,cfg=fixture(kind);stl=out/(kind+".stl");stl.write_bytes(raw)
+    dims={"desktop":dict(width=1440,height=900),"mobile":dict(width=390,height=844)}[view]
+    receipts=[];errors=[]
+    def save():
+        (out/"receipt.json").write_text(json.dumps(receipts,indent=2))
+        (out/"errors.json").write_text(json.dumps(errors,indent=2))
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(args=["--no-sandbox","--enable-precise-memory-info"])
+        try:
+            for cells in (8,12):
+                rec=dict(kind=kind,view=view,cells_per_diameter=cells,status="FAIL")
+                receipts.append(rec)
+                page=browser.new_page(viewport=dims,accept_downloads=True)
+                page.on("pageerror",lambda e:errors.append(str(e)))
+                requests=[]
+                def track(r):
+                    if r.method=="POST" and r.url.endswith("/jobs/des"):requests.append(r.post_data_json)
+                page.on("request",track)
+                def fill(label,value):page.get_by_label(label,exact=True).fill(str(value))
+                def tab(name):page.get_by_role("button",name=name,exact=False).first.click()
+                def download(name,dest):
+                    with page.expect_download() as event:page.get_by_role("button",name=name,exact=True).click()
+                    event.value.save_as(str(dest))
+                try:
+                    page.goto("http://127.0.0.1:8766/CFDEI/",wait_until="domcontentloaded")
+                    fill("Backend API","http://127.0.0.1:8001/api/v1")
+                    page.get_by_role("button",name="Connect").click()
+                    fill("Username","engineer");fill("Password",os.environ["ADMIN_PASSWORD"])
+                    page.get_by_role("button",name="Sign In").click()
+                    page.get_by_role("heading",name="EI Piping Vibration & OpenFOAM CFD/FSI Platform").wait_for()
+                    tab("2. CFD / FSI Case Builder")
+                    page.locator("select").filter(has=page.locator('option[value="stl_spool_des"]')).select_option("stl_spool_des")
+                    page.locator('input[type=file][accept=".stl"]').set_input_files(str(stl))
+                    page.locator('canvas[aria-label="Uploaded STL wireframe"]').wait_for()
+                    page.wait_for_function(r'() => Array.from(document.querySelectorAll("p")).some(p => /[1-9]\d* displayed \/ /.test(p.textContent))')
+                    for label,val in [("Line ID",f"live-{kind}-{view}-{cells}"),("Pipe ID (m)",.08),("Density (kg/m³)",998),
+                        ("Viscosity (Pa·s)",.001),("Inlet Velocity (m/s)",2),("Duration (s)",.10),
+                        ("Burn-in trim (s)",.02),("Output sampling (Hz)",500),("Low-pass (Hz)",200),
+                        ("Interior fluid point XYZ (m)",",".join(map(str,cfg["location_in_mesh"]))),
+                        ("Cells per diameter",cells),("Prism layers",3),("First layer thickness (m)",.0005)]:
+                        fill(label,val)
+                    if kind=="binary":
+                        for label,val in [("Inlet plane point XYZ (m)","0,0,0"),("Inlet outward normal XYZ","-1,0,0"),
+                            ("Outlet plane point XYZ (m)",".36,0,0"),("Outlet outward normal XYZ","1,0,0")]:fill(label,val)
+                    if kind=="multi":page.get_by_label("Force integration wall").select_option("wall_1")
+                    page.get_by_text("Synthetic regression mode",exact=False).locator("xpath=..").locator("input").uncheck()
+                    rec["viewport"]=page.evaluate("({scroll:document.documentElement.scrollWidth, viewport:innerWidth})")
+                    assert rec["viewport"]["scroll"]<=rec["viewport"]["viewport"]+1
+                    page.screenshot(path=str(out/f"{cells}-builder.png"),full_page=True)
+                    page.get_by_role("button",name="Launch Solver Job").click()
+                    page.get_by_text("COMPLETED",exact=True).wait_for(timeout=900000)
+                    assert requests[-1]["dry_run"] is False and requests[-1]["stl_spool_spec"]["n_prism_layers"]==3
+                    rec["spec"]=requests[-1]
+                    page.get_by_role("button",name="Inspect Results & Download Packages").click()
+                    page.get_by_text("LIVE_SOLVER",exact=True).wait_for(timeout=30000)
+                    page.get_by_role("button",name="FY",exact=True).click()
+                    page.screenshot(path=str(out/f"{cells}-result.png"),full_page=True)
+                    reportfile=out/f"{cells}-psd.json";bundle=out/f"{cells}-case.zip"
+                    download("PSD JSON",reportfile);download("Download Full OpenFOAM/preCICE Case (.zip)",bundle)
+                    report=json.loads(reportfile.read_text())
+                    assert report["run_kind"]=="LIVE_SOLVER" and report["case_type"]=="stl_spool_des"
+                    with zipfile.ZipFile(bundle) as z:
+                        names=z.namelist()
+                        def member(s):return next(n for n in names if n.endswith(s))
+                        provenance=json.loads(z.read(member("/RUN_PROVENANCE.json")))
+                        assert provenance["run_kind"]=="LIVE_SOLVER" and provenance["mesh_qa"]["passed"] is True
+                        solver=z.read(member("/log.pimpleFoam")).decode(errors="replace")
+                        assert "\nEnd" in solver
+                        histories=[n for n in names if n.endswith(("/force.dat","/moment.dat"))]
+                        assert len(histories)>=2
+                        rec["native_history_members"]=histories
+                        rec["qa"]=provenance["mesh_qa"]
+                        rec["layer_observation"]=layer_receipt(z.read(member("/log.snappyHexMesh")).decode(errors="replace"),3)
+                    counts=[];heaps=[]
+                    for _ in range(6):
+                        tab("2. CFD / FSI Case Builder");tab("4. Results")
+                        page.wait_for_timeout(150)
+                        counts.append(page.locator(".js-plotly-plot").count())
+                        heaps.append(page.evaluate("performance.memory?.usedJSHeapSize ?? null"))
+                    assert max(counts)<=1
+                    rec.update(status="PASS",plot_counts=counts,heap_samples=heaps)
+                except BaseException as e:
+                    rec["error"]=str(e)
+                    page.screenshot(path=str(out/f"{cells}-failure.png"),full_page=True)
+                finally:
+                    page.close();save()
+        finally:browser.close();save()
+    if errors or any(r["status"]!="PASS" for r in receipts):raise RuntimeError("Native UI journey failed; inspect receipts")
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser();p.add_argument("--kind",choices=("binary","bend","multi"),required=True)
+    p.add_argument("--view",choices=("desktop","mobile"),required=True);p.add_argument("--output",type=Path,required=True)
+    a=p.parse_args();execute(a.kind,a.view,a.output)

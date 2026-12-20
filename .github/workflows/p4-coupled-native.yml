@@ -1,0 +1,66 @@
+name: P4 actual coupled OpenFOAM preCICE CalculiX
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/Dockerfile.fsi_worker"
+      - "backend/scripts/run_p4_coupled.py"
+      - "backend/app/services/thermowell*"
+      - "backend/app/templates/thermowell/**"
+      - ".github/workflows/p4-coupled-native.yml"
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build both native adapters
+        run: |
+          mkdir -p evidence
+          set -o pipefail
+          docker build --progress=plain -f backend/Dockerfile.fsi_worker -t cfdei-fsi:local backend 2>&1 | tee evidence/build.log
+      - name: Fetch pinned upstream reference case
+        run: |
+          git init tutorial
+          git -C tutorial fetch --depth 1 https://github.com/precice/tutorials.git df72a0666bd7080302b3f650392354066ed39a25
+          git -C tutorial checkout --detach FETCH_HEAD
+          git -C tutorial rev-parse HEAD | tee evidence/tutorial-sha.txt
+      - name: Execute real coupled participants, retain each outcome
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD/evidence:/evidence" -v "$PWD/tutorial:/tutorial:ro" --entrypoint /bin/bash cfdei-fsi:local -lc '
+            set +e; set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -uo pipefail
+            export PYTHONPATH=/app LD_LIBRARY_PATH=/opt/precice-openfoam/lib:$LD_LIBRARY_PATH OMP_NUM_THREADS=1
+            echo "OpenFOAM $WM_PROJECT_VERSION"; precice-version
+            command -v ccx_preCICE; ldd /usr/local/bin/ccx_preCICE
+            status=0
+            for level in tutorial coarse medium fine; do
+              python3 scripts/run_p4_coupled.py --level "$level" --output "/evidence/$level" --tutorial /tutorial --timeout 900 || status=1
+            done
+            exit "$status"
+          ' 2>&1 | tee evidence/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-coupled-fsi-evidence
+          path: |
+            evidence/*log
+            evidence/*txt
+            evidence/**/receipt.json
+            evidence/**/fixture.json
+            evidence/**/CASE_MODEL.json
+            evidence/**/log.*
+            evidence/**/precice-config.xml
+            evidence/**/preciceDict
+            evidence/**/config.yml
+            evidence/**/*.inp
+            evidence/**/*.dat
+            evidence/**/*.sta
+            evidence/**/*.csv
+            evidence/**/precice-*.log
+            evidence/**/postProcessing/**
+          if-no-files-found: warn

@@ -72,3 +72,15 @@ def validate_spool_boundary(case_dir:Path,qa:dict)->dict:
     if any(n>0 and p not in expected for p,(_,n) in actual.items()):
         raise ValueError(f"Unmapped native boundary: {actual}")
     return actual
+
+
+def layer_receipt(log: str, requested_layers: int) -> dict:
+    """Native mesher observations; never infer layer coverage from input settings."""
+    matches = re.findall(r"Added\s+(\d+)\s+out of\s+(\d+)\s+cells", log, re.I)
+    face_matches = re.findall(r"Extruding\s+(\d+)\s+out of\s+(\d+)\s+faces", log, re.I)
+    added, wanted = (map(int, matches[-1]) if matches else (None, None))
+    faces, target = (map(int, face_matches[-1]) if face_matches else (None, None))
+    return dict(requested_layers=requested_layers, added_layer_cells=added,
+                requested_layer_cells=wanted, extruded_faces=faces, target_faces=target,
+                layer_coverage=(faces/target if target else None),
+                warning=("Layer addition not verified from native log" if requested_layers and not added else None))

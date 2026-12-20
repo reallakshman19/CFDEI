@@ -140,3 +140,15 @@ P4 STL/FSI and P5 integration follow; no deployment or solver-default changes au
   leak proof, or independent review yet. No merge or deployment.
 - Updated passive concept, Stage 1/2 prompts and next five tasks; owner approval
   for independent review requested, not assumed.
+
+## P3C/P4A/P4B/P5A closure continuation (20 Dec 2026)
+Owner authorized next five batches, draft/unmerged. P3C 7/8 original live campaign jobs
+successful at first reconciliation; fine elbow still running. Work queue and Owner Input
+read, no timed owner instructions. Optional pinned amd64 OpenFOAM development image
+builds the preCICE 3.5 library and both real upstream adapters (exact Git commits).
+New actual two-participant benchmark executes pinned upstream flap and three
+thermowell levels, explicitly short transient and no automatic physical clearance.
+Separate browser matrix uses 3 STL regions/geometries × 2 viewports × 2 mesh densities,
+real API/Redis/Celery/OpenFOAM workers, with selected 3 requested prism layers.
+UI burn-in control added (existing value preserved). Layer receipt reports observed
+native information, not requested as achieved. No deployment, merge, or reviewer launch.

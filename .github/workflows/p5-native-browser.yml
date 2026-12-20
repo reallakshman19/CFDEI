@@ -1,0 +1,84 @@
+name: P5 live Pages browser and layered regional CFD
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "frontend/src/**"
+      - "backend/scripts/run_p5_live_browser.py"
+      - "backend/app/services/snappy_builder.py"
+      - "backend/app/templates/snappy/**"
+      - "backend/app/tasks/cfd_des_tasks.py"
+      - ".github/workflows/p5-native-browser.yml"
+permissions:
+  contents: read
+jobs:
+  native-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [binary, bend, multi]
+        view: [desktop, mobile]
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      ADMIN_USERNAME: engineer
+      ADMIN_PASSWORD: ci-only-live-browser-password
+      JWT_SECRET_KEY: ci-only-live-browser-signing-key-not-plant
+      DATABASE_URL: sqlite:////data/ci.db
+      CORS_ORIGINS: '["http://127.0.0.1:8766"]'
+      REDIS_URL: redis://127.0.0.1:6379/0
+      CELERY_BROKER_URL: redis://127.0.0.1:6379/1
+      CELERY_RESULT_BACKEND: redis://127.0.0.1:6379/2
+      CASES_ROOT: /data/cases
+      OPENFOAM_MPI_PROCS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build actual API/CFD and static Pages UI
+        run: |
+          docker build -f backend/Dockerfile.api -t cfdei-api:live backend
+          docker build -f backend/Dockerfile.cfd_worker --build-arg OPENFOAM_TAG=2512@sha256:c00f5e69cb3e8f6b89a28d4768420511cdaebdac31ebbf2fb836ca4d7c572c14 -t cfdei-cfd:live backend
+          cd frontend
+          npm ci && npm run build:pages
+      - name: Install actual Chromium and host benchmark dependencies
+        run: |
+          pip install -r backend/requirements-cfd.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Launch API and actual solver worker; execute native browser flows
+        run: |
+          mkdir -p evidence shared/cases pages/CFDEI
+          cp -a frontend/dist/. pages/CFDEI/
+          python -m http.server 8766 --bind 127.0.0.1 --directory pages > evidence/pages.log 2>&1 &
+          envs=()
+          for key in ADMIN_USERNAME ADMIN_PASSWORD JWT_SECRET_KEY DATABASE_URL CORS_ORIGINS REDIS_URL CELERY_BROKER_URL CELERY_RESULT_BACKEND CASES_ROOT OPENFOAM_MPI_PROCS; do envs+=(-e "$key"); done
+          docker run --rm --network host -v "$PWD/shared:/data" "${envs[@]}" cfdei-api:live alembic upgrade head
+          docker run -d --name api --network host -v "$PWD/shared:/data" "${envs[@]}" cfdei-api:live uvicorn app.main:app --host 127.0.0.1 --port 8001 
+          docker run -d --name cfd --network host -v "$PWD/shared:/data" "${envs[@]}" --entrypoint /bin/bash cfdei-cfd:live -lc 'source /usr/lib/openfoam/openfoam2512/etc/bashrc; echo "$WM_PROJECT_VERSION"; celery -A app.celery_app:celery_app worker -Q cfd --concurrency=1 --prefetch-multiplier=1 --loglevel=info'
+          for i in {1..60}; do curl -fsS http://127.0.0.1:8001/health && docker logs cfd 2>&1 | grep -q 'ready\.' && break; sleep 1; done
+          PYTHONPATH=backend:backend/scripts python backend/scripts/run_p5_live_browser.py --kind ${{ matrix.kind }} --view ${{ matrix.view }} --output evidence
+      - name: Preserve actual service logs
+        if: always()
+        run: |
+          mkdir -p evidence
+          docker logs api > evidence/api.log 2>&1 || true
+          docker logs cfd > evidence/cfd.log 2>&1 || true
+          sudo find shared/cases -name 'log.*' -o -name RUN_PROVENANCE.json | head -100 | while read -r f; do sudo cp --parents "$f" evidence/; done
+          sudo chown -R "$USER" evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-browser-${{ matrix.kind }}-${{ matrix.view }}
+          path: evidence/
+          if-no-files-found: warn

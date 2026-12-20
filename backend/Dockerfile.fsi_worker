@@ -1,0 +1,36 @@
+# Optional native coupled worker. Pinned development image supplies OpenFOAM headers.
+ARG OPENFOAM_DEV_TAG=2512@sha256:780d7c1ce9d3d8c46a42ea8455a2652f165463d20f0d86195555359f9a2a042c
+FROM opencfd/openfoam-dev:${OPENFOAM_DEV_TAG}
+USER root
+SHELL ["/bin/bash", "-c"]
+ARG PRECICE_VERSION=3.5.0
+ARG FOAM_ADAPTER_SHA=0801887b958f3101389cb719838dc8fc864d5369
+ARG CCX_ADAPTER_SHA=3053aaa747fd57f8a4f628bc767f7598d7e16206
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential gfortran git curl ca-certificates pkg-config libspooles-dev libarpack2-dev \
+    liblapack-dev libblas-dev libopenmpi-dev openmpi-bin python3 python3-pip python3-venv && \
+    case "$(dpkg --print-architecture)" in amd64) ;; *) echo "Native preCICE package currently tested on amd64"; exit 2;; esac && \
+    curl -fL --retry 3 "https://github.com/precice/precice/releases/download/v${PRECICE_VERSION}/libprecice3_${PRECICE_VERSION}_noble.deb" -o /tmp/precice.deb && \
+    sha256sum /tmp/precice.deb && apt-get install -y /tmp/precice.deb && rm /tmp/precice.deb && \
+    pkg-config --modversion libprecice && rm -rf /var/lib/apt/lists/*
+ENV OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+RUN mkdir -p /opt/adapter-src /opt/precice-openfoam/lib && cd /opt/adapter-src && \
+    git init openfoam && git -C openfoam fetch --depth 1 https://github.com/precice/openfoam-adapter.git "${FOAM_ADAPTER_SHA}" && \
+    git -C openfoam checkout --detach FETCH_HEAD && git -C openfoam rev-parse HEAD && \
+    source /usr/lib/openfoam/openfoam2512/etc/bashrc && cd openfoam && \
+    export WM_NCOMPPROCS=2 PRECICE_OPENFOAM_TARGET_DIR=/opt/precice-openfoam/lib && \
+    ./Allwmake && test -s /opt/precice-openfoam/lib/libpreciceAdapterFunctionObject.so
+RUN cd /opt/adapter-src && git init calculix && \
+    git -C calculix fetch --depth 1 https://github.com/precice/calculix-adapter.git "${CCX_ADAPTER_SHA}" && \
+    git -C calculix checkout --detach FETCH_HEAD && git -C calculix rev-parse HEAD && \
+    curl -fL --retry 3 https://www.dhondt.de/ccx_2.20.src.tar.bz2 -o ccx.tar.bz2 && sha256sum ccx.tar.bz2 && \
+    tar xjf ccx.tar.bz2 && test -f CalculiX/ccx_2.20/src/Makefile.inc && \
+    cd calculix && mkdir -p bin && make -j2 CCX=/opt/adapter-src/CalculiX/ccx_2.20/src && \
+    install -m 755 bin/ccx_preCICE /usr/local/bin/ccx_preCICE && ldd /usr/local/bin/ccx_preCICE
+ENV LD_LIBRARY_PATH=/opt/precice-openfoam/lib
+WORKDIR /app
+COPY requirements-cfd.txt .
+RUN pip3 install --no-cache-dir --break-system-packages -r requirements-cfd.txt
+COPY app ./app
+COPY scripts ./scripts
+COPY tests ./tests

@@ -17,7 +17,7 @@ from app.services.fip_post import analyze_deadleg_fip, synthesize_deadleg_probe_
 from app.services.openfoam_builder import build_openfoam_case
 from app.services.openfoam_runtime import decompose, mesh_receipt, run_precursor, solver_command
 from app.services.post_processor import export_fea_packages, synthesize_benchmark_force_dat
-from app.services.snappy_builder import build_stl_snappy_case, validate_spool_boundary
+from app.services.snappy_builder import build_stl_snappy_case, validate_spool_boundary, layer_receipt
 from app.services.storage_s3 import upload_artifact_to_s3
 from app.services.thermowell_builder import build_thermowell_viv_case
 from app.services.calculix_history import extract_tip_displacement
@@ -167,6 +167,7 @@ def run_openfoam_des(self, job_id: str, spec: dict) -> dict:
                 run_command(job_id, ["snappyHexMesh", "-overwrite", "-case", str(case_dir)], case_dir)
                 qa_metrics = run_check_mesh_gate(job_id, case_dir)
                 qa_metrics["native_patches"]=validate_spool_boundary(case_dir,ic["stl_qa"])
+                qa_metrics["prism_layers"]=layer_receipt((case_dir/"log.snappyHexMesh").read_text(errors="replace"),int(stl_cfg["n_prism_layers"]))
                 publish_progress(job_id,"MESH_QA_PASSED",20.0,qa_metrics,qa_metrics=qa_metrics)
                 decompose(case_dir, settings.openfoam_mpi_procs, lambda args, name: run_command(job_id, args, case_dir, name))
                 if not _stream_openfoam_solver(job_id, case_dir, "pimpleFoam", end_time, settings.openfoam_mpi_procs):

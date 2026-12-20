@@ -69,7 +69,7 @@ services:
   worker-cfd:
     build:
       context: ./backend
-      dockerfile: Dockerfile.cfd_worker
+      dockerfile: ${CFD_WORKER_DOCKERFILE:-Dockerfile.cfd_worker}
       args:
         OPENFOAM_TAG: ${OPENFOAM_TAG:-2512}
     restart: unless-stopped

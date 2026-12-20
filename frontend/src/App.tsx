@@ -430,6 +430,7 @@ export default function App() {
             <label>Viscosity (Pa&middot;s)<input type="number" step="1e-6" value={viscosity} onChange={(e) => setViscosity(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Inlet Velocity (m/s)<input type="number" step="0.5" value={velocity} onChange={(e) => setVelocity(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Duration (s)<input type="number" step="0.5" value={simDuration} onChange={(e) => setSimDuration(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
+            <label>Burn-in trim (s)<input type="number" min={0} step="0.01" max={simDuration} value={burnIn} onChange={(e) => setBurnIn(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
             <label>Output sampling (Hz)<input type="number" min={50} value={targetFs} onChange={e=>setTargetFs(+e.target.value)} style={{ width:"100%",padding:6 }}/></label>
             <label>Low-pass (Hz)<input type="number" min={10} max={targetFs/2} value={cutoffHz} onChange={e=>setCutoffHz(+e.target.value)} style={{ width:"100%",padding:6 }}/></label>
             {caseType === "elbow_fit_des" && (
