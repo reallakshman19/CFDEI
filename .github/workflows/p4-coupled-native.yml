@@ -22,15 +22,25 @@ jobs:
           set -o pipefail
           docker build --progress=plain -f backend/Dockerfile.fsi_worker -t cfdei-fsi:local backend 2>&1 | tee evidence/build.log
       - name: Fetch pinned upstream reference case
+        id: reference
+        timeout-minutes: 4
+        continue-on-error: true
         run: |
-          git init tutorial
-          git -C tutorial fetch --depth 1 https://github.com/precice/tutorials.git df72a0666bd7080302b3f650392354066ed39a25
-          git -C tutorial checkout --detach FETCH_HEAD
-          git -C tutorial rev-parse HEAD | tee evidence/tutorial-sha.txt
+          set -euo pipefail
+          sha=df72a0666bd7080302b3f650392354066ed39a25
+          mkdir -p tutorial
+          # Bound transport time and extract only the exact pinned reference.
+          curl --fail --location --connect-timeout 15 --max-time 150 --retry 1 --retry-max-time 210 \
+            "https://codeload.github.com/precice/tutorials/tar.gz/$sha" -o tutorial.tar.gz
+          tar -xzf tutorial.tar.gz -C tutorial --strip-components=1 --wildcards "tutorials-$sha/perpendicular-flap/*"
+          test -f tutorial/perpendicular-flap/precice-config.xml
+          echo "$sha" | tee evidence/tutorial-sha.txt
+          sha256sum tutorial.tar.gz | tee evidence/tutorial-archive-sha256.txt
       - name: Execute real coupled participants, retain each outcome
         run: |
           set -o pipefail
-          docker run --rm -v "$PWD/evidence:/evidence" -v "$PWD/tutorial:/tutorial:ro" --entrypoint /bin/bash cfdei-fsi:local -lc '
+          mkdir -p tutorial
+          docker run --rm -e REFERENCE_OUTCOME='${{ steps.reference.outcome }}' -v "$PWD/evidence:/evidence" -v "$PWD/tutorial:/tutorial:ro" --entrypoint /bin/bash cfdei-fsi:local -lc '
             set +e; set +u
             source /usr/lib/openfoam/openfoam2512/etc/bashrc
             set -uo pipefail
@@ -38,7 +48,14 @@ jobs:
             echo "OpenFOAM $WM_PROJECT_VERSION"; precice-version
             command -v ccx_preCICE; ldd /usr/local/bin/ccx_preCICE
             status=0
-            for level in tutorial coarse medium fine; do
+            if [ "$REFERENCE_OUTCOME" = success ]; then
+              python3 scripts/run_p4_coupled.py --level tutorial --output /evidence/tutorial --tutorial /tutorial --timeout 900 || status=1
+            else
+              mkdir -p /evidence/tutorial
+              printf "{\"status\":\"NOT_RUN\",\"reason\":\"Pinned upstream retrieval failed\"}\n" > /evidence/tutorial/receipt.json
+              status=1
+            fi
+            for level in coarse medium fine; do
               python3 scripts/run_p4_coupled.py --level "$level" --output "/evidence/$level" --tutorial /tutorial --timeout 900 || status=1
             done
             exit "$status"

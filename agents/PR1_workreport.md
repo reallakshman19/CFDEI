@@ -175,3 +175,32 @@ native information, not requested as achieved. No deployment, merge, or reviewer
   forms x two mesh densities. Actual layer addition, native force/moment, Co,
   y+ log and CalculiX fragment replay separately recorded. 22 focused local
   topology/geometry/configuration tests and strict TypeScript passed.
+
+## N1 consolidated source and native evidence (20 Dec 2026)
+- P3C native run 50577891371: all 8 original cases succeeded; supplemental
+  circular run 50580558111 succeeded. All nine archived RMS results independently
+  reproduced from raw histories. Elbow Fx RMS coarse/medium/fine 186.688/113.844/
+  78.177 N (medium-to-fine -31.33%); medium half timestep 113.183 N (-0.58%).
+  Circular tee 15620 cells, 469.645 Pa RMS, 7.874 Hz lowest nonzero bin; square
+  coarse 32.015 Pa. Neither physical convergence nor a circular acoustic mode
+  is established; retain startup/geometry/window sensitivity for N2.
+- P4B 50581125507: actual v2512 6/6 layered runs (3 STL forms × 2 densities),
+  8 native force/moment regions, and actual CalculiX fragment replays. 24
+  reprocessing settings independently replayed from histories. Binary filtered
+  Fx +8.22%, bend Fx -19.25%; other axis/region sensitivity is larger. Requested
+  versus observed layers, Co and y+ retained. Do not treat completion as convergence.
+- P5A 50580327768: all six real browser/worker matrix jobs failed, 12 journeys
+  timed out. Actual Kombu Redis transport import missing packaging; explicitly
+  pin packaging and smoke-test import during both worker image builds; verify
+  worker readiness before browser tests. New actual worker rerun required.
+- Signal contract now includes exact piecewise-linear native-window time-weighted
+  RMS, same window and rotation as filtered report. Surface filtered/native ratio,
+  editable burn-in/rate/cutoff/rotation, per-job settings, and HTTP telemetry
+  fallback. No solver or filter default change. 9 targeted analytic falsifiers;
+  60 local tests passed, 35 service-dependent skips. Hosted prior source 86 tests
+  passed. New source hosted result remains pending.
+- Coupled adapter build linked previously but upstream tutorial fetch hung. Pin
+  tarball retrieval with timeout and receipt; execute thermowell runs even if
+  reference retrieval fails, state missing external reference explicitly.
+- Independent review not authorized separately; concept, prompts and roadmap
+  updated passively. No merge/deploy, no plant qualification.

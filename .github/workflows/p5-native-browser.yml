@@ -64,9 +64,15 @@ jobs:
           envs=()
           for key in ADMIN_USERNAME ADMIN_PASSWORD JWT_SECRET_KEY DATABASE_URL CORS_ORIGINS REDIS_URL CELERY_BROKER_URL CELERY_RESULT_BACKEND CASES_ROOT OPENFOAM_MPI_PROCS; do envs+=(-e "$key"); done
           docker run --rm --network host -v "$PWD/shared:/data" "${envs[@]}" cfdei-api:live alembic upgrade head
-          docker run -d --name api --network host -v "$PWD/shared:/data" "${envs[@]}" cfdei-api:live uvicorn app.main:app --host 127.0.0.1 --port 8001 
+          docker run -d --name api --network host -v "$PWD/shared:/data" "${envs[@]}" cfdei-api:live uvicorn app.main:app --host 127.0.0.1 --port 8001
           docker run -d --name cfd --network host -v "$PWD/shared:/data" "${envs[@]}" --entrypoint /bin/bash cfdei-cfd:live -lc 'source /usr/lib/openfoam/openfoam2512/etc/bashrc; echo "$WM_PROJECT_VERSION"; celery -A app.celery_app:celery_app worker -Q cfd --concurrency=1 --prefetch-multiplier=1 --loglevel=info'
-          for i in {1..60}; do curl -fsS http://127.0.0.1:8001/health && docker logs cfd 2>&1 | grep -q 'ready\.' && break; sleep 1; done
+          ready=0
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:8001/health && docker logs cfd 2>&1 | grep -q 'ready\.'; then ready=1; break; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' cfd)" != true ]; then break; fi
+            sleep 1
+          done
+          if [ "$ready" != 1 ]; then docker logs cfd; docker logs api; exit 1; fi
           PYTHONPATH=backend:backend/scripts python backend/scripts/run_p5_live_browser.py --kind ${{ matrix.kind }} --view ${{ matrix.view }} --output evidence
       - name: Preserve actual service logs
         if: always()

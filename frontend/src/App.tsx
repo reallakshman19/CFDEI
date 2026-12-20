@@ -1,6 +1,7 @@
 import { StlPreview } from "./components/StlPreview";
 import { StlSpoolControls, type StlInfo, type SpoolInput } from "./components/StlSpoolControls";
 import { SolverReportDetails } from "./components/SolverReportDetails";
+import { ForceResults, type ReprocessInput } from "./components/ForceResults";
 import { SAMPLE_LINES } from "./sampleLines";
 import { ScreeningTable, canTransfer, type ScreeningResult, type ScreeningInput } from "./components/ScreeningTable";
 import { useEffect, useRef, useState } from "react";
@@ -17,7 +18,6 @@ export default function App() {
   const [error,setError]=useState<string|null>(null);
   const [stl,setStl]=useState<StlInfo|null>(null);
   const [spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
-  const [selectedBend,setSelectedBend]=useState("");
   const [stlFile,setStlFile]=useState<File|null>(null);
   const [tab, setTab] = useState<TabId>("screen");
   const [authRequired, setAuthRequired] = useState(false);
@@ -62,9 +62,9 @@ export default function App() {
   const [twTipOd, setTwTipOd] = useState(0.016);
   const [twTipThickness,setTwTipThickness]=useState(.003);
   const [jobId, setJobId] = useState<string | null>(null);
-  const [reportData, setReportData] = useState<any>(null);
-  const [psdAxis, setPsdAxis] = useState<"fx" | "fy" | "fz">("fx");
-  const [reprocBusy, setReprocBusy] = useState(false);
+  const [reportState, setReportState] = useState<{jobId:string; data:any}|null>(null);
+  const reportData=reportState?.jobId===jobId?reportState.data:null;
+  const activeJobRef=useRef(jobId);activeJobRef.current=jobId;
   const { latest, history, connected, error: telemetryError } = useJobTelemetry(jobId, token, apiBase);
   const epoch=useRef(0);
   const call = async (route:string, options:RequestInit={}) => {
@@ -97,12 +97,12 @@ export default function App() {
     return()=>{active=false;controller.abort();};
   },[apiBase,token]);
   useEffect(()=>{
-    setReportData(null);
+    setReportState(null);
     if(!jobId||latest?.stage!=="COMPLETED"||latest.job_id!==jobId)return;
     let active=true;
     const controller=new AbortController();
     refreshHistory();
-    void call(`/jobs/${jobId}/report`,{signal:controller.signal}).then(r=>r.json()).then(d=>{if(active)setReportData(d);}).catch(e=>{if(active)setError(String(e));});
+    void call(`/jobs/${jobId}/report`,{signal:controller.signal}).then(r=>r.json()).then(d=>{if(active)setReportState({jobId,data:d});}).catch(e=>{if(active)setError(String(e));});
     return()=>{active=false;controller.abort();};
   },[jobId,latest?.stage,token,apiBase]);
   async function handleLogin(e: React.FormEvent) {
@@ -215,7 +215,7 @@ export default function App() {
     setTab("builder");
   }
   async function launchJob() {
-    setReportData(null);setError(null);
+    setReportState(null);setError(null);
     if(caseType==="stl_spool_des"&&(!stl||!spoolInput)){setError("Define inlet, outlet, and an interior fluid point before launching STL.");return;}
     try {
     const res = await call(`/jobs/des`, {
@@ -267,24 +267,15 @@ export default function App() {
     setTab("monitor");
     }catch(e){setError(String(e));}
   }
-  async function reprocessLoads() {
+  async function reprocessLoads(settings:ReprocessInput) {
     if (!jobId) return;
-    setReprocBusy(true);
+    const submittedJob=jobId;
     try {
-      const res = await call(`/jobs/${jobId}/reprocess`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json",  },
-        body: JSON.stringify({
-          burn_in_s: burnIn,
-          lowpass_cutoff_hz: cutoffHz,
-          target_fs_hz: targetFs,
-          plant_rotation_deg: { rx_deg: 0, ry_deg: 0, rz_deg: rzDeg },
-        }),
-      });
-      if (res.ok) setReportData(await res.json());
-    } catch(e){setError(String(e));} finally {
-      setReprocBusy(false);
-    }
+      const data=await (await call(`/jobs/${encodeURIComponent(submittedJob)}/reprocess`,{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(settings),
+      })).json();
+      if(activeJobRef.current===submittedJob)setReportState({jobId:submittedJob,data});
+    }catch(e){if(activeJobRef.current===submittedJob)setError(String(e));}
   }
   if (authRequired && !token) {
     return (
@@ -326,9 +317,6 @@ export default function App() {
       {label}
     </button>
   );
-  const bendNames=Object.keys(reportData?.bends??{});
-  const activeBend=bendNames.includes(selectedBend)?selectedBend:bendNames[0];
-  const bend0=activeBend?reportData?.bends?.[activeBend]:null;
   return (
     <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1160, margin: "0 auto", padding: "1.5rem" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
@@ -550,52 +538,8 @@ export default function App() {
             )}
           </div>
           {reportData?.run_kind && <p><strong>{reportData.run_kind}</strong> — {reportData.run_kind==="SYNTHETIC_REGRESSION"?"Not a live solver result or plant qualification.":"Engineering qualification remains pending."}</p>}
-          {jobId && bend0 && (
-            <div style={{ marginTop: 14 }}>
-              <label>Force integration region <select value={activeBend} onChange={e=>setSelectedBend(e.target.value)}>{bendNames.map(name=><option key={name}>{name}</option>)}</select></label>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, padding: 12, background: "#0f172a", borderRadius: 8, marginBottom: 14 }}>
-                <label style={{ fontSize: 12 }}>Burn-in Trim (s): <strong>{burnIn}</strong>
-                  <input type="range" min={0} max={Math.max(0.5, simDuration - 0.5)} step={0.05} value={burnIn} onChange={(e) => setBurnIn(+e.target.value)} style={{ width: "100%" }} />
-                </label>
-                <label style={{ fontSize: 12 }}>Low-Pass Cutoff (Hz): <strong>{cutoffHz}</strong>
-                  <input type="range" min={10} max={Math.max(10,targetFs/2-1)} step={5} value={cutoffHz} onChange={(e) => setCutoffHz(+e.target.value)} style={{ width: "100%" }} />
-                </label>
-                <label style={{ fontSize: 12 }}>Plant Z-Rotation (deg): <strong>{rzDeg}&deg;</strong>
-                  <input type="range" min={-180} max={180} step={15} value={rzDeg} onChange={(e) => setRzDeg(+e.target.value)} style={{ width: "100%" }} />
-                </label>
-                <div style={{ display: "flex", alignItems: "center" }}>
-                  <button onClick={reprocessLoads} disabled={reprocBusy} style={{ width: "100%", padding: "8px 10px", background: "#0284c7", color: "#fff", border: "none", borderRadius: 6, fontWeight: 700, cursor: "pointer" }}>
-                    {reprocBusy ? "Re-Processing..." : "Re-Process Loads"}
-                  </button>
-                </div>
-              </div>
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
-                <button onClick={()=>download("calculix")} style={{ padding: "8px 12px", background: "#0284c7", color: "#fff", borderRadius: 6, textDecoration: "none" }}>CalculiX (.inp)</button>
-                <button onClick={()=>download("caesar_csv")} style={{ padding: "8px 12px", background: "#0f766e", color: "#fff", borderRadius: 6, textDecoration: "none" }}>Neutral load CSV</button>
-                <button onClick={()=>download("neutral_xml")} style={{ padding: "8px 12px", background: "#4f46e5", color: "#fff", borderRadius: 6, textDecoration: "none" }}>Neutral XML</button>
-                <button onClick={()=>download("psd_json")} style={{ padding: "8px 12px", background: "#334155", color: "#fff", borderRadius: 6, textDecoration: "none" }}>PSD JSON</button>
-              </div>
-              <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center" }}>
-                {(["fx", "fy", "fz"] as const).map((ax) => (
-                  <button key={ax} onClick={() => setPsdAxis(ax)} style={{ padding: "4px 10px", background: psdAxis === ax ? "#16a34a" : "#334155", color: "#fff", border: "none", borderRadius: 5, cursor: "pointer" }}>
-                    {ax.toUpperCase()}
-                  </button>
-                ))}
-                <span style={{ fontSize: 13 }}>
-                  Inertial sign diagnostic (not a balance): <strong style={{ color: "#f59e0b" }}>{bend0.momentum_check.sign_convention_ok===null ? "not applicable" : bend0.momentum_check.sign_convention_ok ? "expected sign" : "different sign"}</strong> | Peak = {bend0.axes[psdAxis].peak_freq_hz ?? "unresolved"} Hz | RMS = {bend0.axes[psdAxis].rms_n} N
-                </span>
-              </div>
-              <InteractiveChart
-                title={`${activeBend} Plant ${psdAxis.toUpperCase()} Welch PSD`}
-                xValues={bend0.axes[psdAxis].freq_hz}
-                yValues={bend0.axes[psdAxis].psd_n2_hz}
-                xLabel="Frequency (Hz)"
-                yLabel="PSD (N²/Hz)"
-                color="#4ade80"
-                allowLogToggle
-              />
-            </div>
-          )}
+          {jobId && reportData?.bends && Object.keys(reportData.bends).length>0 &&
+            <ForceResults key={jobId+":"+(reportData.export_revision??"original")} report={reportData} reprocess={reprocessLoads} download={download}/>}
           <SolverReportDetails jobId={jobId} reportData={reportData} download={download}/>
           {!reportData && <p style={{ color: "#94a3b8", marginTop: 14 }}>Complete a job (or Dry-Run) to view interactive Plotly charts and download FEA/CFD packages.</p>}
         </section>

@@ -92,21 +92,30 @@ def native_tw(level,case,timeout):
 
 def tutorial(root,output,timeout):
     import shutil
-    case=output.resolve();shutil.copytree(root.resolve()/"perpendicular-flap",case)
-    # Use the unchanged upstream participants with a short explicitly reported
-    # end-time only, not an entire reference transient.
-    xml=case/"precice-config.xml"
-    import re
-    source=xml.read_text()
-    changed,n=re.subn(r'(<max-time\s+value=")[^"]+(")',r'\g<1>0.05\2',source,count=1)
-    if n!=1:raise RuntimeError("Upstream max-time format changed")
-    xml.write_text(changed)
-    fluid,solid=case/"fluid-openfoam",case/"solid-calculix"
-    run(["blockMesh","-case",str(fluid)],fluid,case/"log.blockMesh")
-    process_pair([(["pimpleFoam","-case",str(fluid)],fluid,case/"log.fluid"),
-                  (["ccx_preCICE","-i","flap","-precice-participant","Solid"],solid,case/"log.solid")],timeout)
-    if "\nEnd" not in (case/"log.fluid").read_text(errors="replace"):raise RuntimeError("Tutorial fluid did not finish")
-    (case/"receipt.json").write_text(json.dumps(dict(status="PASS",provenance="UPSTREAM_COUPLED_SHORT_REPLAY",end_time_s=.05),indent=2))
+    case=output.resolve();case.mkdir(parents=True,exist_ok=False)
+    rec=dict(status="FAIL",provenance="UPSTREAM_COUPLED_SHORT_REPLAY")
+    try:
+        shutil.copytree(root.resolve()/"perpendicular-flap",case,dirs_exist_ok=True)
+        # Use the unchanged upstream participants with a short explicitly reported
+        # end-time only, not an entire reference transient.
+        xml=case/"precice-config.xml"
+        import re
+        source=xml.read_text()
+        changed,n=re.subn(r'(<max-time\s+value=")[^"]+(")',r'\g<1>0.05\2',source,count=1)
+        if n!=1:raise RuntimeError("Upstream max-time format changed")
+        xml.write_text(changed)
+        fluid,solid=case/"fluid-openfoam",case/"solid-calculix"
+        run(["blockMesh","-case",str(fluid)],fluid,case/"log.blockMesh")
+        process_pair([(["pimpleFoam","-case",str(fluid)],fluid,case/"log.fluid"),
+                      (["ccx_preCICE","-i","flap","-precice-participant","Solid"],solid,case/"log.solid")],timeout)
+        if "\nEnd" not in (case/"log.fluid").read_text(errors="replace"):raise RuntimeError("Tutorial fluid did not finish")
+        rec.update(status="PASS",end_time_s=.05)
+    except BaseException as exc:
+        rec["error"]=str(exc)
+        raise
+    finally:
+        (case/"receipt.json").write_text(json.dumps(rec,indent=2))
+        print("TUTORIAL_RECEIPT",json.dumps(rec),flush=True)
 
 
 if __name__=="__main__":

@@ -134,3 +134,24 @@ def spectrum(fluct,fs):
     rms=float(np.sqrt(np.mean(fluct**2)))
     peak=float(freq[1+int(np.argmax(psd[1:]))]) if rms>1e-14 else None
     return freq,psd,{"peak_freq_hz":peak,"resolution_hz":df,"rms":rms,"integrated_psd":float(psd.sum()*df)}
+
+
+def native_window_rms(history, start, end, rotation=None):
+    """Time-weighted native RMS, exact for piecewise-linear sample interpolation.
+
+    Compare on the identical retained output time interval; no filtering or
+    extrapolation. This is an observed bandwidth diagnostic, not convergence.
+    """
+    if not history[0,0] <= start < end <= history[-1,0] + 1e-10:
+        raise ValueError("Native RMS window outside recorded history")
+    end=min(end,history[-1,0])
+    t=history[:,0]; mask=(t>start)&(t<end)
+    time=np.r_[start,t[mask],end]
+    values=np.column_stack([np.interp(time,t,col) for col in history[:,1:].T])
+    # Remove a datum before rotation/integration to preserve small fluctuations.
+    values=values-values[0]
+    if rotation is not None:values=values@rotation.T
+    dt=np.diff(time)[:,None]; duration=end-start
+    mean=np.sum(dt*(values[1:]+values[:-1])/2,axis=0)/duration
+    v=values-mean; a,b=v[:-1],v[1:]
+    return np.sqrt(np.sum(dt*(a*a+a*b+b*b)/3,axis=0)/duration)

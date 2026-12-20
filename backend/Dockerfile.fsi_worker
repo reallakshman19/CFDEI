@@ -32,6 +32,7 @@ WORKDIR /app
 COPY requirements-cfd.txt .
 RUN python3 -m venv /opt/cfdei-venv && /opt/cfdei-venv/bin/pip install --no-cache-dir -r requirements-cfd.txt
 ENV PATH=/opt/cfdei-venv/bin:$PATH
+RUN python3 -c 'from kombu.transport.redis import Transport; print(Transport.__name__)'
 COPY app ./app
 COPY scripts ./scripts
 COPY tests ./tests

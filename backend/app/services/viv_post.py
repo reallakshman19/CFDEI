@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from app.services.signal_history import validate_rows, resample_histories, spectrum
+from app.services.signal_history import validate_rows, resample_histories, spectrum, native_window_rms
 
 from app.services.ei_screening import screen_thermowell_ptc193
 
@@ -90,6 +90,8 @@ def analyze_thermowell_viv(case_dir: Path, spec: dict) -> dict:
         "run_kind":"SYNTHETIC_REGRESSION" if spec.get("dry_run") else "UNQUALIFIED_LIVE_OR_EXTERNAL",
         "static_tip_mean_mm":(mean*1000).tolist(),
         "native_supported_fs_hz":native_fs,
+        "native_window_rms_uy_mm":float(native_window_rms(raw,t_arr[0],t_arr[-1])[1]*1000),
+        "analysis_window_s":[float(t_arr[0]),float(t_arr[-1])],"fs_hz":fs,"lowpass_cutoff_hz":cutoff,
         "spectral_resolution_hz":metrics["resolution_hz"],
         "tip_peak_disp_mm": round(tip_peak_m * 1000.0, 4),
         "tip_rms_disp_mm": round(tip_rms_m * 1000.0, 4),

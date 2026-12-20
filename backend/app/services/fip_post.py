@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from app.services.signal_history import read_probe, read_restarts, resample_histories, spectrum
+from app.services.signal_history import read_probe, read_restarts, resample_histories, spectrum, native_window_rms
 
 P_REF_PA = 20e-6  # Standard acoustic reference pressure (20 uPa)
 
@@ -76,6 +76,8 @@ def analyze_deadleg_fip(case_dir: Path, spec: dict) -> dict:
         "measured_peak_freq_hz": peak_freq,
         "spectral_resolution_hz":metrics["resolution_hz"],
         "native_supported_fs_hz":native_fs,"mean_pressure_pa":float(mean[0]),
+        "native_window_rms_pa":float(native_window_rms(raw,t[0],t[-1])[0]),
+        "analysis_window_s":[float(t[0]),float(t[-1])],"fs_hz":fs,"lowpass_cutoff_hz":cutoff,
         "quarter_wave_resolved":bool(resolved),"quarter_wave_candidate":near_quarter,
         "geometry":"area_equivalent_square_surrogate",
         "p_rms_pa": round(p_rms, 2),

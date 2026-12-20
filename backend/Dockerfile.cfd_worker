@@ -14,6 +14,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY requirements-cfd.txt .
 RUN pip3 install --no-cache-dir --break-system-packages -r requirements-cfd.txt
+RUN python3 -c 'from kombu.transport.redis import Transport; print(Transport.__name__)'
 COPY app ./app
 COPY scripts ./scripts
 COPY tests ./tests

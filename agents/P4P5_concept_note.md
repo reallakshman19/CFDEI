@@ -22,3 +22,14 @@ receipts are available.
 Reference: prior P3 native evidence https://drive.google.com/file/d/1deYzGJPZCsmNMbnqLPFimAsyP7VVk_0n/view
 and current evidence folder https://drive.google.com/drive/folders/1POt5NqfDA1-3nOHSZI4jsuSeNwWq7nnW.
 Independent review requires separate owner approval; review prompts are passive.
+
+## N1 delta
+Review 9 raw native P3C histories and 6 layered native v2512 runs / 8 regions;
+reproduce spatial, temporal and bandwidth effects, never infer convergence from
+execution. Investigate circular tee lowest bin 7.874 Hz and elbow fine RMS
+-31.33% from medium. Distinguish actual 12 failed browser journeys (missing
+packaging in Kombu Redis import) from subsequent reruns/archival replays.
+Check exact native-window RMS against independent integration, filtered ratios,
+settings/export revisions, owner/job isolation, silent socket polling fallback.
+Repeat native two-participant FSI, distinguish adapter compilation from coupling
+and preserve missing upstream reference. No IR initiation until owner approval.

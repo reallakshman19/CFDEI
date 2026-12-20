@@ -20,3 +20,14 @@ temporal/mesh sensitivity; force/PSD units and sign; mobile/telemetry lifecycle;
 uncoupled data masquerading as FSI. Record PASS/FAIL/not tested with raw evidence.
 Return independent MCDA, issue severity, verbatim commands, quantitative results
 and remaining tests. No edits, requested reviewers, merge or deployment.
+
+## N1 delta
+Review 9 raw native P3C histories and 6 layered native v2512 runs / 8 regions;
+reproduce spatial, temporal and bandwidth effects, never infer convergence from
+execution. Investigate circular tee lowest bin 7.874 Hz and elbow fine RMS
+-31.33% from medium. Distinguish actual 12 failed browser journeys (missing
+packaging in Kombu Redis import) from subsequent reruns/archival replays.
+Check exact native-window RMS against independent integration, filtered ratios,
+settings/export revisions, owner/job isolation, silent socket polling fallback.
+Repeat native two-participant FSI, distinguish adapter compilation from coupling
+and preserve missing upstream reference. No IR initiation until owner approval.

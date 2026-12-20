@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.signal import coherence
-from app.services.signal_history import read_force, read_restarts, resample_histories, spectrum
+from app.services.signal_history import read_force, read_restarts, resample_histories, spectrum, native_window_rms
 
 
 def rotation_matrix_xyz(rx_deg: float = 0.0, ry_deg: float = 0.0, rz_deg: float = 0.0) -> np.ndarray:
@@ -132,9 +132,11 @@ def export_fea_packages(case_dir: Path, spec: dict, export_dir: Path | None = No
     histories = [read_restarts(case_dir/"postProcessing"/f"forces_{b['bend_id']}", "force.dat", read_force)
                  for b in spec["bends"]]
     t_shared, processed = resample_histories(histories, burn_in, fs, cutoff)
+    psd_summary["analysis_window_s"] = [float(t_shared[0]),float(t_shared[-1])]
+    psd_summary["bandwidth_note"] = "Native RMS is time-weighted, piecewise-linear, unfiltered on the same time window. Filtered/native RMS ratio is diagnostic only; native rate and mesh/time sensitivity still limit interpretation."
     t_zero = t_shared-t_shared[0]
     amplitude_lines, cload_lines = [], []
-    for b, (local_mean, local_fluct, native_fs) in zip(spec["bends"], processed):
+    for b, raw_history, (local_mean, local_fluct, native_fs) in zip(spec["bends"], histories, processed):
         bend_id = b["bend_id"]
         node_id = int(b["node_id"])
         mom_check = verify_elbow_momentum_sign(
@@ -144,6 +146,7 @@ def export_fea_packages(case_dir: Path, spec: dict, export_dir: Path | None = No
             "note":"Single-elbow momentum sign diagnostic does not apply to arbitrary STL wall regions."}
         plant_mean = rot_mat @ local_mean
         plant_fluct = local_fluct @ rot_mat.T
+        raw_rms=native_window_rms(raw_history,t_shared[0],t_shared[-1],rot_mat)
         bend_psd: dict = {"node_id": node_id, "axes": {}, "momentum_check": mom_check, "native_supported_fs_hz":native_fs}
         bend_df = pd.DataFrame({"time_s": t_zero})
         bend_xml = ET.SubElement(xml_root, "Bend", attrib={"id": bend_id, "node_id": str(node_id)})
@@ -158,6 +161,8 @@ def export_fea_packages(case_dir: Path, spec: dict, export_dir: Path | None = No
             peak_freq = metrics["peak_freq_hz"]
             bend_psd["axes"][axis] = {
                 "static_mean_n": mean_val, "rms_n": metrics["rms"],
+                "native_window_rms_n":float(raw_rms[dof_idx-1]),
+                "filtered_to_native_rms_ratio":float(metrics["rms"]/raw_rms[dof_idx-1]) if raw_rms[dof_idx-1]>0 else None,
                 "peak_freq_hz": peak_freq, "resolution_hz":metrics["resolution_hz"],
                 "integrated_psd_n2":metrics["integrated_psd"],
                 "freq_hz":freq.tolist(), "psd_n2_hz":pxx.tolist(),

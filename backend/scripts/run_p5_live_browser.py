@@ -62,7 +62,13 @@ def execute(kind,view,out):
                     rec["viewport"]=page.evaluate("({scroll:document.documentElement.scrollWidth, viewport:innerWidth})")
                     assert rec["viewport"]["scroll"]<=rec["viewport"]["viewport"]+1
                     page.screenshot(path=str(out/f"{cells}-builder.png"),full_page=True)
-                    page.get_by_role("button",name="Launch Solver Job").click()
+                    with page.expect_response(lambda r:r.url.endswith("/jobs/des") and r.request.method=="POST",timeout=30000) as submitted:
+                        page.get_by_role("button",name="Launch Solver Job").click()
+                    response=submitted.value
+                    rec["submission_http_status"]=response.status
+                    if response.status!=202:
+                        raise RuntimeError("Job submission rejected: "+response.text()[:1000])
+                    rec["job_id"]=response.json()["job_id"]
                     terminal=page.get_by_text("COMPLETED",exact=True).or_(page.get_by_text("FAILED",exact=True)).or_(page.get_by_text("CANCELLED",exact=True))
                     terminal.first.wait_for(timeout=900000)
                     if not page.get_by_text("COMPLETED",exact=True).is_visible():
@@ -77,6 +83,7 @@ def execute(kind,view,out):
                     download("PSD JSON",reportfile);download("Download Full OpenFOAM/preCICE Case (.zip)",bundle)
                     report=json.loads(reportfile.read_text())
                     assert report["run_kind"]=="LIVE_SOLVER" and report["case_type"]=="stl_spool_des"
+                    assert report["fs_hz"]==500 and report["burn_in_s"]==.02
                     with zipfile.ZipFile(bundle) as z:
                         names=z.namelist()
                         def member(s):return next(n for n in names if n.endswith(s))
@@ -89,6 +96,19 @@ def execute(kind,view,out):
                         rec["native_history_members"]=histories
                         rec["qa"]=provenance["mesh_qa"]
                         rec["layer_observation"]=layer_receipt(z.read(member("/log.snappyHexMesh")).decode(errors="replace"),3)
+                    # Reprocess the same actual stored force history, never a second solver or stand-in result.
+                    if min(b["native_supported_fs_hz"] for b in report["bends"].values())>=1000:
+                        fill("Output sampling (Hz)",1000);fill("Low-Pass Cutoff (Hz)",400)
+                        with page.expect_response(lambda r:r.url.endswith("/reprocess") and r.request.method=="POST") as revised:
+                            page.get_by_role("button",name="Re-Process Loads").click()
+                        assert revised.value.status==200,revised.value.text()
+                        native=revised.value.json()
+                        assert native["fs_hz"]==1000 and native["lowpass_cutoff_hz"]==400
+                        assert native["burn_in_s"]==.02 and native["run_kind"]=="LIVE_SOLVER"
+                        download("PSD JSON",out/f"{cells}-reprocessed-psd.json")
+                        assert json.loads((out/f"{cells}-reprocessed-psd.json").read_text())["export_revision"]==native["export_revision"]
+                        rec["reprocess_revision"]=native["export_revision"]
+                    else:rec["reprocess_note"]="1000 Hz unavailable within recorded native sample rate"
                     counts=[];heaps=[]
                     for _ in range(6):
                         tab("2. CFD / FSI Case Builder");tab("4. Results")

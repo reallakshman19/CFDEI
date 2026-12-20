@@ -1,12 +1,13 @@
-# Next five — reconciled P3C/P4/P5 development
-| Priority | Batch | Scope | Quantitative objective | Effort |
+# Next five — N2 development and engineering closure
+| Priority | Batch | Engineering scope | Quantitative objective | Effort |
 |---|---|---|---|---|
-| 1 | P3C closure | Native long-run spatial/temporal comparison and physical tee geometry | 8/8 receipts, 4 sensitivity pairs per geometry across RMS/peak/mean and both half windows; 1 circular vs square comparison, target <=10% on stable metrics | 25% / 75 min |
-| 2 | P4A coupled FSI | Actual adapter-linked worker, native preCICE + CCX exchange | 3 coupled cases incl external reference, 3 mesh levels, interface force/work and wet-frequency comparison | 35% / 105 min |
-| 3 | P4B physical STL | Refine layers and timestep, regional histories via production worker | 3 native layered cases, 3 coarse/medium comparisons, 3 port/force mappings; quantify Co and y+ | 15% / 45 min |
-| 4 | P5A end-to-end | Native worker via Pages UI plus real file importer | 12 full desktop/mobile journeys, 2 repeated-mount series, native CCX 3/3 fragment replay and CAESAR import if available | 15% / 45 min |
-| 5 | P5B independent | Owner-approved three-level review and release readiness | 7 independent falsifiers, all 3 application levels and Pages/API/worker deployment topology; no rollout | 10% / 30 min |
-P3C and coupled FSI outrank expanding UI options: these are physical result risks,
-whereas the Pages interface and existing API tests already execute. Reuse mesh
-and signal modules; retain failing physical comparisons and improve only where
-evidence shows high value. The 10% target is a diagnostic, not a new release gate.
+| 1 | P4A-N2 | Complete actual adapter coupling and interface work | upstream flap + 3 TW levels; both participants, force/work, exchange and wet-frequency assessment | 35% / 105 min |
+| 2 | P5A-N2 | Real UI-to-worker after dependency RCA | 12 desktop/mobile live jobs; 2 repeated mount series; native exports and revision/provenance | 25% / 75 min |
+| 3 | P3C-N2 | Separate acoustic startup/window and mesh effects | 4 same-geometry/window comparisons; 3 elbow and 3 circular resolution levels where practical; report <=10% target, retain failures | 20% / 60 min |
+| 4 | P4B-N2 | Layered STL physical load sensitivity | 4 regions × 3 axes across native paired runs; Co/y+ and 3 bandwidths; prioritize large sensitivity rather than extra shapes | 10% / 30 min |
+| 5 | P5B-N2 | Owner-confirmed engineering independent review | 3 levels, 7 falsifiers, external/hand calculation benchmark provenance; no merge | 10% / 30 min |
+
+Prioritize runnable coupled and worker paths over additional synthetic or
+decorative UI work. Native runs exist but mesh convergence does not; preserve
+the data and diagnose startup, bandwidth and geometry before comparing peaks.
+The 10% objective is diagnostic, not a proof of compliance.
