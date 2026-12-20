@@ -101,6 +101,7 @@ def export_fea_packages(case_dir: Path, spec: dict, export_dir: Path | None = No
     run_kind = "SYNTHETIC_REGRESSION" if spec.get("dry_run") else "UNQUALIFIED_LIVE_OR_EXTERNAL"
     psd_summary: dict = {
         "run_kind": run_kind,
+        "case_type":spec.get("case_type","elbow_fit_des"),
         "line_id": spec["line_id"],
         "fs_hz": fs,
         "burn_in_s": burn_in,
@@ -138,7 +139,9 @@ def export_fea_packages(case_dir: Path, spec: dict, export_dir: Path | None = No
         node_id = int(b["node_id"])
         mom_check = verify_elbow_momentum_sign(
             float(local_mean[0]),float(local_mean[1]),float(spec["density_kg_m3"]),
-            float(spec["inlet_velocity_m_s"]),float(spec["pipe_id_m"]))
+            float(spec["inlet_velocity_m_s"]),float(spec["pipe_id_m"])) if spec.get("case_type","elbow_fit_des")=="elbow_fit_des" else {
+            "diagnostic_only":True,"sign_convention_ok":None,"within_momentum_band":None,
+            "note":"Single-elbow momentum sign diagnostic does not apply to arbitrary STL wall regions."}
         plant_mean = rot_mat @ local_mean
         plant_fluct = local_fluct @ rot_mat.T
         bend_psd: dict = {"node_id": node_id, "axes": {}, "momentum_check": mom_check, "native_supported_fs_hz":native_fs}

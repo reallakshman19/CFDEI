@@ -27,6 +27,7 @@ export function InteractiveChart({
     const el = containerRef.current;
     if (!el || !xValues.length || !yValues.length) return;
 
+    let active=true;
     void Plotly.react(
       el,
       [
@@ -43,6 +44,7 @@ export function InteractiveChart({
         title: { text: title, font: { color: "#f8fafc", size: 15 } },
         paper_bgcolor: "#1e293b",
         plot_bgcolor: "#0f172a",
+        autosize:true,
         margin: { l: 64, r: 24, t: 44, b: 48 },
         xaxis: { title: xLabel, color: "#cbd5e1", gridcolor: "#334155" },
         yaxis: {
@@ -53,14 +55,18 @@ export function InteractiveChart({
         },
       },
       { responsive: true, displaylogo: false }
-    ).catch(console.error);
+    ).then(()=>{if(!active&&!el.isConnected)Plotly.purge(el);}).catch(console.error);
+    return ()=>{active=false;};
 
   }, [title, xValues, yValues, xLabel, yLabel, color, logScale]);
 
   const showChart = xValues.length > 0 && yValues.length > 0;
   useEffect(() => {
     const el = containerRef.current;
-    return () => { if (el) Plotly.purge(el); };
+    if(!el)return;
+    const observer=new ResizeObserver(()=>{if(el.isConnected&&el.clientWidth>0)void Plotly.Plots.resize(el).catch(()=>{});});
+    observer.observe(el);
+    return () => {observer.disconnect();Plotly.purge(el);};
   }, [showChart]);
 
   return (
@@ -74,7 +80,7 @@ export function InteractiveChart({
         </div>
       )}
       {showChart ? (
-        <div ref={containerRef} style={{ width: "100%", height: 320 }} />
+        <div ref={containerRef} style={{ width: "100%", minWidth:0, height: 320 }} />
       ) : (
         <div style={{ color: "#94a3b8", fontSize: 13, padding: 16 }}>Waiting for telemetry or spectral samples...</div>
       )}

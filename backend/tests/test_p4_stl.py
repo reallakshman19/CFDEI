@@ -16,7 +16,7 @@ def test_real_geometry_regions(kind):
     assert inspect_stl_bytes(canonical)["solids"]==qa["patch_names"]
 
 @pytest.mark.parametrize("fault",["open","reversed","duplicate","outside","same-port","missing-port",
-                                  "nonplanar-port","binary-no-planes","truncated","nan"])
+                                  "nonplanar-port","binary-no-planes","truncated","nan","disconnected"])
 def test_critical_falsifiers(fault):
     raw,cfg=fixture("bend")
     facets=spool_surface("bend")
@@ -30,6 +30,7 @@ def test_critical_falsifiers(fault):
     elif fault=="binary-no-planes":
         raw,cfg=fixture("binary");cfg.pop("inlet_plane")
     elif fault=="truncated": raw=fixture("binary")[0][:-2]
+    elif fault=="disconnected":raw=encode(facets+[(r,tuple((x+2,y,z) for x,y,z in t)) for r,t in facets])
     elif fault=="nan": raw=raw.replace(b"vertex ",b"vertex nan ",1)
     with pytest.raises((ValueError,UnicodeError)):
         prepare_fluid_stl(raw,cfg)

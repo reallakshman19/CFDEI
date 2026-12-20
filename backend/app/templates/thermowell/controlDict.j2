@@ -15,6 +15,9 @@ deltaT          {{ "%.12g"|format(delta_t) }};
 writeControl    runTime;
 writeInterval   0.05;
 adjustTimeStep  no;
+writePrecision 12;
+timePrecision 12;
+purgeWrite 4;
 
 functions
 {

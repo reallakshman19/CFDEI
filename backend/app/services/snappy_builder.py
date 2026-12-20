@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import math
+import re
 from jinja2 import Environment, FileSystemLoader
 
 from app.services.stl_topology import prepare_fluid_stl
@@ -58,3 +59,16 @@ def build_stl_snappy_case(case_dir: Path, spec: dict, stl_bytes: bytes | None = 
           "geometry_warning":"Closed fluid-volume STL; verify dimensional units and mesh convergence"}
     (case_dir/"CASE_MODEL.json").write_text(json.dumps(meta,indent=2))
     return meta
+
+
+def validate_spool_boundary(case_dir:Path,qa:dict)->dict:
+    """Read actual v2512 polyMesh boundary, never assume snappy patch creation."""
+    content=(case_dir/"constant/polyMesh/boundary").read_text()
+    actual={name:(typ,int(n)) for name,typ,n in re.findall(
+        r"(?m)^\s*(\w+)\s*\{\s*type\s+(\w+);[^{}]*?nFaces\s+(\d+);",content)}
+    expected={"inlet":"patch","outlet":"patch",**{p:"wall" for p in qa["wall_region_mapping"].values()}}
+    if any(p not in actual or actual[p][0]!=typ or actual[p][1]<=0 for p,typ in expected.items()):
+        raise ValueError(f"Unexpected or missing native boundary: {actual}")
+    if any(n>0 and p not in expected for p,(_,n) in actual.items()):
+        raise ValueError(f"Unmapped native boundary: {actual}")
+    return actual

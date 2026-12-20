@@ -58,7 +58,7 @@ def build_thermowell_viv_case(case_dir:Path,spec:dict,mpi_procs:int=4,*,mesh_cou
         text=env.get_template(name+".j2").render(**ctx,elbow_patch="thermowell_wall|channel_wall")
         text=text.replace("(upstream_wall|thermowell_wall|channel_wall|downstream_wall)","(thermowell_wall|channel_wall)")
         if name=="fvSolution":
-            text=text.replace("solvers\n{","solvers\n{\n    cellDisplacement { solver PCG; preconditioner DIC; tolerance 1e-9; relTol 0; }\n    cellDisplacementFinal { $cellDisplacement; }")
+            text=text.replace("solvers\n{","solvers\n{\n    cellDisplacement { solver PCG; preconditioner DIC; tolerance 1e-9; relTol 0; }\n    cellDisplacementFinal { $cellDisplacement; }\n    pcorr { solver PCG; preconditioner DIC; tolerance 1e-8; relTol 0; }\n    pcorrFinal { $pcorr; }")
         target.write_text(text)
     result=dict(delta_t=delta_t,ptc193_prescreen=ptc,coupling="preCICE v3 candidate; separate face Force / node Displacement",
                 mesh=mesh,solid=solid_meta,engineering_qualified=False,

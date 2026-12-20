@@ -25,7 +25,7 @@ export function useJobTelemetry(jobId: string | null, token: string | null, base
     let active=true, finished=false, timer:number|undefined;
     const controller = new AbortController();
     const accept=(frame:TelemetryFrame)=>{
-      if(!active || frame.job_id!==jobId) return;
+      if(!active || finished || frame.job_id!==jobId) return;
       setLatest(frame);
       if(frame.telemetry?.co_max!==undefined) setHistory(prev=>[...prev.slice(-499),frame]);
       finished=terminal.has(frame.stage);
@@ -43,7 +43,7 @@ export function useJobTelemetry(jobId: string | null, token: string | null, base
     ws.onopen=()=>{if(active){ws.send(JSON.stringify({type:"authenticate",token}));}};
     ws.onmessage=event=>{
       if(!active)return;
-      try{accept(JSON.parse(event.data));setConnected(true);setError(null);}catch{setError("Invalid telemetry frame");}
+      try{accept(JSON.parse(event.data));setConnected(!finished);setError(null);if(finished)ws.close();}catch{setError("Invalid telemetry frame");}
     };
     ws.onclose=()=>{if(active){setConnected(false);if(!finished)void poll();}};
     ws.onerror=()=>{if(active)setError("Telemetry disconnected; checking persisted status.");};

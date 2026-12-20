@@ -1,3 +1,4 @@
+import { StlPreview } from "./components/StlPreview";
 import { StlSpoolControls, type StlInfo, type SpoolInput } from "./components/StlSpoolControls";
 import { SolverReportDetails } from "./components/SolverReportDetails";
 import { SAMPLE_LINES } from "./sampleLines";
@@ -16,6 +17,8 @@ export default function App() {
   const [error,setError]=useState<string|null>(null);
   const [stl,setStl]=useState<StlInfo|null>(null);
   const [spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
+  const [selectedBend,setSelectedBend]=useState("");
+  const [stlFile,setStlFile]=useState<File|null>(null);
   const [tab, setTab] = useState<TabId>("screen");
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
@@ -192,7 +195,7 @@ export default function App() {
   }
   async function handleStlUpload(e:React.ChangeEvent<HTMLInputElement>){
     const f=e.target.files?.[0];if(!f)return;setStl(null);
-    try{setStl(null);setSpoolInput(null);const fd=new FormData();fd.append("file",f);setStl(await(await call("/topology/upload/stl",{method:"POST",body:fd})).json());}
+    try{setStl(null);setStlFile(null);setSpoolInput(null);const fd=new FormData();fd.append("file",f);setStl(await(await call("/topology/upload/stl",{method:"POST",body:fd})).json());setStlFile(f);}
     catch(err){setError(String(err));}
   }
   function escalateToBuilder(row: ScreeningResult) {
@@ -323,7 +326,9 @@ export default function App() {
       {label}
     </button>
   );
-  const bend0 = reportData?.bends?.ELB_01;
+  const bendNames=Object.keys(reportData?.bends??{});
+  const activeBend=bendNames.includes(selectedBend)?selectedBend:bendNames[0];
+  const bend0=activeBend?reportData?.bends?.[activeBend]:null;
   return (
     <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1160, margin: "0 auto", padding: "1.5rem" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
@@ -472,7 +477,7 @@ export default function App() {
               <span>Synthetic regression mode — generated signals; no solver or mesh QA performed</span>
             </label>
           </div>
-          <Pipe3DPreview caseType={caseType} pipeIdM={pipeIdM} bendRadiusD={bendRadiusD} branchLenM={dlBranchLen} twLenM={twLen} />
+          {caseType==="stl_spool_des" ? (stl&&stlFile?<StlPreview file={stlFile} info={stl}/>:<p>Upload a fluid-volume STL to preview its actual geometry.</p>) : <Pipe3DPreview caseType={caseType} pipeIdM={pipeIdM} bendRadiusD={bendRadiusD} branchLenM={dlBranchLen} twLenM={twLen} />}
           <button
             onClick={launchJob}
             style={{ marginTop: 16, padding: "0.7rem 1.4rem", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 700 }}
@@ -546,6 +551,7 @@ export default function App() {
           {reportData?.run_kind && <p><strong>{reportData.run_kind}</strong> — {reportData.run_kind==="SYNTHETIC_REGRESSION"?"Not a live solver result or plant qualification.":"Engineering qualification remains pending."}</p>}
           {jobId && bend0 && (
             <div style={{ marginTop: 14 }}>
+              <label>Force integration region <select value={activeBend} onChange={e=>setSelectedBend(e.target.value)}>{bendNames.map(name=><option key={name}>{name}</option>)}</select></label>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, padding: 12, background: "#0f172a", borderRadius: 8, marginBottom: 14 }}>
                 <label style={{ fontSize: 12 }}>Burn-in Trim (s): <strong>{burnIn}</strong>
                   <input type="range" min={0} max={Math.max(0.5, simDuration - 0.5)} step={0.05} value={burnIn} onChange={(e) => setBurnIn(+e.target.value)} style={{ width: "100%" }} />
@@ -575,11 +581,11 @@ export default function App() {
                   </button>
                 ))}
                 <span style={{ fontSize: 13 }}>
-                  Inertial sign diagnostic (not a balance): <strong style={{ color: "#f59e0b" }}>{bend0.momentum_check.sign_convention_ok ? "expected sign" : "different sign"}</strong> | Peak = {bend0.axes[psdAxis].peak_freq_hz ?? "unresolved"} Hz | RMS = {bend0.axes[psdAxis].rms_n} N
+                  Inertial sign diagnostic (not a balance): <strong style={{ color: "#f59e0b" }}>{bend0.momentum_check.sign_convention_ok===null ? "not applicable" : bend0.momentum_check.sign_convention_ok ? "expected sign" : "different sign"}</strong> | Peak = {bend0.axes[psdAxis].peak_freq_hz ?? "unresolved"} Hz | RMS = {bend0.axes[psdAxis].rms_n} N
                 </span>
               </div>
               <InteractiveChart
-                title={`ELB_01 Plant ${psdAxis.toUpperCase()} Welch PSD`}
+                title={`${activeBend} Plant ${psdAxis.toUpperCase()} Welch PSD`}
                 xValues={bend0.axes[psdAxis].freq_hz}
                 yValues={bend0.axes[psdAxis].psd_n2_hz}
                 xLabel="Frequency (Hz)"

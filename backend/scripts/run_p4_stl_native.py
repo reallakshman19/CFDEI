@@ -3,13 +3,13 @@ import argparse
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
-from app.services.snappy_builder import build_stl_snappy_case
+from app.services.snappy_builder import build_stl_snappy_case,validate_spool_boundary
 from app.services.openfoam_runtime import mesh_receipt,solver_diagnostics
 from app.services.signal_history import read_force,read_restarts
 from app.services.post_processor import export_fea_packages
 from stl_benchmark_fixtures import fixture
+from verify_calculix_export import replay
 
 
 def execute(kind,case):
@@ -37,14 +37,7 @@ def execute(kind,case):
         run(["snappyHexMesh","-overwrite","-case",str(case)],"log.snappyHexMesh")
         receipt["mesh_qa"]=mesh_receipt(run(["checkMesh","-case",str(case)],"log.checkMesh"))
         # Check actual solver boundary, not just the rendered dictionary.
-        boundary=(case/"constant/polyMesh/boundary").read_text()
-        actual={name:(typ,int(n)) for name,typ,n in re.findall(r"(?m)^\s*(\w+)\s*\{\s*type\s+(\w+);[^{}]*?nFaces\s+(\d+);",boundary)}
-        expected={"inlet":"patch","outlet":"patch",**{p:"wall" for p in meta["stl_qa"]["wall_region_mapping"].values()}}
-        if any(p not in actual or actual[p][0]!=typ or actual[p][1]<=0 for p,typ in expected.items()):
-            raise RuntimeError(f"Unexpected/missing native boundary: {actual}")
-        if any(n>0 and p not in expected for p,(_,n) in actual.items()):
-            raise RuntimeError(f"Unmapped native boundary: {actual}")
-        receipt["native_patches"]=actual
+        receipt["native_patches"]=validate_spool_boundary(case,meta["stl_qa"])
         log=run(["pimpleFoam","-case",str(case)],"log.pimpleFoam")
         receipt["solver_diagnostics"]=solver_diagnostics(log)
         if "\nEnd" not in log:raise RuntimeError("Solver did not reach End")
@@ -57,6 +50,7 @@ def execute(kind,case):
                 raise RuntimeError("Incomplete force time history")
             receipt["histories"][b["bend_id"]]=dict(force_rows=len(force),moment_rows=len(moment),final_time_s=float(force[-1,0]))
         export_fea_packages(case,spec)
+        receipt["calculix_import"]=replay(case/"exports",case/"CCX")
         receipt["status"]="PASS"
     except BaseException as exc:
         receipt["error"]=str(exc)

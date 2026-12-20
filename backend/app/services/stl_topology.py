@@ -19,11 +19,24 @@ def prepare_fluid_stl(raw: bytes, cfg: dict):
         raise ValueError("STL fluid volume must be three-dimensional")
     # Exact shared coordinates are required, not guessed welding across thin walls.
     edges=Counter()
-    for a,b,c in triangles:
+    owners={}
+    for index,(a,b,c) in enumerate(triangles):
         for x,y in ((a,b),(b,c),(c,a)):
-            edges[tuple(x),tuple(y)] += 1
+            edge=(tuple(x),tuple(y))
+            edges[edge] += 1
+            owners[edge]=index
     if any(n!=1 or edges[y,x]!=1 for (x,y),n in edges.items()):
         raise ValueError("STL is not a closed consistently oriented two-manifold surface")
+    adjacency=[[] for _ in triangles]
+    for (x,y),owner in owners.items():
+        adjacency[owner].append(owners[y,x])
+    reachable={0};stack=[0]
+    while stack:
+        for neighbor in adjacency[stack.pop()]:
+            if neighbor not in reachable:
+                reachable.add(neighbor);stack.append(neighbor)
+    if len(reachable)!=len(triangles):
+        raise ValueError("STL has disconnected closed surfaces; supply one connected fluid volume")
     local=tri-origin
     volume=float(np.einsum("ij,ij->i",local[:,0],np.cross(local[:,1],local[:,2])).sum()/6)
     if volume <= 1e-12*scale**3:

@@ -55,3 +55,46 @@ jobs:
             evidence/**/Solid/*.csv
             evidence/**/Solid/config.yml
           if-no-files-found: warn
+  precice-configuration:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install versioned native preCICE package and generate actual config
+        run: |
+          mkdir -p evidence
+          curl -fL --retry 2 https://github.com/precice/precice/releases/download/v3.5.0/libprecice3_3.5.0_noble.deb -o evidence/libprecice3_3.5.0_noble.deb
+          sha256sum evidence/libprecice3_3.5.0_noble.deb | tee evidence/package-sha256.txt
+          sudo apt-get update
+          sudo apt-get install -y ./evidence/libprecice3_3.5.0_noble.deb
+          precice-version | tee evidence/precice-version.txt
+          pip install -r backend/requirements-cfd.txt
+          PYTHONPATH=backend python - <<'PY'
+          from pathlib import Path
+          from app.services.thermowell_builder import build_thermowell_viv_case
+          build_thermowell_viv_case(Path("evidence/case"),dict(line_id="preCICE-schema",
+              case_type="thermowell_viv_fsi",pipe_id_m=.3334,density_kg_m3=998.,
+              viscosity_pa_s=.001,inlet_velocity_m_s=3.,sim_duration_s=.06,
+              target_fs_hz=1000.,thermowell_spec=dict(tip_thickness_m=.003)))
+          PY
+      - name: Native preCICE schema and participant validation
+        run: |
+          set -o pipefail
+          precice-config-validate evidence/case/precice-config.xml Fluid 1 2>&1 | tee evidence/fluid-1.log
+          precice-config-validate evidence/case/precice-config.xml Fluid 2 2>&1 | tee evidence/fluid-2.log
+          precice-config-validate evidence/case/precice-config.xml Solid 1 2>&1 | tee evidence/solid-1.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p4-precice-native-schema
+          path: |
+            evidence/*txt
+            evidence/*log
+            evidence/case/precice-config.xml
+            evidence/case/CASE_MODEL.json
+            evidence/case/Fluid/system/preciceDict
+            evidence/case/Solid/config.yml
+          if-no-files-found: warn
