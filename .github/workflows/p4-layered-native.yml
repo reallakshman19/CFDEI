@@ -1,0 +1,55 @@
+name: P4 layered STL native mesh and force sensitivity
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/scripts/run_p4_stl_native.py"
+      - "backend/app/templates/snappy/**"
+      - ".github/workflows/p4-layered-native.yml"
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [binary, bend, multi]
+        cells: [8, 12]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pinned actual OpenFOAM and native CalculiX
+        run: |
+          docker build -f backend/Dockerfile.cfd_worker --build-arg OPENFOAM_TAG=2512@sha256:c00f5e69cb3e8f6b89a28d4768420511cdaebdac31ebbf2fb836ca4d7c572c14 -t cfdei-layer-base backend
+          printf 'FROM cfdei-layer-base\nRUN apt-get update && apt-get install -y --no-install-recommends calculix-ccx\n' | docker build -t cfdei-layer -
+      - name: Actual layered native mesher and solver
+        run: |
+          mkdir -p evidence
+          set -o pipefail
+          docker run --rm -v "$PWD/evidence:/evidence" --entrypoint /bin/bash cfdei-layer -lc '
+            set +e; set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -eo pipefail
+            export PYTHONPATH=/app
+            python3 scripts/run_p4_stl_native.py --kind ${{ matrix.kind }} --cells ${{ matrix.cells }} --layers 3 --output /evidence/case
+          ' 2>&1 | tee evidence/launcher.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-layered-${{ matrix.kind }}-${{ matrix.cells }}
+          path: |
+            evidence/**/log.*
+            evidence/launcher.log
+            evidence/**/receipt.json
+            evidence/**/fixture.json
+            evidence/**/CASE_MODEL.json
+            evidence/**/system/**
+            evidence/**/constant/polyMesh/boundary
+            evidence/**/constant/triSurface/**
+            evidence/**/0/**
+            evidence/**/STL_ORIGINAL.stl
+            evidence/**/postProcessing/**
+            evidence/**/exports/**
+            evidence/**/CCX/**
+          if-no-files-found: warn

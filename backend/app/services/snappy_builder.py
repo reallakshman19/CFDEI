@@ -40,7 +40,7 @@ def build_stl_snappy_case(case_dir: Path, spec: dict, stl_bytes: bytes | None = 
     ic["delta_t"]=min(ic["delta_t"],.4/float(spec["target_fs_hz"]),
                       .3*d/(n_d*2**level*float(spec["inlet_velocity_m_s"])))
     ctx=dict(stl_name="spool_surface.stl",bmin=bmin,bmax=bmax,loc=cfg["location_in_mesh"],
-             n_layers=int(cfg.get("n_prism_layers",5)),first_layer=float(cfg.get("first_layer_thickness_m",.0005)),
+             n_layers=int(cfg.get("n_prism_layers",5)),n_grow=int(cfg.get("layer_grow_buffer",0)),first_layer=float(cfg.get("first_layer_thickness_m",.0005)),
              expansion=float(cfg.get("expansion_ratio",1.2)),counts=counts,level=level,
              patches=qa["patch_names"],walls=wall_names,wall_regex="|".join(wall_names),
              inlet_velocity=[-x*float(spec["inlet_velocity_m_s"]) for x in qa["ports"]["inlet"]["outward_normal"]],

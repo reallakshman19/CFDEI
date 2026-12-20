@@ -27,3 +27,15 @@ def test_layer_requested_is_not_achieved():
     assert r["added_layer_cells"] is None and r["warning"]
     assert layer_receipt("Added 0 out of 50 cells",3)["warning"]
     assert layer_receipt("Extruding 40 out of 50 faces\nAdded 120 out of 150 cells",3)["layer_coverage"]==.8
+
+def test_layer_buffer_configurable(tmp_path):
+    from app.services.snappy_builder import build_stl_snappy_case
+    from stl_benchmark_fixtures import fixture
+    raw,cfg=fixture("binary");cfg.update(n_prism_layers=3,layer_grow_buffer=2)
+    spec=dict(line_id="layer",case_type="stl_spool_des",pipe_id_m=.08,density_kg_m3=998,
+              viscosity_pa_s=.001,inlet_velocity_m_s=2,sim_duration_s=.10,target_fs_hz=500,
+              lowpass_cutoff_hz=200,stl_spool_spec=cfg,bends=[dict(bend_id="SPOOL",
+              patch_name="wall_0",node_id=1020,cof_r=[0,0,0])])
+    build_stl_snappy_case(tmp_path,spec,raw,mpi_procs=1)
+    text=(tmp_path/"system/snappyHexMeshDict").read_text()
+    assert "addLayers       true" in text and "nGrow 2;" in text and "nSurfaceLayers 3;" in text

@@ -169,3 +169,9 @@ native information, not requested as achieved. No deployment, merge, or reviewer
   benchmark-only preCICE direct force sums and CSV exports on each participant
   (not yet verified), to support actual interface-work diagnostics without
   changing production solver settings. Archive first failure.
+- Layered input review: OpenCFD layer parameter source documents explicit nGrow.
+  Added configurable 0–5 no-growth buffer (0 default, no change to configured
+  layers/first thickness), plus direct native v2512 layered matrix 3 fixture
+  forms x two mesh densities. Actual layer addition, native force/moment, Co,
+  y+ log and CalculiX fragment replay separately recorded. 22 focused local
+  topology/geometry/configuration tests and strict TypeScript passed.
