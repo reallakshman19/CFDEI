@@ -1,4 +1,5 @@
 import {number,integer,type FieldValues,type EngineeringResult} from "./values.ts";
+import {quadraticAt,lastLiftCycle} from "./dfgObservations.ts";
 const cx=[0,1,0,-1,0,1,-1,-1,1],cy=[0,0,1,0,-1,1,1,-1,-1],opp=[0,3,4,1,2,7,8,5,6],weight=[4/9,1/9,1/9,1/9,1/9,1/36,1/36,1/36,1/36];
 const eq=(q:number,r:number,x:number,y:number)=>{const u=cx[q]*x+cy[q]*y;return weight[q]*r*(1+3*u+4.5*u*u-1.5*(x*x+y*y));};
 export type DfgInput={re:number;resolution:number;uLattice:number;duration_s:number;sample_interval_s:number;sample_start_s:number;rho:number;nu:number;diameter:number;trt_magic:number};
@@ -25,10 +26,20 @@ export function dfgSolve(input:DfgInput):EngineeringResult {
  }
  const warnings=["2D open velocity-inlet / density-outlet TRT lattice Boltzmann; curved-link wall interpolation; no turbulence, 3D or plant clearance."];
  if(Math.abs(H-4.1*d)>1e-10)warnings.push("Grid-rounded channel height differs from DFG ratio; use a multiple of 10 diameter cells for exact height.");
- const xvals:number[]=[],drag:number[]=[],lift:number[]=[],press:number[]=[],massErrors:number[]=[];
+ const xvals:number[]=[],drag:number[]=[],lift:number[]=[],press:number[]=[],pressQuadratic:number[]=[],massErrors:number[]=[];
  let cd=0,cl=0,maxMach=0,minRho=Infinity,maxRho=0,lastIn=0,lastOut=0,executed=0,stabilityLatticeSpeed=0;
  function macros(k:number){const o=9*k,r=a[o]+a[o+1]+a[o+2]+a[o+3]+a[o+4]+a[o+5]+a[o+6]+a[o+7]+a[o+8];return [r,(a[o+1]-a[o+3]+a[o+5]-a[o+6]-a[o+7]+a[o+8])/r,(a[o+2]-a[o+4]+a[o+5]+a[o+6]-a[o+7]-a[o+8])/r];}
- function probe(x:number,dir:number){const js=[Math.max(0,Math.floor(ym/dx-.5)),Math.min(ny-1,Math.ceil(ym/dx-.5))];let sum=0;for(const j of js){let i=Math.round(x/dx);while(i>=0&&i<nx&&!active[j*nx+i])i+=dir;const i2=i+dir;if(i<0||i2<0||i>=nx||i2>=nx)throw Error("Pressure probe outside fluid");const p1=density[j*nx+i],p2=density[j*nx+i2];sum+=p1+(p2-p1)*(x/dx-i)/dir;}return sum/js.length;}
+ function probe(x:number,dir:number,quadratic=false){
+  const yf=ym/dx-.5,j0=Math.max(0,Math.floor(yf)),j1=Math.min(ny-1,Math.ceil(yf));
+  const row=(j:number)=>{let i=Math.round(x/dx);while(i>=0&&i<nx&&!active[j*nx+i])i+=dir;
+   const i2=i+dir,i3=i+2*dir;if(i<0||i2<0||i>=nx||i2>=nx)throw Error("Pressure probe outside fluid");
+   const p1=density[j*nx+i],p2=density[j*nx+i2];
+   if(quadratic&&i3>=0&&i3<nx&&active[j*nx+i3])return quadraticAt(x/dx,i,dir,[p1,p2,density[j*nx+i3]]);
+   return p1+(p2-p1)*(x/dx-i)/dir;
+  };
+  // Retain original linear estimate; refined estimate interpolates at exact y.
+  return quadratic?row(j0)+(row(j1)-row(j0))*(yf-j0):(row(j0)+row(j1))/2;
+ }
  for(let s=1;s<=steps;s++){
   let vmax=0,rmin=Infinity,rmax=0;
   for(let k=0;k<N;k++){if(!active[k])continue;const o=9*k;
@@ -57,7 +68,7 @@ export function dfgSolve(input:DfgInput):EngineeringResult {
   if(s%stride===0||s===steps){
    lastIn=0;lastOut=0;for(let k=0;k<N;k++)if(active[k]){const [r,u,v]=macros(k);density[k]=r;field[k]=Math.hypot(u,v)*dx/dt;if(k%nx===0)lastIn+=r*u;if(k%nx===nx-1)lastOut+=r*u;}
    const p=(probe(xm-radius,-1)-probe(xm+radius,1))/3*rho*(dx/dt)**2;
-   if(s*dt>=burn){xvals.push(s*dt);drag.push(cd);lift.push(cl);press.push(p);massErrors.push(Math.abs(lastIn-lastOut)/Math.max(Math.abs(lastIn),1e-30));}
+   if(s*dt>=burn){xvals.push(s*dt);drag.push(cd);lift.push(cl);press.push(p);pressQuadratic.push((probe(xm-radius,-1,true)-probe(xm+radius,1,true))/3*rho*(dx/dt)**2);massErrors.push(Math.abs(lastIn-lastOut)/Math.max(Math.abs(lastIn),1e-30));}
   }
  }
  for(let k=0;k<N;k++)if(active[k]){const [r,u,v]=macros(k);density[k]=r;field[k]=Math.hypot(u,v)*dx/dt;}
@@ -67,12 +78,13 @@ export function dfgSolve(input:DfgInput):EngineeringResult {
  if(maxMach>.2)warnings.push("Maximum lattice Mach exceeds 0.2; compressibility error may affect force and pressure.");
  if(re===20)warnings.push("DFG Re20 reference is steady; oscillatory numerical transients are not a physical shedding estimate.");else if(st===null)warnings.push("Fewer than three rising mean-lift crossings; no resolved shedding Strouhal reported.");
  if(executed<steps)warnings.push("Incomplete time history; extend/reduce time step before comparing.");
- warnings.push("Pressure difference is a local two-node radial extrapolation; force is momentum exchange, not a body-fitted stress integral. Results require mesh/time refinement.");
+ warnings.push("Legacy pressure difference is a local two-node radial extrapolation; three-node quadratic/exact-y estimate reported separately; force is momentum exchange, not a body-fitted stress integral. Results require mesh/time refinement.");
  const vmax=(x:number[])=>x.length?Math.max(...x):null,vmin=(x:number[])=>x.length?Math.min(...x):null;
+ const cycle=re===100?lastLiftCycle(xvals,lift,drag,pressQuadratic):null;
  const reference=re===20?{drag:5.579535,lift:.0106189,pressure:.117520}:null;
  // Only show DFG errors for matched SI geometry and physical properties.
  const exact=Math.abs(d-.1)<1e-12&&Math.abs(nu-.001)<1e-12&&Math.abs(rho-1)<1e-12&&Math.abs(H-.41)<1e-12;
- return {values:{reynolds:re,cells_per_diameter:n,nx,ny,fluid_cells:active.reduce((s,x)=>s+x,0),diameter_m:d,channel_length_m:L,channel_height_m:H,mean_inlet_velocity_m_s:U,lattice_mean_velocity:ul,tau,dt_s:dt,steps:executed,time_s:executed*dt,samples:xvals.length,drag_mean:mean(drag),drag_max:vmax(drag),lift_mean:avgL,lift_min:vmin(lift),lift_max:vmax(lift),pressure_difference_mean_pa:mean(press),pressure_difference_max_pa:vmax(press),strouhal:st,measured_periods:re===20?0:Math.max(0,crossings.length-1),max_lattice_mach:maxMach,minimum_lattice_density:minRho,maximum_lattice_density:maxRho,last_lattice_speed:stabilityLatticeSpeed,mean_relative_mass_discrepancy:mean(massErrors), inlet_mass_flow_kg_m_s:lastIn*rho*dx*dx/dt,outlet_mass_flow_kg_m_s:lastOut*rho*dx*dx/dt,reference_drag_re20:exact&&reference?reference.drag:null,reference_lift_re20:exact&&reference?reference.lift:null,reference_pressure_re20_pa:exact&&reference?reference.pressure:null,reference_drag_max_re100_low:exact&&re===100?3.22:null,reference_drag_max_re100_high:exact&&re===100?3.24:null,reference_lift_max_re100_low:exact&&re===100?.99:null,reference_lift_max_re100_high:exact&&re===100?1.01:null,reference_strouhal_re100_low:exact&&re===100?.295:null,reference_strouhal_re100_high:exact&&re===100?.305:null},warnings,
- mesh:{nx,ny,lx:L+dx,ly:H,origin_x_m:0,origin_y_m:dx/2,dx_m:dx,dy_m:dx,active:Array.from(active),field:Array.from(field)},series:[{label:"Drag coefficient",x:xvals,y:drag},{label:"Lift coefficient",x:xvals,y:lift},{label:"Pressure difference (Pa)",x:xvals,y:press}]};
+ return {values:{reynolds:re,cells_per_diameter:n,nx,ny,fluid_cells:active.reduce((s,x)=>s+x,0),diameter_m:d,channel_length_m:L,channel_height_m:H,mean_inlet_velocity_m_s:U,lattice_mean_velocity:ul,tau,dt_s:dt,steps:executed,time_s:executed*dt,samples:xvals.length,drag_mean:mean(drag),drag_max:vmax(drag),lift_mean:avgL,lift_min:vmin(lift),lift_max:vmax(lift),pressure_difference_mean_pa:mean(press),pressure_difference_max_pa:vmax(press),pressure_difference_quadratic_mean_pa:mean(pressQuadratic),pressure_difference_quadratic_max_pa:vmax(pressQuadratic),last_complete_cycle_start_s:cycle?.start??null,last_complete_cycle_end_s:cycle?.end??null,last_cycle_drag_max:cycle?.drag.max??null,last_cycle_lift_max:cycle?.lift.max??null,last_cycle_pressure_min_pa:cycle?.pressure.min??null,last_cycle_pressure_max_pa:cycle?.pressure.max??null,last_cycle_strouhal:cycle?d/U/cycle.period:null,strouhal:st,measured_periods:re===20?0:Math.max(0,crossings.length-1),max_lattice_mach:maxMach,minimum_lattice_density:minRho,maximum_lattice_density:maxRho,last_lattice_speed:stabilityLatticeSpeed,mean_relative_mass_discrepancy:mean(massErrors), inlet_mass_flow_kg_m_s:lastIn*rho*dx*dx/dt,outlet_mass_flow_kg_m_s:lastOut*rho*dx*dx/dt,reference_drag_re20:exact&&reference?reference.drag:null,reference_lift_re20:exact&&reference?reference.lift:null,reference_pressure_re20_pa:exact&&reference?reference.pressure:null,reference_drag_max_re100_low:exact&&re===100?3.22:null,reference_drag_max_re100_high:exact&&re===100?3.24:null,reference_lift_max_re100_low:exact&&re===100?.99:null,reference_lift_max_re100_high:exact&&re===100?1.01:null,reference_strouhal_re100_low:exact&&re===100?.295:null,reference_strouhal_re100_high:exact&&re===100?.305:null},warnings,
+ mesh:{nx,ny,lx:L+dx,ly:H,origin_x_m:0,origin_y_m:dx/2,dx_m:dx,dy_m:dx,active:Array.from(active),field:Array.from(field)},series:[{label:"Quadratic pressure difference (Pa)",x:xvals,y:pressQuadratic},{label:"Drag coefficient",x:xvals,y:drag},{label:"Lift coefficient",x:xvals,y:lift},{label:"Pressure difference (Pa)",x:xvals,y:press}]};
 }
 export function dfgFlow(v:FieldValues){return dfgSolve({re:number(v,"reynolds",0,true),resolution:integer(v,"cells_per_diameter",4,80),uLattice:number(v,"lattice_mean_velocity",0,true),duration_s:number(v,"duration_s",0,true),sample_interval_s:number(v,"sample_interval_s",0,true),sample_start_s:number(v,"sample_start_s",0),rho:number(v,"density_kg_m3",0,true),nu:number(v,"kinematic_viscosity_m2_s",0,true),diameter:number(v,"diameter_m",0,true),trt_magic:number(v,"trt_magic",0,true)});}

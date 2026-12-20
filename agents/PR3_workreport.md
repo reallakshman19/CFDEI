@@ -1,0 +1,15 @@
+# CFDEI static-first correction and numerical follow-on — PR #3
+Owner approved continuation; no merge, publication, solver-default change or independent review.
+Baseline: main 3fe8bbcc1e5ee2f509dd45aa4b0d22598db219e7.
+Workstream: existing CFDEI Master Index, rows 15–20 read; no timed owner input.
+Scope: actual offline reference batch, native case export and connection guidance, native FSI observation, lower-Mach DFG refinement, browser replay.
+Evidence: retain actual outputs, distinguish physical observations from engineering qualification; no generated data represented as measurements.
+
+## Development results
+- Default disconnected Pages landing is local workbench; server-only controls clearly indicate actual dependencies, no API exceptions from local workflows. Actual 26/26 frozen reference cases computed (22 FIT, 3 FIP, 1 TW), editable case transfer, retained batch across tabs, JSON export. Final offline Chromium 16/16; previous preset regression 18/18 (before retained-batch refinement); 55/55 IR, 14/14 follow-on and 36/36 catalogue checks.
+- Native request shared between export and POST; 39/39 actual browser preset exports accepted by Pydantic. Removed only nonphysical 0.05 s duration floor from high-frequency FIP; preserved positive duration, burn-in, Nyquist and FIT/spool floor. Real isolated migrated SQLite + Redis 6.2.14 + FastAPI login, CORS, authenticated list, native request queue and cancel verified. No production backend exposed; no OpenFOAM worker attached.
+- N3: 4 actual native archived histories, 1598 accepted windows; reconstructed fluid work remains separate, actual native CCX forced tip-response FFT added. Three 0.006 s runs bin spacing 166.667 Hz, long .08 s 12.5 Hz; long X response peak 487.5 Hz, force peak 500 Hz; not wet eigenfrequency. Optional direct face-centroid consumer implemented; native producer files absent so direct work remains null and conservation unverified. 25/25 targeted backend checks (including FIP controls and direct-work identities).
+- N4: 8 new actual DFG low-Mach full-duration solves, 270383 steps, N10 Re20/Re100 at U=.025/.03/.035, N20 pair at .035; max Mach .1169–.1850. Refined quadratic pressure and min-lift cycle diagnostics reported alongside legacy; exact-node probes coincide for these grids, no claimed accuracy improvement from diagnostic. Re100 N20 .035 Cdmax 3.29707, Clmax .94085, St .301295; drag and lift still outside reference ranges. 13 targeted JS assertions. No change to existing numerical defaults.
+- Source: public merged baseline 3fe8bbc and prior preserved native artifact ca24bac, exact observations and actual browser downloads in private CFDEI evidence folder. No merge or deploy.
+- Final authenticated API Chromium replay: 8/8, all 39 request downloads; actual POST auth/token 200, POST jobs/des 202, cancellation 200, state CANCELLED. Initial attempt 7/8 due Chromium repetitive-download throttling; reran in separate real browser sessions, no application mock.
+- Draft PR #3: https://github.com/reallakshman19/CFDEI/pull/3 ; production commit 94f67a1a98b8661ecbf6375eae028664d8e26b11. No merge or deploy; prior live main untouched.

@@ -14,25 +14,26 @@ import { LocalEngineeringWorkbench } from "./components/LocalEngineeringWorkbenc
 import { ApiConnection } from "./components/ApiConnection";
 import type {NativeBenchmark} from "./engineering/nativeBenchmarks";
 import {NativeBenchmarkPicker} from "./components/NativeBenchmarkPicker";
+import {LocalScreeningBatch} from "./components/LocalScreeningBatch";
+import {saveJson,type ScreeningReceipt} from "./engineering/localScreeningBatch";
+import {benchmarkInputs} from "./engineering/benchmarks";
 type TabId = "screen" | "builder" | "monitor" | "exports" | "local";
 type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "stl_spool_des";
 export default function App() {
   const [apiBase]=useState(loadApiBase);
   const [apiStatus,setApiStatus]=useState("Checking API");
   const [error,setError]=useState<string|null>(null);
-  const [stl,setStl]=useState<StlInfo|null>(null);
-  const [spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
+  const [stl,setStl]=useState<StlInfo|null>(null),[spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
   const [stlFile,setStlFile]=useState<File|null>(null);
-  const [tab, setTab] = useState<TabId>("screen");
-  const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null);
+  const [tab, setTab] = useState<TabId>(apiBase?"screen":"local");
+  const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null),[localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const backendReady=!!apiBase&&["Authenticated API","Sign in required","Isolated demo API"].includes(apiStatus)&&(!authRequired||!!token);
+  const [username,setUsername]=useState(""),[password,setPassword]=useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [screenResults, setScreenResults] = useState<ScreeningResult[]>([]);
-  const [batches, setBatches] = useState<any[]>([]);
-  const [jobsList, setJobsList] = useState<any[]>([]);
+  const [batches,setBatches]=useState<any[]>([]),[jobsList,setJobsList]=useState<any[]>([]);
   const [screenBusy, setScreenBusy] = useState(false);
   // Builder State (supports all 3 physics modules)
   const [caseType, setCaseType] = useState<CaseType>("elbow_fit_des");
@@ -103,7 +104,7 @@ export default function App() {
     const controller=new AbortController();
     void request(apiBase,"/health",null,{signal:controller.signal}).then(r=>r.json()).then(h=>{
       if(!active)return;
-      setAuthRequired(Boolean(h.auth_enabled));setApiStatus(h.status==="ok"?(h.demo_mode?"Isolated demo API":"Authenticated API"):"API degraded");
+      setAuthRequired(Boolean(h.auth_enabled));setApiStatus(h.status==="ok"?(h.demo_mode?"Isolated demo API":h.auth_enabled&&!token?"Sign in required":"Authenticated API"):"API degraded");
       if(!h.auth_enabled||token)refreshHistory();
     }).catch(e=>{if(active){setApiStatus("API unavailable");setError(String(e));}});
     return()=>{active=false;controller.abort();};
@@ -150,6 +151,7 @@ export default function App() {
     throw new Error("Screening still running; check batch history.");
   }
   async function runSampleScreening() {
+    if(!backendReady)return;
     setScreenBusy(true);
     try {
       const res = await call(`/screening/ei`, {
@@ -164,6 +166,7 @@ export default function App() {
     }
   }
   async function handleCsvUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    if(!backendReady)return;
     const f = e.target.files?.[0];
     if (!f) return;
     setScreenBusy(true);
@@ -181,6 +184,7 @@ export default function App() {
     }
   }
   async function handleXmlUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    if(!backendReady)return;
     const f = e.target.files?.[0];
     if (!f) return;
     const fd = new FormData();
@@ -205,7 +209,7 @@ export default function App() {
     } catch(e){setError(String(e));}
   }
   async function handleStlUpload(e:React.ChangeEvent<HTMLInputElement>){
-    const f=e.target.files?.[0];if(!f)return;setStl(null);
+    const f=e.target.files?.[0];if(!f||!backendReady)return;setStl(null);
     try{setStl(null);setStlFile(null);setSpoolInput(null);const fd=new FormData();fd.append("file",f);setStl(await(await call("/topology/upload/stl",{method:"POST",body:fd})).json());setStlFile(f);}
     catch(err){setError(String(err));}
   }
@@ -247,38 +251,20 @@ export default function App() {
     if(b.kind==="thermowell_viv_fsi"){setTwLen(.2);setTwRootOd(.024);setTwTipOd(.024);setTwTipThickness(.003);setTwSectors(String(b.sectors));setTwAxial(String(b.axial));setTwMaterial({bore_id_m:.008,fillet_radius_m:0,youngs_modulus_pa:1.93e11,solid_density_kg_m3:8000,poisson_ratio:.3,structural_damping_ratio:.0005,sensor_density_kg_m3:2707.1,endurance_limit_mpa:165});}
     setNativeBenchmarkLoaded(b.label+" — "+b.source);
   }
-  async function launchJob() {
-    setReportState(null);setError(null);
-    if(caseType==="stl_spool_des"&&(!stl||!spoolInput)){setError("Define inlet, outlet, interior fluid point and any selected region mappings before launching STL.");return;}
-    if(caseType==="stl_spool_des"&&spoolInput){
-      const nodes=[nodeId,...spoolInput.additional_walls.map(b=>b.node_id)];
-      if(new Set(nodes).size!==nodes.length){setError("Assign distinct FEA nodes to the selected wall regions.");return;}
-    }
-    try {
-    const res = await call(`/jobs/des`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json",  },
-      body: JSON.stringify({
-        line_id: lineId,
-        case_type: caseType,
-        pipe_id_m: pipeIdM,
-        bend_radius_d: bendRadiusD,
-        density_kg_m3: density,
-        viscosity_pa_s: viscosity,
-        inlet_velocity_m_s: velocity,
-        sim_duration_s: simDuration,
+  function nativeRequest(){return {
+        line_id:lineId,case_type:caseType,
+        pipe_id_m:pipeIdM,bend_radius_d:bendRadiusD,
+        density_kg_m3:density,viscosity_pa_s:viscosity,
+        inlet_velocity_m_s:velocity,sim_duration_s:simDuration,
         mesh_profile:caseType==="stl_spool_des"?null:meshProfile||null,
         capture_interface_windows:caseType==="thermowell_viv_fsi"&&captureWindows,
-        burn_in_s: burnIn,
-        target_fs_hz: targetFs,
-        lowpass_cutoff_hz: cutoffHz,
+        burn_in_s:burnIn,target_fs_hz:targetFs,lowpass_cutoff_hz:cutoffHz,
         run_precursor_rans: runPrecursor,
         plant_rotation_deg: { rx_deg: 0, ry_deg: 0, rz_deg: rzDeg },
         dead_leg_spec:
           caseType === "deadleg_fip_les"
             ? {
-                branch_id_m: dlBranchId,
-                branch_length_m: dlBranchLen,
+                branch_id_m:dlBranchId,branch_length_m:dlBranchLen,
                 pressure_probe_fractions:dlProbeFractions.trim()?dlProbeFractions.split(",").map(x=>Number(x.trim())):null,
                 geometry:dlGeometry,circular_cells_per_diameter:dlCells,
                 junction_edge: dlGeometry==="circular_saddle"?"sharp":dlEdge,
@@ -290,8 +276,7 @@ export default function App() {
         thermowell_spec:
           caseType === "thermowell_viv_fsi"
             ? {
-                insertion_length_m: twLen,
-                root_od_m: twRootOd,
+                insertion_length_m:twLen,root_od_m:twRootOd,
                 tip_od_m: twTipOd,
                 tip_thickness_m:twTipThickness,
                 solid_circumferential_sectors:twSectors?Number(twSectors):null,solid_axial_cells:twAxial?Number(twAxial):null,
@@ -302,8 +287,17 @@ export default function App() {
         dry_run: dryRun,
         bends: [{ bend_id: "ELB_01", patch_name: caseType==="stl_spool_des"&&spoolInput?spoolInput.force_patch:"elbow_01_wall", node_id: nodeId, cof_r: cofR },
           ...(caseType==="stl_spool_des"&&spoolInput?spoolInput.additional_walls.map(b=>({...b,bend_id:"STL_"+b.patch_name.toUpperCase()})):[])],
-      }),
-    });
+      };}
+  async function launchJob() {
+    setReportState(null);setError(null);
+    if(caseType==="stl_spool_des"&&(!stl||!spoolInput)){setError("Define inlet, outlet, interior fluid point and any selected region mappings before launching STL.");return;}
+    if(caseType==="stl_spool_des"&&spoolInput){
+      const nodes=[nodeId,...spoolInput.additional_walls.map(b=>b.node_id)];
+      if(new Set(nodes).size!==nodes.length){setError("Assign distinct FEA nodes to the selected wall regions.");return;}
+    }
+    if(!backendReady)return;
+    try {
+    const res = await call(`/jobs/des`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(nativeRequest())});
     const data = await res.json();
     setJobId(data.job_id);
     refreshHistory();
@@ -320,7 +314,7 @@ export default function App() {
       if(activeJobRef.current===submittedJob)setReportState({jobId:submittedJob,data});
     }catch(e){if(activeJobRef.current===submittedJob)setError(String(e));}
   }
-  if (authRequired && !token && tab!=="local") {
+  if (authRequired && !token && tab!=="local"&&tab!=="screen"&&tab!=="builder") {
     return (
       <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 400, margin: "6rem auto", padding: 24, background: "#1e293b", borderRadius: 12, border: "1px solid #334155" }}>
         <ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection}/>
@@ -387,6 +381,7 @@ export default function App() {
         </div>
       </header>
       <ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection}/>
+      {authRequired&&!token&&<button onClick={()=>setTab("monitor")}>Sign in to native backend</button>}
       {(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       <nav style={{ display: "flex", gap: 8, marginTop: 20, flexWrap: "wrap" }}>
         {([["screen","1. EI Screening Register"],["builder","2. CFD / FSI Case Builder"],["monitor","3. Live Compute Monitor"],["exports","4. Results & FEA Exports"],["local","Local engineering workbench"]] as const).map(([id,label])=>tabBtn(id,label))}
@@ -399,14 +394,14 @@ export default function App() {
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
               <label style={{ padding: "0.5rem 0.9rem", background: "#334155", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
                 Upload CSV / XLSX
-                <input type="file" accept=".csv,.xlsx" onChange={handleCsvUpload} style={{ display: "none" }} />
+                <input type="file" accept=".csv,.xlsx" disabled={!backendReady} onChange={handleCsvUpload} style={{ display: "none" }} />
               </label>
               <button
                 onClick={runSampleScreening}
-                disabled={screenBusy}
+                disabled={!backendReady||screenBusy}
                 style={{ padding: "0.55rem 1rem", background: "#0ea5e9", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}
               >
-                {screenBusy ? "Running NeqSim..." : "Run Sample Batch"}
+                {screenBusy ? "Running NeqSim..." : "Run server sample batch"}
               </button>
               {batches.length > 0 && (
                 <select
@@ -429,6 +424,8 @@ export default function App() {
             </div>
           </div>
           <p style={{fontSize:12,color:"#cbd5e1"}}>Supply composition JSON and EOS, or entered fluid properties. FIT can calculate with the applicable density, flow and gas viscosity; other missing properties leave only the affected mechanisms unassessed. Save or open an editable local draft.</p>
+          {!backendReady&&<p>Server batch and file import require a connected backend. The local reference batch below is fully available.</p>}
+          <LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>{setLocalDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id});setTab("local");}}/>
           {screenResults.length > 0 && <ScreeningTable rows={screenResults} onTransfer={escalateToBuilder} onLocal={openLocalDraft}/>}
         </section>
       )}
@@ -443,11 +440,11 @@ export default function App() {
                 <option value="thermowell_viv_fsi">Thermowell VIV (OpenFOAM + preCICE + CalculiX FSI)</option>
                 <option value="stl_spool_des">Arbitrary Multi-Bend Spool (STL + snappyHexMesh DES)</option>
               </select>
-              {caseType==="stl_spool_des" && <label>Upload STL <input type="file" accept=".stl" onChange={handleStlUpload}/>{stl && <span>{stl.original_name}: {stl.triangles} triangles</span>}</label>}
+              {caseType==="stl_spool_des" && <label>Upload STL <input type="file" accept=".stl" disabled={!backendReady} onChange={handleStlUpload}/>{stl && <span>{stl.original_name}: {stl.triangles} triangles</span>}</label>}
               {caseType === "elbow_fit_des" && (
                 <label style={{ padding: "0.45rem 0.85rem", background: "#4f46e5", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
                   Import 3D Piping XML
-                  <input type="file" accept=".xml" onChange={handleXmlUpload} style={{ display: "none" }} />
+                  <input type="file" accept=".xml" disabled={!backendReady} onChange={handleXmlUpload} style={{ display: "none" }} />
                 </label>
               )}
             </div>
@@ -518,12 +515,15 @@ export default function App() {
             </label>
           </div>
           {caseType==="stl_spool_des" ? (stl&&stlFile?<StlPreview file={stlFile} info={stl}/>:<p>Upload a fluid-volume STL to preview its actual geometry.</p>) : <Pipe3DPreview caseType={caseType} pipeIdM={pipeIdM} bendRadiusD={bendRadiusD} branchLenM={dlBranchLen} twLenM={twLen} />}
+          {!backendReady&&<p>Native OpenFOAM / preCICE execution requires a running backend. Export this editable request or use the browser workbench.</p>}
+          <div className="local-actions"><button onClick={()=>saveJson("cfdei-native-case.json",nativeRequest())}>Export native case JSON</button>
           <button
+            disabled={!backendReady}
             onClick={launchJob}
             style={{ marginTop: 16, padding: "0.7rem 1.4rem", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 700 }}
           >
             Launch Solver Job
-          </button>
+          </button></div>
         </section>
       )}
       {tab === "monitor" && (
@@ -574,7 +574,7 @@ export default function App() {
               )}
             </>
           ) : (
-            <p style={{ color: "#94a3b8" }}>No active job selected. Launch one from the CFD/FSI Case Builder.</p>
+            <p style={{ color: "#94a3b8" }}>No active job selected. Connect a native backend and launch a job, or use the local workbench.</p>
           )}
         </section>
       )}

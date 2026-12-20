@@ -13,7 +13,7 @@ export function LocalEngineeringWorkbench({draft}:{draft?:LocalDraft|null}){
  const [method,setMethod]=useState<Method|null>(draft?.method??null),[values,setValues]=useState<FieldValues>(draft?.inputs??{});
  const [result,setResult]=useState<EngineeringResult|null>(null),[status,setStatus]=useState(draft?"Imported screening inputs; complete or save draft":"Choose a method");
  const [error,setError]=useState(""),[elapsed,setElapsed]=useState<number|undefined>();
- const [selectedBenchmark,setSelectedBenchmark]=useState(""),[loadedBenchmark,setLoadedBenchmark]=useState<Benchmark|null>(null);
+ const [selectedBenchmark,setSelectedBenchmark]=useState(draft?.benchmarkId??""),[loadedBenchmark,setLoadedBenchmark]=useState<Benchmark|null>(()=>benchmarks.find(b=>b.id===draft?.benchmarkId)??null);
  const worker=useRef<Worker|null>(null),generation=useRef(0),started=useRef(0),busy=useRef(false);
  const terminate=()=>{generation.current++;worker.current?.terminate();worker.current=null;busy.current=false;};
  useEffect(()=>()=>{worker.current?.terminate();},[]);

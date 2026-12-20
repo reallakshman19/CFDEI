@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import numpy as np
 from .coupling_face_work import geometric_face_work
+from .coupling_response import accepted_tip_response
+from .direct_face_work import direct_face_work
 
 _WINDOW=re.compile(r"\.(init|dt(\d+))\.csv$")
 
@@ -68,10 +70,20 @@ def observe_coupling(fluid:Path,solid:Path):
             estimate["relative_solid_fluid_work_difference"]=abs(work-fw)/max(abs(work),abs(fw),1e-30)
         except (ValueError,OSError,KeyError) as exc:
             estimate=dict(status="UNRESOLVED",reason=str(exc))
+        # Optional explicit producer-exported FV centroids, with stable reference
+        # PosXYZ identity and actual CurrentXYZ positions. Never use displacement
+        # node CSV to fill missing direct positions.
+        try:
+            positions=_frames(fluid/"native-face-centres","Fluid-FaceCentres",tuple("Current"+a for a in "XYZ"))
+            direct=direct_face_work(ff,positions)
+            direct["relative_solid_fluid_work_difference"]=abs(work-direct["fluid_face_work_j"])/max(abs(work),abs(direct["fluid_face_work_j"]),1e-30)
+        except (ValueError,OSError,KeyError) as exc:
+            direct=dict(status="UNRESOLVED",reason=str(exc))
         return dict(status="OBSERVED",windows=len(common)-1,
+            direct_fluid_face_work=direct,
             fluid_face_work_estimate=estimate,
             max_force_residual_n=max(r["residual_n"] for r in rf),
-            solid_work_j=work,fluid_work_j=None,work_balance_verified=False,
+            solid_work_j=work,fluid_work_j=direct.get("fluid_face_work_j"),work_balance_verified=False,
             force_basis="Sum of native mapped nodal/face total loads; no area weighting",
             work_basis="Solid trapezoidal nodal load dot displacement increment; fluid-side reconstructed face-motion estimate separate from native directly measured work",
             observations=rf)
@@ -126,9 +138,14 @@ def summarize_accepted_coupling(case:Path, expected_windows:int, duration_s:floa
         net_force_residual_n=float(np.linalg.norm(load[:,1:]-mapped[:,1:4],axis=1).max()),
         force_basis="Native preCICE accepted window total loads, N; printed watch-integral precision",
         work_balance_verified=False,fluid_work_j=None,solid_work_j=None)
+    try:
+        result["tip_response"]=accepted_tip_response(solid/"tip_displacement.csv",load)
+    except (OSError,ValueError) as exc:
+        result["tip_response"]=dict(status="UNRESOLVED",reason=str(exc),wet_modal_frequency_hz=None)
     if capture_nodes:
         observed=observe_coupling(fluid,solid)
         result["nodal_observations"]=observed
         if observed.get("windows")==expected_windows:
             result["solid_work_j"]=observed["solid_work_j"]
+            result["fluid_work_j"]=observed.get("fluid_work_j")
     return result

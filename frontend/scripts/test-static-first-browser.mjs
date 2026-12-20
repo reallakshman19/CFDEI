@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import {chromium} from "playwright";
+const out=process.env.CFDEI_BROWSER_EVIDENCE??"browser-evidence";
+await fs.mkdir(out,{recursive:true});
+const base=process.env.CFDEI_TEST_URL??"http://127.0.0.1:4173/CFDEI/";
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE,args:["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"]}:{})});
+const receipts=[];
+for (const width of [1440,390]){
+ const ctx=await browser.newContext({viewport:{width,height:900},acceptDownloads:true}),page=await ctx.newPage(),network=[],errors=[];
+ page.on("request",r=>{if(r.url().includes("/api/v1"))network.push(r.url());});page.on("pageerror",e=>errors.push(String(e)));
+ const check=async(id,fn)=>{try{receipts.push({width,id,status:"PASS",actual:await fn()});}catch(e){receipts.push({width,id,status:"FAIL",error:String(e)});await page.screenshot({path:path.join(out,width+"-"+id+"-failure.png")});}};
+ const button=name=>page.getByRole("button",{name,exact:true});
+ const openScreen=()=>button("1. EI Screening Register").click();
+ const status=page.locator("[data-batch-status]");
+ const download=async(label,filename)=>{const [file]=await Promise.all([page.waitForEvent("download"),button(label).click()]);await file.saveAs(path.join(out,width+"-"+filename));return JSON.parse(await fs.readFile(path.join(out,width+"-"+filename),"utf8"));};
+ await page.goto(base);
+ await check("C1-static-landing",async()=>{await page.getByLabel("Local method",{exact:true}).waitFor();assert.equal(await page.getByLabel("Local method",{exact:true}).inputValue(),"");assert.equal(network.length,0);return "Local workbench, no API request";});
+ await openScreen();
+ await check("C2-offline-server-controls",async()=>{assert.ok(await button("Run server sample batch").isDisabled());assert.ok(await page.locator('input[accept=".csv,.xlsx"]').isDisabled());assert.ok(await button("Run local reference batch").isEnabled());assert.equal(await page.getByRole("alert").count(),0);return "Server controls unavailable; local action ready";});
+ await check("C3-real-batch",async()=>{await button("Run local reference batch").click();await status.filter({hasText:"Reference batch complete"}).waitFor();const data=await download("Export reference batch JSON","local-reference-batch.json");assert.equal(data.completed,data.total);assert.ok(data.completed>=20);assert.ok(data.rows.every(r=>r.result||r.error));assert.ok(data.rows.some(r=>r.benchmark.method==="FIT"&&typeof r.actual==="number"));assert.ok(data.rows.some(r=>r.benchmark.method==="FIP_EI"&&typeof r.actual==="number"));assert.ok(data.rows.some(r=>r.benchmark.method==="TW_EI"&&typeof r.actual==="number"));await page.screenshot({path:path.join(out,width+"-batch.png"),fullPage:true});return {cases:data.completed,calculated:data.rows.filter(r=>r.result).length,errors:data.rows.filter(r=>r.error).map(r=>r.error)};});
+ await check("C4-open-prefill-and-invalidate",async()=>{await button("Open EI-D2-FIT-RECYCLE-SUCTION-6IN").click();assert.equal(await page.getByLabel("Local method",{exact:true}).inputValue(),"FIT");assert.equal(await page.locator('[data-field="od_m"]').inputValue(),"0.1683");await page.getByRole("table",{name:"Benchmark comparison"}).waitFor();await button("Calculate locally").click();await page.locator("[data-local-status]").filter({hasText:"Calculated"}).waitFor();const v=Number(await page.locator('[data-result="standard_lof"]').textContent());assert.ok(Math.abs(v-.27668688083478665)<1e-7);await page.locator('[data-field="span_m"]').fill("8");assert.equal(await page.getByRole("table",{name:"Benchmark comparison"}).count(),0);return {lof:v,staleReferenceRemoved:true};});
+ await button("2. CFD / FSI Case Builder").click();
+ await check("C5-native-export",async()=>{assert.ok(await button("Launch Solver Job").isDisabled());await page.getByLabel("Native benchmark",{exact:true}).selectOption("FIP-sweep-L0.22-U10-medium");await button("Load native benchmark").click();const r=await download("Export native case JSON","fip-native.json");assert.equal(r.case_type,"deadleg_fip_les");assert.equal(r.dry_run,false);assert.equal(r.dead_leg_spec.geometry,"circular_saddle");assert.deepEqual(r.dead_leg_spec.pressure_probe_fractions,[.15,.5,.85]);assert.ok(!("token" in r));await page.screenshot({path:path.join(out,width+"-native-export.png"),fullPage:true});return r;});
+ await check("C6-second-native-export",async()=>{await page.getByLabel("Native benchmark",{exact:true}).selectOption("TW-fine");await button("Load native benchmark").click();const r=await download("Export native case JSON","tw-native.json");assert.equal(r.case_type,"thermowell_viv_fsi");assert.equal(r.thermowell_spec.solid_circumferential_sectors,24);assert.equal(r.capture_interface_windows,true);return r;});
+ await openScreen();
+ await check("G1-responsive-register",async()=>{assert.match(await status.textContent(),/26\/26/);const dims=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));assert.ok(dims.document<=dims.viewport+1,JSON.stringify(dims));return dims;});
+ await check("G2-no-api-no-errors",async()=>{assert.deepEqual(network,[]);assert.deepEqual(errors,[]);return {apiRequests:network.length,jsErrors:errors.length};});
+ await ctx.close();
+}
+await browser.close();await fs.writeFile(path.join(out,"static-first-browser.json"),JSON.stringify(receipts,null,2));
+console.log(JSON.stringify({total:receipts.length,pass:receipts.filter(x=>x.status==="PASS").length,failures:receipts.filter(x=>x.status==="FAIL")},null,2));
+if(receipts.some(x=>x.status==="FAIL"))process.exitCode=1;
