@@ -1,27 +1,18 @@
 import {useEffect,useRef} from "react";
 import {engineeringResultValue,frequencyBasis} from "../engineering/workbenchPresentation";
 import type {EngineeringResult} from "../engineering/values";
+import {MeshProbe} from "./MeshProbe";
 import type {Method} from "../engineering/runner";
 import {methodBasis,primaryResult,resultLabel,evidenceCategory,methodLimit} from "../engineering/guidedCase";
-export function LocalResult({result,method}:{result:EngineeringResult;method:Method}){
- const canvas=useRef<HTMLCanvasElement>(null);
- useEffect(()=>{
-   const ctx=canvas.current?.getContext("2d"),m=result.mesh;if(!ctx||!m)return;
-   const W=ctx.canvas.width,H=ctx.canvas.height,scale=m.field.reduce((a,v)=>Math.max(a,Math.abs(v)),1e-20);
-   ctx.clearRect(0,0,W,H);
-   for(let j=0;j<m.ny;j++)for(let i=0;i<m.nx;i++){
-     const k=j*m.nx+i,z=m.field[k]/scale;
-     ctx.fillStyle=m.active[k]?`hsl(${210-160*Math.abs(z)} 72% ${38+26*Math.abs(z)}%)`:"#111827";
-     ctx.fillRect(i*W/m.nx,(m.ny-j-1)*H/m.ny,Math.ceil(W/m.nx),Math.ceil(H/m.ny));
-   }
- },[result]);
+export function LocalResult({result,method,hideMesh=false}:{result:EngineeringResult;method:Method;hideMesh?:boolean}){
  const primary=primaryResult[method].filter(key=>result.values[key]!==undefined);
  const ordered=[...primary,...Object.keys(result.values).filter(key=>!primary.includes(key))];
  return <>
   <h3>Calculated result</h3>
   <p><strong>{evidenceCategory[method]} · {methodBasis[method]}</strong>. {methodLimit[method]}</p>
   <div className="local-results">{ordered.map(k=>[k,result.values[k]] as const).map(([k,x])=><div key={k} className={primary.includes(k)?"case-primary":undefined}><span>{frequencyBasis(method,k)?frequencyBasis(method,k)+" (Hz)":resultLabel(k)}</span>{engineeringResultValue(k,x)&&<strong className="engineering-result-value" data-engineering-result={k}>{engineeringResultValue(k,x)}</strong>}<strong data-result={k} className={engineeringResultValue(k,x)?"canonical-result-value":undefined}>{typeof x==="number"?x.toPrecision(8):(x===null||x==="UNASSESSED"?"Not assessed":x)}</strong></div>)}</div>
-  {result.mesh&&<div><h4>Computed cell field · {result.mesh.nx} × {result.mesh.ny}</h4><canvas ref={canvas} width={720} height={300} aria-label="Computed numerical mesh field" style={{width:"100%",maxHeight:300}}/><p>Dark cells are solid; color intensity represents field magnitude. Numerical values and sample coordinates are available in the mesh CSV.</p></div>}
+  {result.mesh&&!hideMesh&&<MeshProbe mesh={result.mesh} method={method}/>}
+  {result.mesh&&hideMesh&&<p>Current computed mesh and exact cell probe are in the visual input workspace above.</p>}
   {result.series?.map(s=><ResultPlot key={s.label} s={s}/>)}
   <ul className="local-warnings">{result.warnings.map((w,i)=><li key={i}>{w}</li>)}</ul>
  </>;

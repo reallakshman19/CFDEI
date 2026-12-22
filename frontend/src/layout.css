@@ -392,3 +392,14 @@ input[type="file"] { width: 100%; }
 .r152-readouts p{font-size:12px;margin:.4rem 0}.r152-process-plot h4{margin:.4rem 0;font-size:13px}.r152-process-plot svg{max-height:190px}
 
 .r152-axis-label{fill:#dce9f5;font-size:10px;pointer-events:none}
+/* R15.3 diagnostic input previews and bounded current mesh probe */
+.r153-preview,.r153-mesh{min-width:0;padding:10px;margin:8px 0;border:1px solid var(--border,#475569);border-radius:6px}
+.r153-preview h4,.r153-mesh h4{margin:0 0 6px}
+.r153-preview dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0}
+.r153-preview dl div{min-width:0;overflow-wrap:anywhere}
+.r153-preview dt{font-size:.8rem}.r153-preview dd{margin:0;font-variant-numeric:tabular-nums}
+.r153-band{stroke:currentColor;stroke-width:.5}.r153-band-0{fill:#347e9a}.r153-band-1{fill:#647b9f}.r153-band-2{fill:#aa884a}.r153-band-3{fill:#9b6565}
+.r153-raster{position:relative;width:100%;max-width:720px}.r153-raster canvas{display:block;width:100%;height:auto;cursor:crosshair;image-rendering:pixelated}
+.r153-crosshair{position:absolute;width:10px;height:10px;transform:translate(-50%,-50%);border:2px solid white;box-shadow:0 0 0 1px #000;border-radius:50%;pointer-events:none}
+.r153-probe-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.r153-probe-fields input{width:100%;min-width:0}
+.r153-mesh output{display:block;overflow-wrap:anywhere;margin-top:6px}
