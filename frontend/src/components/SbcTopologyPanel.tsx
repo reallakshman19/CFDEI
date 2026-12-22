@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import type {ImportedGeometry} from '../engineering/uxml/parse';
 import type {WorkerReply,WorkerRequest} from '../engineering/workerProtocol';
 import {beginBrowserRun} from '../engineering/browserRuns';
@@ -15,14 +15,16 @@ const edgeLabels:Record<string,string>={role:'SBC reach role',od:'Pipe OD m (opt
 const attachmentLabels:Record<string,string>={role:'SBC attachment role',detail:'Fitting / valve / support description',engagement:'Support operating engagement',mass:'Explicit mass kg (zero if none)',basis:'Attachment source / operating basis'};
 function RowEditor({row,kind,locked,onApply,onDirty}:{row:Row;kind:Selection['kind'];locked:boolean;onApply:(r:Row)=>void;onDirty:(v:boolean)=>void}){
  const [r,R]=useState(row),[preview,P]=useState(false),dirty=JSON.stringify(r)!==JSON.stringify(row);
- useEffect(()=>{onDirty(dirty||preview);return()=>onDirty(false)},[dirty,preview,onDirty]);
+ // Publish pending evidence during the committed layout, before the operator can export or run.
+ useLayoutEffect(()=>{onDirty(dirty||preview);return()=>onDirty(false)},[dirty,preview,onDirty]);
+ const cancel=()=>{R(row);P(false);onDirty(false)};
  const labels=kind==='node'?nodeLabels:kind==='edge'?edgeLabels:attachmentLabels;
  const options:Record<string,string[]>=kind==='node'?{role:['parent','branch','main-end'],mount:['fixed','other'],sourceContract:['QUALIFIED_EI_MAIN_LINE_ASSESSMENT','FIT_LOF_ONLY','UNKNOWN'],assessmentBasis:['external-declared','synthetic-fixture']}:kind==='edge'?{role:['main','branch']}:{role:['support','fitting','valve','mass'],engagement:['engaged','not-engaged']};
  const keys=Object.keys(labels).filter(k=>kind==='node'?(k==='role'||k==='basis'||r.role!=='branch'&&(k==='lineId'||r.role==='parent')):kind==='edge'?(k!=='nominal'||r.role==='branch'):k!=='engagement'&&k!=='mass'||k==='engagement'&&r.role==='support'||k==='mass'&&r.role!=='support');
- return <section className="v2-source-edit" data-v7-row={kind} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();R(row);P(false)}}}><h4>{r.id} · exact SBC evidence</h4><fieldset className="v2-source-fields" disabled={locked||preview}>{keys.map(k=><label key={k}>{labels[k]}{options[k]?<select aria-label={'SBC '+kind+' '+k} value={(r as unknown as Record<string,string>)[k]} onChange={e=>R({...r,[k]:e.target.value})}><option value="">Choose</option>{options[k].map(o=><option key={o}>{o}</option>)}</select>:<input aria-label={'SBC '+kind+' '+k} value={(r as unknown as Record<string,string>)[k]} onChange={e=>R({...r,[k]:e.target.value})}/>}</label>)}</fieldset>
+ return <section className="v2-source-edit" data-v7-row={kind} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();cancel()}}}><h4>{r.id} · exact SBC evidence</h4><fieldset className="v2-source-fields" disabled={locked||preview}>{keys.map(k=><label key={k}>{labels[k]}{options[k]?<select aria-label={'SBC '+kind+' '+k} value={(r as unknown as Record<string,string>)[k]} onChange={e=>R({...r,[k]:e.target.value})}><option value="">Choose</option>{options[k].map(o=><option key={o}>{o}</option>)}</select>:<input aria-label={'SBC '+kind+' '+k} value={(r as unknown as Record<string,string>)[k]} onChange={e=>R({...r,[k]:e.target.value})}/>}</label>)}</fieldset>
  {kind==='node'&&r.role==='parent'&&<p>External qualification declaration and SHA are evidence references, not authentication. FIT-only cannot be used.</p>}
- {!preview?<button disabled={locked||!dirty} onClick={()=>P(true)}>Preview SBC evidence</button>:<div className="v0-preview" role="status"><p>Apply {r.id} declared evidence? Previous result will be stale; re-confirm entire case.</p><button disabled={locked} onClick={()=>{onApply(r);P(false)}}>Apply SBC evidence</button> <button onClick={()=>{R(row);P(false)}}>Cancel SBC evidence</button></div>}
- {dirty&&!preview&&<button onClick={()=>R(row)}>Cancel SBC evidence</button>}</section>;
+ {!preview?<button disabled={locked||!dirty} onClick={()=>P(true)}>Preview SBC evidence</button>:<div className="v0-preview" role="status"><p>Apply {r.id} declared evidence? Previous result will be stale; re-confirm entire case.</p><button disabled={locked} onClick={()=>{onApply(r);P(false)}}>Apply SBC evidence</button> <button onClick={cancel}>Cancel SBC evidence</button></div>}
+ {dirty&&!preview&&<button onClick={cancel}>Cancel SBC evidence</button>}</section>;
 }
 export default function SbcTopologyPanel({geometry}:{geometry?:ImportedGeometry|null}){
  const [d,D]=useState(()=>emptySbc(id())),[epoch,E]=useState(0),[selected,S]=useState<Selection|null>(null),[pending,P]=useState(false),[dirty,setDirty]=useState(false),[replacement,Q]=useState<SbcDraft|null>(null),[method,M]=useState<SbcMethod>('manual'),[receipt,R]=useState<Receipt|null>(null),[running,B]=useState(false),[message,msg]=useState(''),[error,fail]=useState('');
