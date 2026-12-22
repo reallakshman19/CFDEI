@@ -1,6 +1,7 @@
-import {useEffect,useRef,useState} from 'react';
+import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {readExpectedJob,readNativeResult,type ExpectedJob,type ImportedNative} from '../engineering/nativeBundle';
 import {MiniChart} from './MiniChart';
+const RawHistoryPanel=lazy(()=>import('./RawHistoryPanel'));
 const obj=(x:unknown):Record<string,unknown>=>x&&typeof x==='object'&&!Array.isArray(x)?x as Record<string,unknown>:{};
 const format=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)?n.toPrecision(7):'Unresolved';
 function download(name:string,bytes:Uint8Array){const url=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/octet-stream'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -13,7 +14,7 @@ export default function NativeBundleResults({expected,onExpected,onPrepare}:{exp
  const report=data?.report??{},bends=obj(report.bends),spectrum=obj(report.spectrum),firstAxis=obj(obj(obj(Object.values(bends)[0]).axes).fx);
  const series=Object.keys(bends).length?chart(firstAxis.freq_hz,firstAxis.psd_n2_hz):chart(spectrum.freq_hz,spectrum.psd_pa2_hz??spectrum.psd_mm2_hz);
  return <section className="result-section external-bundle" aria-label="External native job bundles"><h3>External native job bundles (no server)</h3>
- <p>Prepare a job locally, run it explicitly on a compatible external machine, and bring back its results ZIP. Hash and identity checks establish file consistency, not native solver authenticity or engineering qualification. Post-processing uses the bundled existing external Python methods; no API or embedded code is executed during import.</p>
+ <p>Prepare a job locally, run it explicitly on a compatible external machine, and bring back its results ZIP. Hash and identity checks establish file consistency, not native solver authenticity or engineering qualification. The external report uses existing external Python methods; a separate raw-history archive can be analyzed in a local worker below. No API or embedded code is executed during import.</p>
  <div className="local-actions"><button onClick={onPrepare}>Prepare external native job</button><label className="local-file">Original job ZIP<input aria-label="Select original external job ZIP" type="file" accept=".zip" disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void selectJob(f);}}/></label>
  <label className="local-file">External result ZIP<input aria-label="Import external result ZIP" type="file" accept=".zip" disabled={busy||!expected} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void selectResult(f);}}/></label><button disabled={busy||!expected} onClick={()=>{generation.current++;setData(null);setError('');onExpected(null);}}>Clear external job</button></div>
  {expected?<p data-external-expected>Expected job · {expected.lineId} · {expected.manifest.case_type} · {expected.manifest.synthetic_requested?'synthetic regression requested':'external native run requested'} · {expected.manifest.job_id}</p>:<p>Export a job here or select its original ZIP to bind the result identity. The browser does not trust a result archive on its own.</p>}
@@ -25,5 +26,6 @@ export default function NativeBundleResults({expected,onExpected,onPrepare}:{exp
  {data.manifest.case_type==='thermowell_viv_fsi'&&<p>Observed peak tip {format(report.observed_peak_tip_resultant_mm)} mm · native RMS {format(report.native_window_rms_uy_mm)} mm · dominant response {format(report.dominant_response_hz)} Hz. No wet eigenmode or fatigue clearance.</p>}
  {series&&<div className="external-psd"><MiniChart title={Object.keys(bends).length?"Imported "+Object.keys(bends)[0]+" FX PSD (N²/Hz; display sampled)":data.manifest.case_type==="deadleg_fip_les"?"Imported closed-cap pressure PSD (Pa²/Hz; display sampled)":"Imported transverse displacement PSD (mm²/Hz; display sampled)"} xValues={series.xs} yValues={series.ys} xLabel="Hz" yLabel="PSD"/></div>}
  <div className="local-actions">{[...data.files].map(([name,bytes])=><button key={name} onClick={()=>download(name.split('/').pop()!,bytes)}>Download {name.split('/').pop()}</button>)}</div></article>}
+ <Suspense fallback={<p>Loading local history tools…</p>}><RawHistoryPanel key={expected?.sha256??"none"} expected={expected}/></Suspense>
  </section>;
 }

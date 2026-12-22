@@ -7,6 +7,7 @@ import argparse
 import base64
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -147,19 +148,69 @@ def external(spec,meta,ranks):
         if last is None or abs(last-spec["sim_duration_s"])>max(1e-9,1e-5*spec["sim_duration_s"]): raise RuntimeError("Native solver did not reach requested end time")
     return qa
 
-def process(spec):
-    from app.services.post_processor import export_fea_packages,synthesize_benchmark_force_dat
-    from app.services.fip_post import analyze_deadleg_fip,synthesize_deadleg_probe_p
-    from app.services.viv_post import analyze_thermowell_viv,synthesize_viv_displacement
+def synthesize(spec):
+    from app.services.post_processor import synthesize_benchmark_force_dat
+    from app.services.fip_post import synthesize_deadleg_probe_p
+    from app.services.viv_post import synthesize_viv_displacement
     kind=spec["case_type"]
-    if kind=="deadleg_fip_les":
-        if spec["dry_run"]:synthesize_deadleg_probe_p(WORK,spec)
-        return analyze_deadleg_fip(WORK,spec)
-    if kind=="thermowell_viv_fsi":
-        if spec["dry_run"]:synthesize_viv_displacement(WORK,spec)
-        return analyze_thermowell_viv(WORK,spec)
-    if spec["dry_run"]:synthesize_benchmark_force_dat(WORK,spec)
+    if kind=="deadleg_fip_les": return synthesize_deadleg_probe_p(WORK,spec)
+    if kind=="thermowell_viv_fsi": return synthesize_viv_displacement(WORK,spec)
+    return synthesize_benchmark_force_dat(WORK,spec)
+
+def process(spec):
+    from app.services.post_processor import export_fea_packages
+    from app.services.fip_post import analyze_deadleg_fip
+    from app.services.viv_post import analyze_thermowell_viv
+    kind=spec["case_type"]
+    if kind=="deadleg_fip_les": return analyze_deadleg_fip(WORK,spec)
+    if kind=="thermowell_viv_fsi": return analyze_thermowell_viv(WORK,spec)
     return export_fea_packages(WORK,spec)
+
+def pack_raw_history(m,msha,spec,run_kind):
+    """Separate, bounded archive of original history bytes. No report claims are trusted."""
+    cap=32*1024**2
+    data={"case.json":(ROOT/"case.json").read_bytes()}
+    segments=[]
+    total=len(data["case.json"])
+    def include(path,kind,region,start):
+        nonlocal total
+        if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(WORK.resolve()):
+            raise ValueError("Missing or unsafe raw history")
+        if len(segments)>=120 or total+path.stat().st_size>cap-1024*1024:
+            raise ValueError("Raw history exceeds 32 MiB/120-entry browser quota; no truncation")
+        name=f"raw/history-{len(segments):03d}.txt"
+        b=path.read_bytes();total+=len(b);data[name]=b
+        segments.append(dict(path=name,kind=kind,region=region,start=start,source=str(path.relative_to(WORK))))
+    def restarts(directory,filename,kind,region,required):
+        parts=[]
+        for path in directory.glob("*/"+filename):
+            try:start=float(path.parent.name)
+            except ValueError:continue
+            if math.isfinite(start):parts.append((start,path))
+        if required and not parts: raise ValueError("Missing required raw "+kind+" history")
+        if len({x[0] for x in parts})!=len(parts):raise ValueError("Duplicate restart start")
+        for start,path in sorted(parts): include(path,kind,region,start)
+    family=spec["case_type"]
+    if family=="deadleg_fip_les":restarts(WORK/"postProcessing/deadlegProbes","p","pressure",None,True)
+    elif family=="thermowell_viv_fsi":include(WORK/"Solid/tip_displacement.csv","tip",None,0)
+    else:
+        for b in spec["bends"]:
+            region=b["bend_id"];directory=WORK/"postProcessing"/("forces_"+region)
+            restarts(directory,"force.dat","force",region,True)
+            restarts(directory,"moment.dat","moment",region,False)
+    raw={"schema":"CFDEI-R8-raw/1","job_id":m["job_id"],"job_manifest_sha256":msha,"case_sha256":m["case_sha256"],
+         "case_type":family,"run_kind":run_kind,"engineering_qualified":False,"histories":segments,
+         "entries":{n:{"bytes":len(b),"sha256":digest(b)} for n,b in data.items()}}
+    tmp=ROOT/"raw-histories.zip.partial"
+    try:
+        with zipfile.ZipFile(tmp,"x",compression=zipfile.ZIP_STORED,allowZip64=False) as z:
+            z.writestr("raw-manifest.json",js(raw))
+            for n,b in data.items():z.writestr(n,b)
+        tmp.rename(ROOT/"raw-histories.zip")
+    finally:
+        if tmp.exists():tmp.unlink()
+    return dict(status="EXPORTED",bytes=(ROOT/"raw-histories.zip").stat().st_size,segments=len(segments),sha256=digest((ROOT/"raw-histories.zip").read_bytes()))
+
 
 def main():
     args=argparse.ArgumentParser();args.add_argument("mode",choices=["prepare","run"],default="prepare",nargs="?");mode=args.parse_args().mode
@@ -173,8 +224,15 @@ def main():
     if mode=="prepare":
         print("Prepared deck files only, no native commands or results.zip.",len(deck));return
     qa={"passed":None,"mode":"synthetic_regression"} if spec["dry_run"] else external(spec,meta,ranks)
-    process(spec)
+    if spec["dry_run"]: synthesize(spec)
     run_kind="SYNTHETIC_REGRESSION" if spec["dry_run"] else "EXTERNAL_NATIVE_UNVERIFIED"
+    # Keep the raw handoff independent from report post-processing. If a bounded
+    # package cannot be emitted, keep all originals on the external machine.
+    try: raw_status=pack_raw_history(m,msha,spec,run_kind)
+    except (ValueError,OSError) as exc:raw_status=dict(status="UNAVAILABLE",reason=str(exc))
+    (ROOT/"raw-history-status.json").write_bytes(js(raw_status))
+    print("R8 raw history:",raw_status["status"])
+    process(spec)
     data={"deck-receipt.json":deck_bytes}
     for name in ARTIFACTS[spec["case_type"]]:
         path=WORK/"exports"/name

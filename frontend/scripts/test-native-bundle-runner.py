@@ -72,6 +72,16 @@ with tempfile.TemporaryDirectory(prefix="cfdei-r7-runner-") as tmp:
         actual=tmp/"synthetic";actual.mkdir();extract(actual);result=launch(actual,"run")
         assert result.returncode==0,result.stdout+"\n"+result.stderr
         data=(actual/"results.zip").read_bytes();(out/"results.zip").write_bytes(data)
+        raw=(actual/"raw-histories.zip").read_bytes();(out/"raw-histories.zip").write_bytes(raw)
+        with zipfile.ZipFile(actual/"raw-histories.zip") as archive_raw:
+            rm=json.loads(archive_raw.read("raw-manifest.json"))
+            assert rm["schema"]=="CFDEI-R8-raw/1" and rm["run_kind"]=="SYNTHETIC_REGRESSION" and rm["engineering_qualified"] is False and rm["job_manifest_sha256"]==sha((actual/"job-manifest.json").read_bytes())
+            assert sha(archive_raw.read("case.json"))==m["case_sha256"]
+            for k,v in rm["entries"].items(): bb=archive_raw.read(k);assert len(bb)==v["bytes"] and sha(bb)==v["sha256"]
+            for segment in rm["histories"]:
+                assert archive_raw.read(segment["path"])==(actual/"work"/segment["source"]).read_bytes()
+            report["rawSegments"]=len(rm["histories"]);report["rawCustodyVerified"]=True
+
         with zipfile.ZipFile(actual/"results.zip") as z:
             result_m=json.loads(z.read("result-manifest.json"));assert result_m["run_kind"]=="SYNTHETIC_REGRESSION" and result_m["engineering_qualified"] is False and result_m["mesh_qa"]["passed"] is None
             assert result_m["job_manifest_sha256"]==sha((actual/"job-manifest.json").read_bytes())

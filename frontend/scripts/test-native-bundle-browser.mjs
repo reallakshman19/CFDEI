@@ -20,7 +20,7 @@ async function exportJob(name,synthetic=true){
  if(synthetic)await inputs().check();else await inputs().uncheck();
  const path=join(out,name+'-job.zip');await download('Export external job ZIP',path);await page.locator('[data-external-job-export]').waitFor();
  const dest=join(scratch,name);const runner=JSON.parse(execFileSync('python',['scripts/test-native-bundle-runner.py',path,dest],{encoding:'utf8',timeout:90000}));proof.push({name,...runner});await writeFile(join(out,name+'-runner-proof.json'),JSON.stringify(runner,null,2));
- if(synthetic){for(const f of ['results.zip','tampered.zip','wrong-kind.zip','unsafe.zip']){const bytes=await readFile(join(dest,f));if(f==='results.zip')await writeFile(join(out,name+'-results.zip'),bytes);} }
+ if(synthetic){for(const f of ['results.zip','raw-histories.zip','tampered.zip','wrong-kind.zip','unsafe.zip']){const bytes=await readFile(join(dest,f));if(f==='results.zip')await writeFile(join(out,name+'-results.zip'),bytes);if(f==='raw-histories.zip')await writeFile(join(out,name+'-raw.zip'),bytes);} }
  return {name,path,dest,runner};
 }
 const chooseBenchmark=async id=>{await label('Native benchmark').selectOption(id);await btn('Load native benchmark').click();};
