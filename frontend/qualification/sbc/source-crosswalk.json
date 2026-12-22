@@ -1,0 +1,245 @@
+{
+  "schema": "CFDEI-SBC-crosswalk/1",
+  "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+  "repository": "reallakshman19/3D_Converters",
+  "sources": [
+    {
+      "path": "converters/vibration/sbc/vertical-manifest.js",
+      "sha256": "f76bab2513ba1c42b9df833b82af983b1a61081e337d8f2a646c149ccb795b47"
+    },
+    {
+      "path": "docs/vibration/SBC-Type-Classification-and-Input-Contracts-v1.md",
+      "sha256": "2cd3bb80667f56a5f569de06b00f9f83e1d6fd93df8b80be6f4f35b46b305eaa"
+    },
+    {
+      "path": "docs/vibration/SBC-Controlled-PDF-Reconciliation-v1.md",
+      "sha256": "6dec790cfc5114e64f4ecf0834ffc79a782b2485b890c127082744d1e4b00737"
+    },
+    {
+      "path": "docs/vibration/SBC-Engineering-Method-Specification-v1.md",
+      "sha256": "fb0f4af53165ff06dcd0c4b93504b5c3b6c83381291f81aa6d9c960087203dae"
+    },
+    {
+      "path": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/index.json",
+      "sha256": "e70a12acc4811c10369277f727fb3547f012e0d0e85e7cace203f8a73b4e4725"
+    }
+  ],
+  "sourceReported": {
+    "cases": 11,
+    "passedCases": 11,
+    "failedCases": 0,
+    "checks": 44,
+    "passedChecks": 44,
+    "byBasis": {
+      "PUBLISHED": {
+        "cases": 4,
+        "passed": 4,
+        "largestRelativeDeviation": 0
+      },
+      "ORACLE": {
+        "cases": 1,
+        "passed": 1,
+        "largestRelativeDeviation": 0
+      },
+      "HAND": {
+        "cases": 4,
+        "passed": 4,
+        "largestRelativeDeviation": 0
+      },
+      "REFUSAL": {
+        "cases": 2,
+        "passed": 2,
+        "largestRelativeDeviation": 0
+      }
+    },
+    "largestRelativeDeviation": {
+      "caseId": "EI_D5_TYPE1",
+      "label": "Location LOFLOC (Flowchart T3-9)",
+      "deviation": 0
+    }
+  },
+  "sourceLifecycle": "ACTIVE_QUALIFIED_BOUNDED_SCREENING_IN_SOURCE_REPO_ONLY",
+  "cfdeiMasterAuthority": "NOT_ADOPTED_OR_QUALIFIED",
+  "rights": "CONTROLLED_SOURCE_REVIEW_REQUIRED",
+  "type3Discrepancy": {
+    "published": 0.2,
+    "figureLowest": 0.3,
+    "retainedFinal": 0.7,
+    "status": "SOURCE_DISCREPANCY_NOT_RECONCILED_IN_CFDEI",
+    "sourceDisposition": "Source R3.2 governs with figure lowest 0.3; published example 0.2 not compared, final 0.7 unchanged. CFDEI does not adopt curve or numerical authority."
+  },
+  "rows": [
+    {
+      "id": "EI_D5_TYPE1",
+      "basis": "PUBLISHED",
+      "sha256": "1dfca63e7472e7010a237922f44a47eb1a8fbdcd88c57a1bcdb44623ac721662",
+      "sourceExpectedCount": 4,
+      "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/EI_D5_TYPE1.project.json",
+      "sourceStatus": "PASS",
+      "supplied": {
+        "geometry_score": 0.66,
+        "location_score": 1,
+        "main_lof": 1
+      },
+      "computedExpected": [
+        {
+          "key": "modifier",
+          "value": 0.66,
+          "tolerance": 1e-09
+        },
+        {
+          "key": "lof",
+          "value": 0.66,
+          "tolerance": 1e-09
+        }
+      ],
+      "scope": "MANUALLY_SUPPLIED_COMPONENT_SCORES_ARITHMETIC_ONLY"
+    },
+    {
+      "id": "EI_D6_TYPE2",
+      "basis": "PUBLISHED",
+      "sha256": "c444d976f2d70225e9a56d60de8e4f2cc690edabdaa754dcd00782fde3a8f768",
+      "sourceExpectedCount": 4,
+      "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/EI_D6_TYPE2.project.json",
+      "sourceStatus": "PASS",
+      "supplied": {
+        "geometry_score": 0.7,
+        "location_score": 0.8,
+        "main_lof": 0.49
+      },
+      "computedExpected": [
+        {
+          "key": "modifier",
+          "value": 0.7,
+          "tolerance": 1e-09
+        },
+        {
+          "key": "lof",
+          "value": 0.696,
+          "tolerance": 0.0005
+        }
+      ],
+      "scope": "MANUALLY_SUPPLIED_COMPONENT_SCORES_ARITHMETIC_ONLY"
+    },
+    {
+      "id": "EI_D7_TYPE3",
+      "basis": "PUBLISHED",
+      "sha256": "a20c9bfea0cc339346ef2bfa4d6075144c8218599e97ed4d1426bd43c4eb00d0",
+      "sourceExpectedCount": 8,
+      "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/EI_D7_TYPE3.project.json",
+      "sourceStatus": "PASS",
+      "scope": "SOURCE_ONLY_NOT_CFDEI_REPLAY"
+    },
+    {
+      "id": "EI_D8_TYPE4",
+      "basis": "PUBLISHED",
+      "sha256": "559f25b979250de9c6b6c0bbb63fc1015bd7e4284ab41f774eac35f5e7124d6e",
+      "sourceExpectedCount": 8,
+      "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/EI_D8_TYPE4.project.json",
+      "sourceStatus": "PASS",
+      "supplied": {
+        "geometry_score": 0.62,
+        "location_score": 0.2,
+        "main_lof": 0.3
+      },
+      "computedExpected": [
+        {
+          "key": "modifier",
+          "value": 0.2,
+          "tolerance": 1e-09
+        },
+        {
+          "key": "lof",
+          "value": 0.2,
+          "tolerance": 1e-09
+        }
+      ],
+      "scope": "MANUALLY_SUPPLIED_COMPONENT_SCORES_ARITHMETIC_ONLY"
+    },
+    {
+      "id": "EIT_LINE_4_SBC",
+      "basis": "ORACLE",
+      "sha256": "5fd09a7133f627f6c6e393b42211bdf5d9594711860253cdf9ac78888e617990",
+      "sourceExpectedCount": 1,
+      "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/EIT_LINE_4_SBC.project.json",
+      "sourceStatus": "PASS",
+      "scope": "SOURCE_ONLY_NOT_CFDEI_REPLAY"
+    },
+    {
+      "id": "HAND_T1_CLASS_1500",
+      "basis": "HAND",
+      "sha256": "4bbda8de0b8d4396124db5fe7999c37d97147b6b51f09a0317e48bd0bf54a1e1",
+      "sourceExpectedCount": 3,
+      "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/HAND_T1_CLASS_1500.project.json",
+      "sourceStatus": "PASS",
+      "supplied": {
+        "geometry_score": 0.66,
+        "location_score": 0.7,
+        "main_lof": 0.4
+      },
+      "computedExpected": [
+        {
+          "key": "lof",
+          "value": 0.568,
+          "tolerance": 1e-09
+        }
+      ],
+      "scope": "MANUALLY_SUPPLIED_COMPONENT_SCORES_ARITHMETIC_ONLY"
+    },
+    {
+      "id": "HAND_T3_KNOWN_MAIN_LINE",
+      "basis": "HAND",
+      "sha256": "eac3f77ef60fab287b9c9550ab741fd87639014803fa71bc0e3efc3639fbf2da",
+      "sourceExpectedCount": 5,
+      "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/HAND_T3_KNOWN_MAIN_LINE.project.json",
+      "sourceStatus": "PASS",
+      "scope": "SOURCE_ONLY_NOT_CFDEI_REPLAY"
+    },
+    {
+      "id": "HAND_T3_FIG_T3_4_LOWEST_ZONE",
+      "basis": "HAND",
+      "sha256": "c8abc78b9fd247dc267b15fec8c72764248d72ccc8892ed9e93f6647b753c5fe",
+      "sourceExpectedCount": 3,
+      "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/HAND_T3_FIG_T3_4_LOWEST_ZONE.project.json",
+      "sourceStatus": "PASS",
+      "scope": "SOURCE_ONLY_NOT_CFDEI_REPLAY"
+    },
+    {
+      "id": "HAND_T4_DIFFERENT_ENDS",
+      "basis": "HAND",
+      "sha256": "2adf6b9cc067c0cc408fcd033903bc34992f0ec6c62ddc98354d96fd116e18d1",
+      "sourceExpectedCount": 6,
+      "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/HAND_T4_DIFFERENT_ENDS.project.json",
+      "sourceStatus": "PASS",
+      "scope": "SOURCE_ONLY_NOT_CFDEI_REPLAY"
+    },
+    {
+      "id": "REFUSE_FIT_ONLY_MAIN_LINE",
+      "basis": "REFUSAL",
+      "sha256": "0cb2266f2c559f6b39d867deeafc7e43c45205eb6986bdd6d0c78b1b32ccc38c",
+      "sourceExpectedCount": 1,
+      "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/REFUSE_FIT_ONLY_MAIN_LINE.project.json",
+      "sourceStatus": "PASS",
+      "scope": "INDEPENDENT_REFUSAL_CLASS"
+    },
+    {
+      "id": "REFUSE_NO_TYPE",
+      "basis": "REFUSAL",
+      "sha256": "c5554ea5893c0bf3c91847fa143d7a00ba698c8993a3c42939efe1c88ceea6b7",
+      "sourceExpectedCount": 1,
+      "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/REFUSE_NO_TYPE.project.json",
+      "sourceStatus": "PASS",
+      "scope": "INDEPENDENT_REFUSAL_CLASS"
+    }
+  ],
+  "controlledSourceReceipt": {
+    "path": "ValidationRecords/VibrationMasters/ei-aviff-sbc-t3-controlled-pdf-reconciliation-v1.json",
+    "sha256": "74911135c65c8e3ad318746447cfa220ab2089930e6f0d351c3566fec97f9e2f",
+    "sourceStatus": "CONTROLLED_PDF_RECONCILED_SCREENING_QUALIFIED",
+    "controlledPdfBlob": "9d3eccc56429411e17c07a579bdebbd13cb0bdc5",
+    "controlledPdfCommit": "1b31aeb9c63bd075465ad696bb8c19cba471cfb6",
+    "sourceDesignAuthority": false,
+    "cfdeiIndependentReview": "REQUIRED_NOT_VERIFIED",
+    "sourceBoundedAuthorityNotTransferred": true
+  }
+}

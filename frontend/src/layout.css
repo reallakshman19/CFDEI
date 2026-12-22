@@ -565,3 +565,8 @@ input[type="file"] { width: 100%; }
 .tw-context .canvas-precision-editor{display:grid;gap:.55rem}
 .tw-context .canvas-precision-editor label{display:grid;gap:.25rem}
 .tw-context input{width:100%;min-width:0}
+
+/* V7 small-bore topology reuses the shared graph and bounded result workspace. */
+.v7-sbc .v0-attachment path{stroke-width:2.5}
+.v7-sbc .v2-source-edit input,.v7-sbc .v2-source-edit select{min-width:0;width:100%}
+.v7-sbc [data-v7-topology]{overflow-wrap:anywhere}
