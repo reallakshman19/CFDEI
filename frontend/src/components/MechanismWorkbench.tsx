@@ -1,3 +1,4 @@
+import type {ImportedGeometry} from "../engineering/uxml/parse";
 import {useEffect,useState} from "react";
 import {mechanisms,mechanismCases} from "../engineering/mechanisms";
 import {readProject,type LocalDraft,type LocalProject} from "../engineering/project";
@@ -17,6 +18,7 @@ export function MechanismWorkbench({draft,screening=false,openNative,onCaseChang
   const [selected,setSelected]=useState(()=>screening?"FIT":initialSelection(draft));
   const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,draft:draft??undefined});
   const [importError,setImportError]=useState("");
+  const [sharedGeometry,setSharedGeometry]=useState<ImportedGeometry|null>(null);
   const idPrefix=screening?"screening-mechanism":"local-mechanism";
   const options=screening?selections.filter(x=>x!=="all"):selections;
   const mechanism=mechanisms.find(m=>m.id===selected);
@@ -69,7 +71,7 @@ export function MechanismWorkbench({draft,screening=false,openNative,onCaseChang
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
       </section>:<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
-        onCaseChange={onCaseChange} openResults={openResults}
+        onCaseChange={onCaseChange} openResults={openResults} sharedGeometry={screening?null:sharedGeometry} onSharedGeometryChange={screening?undefined:setSharedGeometry}
         scope={mechanism&&{id:mechanism.id,title:mechanism.title,methods:mechanism.methods,cases:mechanismCases(mechanism)}}/>}
     </div>
   </section>;

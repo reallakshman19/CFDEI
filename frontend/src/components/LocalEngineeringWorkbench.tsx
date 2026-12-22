@@ -9,6 +9,8 @@ import {profiles} from "../engineering/profiles";
 import {project,readProject,resultCsv,meshCsv,withDigest,methodRevision,type LocalDraft,type LocalProject,type GeometryBinding} from "../engineering/project";
 import {type EngineeringResult,type FieldValues} from "../engineering/values";
 import {GeometrySupports} from "./GeometrySupports";
+import {SupportReferencePanel} from "./SupportReferencePanel";
+import type {ImportedGeometry} from "../engineering/uxml/parse";
 import type {FitSpanSelection} from "../engineering/uxml/edit";
 import {LocalResult} from "./LocalResult";
 import {benchmarks,benchmarkInputs,type Benchmark} from "../engineering/benchmarks";
@@ -28,7 +30,7 @@ function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
    return value?.revision===methodRevision&&value.method===method&&value.inputs&&typeof value.inputs==="object"?value:null;
  }catch{return null;}
 }
-export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,hasEntryImport,onCaseChange,openResults}:{draft?:LocalDraft|null;scope?:Scope;entryFocus?:"benchmark"|"inputs";openNative?:()=>void;hasEntryImport?:boolean;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void}){
+export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,hasEntryImport,onCaseChange,openResults,sharedGeometry,onSharedGeometryChange}:{draft?:LocalDraft|null;scope?:Scope;entryFocus?:"benchmark"|"inputs";openNative?:()=>void;hasEntryImport?:boolean;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void;sharedGeometry?:ImportedGeometry|null;onSharedGeometryChange?:(next:ImportedGeometry)=>void}){
  const allowed=scope?.methods??methods, cases=scope?.cases??benchmarks;
  const savedKey=scope?storage+"/"+scope.id:storage;
  const [initialMethod]=useState<Method|null>(()=>{
@@ -215,7 +217,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
         <p>{geometryBinding.span.segmentId} · revision {geometryBinding.span.geometryRevision} · {geometryBinding.span.spanMm.toFixed(3)} mm</p>
         {geometryBinding.stale&&<button onClick={()=>{setGeometryBinding(undefined);setInputOrigin("Manual geometry (former imported scalar values)");setStatus("Manual geometry selected; review dimensions and calculate");}}>Use retained scalar geometry manually</button>}
       </div>}
-      <GeometrySupports values={values} onGeometryChange={(id,revision)=>{
+      <GeometrySupports values={values} initialGeometry={sharedGeometry} onSharedGeometryChange={onSharedGeometryChange} onGeometryChange={(id,revision)=>{
         if(geometryBinding&&(geometryBinding.span.geometryId!==id||geometryBinding.span.geometryRevision!==revision)){edit(values,true);setGeometryBinding({...geometryBinding,stale:true});setStatus("Geometry changed; reapply a qualified FIT span");}
       }} onApply={span=>{
         const odM=span.section.odMm/1000,wallM=span.section.wallMm/1000;
@@ -226,6 +228,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
         setGeometryBinding({span,stale:false});setInputOrigin("Imported UXML · explicitly applied scalar span");setStatus(clearReferenceFrequency?"Geometry applied; unrelated reference frequency cleared; enter justified Hz if available":"Geometry applied; calculate to verify");
       }}/>
     </>}
+    {hasEntryImport&&method!=="FIT"&&["FIT_SUPPORT","FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC","AIV","TRANS","CAV_FLASH"].includes(method)&&<SupportReferencePanel geometry={sharedGeometry??null} onChange={onSharedGeometryChange}/>}
     {(["Geometry","Fluid and operating conditions","Method options"] as const).map(group=>{
       const fields=inputFields.filter(f=>inputGroup(f.key)===group);
       return fields.length>0&&<fieldset key={group} className="case-fields">

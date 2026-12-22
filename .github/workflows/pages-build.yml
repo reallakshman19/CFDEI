@@ -1,7 +1,7 @@
 name: Pages static build verification
 on:
   push:
-    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml]
+    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -51,12 +51,14 @@ jobs:
           git -C "$RUNNER_TEMP/cfdei-uxml-source" fetch --depth 1 https://github.com/reallakshman19/3D_Converters.git e9a4d6435b65b82a540c14cddf46aeeea669c25e
           git -C "$RUNNER_TEMP/cfdei-uxml-source" checkout --detach FETCH_HEAD
           echo "CFDEI_UXML_SOURCE=$RUNNER_TEMP/cfdei-uxml-source" >> "$GITHUB_ENV"
-      - name: Desktop P0/P1/P2 and mechanism regressions
+      - name: Desktop P0/P1/P2/P3 and mechanism regressions
         run: |
           node --experimental-strip-types scripts/test-p0-desktop.mjs
           node --experimental-strip-types scripts/test-p1-desktop.mjs
           node --experimental-strip-types scripts/test-uxml-import.mjs
           node --experimental-strip-types scripts/test-uxml-browser.mjs
+          node --experimental-strip-types scripts/test-support-graphics.mjs
+          node --experimental-strip-types scripts/test-support-graphics-browser.mjs
           node --experimental-strip-types scripts/test-ei-mechanism-numerics.mjs
           node scripts/test-ei-mechanism-browser.mjs
           node --experimental-strip-types scripts/test-guided-dfg-browser.mjs
