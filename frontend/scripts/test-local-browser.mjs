@@ -51,7 +51,7 @@ for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
   const exported=JSON.parse(await fs.readFile(target,"utf-8"));assert.equal(exported.method,"FIT");assert.ok(exported.input_sha256?.length===64);
   await page.locator('[data-field="velocity_m_s"]').fill("0");assert.equal(await page.locator("[data-result=standard_lof]").count(),0);
   await calculate(page,"standard_lof",0,1e-8);
-  await page.locator('input[type="file"]').setInputFiles(target);
+  await page.getByLabel("Import any local case JSON",{exact:true}).setInputFiles(target);
   await calculate(page,"standard_lof",1.05,1e-7);
   await page.getByRole("button",{name:"Save case",exact:true}).click();
   await page.reload({waitUntil:"networkidle"});await page.getByRole("button",{name:"Work on a case",exact:true}).click();await page.getByRole("tab",{name:"Advanced Diagnostics",exact:true}).click();

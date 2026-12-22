@@ -78,6 +78,7 @@ jobs:
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs
           node scripts/test-static-first-browser.mjs
+          node scripts/test-uxml-offline.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
