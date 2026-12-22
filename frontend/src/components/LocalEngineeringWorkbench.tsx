@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState,useId} from "react";
+import {usePreparedCaseExport} from "../hooks/usePreparedCaseExport";
 import {beginBrowserRun} from "../engineering/browserRuns";
 import {methods,type Method} from "../engineering/runner";
 import {methodBasis,inputGroup,evidenceCategory,methodLimit} from "../engineering/guidedCase";
@@ -6,7 +7,7 @@ import {dfgCellCounts,dfgPlan,readDfgInputs} from "../engineering/dfgFlow";
 import type {WorkerReply} from "../engineering/workerProtocol";
 import {convertFitUnits} from "../engineering/fit";
 import {profiles} from "../engineering/profiles";
-import {project,readProject,resultCsv,meshCsv,withDigest,methodRevision,type LocalDraft,type LocalProject,type GeometryBinding} from "../engineering/project";
+import {project,readProject,resultCsv,meshCsv,methodRevision,type LocalDraft,type LocalProject,type GeometryBinding} from "../engineering/project";
 import {type EngineeringResult,type FieldValues} from "../engineering/values";
 import {GeometrySupports} from "./GeometrySupports";
 import {FitModalPanel} from "./FitModalPanel";
@@ -218,6 +219,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  const p=useMemo(()=>method?{...project(method,values,visibleResult,status,error,elapsed,loadedBenchmark??undefined,method==="DFG2D"?mode:undefined),input_origin:inputOrigin,case_context:caseContext,geometry_binding:method==="FIT"?geometryBinding:undefined,
    ...(method==="FIT"&&hasEntryImport?{modal_form:modalForm,...(modalReceipt?{modal_evidence:{receipt:modalReceipt,application:activeModal?"active" as const:modalCurrent?"not-applied" as const:"stale" as const}}:{}),}:{}),...(fluidAdoption?{fluid_evidence:fluidAdoption}:{}),...((activeModal||fluidAdoption)?{effective_inputs:effectiveValues}:{})}:null,[method,values,visibleResult,status,error,elapsed,loadedBenchmark,mode,inputOrigin,geometryBinding,hasEntryImport,modalForm,modalReceipt,activeModal,modalCurrent,fluidAdoption,caseContext]);
 
+ const preparedExport=usePreparedCaseExport(p);
  const scrollToReview=(id:string)=>{const target=document.getElementById(id);if(target){target.scrollIntoView({block:"start"});target.focus({preventScroll:true});}};
  const openModalReview=()=>{const node=document.getElementById(fieldId+"-modal")?.querySelector("details");if(node)node.open=true;scrollToReview(fieldId+"-modal");};
  const modalAdoptionLabel=activeModal?"Model frequency adopted":modalReceipt?.status==="completed"?(modalCurrent?"Modal evidence not adopted":"Modal evidence stale / not applied"):"No adopted model frequency";
@@ -343,7 +345,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
   {loadedBenchmark&&mode!=="preview"&&<BenchmarkComparison benchmark={loadedBenchmark} result={visibleResult}/>}
   {visibleResult&&method&&<section className="case-review-target" id={fieldId+"-result"} tabIndex={-1}><LocalResult result={visibleResult} method={method}/></section>}
   {method&&<section aria-label="Case files"><h3>Case files</h3><div className="local-actions">
-      <button onClick={async()=>{if(p)download("cfdei-local-case.json",JSON.stringify(await withDigest(p),null,2),"application/json");}}>Export JSON</button>
+      <button disabled={!preparedExport.value} onClick={()=>{if(preparedExport.value)download("cfdei-local-case.json",JSON.stringify(preparedExport.value,null,2),"application/json");}}>Export JSON</button>{preparedExport.error&&<span role="alert">Case JSON preparation failed: {preparedExport.error}</span>}
       <button disabled={!visibleResult} onClick={()=>p&&visibleResult&&download("cfdei-local-result.csv",resultCsv(p),"text/csv")}>Export CSV</button>
       {!visibleResult&&<button onClick={()=>p&&download("cfdei-local-draft-or-error.csv",resultCsv(p),"text/csv")}>Export draft/error CSV</button>}
       {result?.mesh&&<button onClick={()=>download("cfdei-local-mesh.csv",meshCsv(result),"text/csv")}>Export mesh CSV</button>}</div>

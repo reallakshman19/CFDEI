@@ -9,9 +9,10 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { InteractiveChart } from "./components/InteractiveChart";
 import { MeshQaReceipt, NativeMeshPreflight } from "./components/NativeMeshPreflight";
 import { nativePreflight } from "./engineering/nativePreflight";
+import {usePreparedCaseExport} from "./hooks/usePreparedCaseExport";
 import { useJobTelemetry } from "./hooks/useJobTelemetry";
 import { downloadArtifact, loadApiBase, request } from "./apiClient";
-import { type LocalDraft,type LocalProject,withDigest,resultCsv,meshCsv } from "./engineering/project";
+import { type LocalDraft,type LocalProject,resultCsv,meshCsv } from "./engineering/project";
 import {LocalResult} from "./components/LocalResult";
 import {CaseDecision,CaseProvenance} from "./components/CaseReviewSummary";
 import {newCaseContext} from "./engineering/casePresentation";
@@ -53,6 +54,7 @@ export default function App() {
   useEffect(()=>{window.scrollTo(0,0);},[tab]);
   const focusLocalGeometry=useRef(false);
   const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null),[localEntry,setLocalEntry]=useState(0),[localCase,setLocalCase]=useState<LocalProject|null>(null);
+  const preparedLocalExport=usePreparedCaseExport(tab==="exports"?localCase:null);
   useEffect(()=>{if(tab==="local"&&focusLocalGeometry.current){focusLocalGeometry.current=false;requestAnimationFrame(()=>document.getElementById("uxml-import")?.focus());}},[tab,localEntry]);
   const [connectionOpen,setConnectionOpen]=useState(nativeMode),[screenMethodsOpen,setScreenMethodsOpen]=useState(false);
   const [localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
@@ -377,7 +379,7 @@ export default function App() {
   function openNativeBuilder(){setExternalBuilder(false);enableNative();setTab("builder");if(!backendReady)setConnectionOpen(true);}
   function openLocalFit(){focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
   function downloadLocal(filename:string,content:string,type:string){
-    const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.hidden=true;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
   }
   async function cancelNative(){
     if(!jobId||!backendReady||cancelPending===jobId)return;
@@ -687,7 +689,7 @@ export default function App() {
               {localCase.fluid_evidence&&<p data-results-fluid-basis>Explicit pure-fluid adoption · {localCase.fluid_evidence.receipt.input.fluid} · {localCase.fluid_evidence.receipt.input.T_K} K · {localCase.fluid_evidence.receipt.input.P_MPa_abs} MPa absolute · CoolProp {localCase.fluid_evidence.receipt.provenance.version}. Retained manual fields not used for the overlay; sample-qualified only, not plant-qualified.</p>}
               <p>{localCase.result?"Current calculation":"Inputs need calculation"} · {localCase.status} · {localCase.revision}</p>
               {localCase.result&&<LocalResult method={localCase.method} result={localCase.result}/>}
-              <div className="local-actions"><button onClick={()=>routeWithFocus("local")}>Return to inputs</button><button onClick={async()=>downloadLocal("cfdei-local-case.json",JSON.stringify(await withDigest(localCase),null,2),"application/json")}>Export local case JSON</button>
+              <div className="local-actions"><button onClick={()=>routeWithFocus("local")}>Return to inputs</button><button disabled={!preparedLocalExport.value} onClick={()=>{if(preparedLocalExport.value)downloadLocal("cfdei-local-case.json",JSON.stringify(preparedLocalExport.value,null,2),"application/json");}}>Export local case JSON</button>{preparedLocalExport.error&&<span role="alert">Case JSON preparation failed: {preparedLocalExport.error}</span>}
                 <button disabled={!localCase.result} onClick={()=>downloadLocal("cfdei-local-result.csv",resultCsv(localCase),"text/csv")}>Export local result CSV</button>
                 {localCase.result?.mesh&&<button onClick={()=>downloadLocal("cfdei-local-mesh.csv",meshCsv(localCase.result!),"text/csv")}>Export local mesh CSV</button>}</div>
             </>:<p>No active local case. <button onClick={()=>setTab("local")}>Start or resume a case</button></p>}

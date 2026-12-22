@@ -12,6 +12,7 @@ await mkdir(out,{recursive:true});
 const base=process.env.CFDEI_TEST_URL??"http://127.0.0.1:4173/CFDEI/";
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:["--no-sandbox","--disable-dev-shm-usage"]});
 const ctx=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
+await ctx.addInitScript(()=>{window.__cfdeiCaseDownloads=[];document.addEventListener("click",e=>{const target=e.target;if(target instanceof HTMLAnchorElement&&target.download==="cfdei-local-case.json")window.__cfdeiCaseDownloads.push(navigator.userActivation.isActive);},true);});
 const page=await ctx.newPage(),errors=[],unexpected=[],checks=[],routing=[],invalid=[];
 ctx.on("request",request=>{const u=new URL(request.url());if((["https:","http:"].includes(u.protocol)&&u.origin!==new URL(base).origin)||u.pathname.includes("/api/"))unexpected.push(request.url());});
 page.on("pageerror",e=>errors.push(e.message));
@@ -24,7 +25,7 @@ const download=async button=>{
  try{const [event]=await Promise.all([page.waitForEvent("download"),target.click()]);return readFile(await event.path());}
  catch(e){await shot("download-failure-"+routing.length);console.error("Export failure",routing.length,await label("Local method").inputValue(),await status().textContent(),errors);throw e;}
 };
-const exportCase=async()=>JSON.parse(await download("Export JSON"));
+const exportCase=async()=>{const before=await page.evaluate(()=>window.__cfdeiCaseDownloads.length);const result=JSON.parse(await download("Export JSON"));const events=await page.evaluate(()=>window.__cfdeiCaseDownloads);assert.equal(events.length,before+1,"Exactly one native anchor click per case export");assert.equal(events.at(-1),true,"Case JSON download must retain browser user activation");return result;};
 const importCase=async (method,inputs=profiles[method].reference)=>{const j=project(method,inputs,null,"draft");await label("Import any local case JSON").setInputFiles({name:"p1-case.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(j))});await status().filter({hasText:"Inputs loaded; recompute to verify"}).waitFor();await page.waitForFunction(m=>document.querySelector('select[aria-label="Local method"]')?.value===m,method);assert.equal(await label("Local method").inputValue(),method);};
 const calculate=async()=>{await btn("Calculate locally").click();await status().filter({hasText:"Calculated"}).waitFor();};
 try{
