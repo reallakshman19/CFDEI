@@ -4,14 +4,14 @@ import {primaryResult,resultLabel} from "../engineering/guidedCase";
 
 const fmt=(v:unknown)=>typeof v==="number"?Number(v.toPrecision(7)).toString():v===undefined||v===null||v==="UNASSESSED"?"Not assessed":String(v);
 
-export function CaseProvenance({p}:{p:LocalProject}){
+export function CaseProvenance({p,showInputBasis=true}:{p:LocalProject;showInputBasis?:boolean}){
  const c=p.case_context,g=c?.geometry,b=p.geometry_binding;
  // Show lineage even if the active binding was removed; never call it current.
  const active=!!b&&!b.stale&&g?.sourceSha256===b.span.sourceSha256&&g.segmentId===b.span.segmentId&&g.revision===b.span.geometryRevision;
  return <div className="case-provenance" aria-label="Case identity and input provenance">
   <p><strong data-case-identity>{c?.id??"Unassigned case"}</strong>{c?.name&&<> · {c.name}</>} · <strong>Screening / bounded diagnostic only; not engineering qualified.</strong></p>
   <dl>
-   <dt>Input basis</dt><dd>{p.input_origin??"Manual / imported draft"}</dd>
+   {showInputBasis&&<><dt>Input basis</dt><dd>{p.input_origin??"Manual / imported draft"}</dd></>}
    <dt>Input source (declared text)</dt><dd>{String(p.inputs.source??"Not supplied")||"Not supplied"}</dd>
    <dt>Reference lineage</dt><dd data-reference-lineage>{c?.reference?c.reference.kind+" · "+c.reference.id:"None recorded"}{p.benchmark?" · active reference comparison":" · no active reference comparison"}</dd>
    <dt>Geometry basis</dt><dd data-geometry-provenance>{b?(b.stale?"Stale UXML binding; reapply or explicitly use scalars":"Applied UXML span")+" · "+(active&&g?.sourceFile?g.sourceFile+" · ":"")+b.span.segmentId+" · revision "+b.span.geometryRevision: "Entered scalars / method inputs"}

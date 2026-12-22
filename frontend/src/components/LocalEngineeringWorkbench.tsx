@@ -272,7 +272,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
     })}
     <p className="case-basis"><strong>{evidenceCategory[method]} · {methodBasis[method]}</strong> · {profiles[method].description} <span className="input-origin">Inputs: {inputOrigin}</span></p>
     <p className="method-note">{methodLimit[method]} Fields marked optional may be left blank where the method allows; other inputs depend on the selected model.</p>
-    {p&&<details className="case-provenance-details"><summary>Case identity, input source and reference lineage</summary><CaseProvenance p={p}/></details>}
+    {p&&<details className="case-provenance-details"><summary>Case identity, input source and reference lineage</summary><CaseProvenance p={p} showInputBasis={false}/></details>}
     {method==="FIT"&&hasEntryImport&&<>
       {geometryBinding&&<div className="geometry-binding" data-geometry-binding={geometryBinding.stale?"stale":"current"}>
         <strong>{geometryBinding.stale?"Imported geometry changed: reapply span before Calculate":"Applied UXML span · explicit screening assumption"}</strong>
