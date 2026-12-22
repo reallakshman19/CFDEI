@@ -1,3 +1,4 @@
+import { OfflineDelivery, useOnlineStatus } from "./components/OfflineDelivery";
 import { StlPreview } from "./components/StlPreview";
 import { StlSpoolControls, type StlInfo, type SpoolInput } from "./components/StlSpoolControls";
 import { SolverReportDetails } from "./components/SolverReportDetails";
@@ -21,16 +22,17 @@ import {benchmarkInputs} from "./engineering/benchmarks";
 type TabId = "screen" | "builder" | "monitor" | "exports" | "local";
 type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "stl_spool_des";
 export default function App() {
+  const online=useOnlineStatus();
   const [apiBase]=useState(loadApiBase);
   const [apiStatus,setApiStatus]=useState("Checking API");
   const [error,setError]=useState<string|null>(null);
   const [stl,setStl]=useState<StlInfo|null>(null),[spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
   const [stlFile,setStlFile]=useState<File|null>(null);
-  const [tab, setTab] = useState<TabId>(apiBase?"screen":"local");
+  const [tab, setTab] = useState<TabId>(apiBase&&online?"screen":"local");
   const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null),[localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
-  const backendReady=!!apiBase&&["Authenticated API","Sign in required","Isolated demo API"].includes(apiStatus)&&(!authRequired||!!token);
+  const backendReady=online&&!!apiBase&&["Authenticated API","Sign in required","Isolated demo API"].includes(apiStatus)&&(!authRequired||!!token);
   const [username,setUsername]=useState(""),[password,setPassword]=useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [screenResults, setScreenResults] = useState<ScreeningResult[]>([]);
@@ -80,7 +82,7 @@ export default function App() {
   const [reportState, setReportState] = useState<{jobId:string; data:any}|null>(null);
   const reportData=reportState?.jobId===jobId?reportState.data:null;
   const activeJobRef=useRef(jobId);activeJobRef.current=jobId;
-  const { latest, history, connected, error: telemetryError } = useJobTelemetry(jobId, token, apiBase);
+  const { latest, history, connected, error: telemetryError } = useJobTelemetry(jobId, token, online?apiBase:"");
   const epoch=useRef(0);
   const call = async (route:string, options:RequestInit={}) => {
     const current=epoch.current;
@@ -95,7 +97,7 @@ export default function App() {
     window.location.reload();
   };
   const refreshHistory = () => {
-    if(!apiBase)return;
+    if(!apiBase||!online)return;
     const handle=(e:unknown)=>setError(String(e));
     void call("/screening/batches").then(r=>r.json()).then(setBatches).catch(handle);
     void call("/jobs").then(r=>r.json()).then(setJobsList).catch(handle);
@@ -103,6 +105,7 @@ export default function App() {
   useEffect(()=>{
     let active=true;
     if(!apiBase){setApiStatus("Disconnected");return;}
+    if(!online){setApiStatus("Offline");return;}
     const controller=new AbortController();
     void request(apiBase,"/health",null,{signal:controller.signal}).then(r=>r.json()).then(h=>{
       if(!active)return;
@@ -110,16 +113,16 @@ export default function App() {
       if(!h.auth_enabled||token)refreshHistory();
     }).catch(e=>{if(active){setApiStatus("API unavailable");setError(String(e));}});
     return()=>{active=false;controller.abort();};
-  },[apiBase,token]);
+  },[apiBase,token,online]);
   useEffect(()=>{
     setReportState(null);
-    if(!jobId||latest?.stage!=="COMPLETED"||latest.job_id!==jobId)return;
+    if(!online||!jobId||latest?.stage!=="COMPLETED"||latest.job_id!==jobId)return;
     let active=true;
     const controller=new AbortController();
     refreshHistory();
     void call(`/jobs/${jobId}/report`,{signal:controller.signal}).then(r=>r.json()).then(d=>{if(active)setReportState({jobId,data:d});}).catch(e=>{if(active)setError(String(e));});
     return()=>{active=false;controller.abort();};
-  },[jobId,latest?.stage,token,apiBase]);
+  },[jobId,latest?.stage,token,apiBase,online]);
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setAuthError(null);
@@ -387,6 +390,7 @@ export default function App() {
         </div>
       </header>
       <ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection}/>
+      <OfflineDelivery reloadBlocked={tab!=="local"}/>
       {authRequired&&!token&&<button onClick={()=>setTab("monitor")}>Sign in to native backend</button>}
       {(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       <nav style={{ display: "flex", gap: 8, marginTop: 20, flexWrap: "wrap" }}>

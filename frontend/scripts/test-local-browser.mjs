@@ -25,7 +25,7 @@ async function calculate(page,key,expected,tol) {
  return v;
 }
 for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
- const context=await browser.newContext({viewport:{width,height:width===390?844:1000},acceptDownloads:true});
+ const context=await browser.newContext({serviceWorkers:"block",viewport:{width,height:width===390?844:1000},acceptDownloads:true});
  const page=await context.newPage();const errors=[],requests=[];
  page.on("pageerror",e=>errors.push(String(e)));
  page.on("request",r=>requests.push(r.url()));

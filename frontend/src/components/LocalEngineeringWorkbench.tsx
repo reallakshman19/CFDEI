@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from "react";
+import {beginBrowserRun} from "../engineering/browserRuns";
 import {methods,type Method} from "../engineering/runner";
 import {methodBasis,inputGroup} from "../engineering/guidedCase";
 import {dfgCellCounts,dfgPlan,readDfgInputs} from "../engineering/dfgFlow";
@@ -66,8 +67,9 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    if(entryFocus==="inputs")methodControl.current?.focus();
  },[entryFocus]);
  const worker=useRef<Worker|null>(null),generation=useRef(0),started=useRef(0),busy=useRef(false);
- const terminate=()=>{generation.current++;worker.current?.terminate();worker.current=null;busy.current=false;setRunning(false);setProgress(null);};
- useEffect(()=>()=>{generation.current++;worker.current?.terminate();worker.current=null;busy.current=false;},[]);
+ const releaseRun=useRef<(()=>void)|null>(null);
+ const terminate=()=>{generation.current++;worker.current?.terminate();worker.current=null;busy.current=false;releaseRun.current?.();releaseRun.current=null;setRunning(false);setProgress(null);};
+ useEffect(()=>()=>{generation.current++;worker.current?.terminate();worker.current=null;busy.current=false;releaseRun.current?.();releaseRun.current=null;},[]);
  useEffect(()=>{
    if(!result||renderStarted===null)return;
    let second=0;
@@ -110,6 +112,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    const id=generation.current;
    try{
      const w=worker.current??new Worker(new URL("../engineering/worker.ts",import.meta.url),{type:"module"});worker.current=w;busy.current=true;
+     releaseRun.current=beginBrowserRun();
      w.onmessage=(e:MessageEvent<WorkerReply>)=>{
        const msg=e.data;
        if(msg.id!==id||id!==generation.current)return;
@@ -120,7 +123,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
        if(msg.type==="progress"){setProgress(msg);return;}
        setElapsed(performance.now()-started.current);
        setTiming(t=>({...t,solve:msg.solveMs}));
-       setProgress(null);setRunning(false);busy.current=false;
+       setProgress(null);setRunning(false);busy.current=false;releaseRun.current?.();releaseRun.current=null;
        if(msg.type==="failed"){setError(msg.error);setStatus("Review input");}
        else {setRenderStarted(performance.now());setResult(msg.result);setStatus("Calculated");}
      };

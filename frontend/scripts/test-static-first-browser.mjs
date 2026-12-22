@@ -8,7 +8,7 @@ const base=process.env.CFDEI_TEST_URL??"http://127.0.0.1:4173/CFDEI/";
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE,args:["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"]}:{})});
 const receipts=[];
 for (const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
- const ctx=await browser.newContext({viewport:{width,height:900},acceptDownloads:true}),page=await ctx.newPage(),network=[],errors=[];
+ const ctx=await browser.newContext({serviceWorkers:"block",viewport:{width,height:900},acceptDownloads:true}),page=await ctx.newPage(),network=[],errors=[];
  page.on("request",r=>{if(r.url().includes("/api/v1"))network.push(r.url());});page.on("pageerror",e=>errors.push(String(e)));
  const check=async(id,fn)=>{try{receipts.push({width,id,status:"PASS",actual:await fn()});}catch(e){receipts.push({width,id,status:"FAIL",error:String(e)});await page.screenshot({path:path.join(out,width+"-"+id+"-failure.png")});}};
  const button=name=>page.getByRole("button",{name,exact:true});

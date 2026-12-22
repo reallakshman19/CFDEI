@@ -5,17 +5,17 @@ import {dfgPlan,readDfgInputs} from "../src/engineering/dfgFlow.ts";
 
 const root=new URL("http://127.0.0.1:4274/CFDEI/");
 const dist=new URL("../dist/",import.meta.url);
-const files=new Set(["index.html",...(await readdir(new URL("assets/",dist))).map(name=>"assets/"+name)]);
+const files=new Set(["index.html","cfdei.webmanifest","pwa/icon-192.png","pwa/icon-512.png",...(await readdir(new URL("assets/",dist))).map(name=>"assets/"+name)]);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:["--no-sandbox","--disable-dev-shm-usage"]});
 try {
-  const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
+  const context=await browser.newContext({serviceWorkers:"block",viewport:{width:1440,height:900},acceptDownloads:true});
   const blocked=[],errors=[];
   await context.route("**/*",async route=>{
     const url=new URL(route.request().url()),relative=url.pathname.slice(root.pathname.length)||"index.html";
     if(url.origin!==root.origin||!url.pathname.startsWith(root.pathname)||!files.has(relative)){
       blocked.push(url.pathname);return route.abort();
     }
-    const contentType={html:"text/html",js:"application/javascript",css:"text/css"}[relative.split(".").at(-1)];
+    const contentType={html:"text/html",js:"application/javascript",css:"text/css",webmanifest:"application/manifest+json",png:"image/png"}[relative.split(".").at(-1)];
     return route.fulfill({body:await readFile(new URL(relative,dist)),contentType});
   });
   const page=await context.newPage();

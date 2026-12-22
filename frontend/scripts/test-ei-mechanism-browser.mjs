@@ -4,7 +4,7 @@ import {chromium} from "playwright";
 
 const base=new URL(process.env.CFDEI_TEST_URL??"http://127.0.0.1:4274/CFDEI/");
 const dist=new URL("../dist/",import.meta.url);
-const files=new Set(["index.html",...(await readdir(new URL("assets/",dist))).map(name=>"assets/"+name)]);
+const files=new Set(["index.html","cfdei.webmanifest","pwa/icon-192.png","pwa/icon-512.png",...(await readdir(new URL("assets/",dist))).map(name=>"assets/"+name)]);
 const executablePath=process.env.CHROMIUM_EXECUTABLE;
 const browser=await chromium.launch({executablePath,args:["--no-sandbox","--disable-dev-shm-usage"]});
 const cases=[
@@ -15,7 +15,7 @@ const cases=[
 ];
 try{
   for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
-    const context=await browser.newContext({viewport:{width,height:900},acceptDownloads:true});
+    const context=await browser.newContext({serviceWorkers:"block",viewport:{width,height:900},acceptDownloads:true});
     const page=await context.newPage(),blocked=[],errors=[];
     page.on("pageerror",error=>errors.push(error.message));
     await context.route("**/*",async route=>{
@@ -24,7 +24,7 @@ try{
       if(url.origin===base.origin&&url.pathname.startsWith(base.pathname)&&files.has(relative)){
         if(process.env.CFDEI_TEST_URL)return route.continue();
         const extension=relative.split(".").at(-1);
-        const contentType={html:"text/html",js:"application/javascript",css:"text/css"}[extension];
+        const contentType={html:"text/html",js:"application/javascript",css:"text/css",webmanifest:"application/manifest+json",png:"image/png"}[extension];
         return route.fulfill({body:await readFile(new URL(relative,dist)),contentType});
       }
       blocked.push(url.pathname);

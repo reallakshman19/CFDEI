@@ -4,16 +4,16 @@ import {chromium} from "playwright";
 import {nativePreflight} from "../src/engineering/nativePreflight.ts";
 const base=new URL("http://127.0.0.1:4274/CFDEI/");
 const dist=new URL("../dist/",import.meta.url);
-const files=new Set(["index.html",...(await readdir(new URL("assets/",dist))).map(x=>"assets/"+x)]);
+const files=new Set(["index.html","cfdei.webmanifest","pwa/icon-192.png","pwa/icon-512.png",...(await readdir(new URL("assets/",dist))).map(x=>"assets/"+x)]);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:["--no-sandbox","--disable-dev-shm-usage"]});
 const unsupported=[],errors=[];
 let deckChecks=0,edits=0;
 async function contextWithRoutes(api){
-  const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
+  const context=await browser.newContext({serviceWorkers:"block",viewport:{width:1440,height:900},acceptDownloads:true});
   await context.route("**/*",async route=>{
     const url=new URL(route.request().url()),relative=url.pathname.slice(base.pathname.length)||"index.html";
     if(url.origin===base.origin&&url.pathname.startsWith(base.pathname)&&files.has(relative)){
-      const contentType={html:"text/html",js:"application/javascript",css:"text/css"}[relative.split(".").at(-1)];
+      const contentType={html:"text/html",js:"application/javascript",css:"text/css",webmanifest:"application/manifest+json",png:"image/png"}[relative.split(".").at(-1)];
       return route.fulfill({body:await readFile(new URL(relative,dist)),contentType});
     }
     // An explicit, intercepted receipt fixture; there is no actual API connection.
