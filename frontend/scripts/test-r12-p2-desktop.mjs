@@ -49,12 +49,12 @@ try{
    await nativeZoom(1);const cdp=await context.newCDPSession(p),{windowId}=await cdp.send("Browser.getWindowForTarget");
    // Adjust physical browser window until the document viewport is 1440×900 at 100%.
    for(let i=0;i<3;i++){const m=await frameMetrics(p);if(m.width===1440&&m.height===900)break;const {bounds}=await cdp.send("Browser.getWindowBounds",{windowId});await cdp.send("Browser.setWindowBounds",{windowId,bounds:{width:bounds.width+1440-m.width,height:bounds.height+900-m.height}});await p.waitForTimeout(150);}
-   baseline=await frameMetrics(p);assert.equal(baseline.width,1440);assert.equal(baseline.height,900);assert.equal(baseline.visualScale,1);
+   baseline=await frameMetrics(p);console.log("Actual 100% browser viewport",JSON.stringify(baseline));assert.equal(baseline.width,1440);assert.equal(baseline.height,900);assert.equal(baseline.visualScale,1);
  }else baseline={width:1440,height:900,dpr:1,visualScale:1};
  for(const z of [1,1.25,1.5]){
   const percent=Math.round(z*100);if(layoutOnly)await p.setViewportSize({width:Math.round(1440/z),height:Math.round(900/z)});
   else{await nativeZoom(z);await p.waitForFunction(({z,b})=>Math.abs(devicePixelRatio/b.dpr-z)<.02&&Math.abs(innerWidth-b.width/z)<=2&&Math.abs(innerHeight-b.height/z)<=2,{z,b:baseline});}
-  let metrics=await frameMetrics(p);assert.equal(metrics.visualScale,1);assert.ok(Math.abs(metrics.width-1440/z)<=2&&Math.abs(metrics.height-900/z)<=2);
+  let metrics=await frameMetrics(p);console.log("Browser viewport",percent,JSON.stringify(metrics));assert.equal(metrics.visualScale,1);assert.ok(Math.abs(metrics.width-1440/z)<=2&&Math.abs(metrics.height-900/z)<=2);
   // Fresh case from current method reference. All actions from here to result use Tab/Enter/typing.
   await p.goto(base);if(!layoutOnly)await nativeZoom(z);
   await p.getByRole("tab",{name:"FIT",exact:true}).waitFor();

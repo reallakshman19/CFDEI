@@ -26,7 +26,7 @@ import {DisplayNumberInput} from "./DisplayNumberInput";
 import {geometryLineage,newCaseContext,readCaseContext,type CaseContext} from "../engineering/casePresentation";
 const storage="cfdei-local-project-v1";
 function download(filename:string,content:string,type:string){
- const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.hidden=true;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
 }
 type Scope={id:string;title:string;methods:readonly Method[];cases:readonly Benchmark[]};
 type Snapshot={revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;

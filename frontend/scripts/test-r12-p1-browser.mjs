@@ -17,7 +17,13 @@ ctx.on("request",request=>{const u=new URL(request.url());if((["https:","http:"]
 page.on("pageerror",e=>errors.push(e.message));
 const btn=n=>page.getByRole("button",{name:n,exact:true}),tab=n=>page.getByRole("tab",{name:n,exact:true}),label=n=>page.getByLabel(n,{exact:true}),field=k=>page.locator('[data-field="'+k+'"]'),status=()=>page.locator("[data-local-status]");
 const shot=async n=>{await page.screenshot({path:join(out,n+".png")});};
-const download=async button=>{const event=page.waitForEvent("download");await btn(button).click();return readFile(await(await event).path());};
+const download=async button=>{
+ const target=btn(button);
+ // Scroll the real export control clear of the sticky case bar; do not force a click.
+ await target.evaluate(el=>el.scrollIntoView({block:"center",inline:"nearest"}));
+ try{const [event]=await Promise.all([page.waitForEvent("download"),target.click()]);return readFile(await event.path());}
+ catch(e){await shot("download-failure-"+routing.length);console.error("Export failure",routing.length,await label("Local method").inputValue(),await status().textContent(),errors);throw e;}
+};
 const exportCase=async()=>JSON.parse(await download("Export JSON"));
 const importCase=async (method,inputs=profiles[method].reference)=>{const j=project(method,inputs,null,"draft");await label("Import any local case JSON").setInputFiles({name:"p1-case.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(j))});await status().filter({hasText:"Inputs loaded; recompute to verify"}).waitFor();await page.waitForFunction(m=>document.querySelector('select[aria-label="Local method"]')?.value===m,method);assert.equal(await label("Local method").inputValue(),method);};
 const calculate=async()=>{await btn("Calculate locally").click();await status().filter({hasText:"Calculated"}).waitFor();};

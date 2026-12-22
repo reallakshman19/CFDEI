@@ -99,6 +99,7 @@ jobs:
             curl --fail --silent http://127.0.0.1:4173/CFDEI/ >/dev/null && break
             sleep 1
           done
+          node --experimental-strip-types scripts/test-r12-p2-desktop.mjs
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs
@@ -113,7 +114,6 @@ jobs:
           node --experimental-strip-types scripts/test-raw-history-browser.mjs
           node --experimental-strip-types scripts/test-r12-p0-browser.mjs
           node --experimental-strip-types scripts/test-r12-p1-browser.mjs
-          node --experimental-strip-types scripts/test-r12-p2-desktop.mjs
       - name: Seal exact desktop pilot candidate and rollback manifest
         if: github.event_name == 'push' && github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot'
         run: node scripts/create-pilot-release-receipt.mjs
