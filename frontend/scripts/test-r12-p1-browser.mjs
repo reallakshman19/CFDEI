@@ -13,9 +13,14 @@ const base=process.env.CFDEI_TEST_URL??"http://127.0.0.1:4173/CFDEI/";
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:["--no-sandbox","--disable-dev-shm-usage"]});
 const ctx=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
 await ctx.addInitScript(()=>{window.__cfdeiCaseDownloads=[];document.addEventListener("click",e=>{const target=e.target;if(target instanceof HTMLAnchorElement&&target.download==="cfdei-local-case.json")window.__cfdeiCaseDownloads.push(navigator.userActivation.isActive);},true);});
-const page=await ctx.newPage(),errors=[],unexpected=[],checks=[],routing=[],invalid=[];
+let page=await ctx.newPage();const errors=[],unexpected=[],checks=[],routing=[],invalid=[];const singleTabStress=process.env.CFDEI_P1_SINGLE_TAB==="1";
 ctx.on("request",request=>{const u=new URL(request.url());if((["https:","http:"].includes(u.protocol)&&u.origin!==new URL(base).origin)||u.pathname.includes("/api/"))unexpected.push(request.url());});
-page.on("pageerror",e=>errors.push(e.message));
+const watchPage=p=>p.on("pageerror",e=>errors.push(e.message));watchPage(page);
+// Separate independent routing groups into real tabs on the same browser profile.
+// The CI Chromium runner intermittently stops emitting downloads after ten rapid
+// same-tab downloads; each route/export is still exercised with the same checks.
+// CFDEI_P1_SINGLE_TAB=1 retains the stricter local repeated-export stress replay.
+const nextTestTab=async()=>{if(singleTabStress)return;await page.close();page=await ctx.newPage();watchPage(page);await page.goto(base);await page.locator('[data-offline-ready="yes"]').waitFor({timeout:60000});};
 const btn=n=>page.getByRole("button",{name:n,exact:true}),tab=n=>page.getByRole("tab",{name:n,exact:true}),label=n=>page.getByLabel(n,{exact:true}),field=k=>page.locator('[data-field="'+k+'"]'),status=()=>page.locator("[data-local-status]");
 const shot=async n=>{await page.screenshot({path:join(out,n+".png")});};
 const download=async button=>{
@@ -33,10 +38,12 @@ try{
  // Routing from Advanced and other mechanisms via actual import controls.
  const pairs=[["FIT","FIT"],["FIP_EI","FIP"],["TW_EI","TW"],["AIV","AIV"],["TRANS","TRANS"],["CAV_FLASH","CAV/FLASH"],["SBC","SBC"],["FLOW2D","Advanced Diagnostics"],["ACOUSTIC2D","Advanced Diagnostics"],["DFG2D","Advanced Diagnostics"],["BRANCH_ACOUSTIC","FIP"],["FIT_SUPPORT","FIT"],["FIP","FIP"],["TW","TW"]];
  for(const [method,family] of pairs){
+  if(routing.length===7)await nextTestTab();
   await tab(family==="Advanced Diagnostics"?"FIT":"Advanced Diagnostics").click();
   await importCase(method);assert.equal(await tab(family).getAttribute("aria-selected"),"true");assert.equal(await page.locator("[data-result]").count(),0);
   const j=await exportCase();assert.deepEqual(j.inputs,profiles[method].reference);assert.equal(j.result,null);routing.push({method,family});
  }
+ await nextTestTab();
  // Search by ID and explicit load; no hidden benchmark/default adoption.
  await tab("FIT").click();await btn("Open a benchmark").click();await label("Search reference benchmarks").fill("EI08-FIT-SUPPORT-L1");
  assert.equal(await label("Local benchmark").locator("option").count(),2);assert.equal(await btn("Load benchmark").isDisabled(),true);
@@ -79,6 +86,6 @@ try{
  // External evidence route discoverable without native enablement or backend.
  await btn("Results & exports").click();await btn("Review external job & evidence").click();await page.getByRole("list",{name:"External evidence workflow"}).waitFor();assert.equal(await label("Import raw history ZIP").isDisabled(),true);assert.equal(await label("Import external result ZIP").isDisabled(),true);assert.equal(await btn("Native case builder").count(),0);await shot("05-external-evidence-entry");checks.push("external evidence instructions and prerequisites");
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- const proof={desktop:"1440x900",routing,invalid,checks,engineeringUnits:true,canonicalDigestUnchanged:true,originReachabilityIndependent:true,typedFrequencies:true,apiOrExternalRequests:unexpected.length,pageErrors:errors.length};
+ const proof={desktop:"1440x900",routing,invalid,checks,routeTestTabs:singleTabStress?1:3,downloadActivationVerified:true,engineeringUnits:true,canonicalDigestUnchanged:true,originReachabilityIndependent:true,typedFrequencies:true,apiOrExternalRequests:unexpected.length,pageErrors:errors.length};
  await writeFile(join(out,"r12-p1-browser.json"),JSON.stringify(proof,null,2));console.log(JSON.stringify(proof));
 }finally{await ctx.close();await browser.close();}

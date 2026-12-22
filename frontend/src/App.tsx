@@ -5,7 +5,7 @@ import { SolverReportDetails } from "./components/SolverReportDetails";
 import { ForceResults, type ReprocessInput } from "./components/ForceResults";
 import { SAMPLE_LINES } from "./sampleLines";
 import { ScreeningTable, canTransfer, type ScreeningResult } from "./components/ScreeningTable";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { InteractiveChart } from "./components/InteractiveChart";
 import { MeshQaReceipt, NativeMeshPreflight } from "./components/NativeMeshPreflight";
 import { nativePreflight } from "./engineering/nativePreflight";
@@ -51,6 +51,8 @@ export default function App() {
   }
   const [stlFile,setStlFile]=useState<File|null>(null);
   const [tab, setTab] = useState<TabId>("local");
+  const pendingRouteFocus=useRef<TabId|null>(null);
+  useLayoutEffect(()=>{if(pendingRouteFocus.current!==tab)return;pendingRouteFocus.current=null;const target=document.getElementById("current-workspace");target?.focus({preventScroll:true});target?.scrollIntoView({block:"start"});},[tab]);
   useEffect(()=>{window.scrollTo(0,0);},[tab]);
   const focusLocalGeometry=useRef(false);
   const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null),[localEntry,setLocalEntry]=useState(0),[localCase,setLocalCase]=useState<LocalProject|null>(null);
@@ -375,7 +377,7 @@ export default function App() {
     if(tab==="builder"||tab==="monitor")setTab("local");
   }
   function connectionSettings(){enableNative();setConnectionOpen(true);requestAnimationFrame(()=>{const target=document.getElementById("connection-settings");target?.scrollIntoView({block:"nearest"});target?.querySelector<HTMLInputElement>('input[type="text"]')?.focus({preventScroll:true});});}
-  function routeWithFocus(next:TabId){setTab(next);requestAnimationFrame(()=>{const target=document.getElementById("current-workspace");target?.focus({preventScroll:true});target?.scrollIntoView({block:"start"});});}
+  function routeWithFocus(next:TabId){pendingRouteFocus.current=next;setTab(next);}
   function openNativeBuilder(){setExternalBuilder(false);enableNative();setTab("builder");if(!backendReady)setConnectionOpen(true);}
   function openLocalFit(){focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
   function downloadLocal(filename:string,content:string,type:string){
