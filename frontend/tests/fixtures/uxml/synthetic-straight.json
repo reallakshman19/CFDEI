@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "uxml-topology-v1",
+  "profile": "UXML-TOPOLOGY-FULL",
+  "header": {
+    "projectId": "CFDEI-SYNTHETIC",
+    "modelId": "straight-1",
+    "createdBy": "CFDEI synthetic fixture",
+    "purpose": "receiver qualification",
+    "axes": {
+      "version": "uxml-axes/1",
+      "stored": {
+        "id": "PSI116_XYZ_MM",
+        "up": "+Z",
+        "unit": "mm"
+      },
+      "source": {
+        "format": "CFDEI synthetic",
+        "up": "+Z",
+        "map": "X,Y,Z",
+        "plantNorth": null
+      }
+    },
+    "createdAt": "2026-12-22T00:00:00Z",
+    "notes": ""
+  },
+  "units": {
+    "coordinates": "MM",
+    "length": "MM",
+    "bore": "MM",
+    "weight": "KG",
+    "pressure": "kPa"
+  },
+  "adapter": {
+    "schema": "piping-adapter/v1",
+    "name": "CFDEI",
+    "version": "1"
+  },
+  "sources": [],
+  "mappings": [],
+  "pipelines": [],
+  "components": [
+    {
+      "id": "P1",
+      "type": "PIPE",
+      "normalizedType": "PIPE",
+      "name": "Synthetic pipe",
+      "bore": 100,
+      "boreUnit": "MM",
+      "branchBore": null,
+      "pipelineRef": "SYNTHETIC",
+      "sourceRefs": [],
+      "rawAttributes": {
+        "CFDEI-DRAFT": true
+      },
+      "derived": {
+        "sourceAnchorRolesExplicit": true,
+        "engineeringGeometry": {
+          "odMm": 100,
+          "wallThicknessMm": 5
+        },
+        "dimensions": {
+          "odMm": 100,
+          "wallThicknessMm": 5,
+          "boreMm": 90
+        }
+      },
+      "anchorIds": [
+        "P1:EP1",
+        "P1:EP2"
+      ],
+      "portIds": [
+        "P1:END1",
+        "P1:END2"
+      ],
+      "segmentIds": [
+        "P1:SEG"
+      ],
+      "supportId": "",
+      "confidence": "EXACT_SOURCE",
+      "diagnostics": []
+    }
+  ],
+  "anchors": [
+    {
+      "id": "P1:EP1",
+      "componentId": "P1",
+      "role": "EP1",
+      "point": {
+        "x": -200,
+        "y": 0,
+        "z": 0
+      },
+      "confidence": "EXACT_SOURCE",
+      "diagnostics": []
+    },
+    {
+      "id": "P1:EP2",
+      "componentId": "P1",
+      "role": "EP2",
+      "point": {
+        "x": -100,
+        "y": 0,
+        "z": 0
+      },
+      "confidence": "EXACT_SOURCE",
+      "diagnostics": []
+    }
+  ],
+  "ports": [
+    {
+      "id": "P1:END1",
+      "componentId": "P1",
+      "anchorId": "P1:EP1",
+      "role": "PIPE_END_1",
+      "bore": 100,
+      "connectsTo": "ENDPOINT",
+      "maxDegree": 1,
+      "diagnostics": []
+    },
+    {
+      "id": "P1:END2",
+      "componentId": "P1",
+      "anchorId": "P1:EP2",
+      "role": "PIPE_END_2",
+      "bore": 100,
+      "connectsTo": "ENDPOINT",
+      "maxDegree": 1,
+      "diagnostics": []
+    }
+  ],
+  "segments": [
+    {
+      "id": "P1:SEG",
+      "componentId": "P1",
+      "type": "PIPE_AXIS",
+      "startAnchorId": "P1:EP1",
+      "endAnchorId": "P1:EP2",
+      "supportAnchorId": "",
+      "bore": 100,
+      "length": 100,
+      "lengthUnit": "MM",
+      "diagnostics": []
+    }
+  ],
+  "supports": [],
+  "topologyHints": [],
+  "rayEvidence": [],
+  "lossContract": [],
+  "diagnostics": []
+}

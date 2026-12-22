@@ -1,0 +1,122 @@
+import {useEffect,useMemo,useRef,useState} from "react";
+import type {FieldValues} from "../engineering/values";
+import {importUxml,type ImportedGeometry} from "../engineering/uxml/parse";
+import {type GeometryDraft,type PointMm,type SupportRecord,MAX_UXML_BYTES,GeometryError,plus,scale,sub,unit} from "../engineering/uxml/model";
+import {addStraight,addElbow,addTee,addSupport,moveSupport,editStraight,fitSpan,undoGeometry,dependencyLocked,type FitSpanSelection,type SupportEdit} from "../engineering/uxml/edit";
+import {writeEditedUxml} from "../engineering/uxml/write";
+import {saveGeometry,restoreGeometry} from "../engineering/uxml/storage";
+function download(fileName:string,blob:Blob){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+const num=(v:string,label:string)=>{if(!v.trim()||!Number.isFinite(Number(v)))throw Error(label+": enter a finite number");return Number(v);};
+const quantity=(v:string,label:string)=>v.trim()===""?undefined:v.trim()==="null"?null:num(v,label);
+const fmt=(n:number|undefined)=>n===undefined?"—":String(Number(n.toFixed(4)));
+const qLabel=(n:number|null|undefined)=>n===undefined?"missing":n===null?"null (source)":String(n);
+function projection(v:PointMm,mode:string):[number,number]{return mode==="Plan"?[v.x,-v.y]:mode==="Elevation"?[v.x,-v.z]:[(v.x-v.y)*.8660254,(v.x+v.y)*.5-v.z];}
+function Diagram({draft,selected,onSelect,mode}:{draft:GeometryDraft;selected:string;onSelect:(id:string)=>void;mode:string}){
+ const points=draft.anchors.map(a=>projection(a.pointMm,mode));const [minX,maxX,minY,maxY]=points.reduce((a,p)=>[Math.min(a[0],p[0]),Math.max(a[1],p[0]),Math.min(a[2],p[1]),Math.max(a[3],p[1])],[0,1,0,1]);
+ const factor=Math.min(700/Math.max(1,maxX-minX),390/Math.max(1,maxY-minY)),offX=(740-(maxX-minX)*factor)/2,offY=(430-(maxY-minY)*factor)/2;
+ const xy=(v:PointMm)=>{const [a,b]=projection(v,mode);return [(a-minX)*factor+offX,(b-minY)*factor+offY];};
+ return <svg viewBox="0 0 740 430" role="img" aria-label={mode+" normalized UXML piping geometry"} className="uxml-diagram">
+  {draft.components.slice(0,5000).flatMap(c=>c.pathsMm.map((path,i)=><polyline key={c.id+":"+i} data-component-id={c.id} data-geometry-status={c.geometryStatus} points={path.map(v=>xy(v).join(",")).join(" ")} fill="none" stroke={c.id===selected?"#38bdf8":c.geometryStatus==="visual-corner-only"?"#fbbf24":c.geometryStatus==="display-only"?"#94a3b8":"#e2e8f0"} strokeDasharray={c.geometryStatus==="visual-corner-only"||c.geometryStatus==="display-only"?"6 4":undefined} strokeWidth={c.id===selected?5:3} strokeLinecap="round" onClick={()=>onSelect(c.id)}><title>{c.kind} {c.id} · {c.geometryStatus}</title></polyline>))}
+  {draft.supports.slice(0,5000).map(s=>{const [x,y]=xy(s.pointMm);return <g key={s.id} data-support-id={s.id} onClick={()=>onSelect(s.componentId)}><circle cx={x} cy={y} r={s.componentId===selected?7:5} fill={s.acceptedHost?"#a78bfa":"#fb7185"} stroke="#111827"/><title>{s.kind} {s.id} · {s.acceptedHost?"source host":"unresolved host"}</title></g>;})}
+  <text x="14" y="22" fill="#cbd5e1" fontSize="13">{mode} · canonical Z-up mm</text><text x="14" y="414" fill="#cbd5e1" fontSize="12">Dashed amber: visual corner · violet dots: source support locations (not restraints)</text>
+ </svg>;
+}
+function ScalarPreview({values}:{values:FieldValues}){return <div className="geometry-inspector"><svg viewBox="0 0 360 100" role="img" aria-label="Straight scalar pipe span schematic"><rect x="24" y="28" width="312" height="34" rx="5" fill="#304c67" stroke="#7dd3fc"/><path d="M24 18v54m312-54v54M24 76h312m-312 0 8-5m-8 5 8 5m304-5-8-5m8 5-8 5" stroke="#cbd5e1" fill="none"/><text x="180" y="93" textAnchor="middle" fill="#e2e8f0" fontSize="12">Entered span: {values.span_m??"—"} {values.units==="US"?"ft":"m"}</text></svg><div>Scalar input preview · OD {values.od_m??"—"} {values.units==="US"?"in":"m"} · wall {values.wall_m??"—"} {values.units==="US"?"in":"m"}<p>UXML geometry is optional. No support constraints inferred.</p></div></div>;}
+export function GeometrySupports({values,onApply,onGeometryChange}:{values:FieldValues;onApply:(span:FitSpanSelection)=>void;onGeometryChange:(id:string,revision:number)=>void}){
+ const [loaded,setLoaded]=useState<ImportedGeometry|null>(null),[history,setHistory]=useState<GeometryDraft[]>([]),[selected,setSelected]=useState(""),[mode,setMode]=useState("Isometric");
+ const [message,setMessage]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false),[confirmed,setConfirmed]=useState(false);
+ const [od,setOd]=useState(""),[wall,setWall]=useState(""),[length,setLength]=useState(""),[side,setSide]=useState<"EP1"|"EP2">("EP2");
+ const [direction,setDirection]=useState(["0","1","0"]),[extension,setExtension]=useState("1000"),[endpointMode,setEndpointMode]=useState("length"),[coords,setCoords]=useState(["0","0","0"]);
+ const [radius,setRadius]=useState("100"),[branchHalf,setBranchHalf]=useState("100"),[branchLength,setBranchLength]=useState("100"),[branchOd,setBranchOd]=useState("100"),[branchWall,setBranchWall]=useState("5"),[branchBore,setBranchBore]=useState("100");
+ const [supportKind,setSupportKind]=useState<SupportEdit["kind"]>("REST"),[station,setStation]=useState("0"),[gap,setGap]=useState(""),[stiffness,setStiffness]=useState(""),[unilateral,setUnilateral]=useState(true),[moveId,setMoveId]=useState("");
+ const [spanMode,setSpanMode]=useState("whole"),[first,setFirst]=useState(""),[second,setSecond]=useState("");
+ const generation=useRef(0);useEffect(()=>()=>{generation.current++;},[]);
+ const d=loaded?.draft;
+ const c=d?.components.find(x=>x.id===selected),seg=d?.segments.find(s=>s.componentId===selected&&s.straightEligible),selectedSupport=d?.supports.find(s=>s.componentId===selected);
+ const hostSupports=d?.supports.filter(s=>s.acceptedHost?.segmentId===seg?.id)??[];
+ const unsupported=d?.components.filter(x=>x.geometryStatus==="display-only"||x.geometryStatus==="visual-corner-only")??[];
+ const selectedSpan=useMemo(()=>{if(!d||!seg||spanMode==="pair"&&(!first||!second))return null;try{return fitSpan(d,seg.id,...(spanMode==="pair"?[first,second]:[]));}catch{return null;}},[d,seg,spanMode,first,second]);
+ useEffect(()=>{setOd(String(seg?.section?.odMm??""));setWall(String(seg?.section?.wallMm??""));setLength(String(seg?.lengthMm??""));setFirst("");setSecond("");setSpanMode("whole");setConfirmed(false);},[seg?.id,d?.revision]);
+ useEffect(()=>{setConfirmed(false);},[spanMode,first,second]);
+ function install(next:ImportedGeometry){
+  setLoaded(next);setHistory([]);setSelected(next.draft.components.find(c=>c.geometryStatus==="straight")?.id??next.draft.components[0]?.id??"");
+  onGeometryChange(next.draft.id,next.draft.revision);setConfirmed(false);
+ }
+ async function load(file:File){
+  const serial=++generation.current;setBusy(true);setError("");setMessage("");
+  try{const start=performance.now(),next=await importUxml(file);if(serial!==generation.current)return;install(next);setMessage(`Imported ${file.name}: ${(performance.now()-start).toFixed(1)} ms parse/normalize; no network.`);}
+  catch(e){if(serial===generation.current)setError(e instanceof Error?e.message:String(e));}finally{if(serial===generation.current)setBusy(false);}
+ }
+ async function save(){
+  if(!loaded)return;try{await saveGeometry(loaded.draft,loaded.original);setMessage("Geometry draft and exact original saved on this browser; no network.");setError("");}catch(e){setError("Geometry save unavailable: "+String(e)+". Export geometry draft JSON instead.");}
+ }
+ async function restore(){
+  const serial=++generation.current;setBusy(true);setError("");
+  try{const next=await restoreGeometry();if(serial!==generation.current)return;if(!next){setMessage("No saved geometry draft");return;}install(next);setMessage("Saved geometry draft restored.");}catch(e){if(serial===generation.current)setError(String(e));}finally{if(serial===generation.current)setBusy(false);}
+ }
+ function change(fn:()=>GeometryDraft){
+  if(!loaded)return;try{const next=fn();if(next===loaded.draft){setMessage("No geometry change");return;}setHistory(old=>[...old.slice(-14),loaded.draft]);setLoaded({...loaded,draft:next});onGeometryChange(next.id,next.revision);setConfirmed(false);setError("");setMessage("Draft updated. Review and explicitly Apply a qualified FIT span.");}catch(e){setError(e instanceof Error?e.message:String(e));}
+ }
+ const directionVector=()=>({x:num(direction[0],"direction X"),y:num(direction[1],"direction Y"),z:num(direction[2],"direction Z")});
+ function addPipe(){if(!seg?.endMm||!d)return;const start=side==="EP1"?seg.startMm:seg.endMm,end=side==="EP1"?seg.endMm:seg.startMm;
+  const target=endpointMode==="length"?plus(start,scale(unit(sub(start,end)),num(extension,"extension length"))):{x:num(coords[0],"endpoint X"),y:num(coords[1],"endpoint Y"),z:num(coords[2],"endpoint Z")};
+  if(endpointMode==="length"&&num(extension,"extension length")<=0)throw Error("Enter positive extension length");
+  return addStraight(d,seg.id,side,target);
+ }
+ function exportEdited(){if(!d)return;try{download("cfdei-edited.uxml",new Blob([writeEditedUxml(d)],{type:"application/xml"}));setError("");}catch(e){setError(String(e));}}
+ function undo(){if(!d||!loaded||!history.length)return;const next=undoGeometry(d,history[history.length-1]);setHistory(h=>h.slice(0,-1));setLoaded({...loaded,draft:next});onGeometryChange(next.id,next.revision);setConfirmed(false);setMessage("Undo applied; review FIT span before recalculation.");}
+ const pointFields=(label:string,values:string[],set:(v:string[])=>void)=><div className="uxml-vector">{["X","Y","Z"].map((axis,i)=><label key={axis}>{label} {axis}<input aria-label={label+" "+axis} value={values[i]} inputMode="decimal" onChange={e=>set(values.map((v,j)=>i===j?e.target.value:v))}/></label>)}</div>;
+ const numberField=(label:string,value:string,set:(v:string)=>void)=><label>{label}<input aria-label={label} value={value} inputMode="decimal" onChange={e=>set(e.target.value)}/></label>;
+ function supportInfo(s:SupportRecord){return <p>{s.kind} · {s.id} · {s.rawAxis??"direction unspecified"} · gap {qLabel(s.gap)} {s.gapUnit} · stiffness {qLabel(s.stiffness)} {s.stiffnessUnit} · {s.acceptedHost?`host ${s.acceptedHost.segmentId}, station ${fmt(s.acceptedHost.stationMm)} mm (${s.acceptedHost.evidence})`:"host unresolved"} · extra restraints {s.additionalRestraints.length}. No structural engagement inferred.</p>;}
+ return <section className="uxml-panel" aria-label="Geometry and Supports">
+  <h3>Geometry &amp; Supports · browser UXML</h3>
+  <div className="uxml-entry" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)void load(f);}}>
+   <label>Import local UXML (up to {MAX_UXML_BYTES/1024/1024} MiB)<input id="uxml-import" aria-label="Import local UXML" type="file" accept=".uxml,application/xml,text/xml" disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void load(f);}}/></label>
+   <button onClick={()=>void restore()} disabled={busy}>Restore geometry draft</button>
+   {d&&<><button onClick={()=>void save()}>Save geometry draft</button><button disabled={!history.length} onClick={undo}>Undo geometry edit</button></>}
+  </div>
+  {message&&<p role="status" data-uxml-status>{message}</p>}{error&&<p role="alert" data-uxml-error>{error}</p>}
+  {!d?<ScalarPreview values={values}/>:<>
+   <p data-uxml-summary>{d.source.fileName} · {d.components.length} components · {d.anchors.length} anchors · {d.ports.length} ports · {d.segments.length} segments · {d.supports.length} supports · revision {d.revision}</p>
+   <p>SHA-256: <code>{d.source.sha256}</code> · {d.axes.stated?`Source ${d.axes.source?.format} ${d.axes.source?.up}, map ${d.axes.source?.map}`:"AXES_NOT_STATED: effective Z-up mm legacy assumption"} · stored right-handed PSI116_XYZ_MM. No second coordinate transform.</p>
+   <div className="uxml-grid"><div><div className="local-actions">{["Plan","Elevation","Isometric"].map(x=><button key={x} aria-pressed={mode===x} onClick={()=>setMode(x)}>{x}</button>)}</div>
+    {(d.components.length>5000||d.supports.length>5000)&&<p>Viewport capped at 5,000 component/support records; remaining elements available for inspection by record list and JSON.</p>}
+    <Diagram draft={d} selected={selected} onSelect={setSelected} mode={mode}/>
+    <label>Geometry element<select aria-label="Geometry element" value={selected} onChange={e=>setSelected(e.target.value)}>{d.components.map(c=><option key={c.id} value={c.id}>{c.kind} · {c.id} · {c.geometryStatus}</option>)}</select></label>
+   </div><div className="uxml-inspector">
+    <h4>Selected element inspector</h4>{c&&<><p className="uxml-break">{c.kind} · {c.id} · {c.geometryStatus}</p>{c.section&&<p>Physical OD {fmt(c.section.odMm)} mm · wall {fmt(c.section.wallMm)} mm · ID {fmt(c.section.idMm)} mm ({c.section.basis}); nominal bore {String(c.raw.bore??"—")} is not physical ID.</p>}{c.branchSection&&<p>Branch physical OD {fmt(c.branchSection.odMm)} · wall {fmt(c.branchSection.wallMm)} · ID {fmt(c.branchSection.idMm)} mm.</p>}
+    {c.arc&&<p>Verified centerline arc radius {fmt(c.arc.radiusMm)} mm, length {fmt(c.arc.lengthMm)} mm; geometry only, native orientation/node mapping and solver use not qualified.</p>}
+    {selectedSupport&&supportInfo(selectedSupport)}
+    {seg&&<>
+      <p>Explicit straight axis EP1 → EP2 · length {fmt(seg.lengthMm)} mm</p>
+      <label>FIT span basis<select aria-label="FIT span basis" value={spanMode} onChange={e=>setSpanMode(e.target.value)}><option value="whole">Whole straight segment (explicit user assumption)</option><option value="pair">Two accepted support stations</option></select></label>
+      {spanMode==="pair"&&<div className="uxml-vector">{[[first,setFirst,"First support"],[second,setSecond,"Second support"]].map(([v,set,label])=><label key={String(label)}>{String(label)}<select aria-label={String(label)} value={String(v)} onChange={e=>(set as (x:string)=>void)(e.target.value)}><option value="">Choose station</option>{hostSupports.map(s=><option key={s.id} value={s.id}>{s.kind} · {s.id} · {s.acceptedHost!.stationMm} mm</option>)}</select></label>)}</div>}
+      <p data-fit-span>Selected span: {selectedSpan?fmt(selectedSpan.spanMm)+" mm":"Unqualified"}; support locations do not establish engaged structural restraints.</p>
+      <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I explicitly adopt this length as the FIT screening span; no modal frequency or support engagement is inferred.</label>
+      <button disabled={!confirmed||!selectedSpan} onClick={()=>{if(selectedSpan){try{onApply(selectedSpan);setConfirmed(false);setError("");setMessage("Selected scalar geometry applied; calculate FIT to refresh.");}catch(e){setError(String(e));}}}}>Apply selected FIT span</button>
+    </>}</>}
+   </div></div>
+   {seg&&<fieldset className="uxml-edit" disabled={dependencyLocked(d)}><legend>Draft editing (geometry only)</legend>
+    <details><summary>Edit straight dimensions</summary><div className="uxml-vector">{numberField("Draft OD (mm)",od,setOd)}{numberField("Draft wall (mm)",wall,setWall)}{numberField("Draft length (mm)",length,setLength)}</div><p>Length change is permitted only at a free EP2; source catalogue dimensions remain provenance and may lock edited-UXML export.</p><button onClick={()=>change(()=>editStraight(d,seg.id,num(od,"OD"),num(wall,"wall"),num(length,"length")))}>Apply draft dimensions</button></details>
+    <details><summary>Add straight, elbow or branch at a free endpoint</summary><label>Endpoint<select aria-label="Extension endpoint" value={side} onChange={e=>setSide(e.target.value as "EP1"|"EP2")}><option>EP1</option><option>EP2</option></select></label>
+    <label>New straight endpoint basis<select value={endpointMode} onChange={e=>setEndpointMode(e.target.value)}><option value="length">Length along outgoing tangent</option><option value="point">Explicit new endpoint, canonical mm</option></select></label>
+    {endpointMode==="length"?numberField("Extension length (mm)",extension,setExtension):pointFields("Endpoint",coords,setCoords)}
+    <button onClick={()=>change(()=>addPipe()!)}>Add straight segment</button>
+    {pointFields("Outgoing direction",direction,setDirection)}{numberField("Elbow centerline radius (mm)",radius,setRadius)}<button onClick={()=>change(()=>addElbow(d,seg.id,side,directionVector(),num(radius,"radius")))}>Add elbow</button>
+    <p>Branch adds an orthogonal tee at a free endpoint, without splitting existing source topology. The outgoing direction above is the branch direction.</p>
+    <div className="uxml-vector">{numberField("Tee run half-length (mm)",branchHalf,setBranchHalf)}{numberField("Tee branch length (mm)",branchLength,setBranchLength)}{numberField("Tee branch OD (mm)",branchOd,setBranchOd)}{numberField("Tee branch wall (mm)",branchWall,setBranchWall)}{numberField("Tee nominal branch bore (mm)",branchBore,setBranchBore)}</div>
+    <button onClick={()=>change(()=>addTee(d,seg.id,side,directionVector(),num(branchHalf,"run"),num(branchLength,"branch"),num(branchOd,"branch OD"),num(branchWall,"branch wall"),num(branchBore,"nominal bore")))}>Add branch tee</button></details>
+    <details><summary>Add or move a source support</summary>{numberField("Support station from EP1 (mm)",station,setStation)}
+    <label>Support kind<select aria-label="Draft support kind" value={supportKind} onChange={e=>{const k=e.target.value as SupportEdit["kind"];setSupportKind(k);setUnilateral(k==="REST");}}>{["REST","GUIDE","LINESTOP","ANCHOR","SPRING"].map(k=><option key={k}>{k}</option>)}</select></label>
+    <label><input type="checkbox" checked={unilateral} disabled={["GUIDE","LINESTOP","ANCHOR"].includes(supportKind)} onChange={e=>setUnilateral(e.target.checked)}/> One-way (source declaration)</label>
+    <div className="uxml-vector">{numberField("Gap (mm; blank or null allowed)",gap,setGap)}{numberField("Stiffness (N/mm; blank or null allowed)",stiffness,setStiffness)}</div>
+    <button onClick={()=>change(()=>addSupport(d,seg.id,{kind:supportKind,stationMm:num(station,"station"),unilateral,gap:quantity(gap,"gap"),stiffness:quantity(stiffness,"stiffness")}))}>Add support</button>
+    <label>Existing support to move<select aria-label="Existing support to move" value={moveId} onChange={e=>{setMoveId(e.target.value);const h=d.supports.find(q=>q.id===e.target.value)?.acceptedHost;setStation(String(h?.stationMm??""));}}><option value="">Choose support</option>{d.supports.map(s=><option key={s.id} value={s.id}>{s.id} · {s.kind}</option>)}</select></label><button disabled={!moveId} onClick={()=>change(()=>moveSupport(d,moveId,seg.id,num(station,"station")))}>Move support to selected host/station</button></details>
+   </fieldset>}
+   <details><summary>Support records ({d.supports.length}; {d.supports.filter(s=>!s.acceptedHost).length} unresolved)</summary><div className="uxml-scroll">{d.supports.map(s=><div key={s.id}>{supportInfo(s)}</div>)}</div></details>
+   <details><summary>Display-only and diagnostic records ({unsupported.length} components; {d.diagnostics.length} diagnostics)</summary><div className="uxml-scroll">{d.diagnostics.map((x,i)=><p key={i}>{x.code} · {x.recordId||"document"} · {x.field} · {x.fix}</p>)}</div></details>
+   <div className="local-actions"><button onClick={()=>download(d.source.fileName,loaded!.original)}>Download original UXML</button><button onClick={()=>download("cfdei-geometry-draft.json",new Blob([JSON.stringify(d,null,2)],{type:"application/json"}))}>Export geometry draft JSON</button><button disabled={!d.revision||!!d.exportLocks.length} onClick={exportEdited}>Export edited UXML</button></div>
+   {!!d.exportLocks.length&&<div data-uxml-export-lock><strong>Edited UXML export blocked</strong><ul>{d.exportLocks.map(x=><li key={x}>{x}</li>)}</ul><p>Original bytes and geometry JSON remain available.</p></div>}
+  </>}
+ </section>;
+}

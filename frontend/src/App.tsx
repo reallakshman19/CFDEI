@@ -33,7 +33,9 @@ export default function App() {
   const [stlFile,setStlFile]=useState<File|null>(null);
   const [tab, setTab] = useState<TabId>("local");
   useEffect(()=>{window.scrollTo(0,0);},[tab]);
+  const focusLocalGeometry=useRef(false);
   const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null),[localEntry,setLocalEntry]=useState(0),[localCase,setLocalCase]=useState<LocalProject|null>(null);
+  useEffect(()=>{if(tab==="local"&&focusLocalGeometry.current){focusLocalGeometry.current=false;requestAnimationFrame(()=>document.getElementById("uxml-import")?.focus());}},[tab,localEntry]);
   const [connectionOpen,setConnectionOpen]=useState(false),[screenMethodsOpen,setScreenMethodsOpen]=useState(false);
   const [localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
   const [authRequired, setAuthRequired] = useState(false);
@@ -332,7 +334,7 @@ export default function App() {
     }catch(e){if(activeJobRef.current===submittedJob)setError(String(e));}
   }
   function connectionSettings(){setConnectionOpen(true);document.getElementById("connection-settings")?.scrollIntoView({block:"nearest"});}
-  function openLocalFit(){try{sessionStorage.setItem("cfdei-mechanism","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
+  function openLocalFit(){focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
   function downloadLocal(filename:string,content:string,type:string){
     const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
@@ -474,7 +476,7 @@ export default function App() {
               )}
             </div>
           </div>
-          {caseType==="elbow_fit_des"&&<p><button onClick={openLocalFit}>Open browser FIT geometry &amp; supports</button> · Browser UXML import is planned for P2; legacy XML upload uses the connected backend.</p>}
+          {caseType==="elbow_fit_des"&&<p><button onClick={openLocalFit}>Open browser FIT geometry &amp; supports</button> · Browser UXML import is local to FIT; legacy XML upload uses the connected backend.</p>}
           <NativeBenchmarkPicker loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark}/>
           {caseType==="stl_spool_des"&&stl&&<StlSpoolControls key={stl.filename} info={stl} onChange={setSpoolInput}/>}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: 12, marginTop: 14 }}>
@@ -618,6 +620,7 @@ export default function App() {
           <section className="result-section" aria-label="Local result">
             <h3>Local result</h3>
             {localCase?<><p>{profiles[localCase.method].title} · {evidenceCategory[localCase.method]} · {methodBasis[localCase.method]} · Inputs: {localCase.input_origin??"Manual / imported draft"} · Case: {localCase.benchmark?.id??String(localCase.inputs.source??"Manual / imported draft")}</p>
+              {localCase.geometry_binding&&<p>UXML span {localCase.geometry_binding.span.segmentId} · revision {localCase.geometry_binding.span.geometryRevision} · {localCase.geometry_binding.stale?"Stale geometry":"Applied screening geometry"}</p>}
               <p>{localCase.result?"Current calculation":"No current result / inputs need calculation"} · {localCase.status} · {localCase.revision}</p>
               {localCase.result&&<LocalResult method={localCase.method} result={localCase.result}/>}
               <div className="local-actions"><button onClick={()=>setTab("local")}>Return to inputs</button><button onClick={async()=>downloadLocal("cfdei-local-case.json",JSON.stringify(await withDigest(localCase),null,2),"application/json")}>Export local case JSON</button>

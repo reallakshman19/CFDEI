@@ -111,3 +111,22 @@ input[type="file"] { width: 100%; }
 .reference-results-scroll table{border-collapse:collapse;width:100%;font-size:13px}
 .reference-results-scroll th,.reference-results-scroll td{padding:6px 8px;text-align:left;border-bottom:1px solid #475569}
 .reference-results-scroll th{position:sticky;top:0;background:#0f172a;z-index:1}
+.uxml-panel{border:1px solid #475569;border-radius:8px;background:#111c2d;padding:12px;margin:12px 0;min-width:0}
+.uxml-panel h3,.uxml-panel h4{margin:6px 0;}.uxml-panel p{font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+.uxml-entry{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:8px 0}.uxml-entry>label{flex:1 1 260px}
+.uxml-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;margin:10px 0}
+.uxml-diagram{width:100%;max-height:430px;background:#0f172a;border:1px solid #475569;border-radius:6px;display:block}
+.uxml-inspector{background:#182a42;padding:12px;border-radius:8px;overflow-wrap:anywhere}
+.uxml-inspector label:has(input[type="checkbox"]),.uxml-edit label:has(input[type="checkbox"]){display:flex;flex-direction:row;align-items:center;gap:6px;margin:8px 0}
+.uxml-inspector input[type="checkbox"],.uxml-edit input[type="checkbox"]{width:auto}
+.uxml-vector{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin:8px 0}
+.uxml-edit{border:1px solid #475569;border-radius:8px;min-width:0;padding:10px}
+.uxml-edit details,.uxml-panel>details{border-top:1px solid #475569;padding:8px 0}
+.uxml-panel summary{cursor:pointer;font-weight:600}
+.uxml-scroll{max-height:280px;overflow:auto}
+.uxml-scroll p{padding:6px;border-bottom:1px solid #475569}
+.uxml-break,.uxml-panel code,.geometry-binding{overflow-wrap:anywhere}
+.uxml-panel [data-uxml-error],.uxml-panel [data-uxml-export-lock],.geometry-binding[data-geometry-binding="stale"]{color:#fda4af}
+.geometry-binding{padding:8px 12px;background:#182a42;border:1px solid #475569;border-radius:8px;margin:8px 0}
+.geometry-binding p{margin:4px 0;font-size:13px}
+#uxml-import{scroll-margin-top:120px}

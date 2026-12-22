@@ -1,17 +1,30 @@
+import type {FitSpanSelection} from "./uxml/edit.ts";
 import {benchmarkComparisons,type Benchmark} from "./benchmarks.ts";
 import {methods,type Method} from "./runner.ts";
 import type {EngineeringResult,FieldValues} from "./values.ts";
 export const schemaVersion="CFDEI-local-case/1";
 export const methodRevision="IR02-static-r1";
 export type RecordedRun={revision:string;mode:"preview"|"reference"|"unlabelled";completedSeconds:number;elapsedMs?:number};
-export type LocalDraft={method:Method;inputs:FieldValues;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun};
-export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>};
+export type GeometryBinding={span:FitSpanSelection;stale:boolean};
+export type LocalDraft={method:Method;inputs:FieldValues;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun;geometryBinding?:GeometryBinding};
+export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>};
 export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark,run_mode?:"preview"|"reference"):LocalProject{
  return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
 }
 function benchmarkEvidence(b:Benchmark,result:EngineeringResult|null) {
  return {id:b.id,source:b.source,edition:b.edition,locator:b.locator,originId:b.originId,
    comparisons:benchmarkComparisons(b,result?.values)};
+}
+function readGeometryBinding(raw:unknown,inputs:FieldValues):GeometryBinding|undefined{
+ if(raw===undefined)return undefined;
+ const b=raw as GeometryBinding,s=b?.span,sec=s?.section;
+ if(!s||typeof b.stale!=="boolean"||typeof s.geometryId!=="string"||!Number.isSafeInteger(s.geometryRevision)||s.geometryRevision<0||typeof s.segmentId!=="string"||!/^([a-f0-9]{64})$/.test(s.sourceSha256??"")||
+   ![s.startStationMm,s.endStationMm,s.spanMm,sec?.odMm,sec?.wallMm,sec?.idMm].every(v=>typeof v==="number"&&Number.isFinite(v))||
+   s.startStationMm<0||s.endStationMm<=s.startStationMm||Math.abs(s.spanMm-(s.endStationMm-s.startStationMm))>1e-6||sec.odMm<=2*sec.wallMm||sec.wallMm<=0||Math.abs(sec.idMm-(sec.odMm-2*sec.wallMm))>1e-6||!["engineeringGeometry","dimensions"].includes(sec.basis))throw Error("Invalid FIT geometry binding");
+ const factor=inputs.units==="US"?.0254:1,spanFactor=inputs.units==="US"?.3048:1;
+ const close=(a:number,v:number)=>Number.isFinite(a)&&Math.abs(a-v)<=1e-8*Math.max(1,Math.abs(v));
+ const matching=close(Number(inputs.od_m)*factor,sec.odMm/1000)&&close(Number(inputs.wall_m)*factor,sec.wallMm/1000)&&close(Number(inputs.id_m)*factor,sec.idMm/1000)&&close(Number(inputs.span_m)*spanFactor,s.spanMm/1000);
+ return {stale:b.stale||!matching,span:{geometryId:s.geometryId,geometryRevision:s.geometryRevision,sourceSha256:s.sourceSha256,segmentId:s.segmentId,startStationMm:s.startStationMm,endStationMm:s.endStationMm,spanMm:s.spanMm,section:{odMm:sec.odMm,wallMm:sec.wallMm,idMm:sec.idMm,basis:sec.basis},...(typeof s.startSupportId==="string"?{startSupportId:s.startSupportId}:{}),...(typeof s.endSupportId==="string"?{endSupportId:s.endSupportId}:{})}};
 }
 export function readProject(raw:string):LocalDraft{
   const p=JSON.parse(raw);
@@ -25,13 +38,15 @@ export function readProject(raw:string):LocalDraft{
     completedSeconds:completed,elapsedMs:typeof p.elapsed_ms==="number"&&Number.isFinite(p.elapsed_ms)&&p.elapsed_ms>=0?p.elapsed_ms:undefined,
   }:undefined;
   const runMode=p.method==="DFG2D"&&(p.run_mode==="preview"||p.run_mode==="reference")?p.run_mode as LocalDraft["runMode"]:undefined;
-  return {method:p.method,inputs:Object.fromEntries(entries) as FieldValues,...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
+  const inputs=Object.fromEntries(entries) as FieldValues;const geometryBinding=p.method==="FIT"?readGeometryBinding(p.geometry_binding,inputs):undefined;
+  return {method:p.method,inputs,...(geometryBinding?{geometryBinding}:{}),...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
 }
 export function resultCsv(p:LocalProject){
   const q=(x:unknown)=>'"'+String(x??"").replace(/"/g,'""')+'"';
   return [["section","key","value"],["case","method",p.method],["case","revision",p.revision],["case","status",p.status],
     ...(p.run_mode?[["case","run_mode",p.run_mode]]:[]),
     ...(p.input_origin?[["case","input_origin",p.input_origin]]:[]),
+    ...(p.geometry_binding?[["case","geometry_binding",JSON.stringify(p.geometry_binding)]]:[]),
     ...Object.entries(p.inputs).map(([k,x])=>["input",k,x]),
     ...Object.entries(p.result?.values??{}).map(([k,x])=>["result",k,x]),
     ...(p.result?.series??[]).flatMap(s=>s.x.map((x,i)=>["series",s.label,JSON.stringify({x,y:s.y[i]})])),

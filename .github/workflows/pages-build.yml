@@ -1,7 +1,7 @@
 name: Pages static build verification
 on:
   push:
-    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop]
+    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -44,10 +44,19 @@ jobs:
         run: |
           python -m pip install jinja2==3.1.6 numpy==2.5.5 pydantic==2.14.4 pydantic-settings==2.16.4
           node --experimental-strip-types scripts/test-native-preflight.mjs
-      - name: Desktop P0/P1 and mechanism regressions
+      - name: Pin public UXML receiver and topology fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/cfdei-uxml-source"
+          git init -q "$RUNNER_TEMP/cfdei-uxml-source"
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" fetch --depth 1 https://github.com/reallakshman19/3D_Converters.git e9a4d6435b65b82a540c14cddf46aeeea669c25e
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" checkout --detach FETCH_HEAD
+          echo "CFDEI_UXML_SOURCE=$RUNNER_TEMP/cfdei-uxml-source" >> "$GITHUB_ENV"
+      - name: Desktop P0/P1/P2 and mechanism regressions
         run: |
           node --experimental-strip-types scripts/test-p0-desktop.mjs
           node --experimental-strip-types scripts/test-p1-desktop.mjs
+          node --experimental-strip-types scripts/test-uxml-import.mjs
+          node --experimental-strip-types scripts/test-uxml-browser.mjs
           node --experimental-strip-types scripts/test-ei-mechanism-numerics.mjs
           node scripts/test-ei-mechanism-browser.mjs
           node --experimental-strip-types scripts/test-guided-dfg-browser.mjs

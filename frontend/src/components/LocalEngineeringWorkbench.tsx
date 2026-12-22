@@ -6,8 +6,10 @@ import {dfgCellCounts,dfgPlan,readDfgInputs} from "../engineering/dfgFlow";
 import type {WorkerReply} from "../engineering/workerProtocol";
 import {convertFitUnits} from "../engineering/fit";
 import {profiles} from "../engineering/profiles";
-import {project,readProject,resultCsv,meshCsv,withDigest,methodRevision,type LocalDraft,type LocalProject} from "../engineering/project";
+import {project,readProject,resultCsv,meshCsv,withDigest,methodRevision,type LocalDraft,type LocalProject,type GeometryBinding} from "../engineering/project";
 import {type EngineeringResult,type FieldValues} from "../engineering/values";
+import {GeometrySupports} from "./GeometrySupports";
+import type {FitSpanSelection} from "../engineering/uxml/edit";
 import {LocalResult} from "./LocalResult";
 import {benchmarks,benchmarkInputs,type Benchmark} from "../engineering/benchmarks";
 import {BenchmarkComparison} from "./BenchmarkComparison";
@@ -17,7 +19,7 @@ function download(filename:string,content:string,type:string){
 }
 type Scope={id:string;title:string;methods:readonly Method[];cases:readonly Benchmark[]};
 type Snapshot={revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;
- selectedBenchmark:string;loadedId?:string;status:string;mode?:"preview"|"reference";recordedRun?:LocalDraft["recordedRun"];historySource?:"Imported"|"Recorded"|"Saved";inputOrigin?:string};
+ selectedBenchmark:string;loadedId?:string;status:string;mode?:"preview"|"reference";recordedRun?:LocalDraft["recordedRun"];historySource?:"Imported"|"Recorded"|"Saved";inputOrigin?:string;geometryBinding?:GeometryBinding;fitFrequencyManual?:boolean};
 const interrupted="Previous browser run interrupted; inputs retained";
 function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
  if(!method)return null;
@@ -44,7 +46,9 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  const [temporary,setTemporary]=useState(Boolean(!draft&&entryFocus==="inputs"));
  const [confirmReplace,setConfirmReplace]=useState(false);
  const [method,setMethod]=useState<Method|null>(initialMethod),[values,setValues]=useState<FieldValues>(initial?.inputs??draft?.inputs??{});
- const [result,setResult]=useState<EngineeringResult|null>(initial?.result??null);
+ const [geometryBinding,setGeometryBinding]=useState<GeometryBinding|undefined>(initial?.geometryBinding??draft?.geometryBinding);
+ const [fitFrequencyManual,setFitFrequencyManual]=useState(initial?.fitFrequencyManual??Boolean(draft));
+ const [result,setResult]=useState<EngineeringResult|null>(initial?.geometryBinding?.stale?null:initial?.result??null);
  const [status,setStatus]=useState(initial?.status??(draft?"Inputs loaded; recompute to verify":initialMethod?"Enter inputs":"Choose a method"));
  const [running,setRunning]=useState(false);
  const [progress,setProgress]=useState<{completed:number;total:number}|null>(null);
@@ -61,7 +65,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    if(!method||temporary)return;
    const persistResult=method==="DFG2D"?null:result;
    const snapshot:Snapshot={revision:methodRevision,method,inputs:values,result:persistResult,selectedBenchmark,
-     loadedId:loadedBenchmark?.id,mode,inputOrigin,recordedRun:method==="DFG2D"&&result?
+     loadedId:loadedBenchmark?.id,mode,inputOrigin,geometryBinding,fitFrequencyManual,recordedRun:method==="DFG2D"&&result?
        {revision:methodRevision,mode,completedSeconds:Number(result.values.time_s),elapsedMs:elapsed}:history,
      historySource:method==="DFG2D"&&result?"Recorded":historySource,
      status:running?interrupted:persistResult?"Calculated":
@@ -70,7 +74,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
      localStorage.setItem("cfdei-draft/"+(scope?.id??"all")+"/"+method,JSON.stringify(snapshot));
      localStorage.setItem("cfdei-method/"+(scope?.id??"all"),method);
    }catch{/* An open panel still works when the browser disallows persistence. */}
- },[scope,method,values,result,selectedBenchmark,loadedBenchmark,status,running,mode,temporary,history,historySource,elapsed,inputOrigin]);
+ },[scope,method,values,result,selectedBenchmark,loadedBenchmark,status,running,mode,temporary,history,historySource,elapsed,inputOrigin,geometryBinding,fitFrequencyManual]);
  const benchmarkControl=useRef<HTMLSelectElement>(null),methodControl=useRef<HTMLSelectElement>(null);
  useEffect(()=>{
    if(entryFocus==="benchmark")benchmarkControl.current?.focus();
@@ -88,19 +92,19 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    });});
    return ()=>{cancelAnimationFrame(first);cancelAnimationFrame(second);};
  },[result,renderStarted]);
- function edit(next:FieldValues){setInputOrigin(v=>v.startsWith("Edited ")?v:"Edited "+v.toLowerCase());setConfirmReplace(false);setLoadedBenchmark(null);const wasRunning=busy.current;if(wasRunning)terminate();else generation.current++;
+ function edit(next:FieldValues,keepGeometry=false){if(method==="FIT"&&(next.fn_hz!==values.fn_hz||next.fn_rpm!==values.fn_rpm))setFitFrequencyManual(true);const manualGeometry=Boolean(geometryBinding&&!geometryBinding.stale&&!keepGeometry&&["od_m","wall_m","id_m","span_m"].some(k=>next[k]!==values[k]));if(manualGeometry)setGeometryBinding(undefined);setInputOrigin(v=>manualGeometry?"Manual geometry (edited after UXML)":v.startsWith("Edited ")?v:"Edited "+v.toLowerCase());setConfirmReplace(false);setLoadedBenchmark(null);const wasRunning=busy.current;if(wasRunning)terminate();else generation.current++;
    setValues(next);setResult(null);setError("");setElapsed(undefined);setTiming({});setRenderStarted(null);setHistory(undefined);
    setStatus(wasRunning?"Run cancelled after input edit; calculate to refresh":"Inputs edited; run to refresh");
  }
  function choose(m:Method|null){
    const previous=temporary?null:readDraft(scope,m);
-   setMethod(m);edit(previous?.inputs??{});setInputOrigin(previous?.inputOrigin??"Manual entry");
+   setMethod(m);edit(previous?.inputs??{});setGeometryBinding(previous?.geometryBinding);setFitFrequencyManual(previous?.fitFrequencyManual??false);setInputOrigin(previous?.inputOrigin??"Manual entry");
    setSelectedBenchmark(previous?.selectedBenchmark??"");
    setLoadedBenchmark(cases.find(b=>b.id===previous?.loadedId)??null);
-   setResult(previous?.result??null);setMode(previous?.mode??"reference");setHistory(previous?.recordedRun);setHistorySource(previous?.historySource??"Recorded");
+   setResult(previous?.geometryBinding?.stale?null:previous?.result??null);setMode(previous?.mode??"reference");setHistory(previous?.recordedRun);setHistorySource(previous?.historySource??"Recorded");
    setStatus(previous?.status??(m?"Enter inputs":"Choose a method"));
  }
- function loadBenchmark(){const b=cases.find(x=>x.id===selectedBenchmark);if(!b)return;setMethod(b.method);edit(benchmarkInputs(b));setInputOrigin("Reference benchmark");setMode("reference");setLoadedBenchmark(b);setStatus("Benchmark inputs loaded; calculate to compare");}
+ function loadBenchmark(){const b=cases.find(x=>x.id===selectedBenchmark);if(!b)return;setMethod(b.method);edit(benchmarkInputs(b));setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference benchmark");setMode("reference");setLoadedBenchmark(b);setStatus("Benchmark inputs loaded; calculate to compare");}
  const plan=(()=>{
    if(method!=="DFG2D")return null;
    try{return dfgPlan(readDfgInputs(values));}catch{return null;}
@@ -116,7 +120,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    setMode("preview");setStatus("Short preview inputs loaded; explicitly run to calculate");
  }
  function solve(){
-   if(!method)return;if(busy.current)terminate();else generation.current++;
+   if(!method||geometryBinding?.stale)return;if(busy.current)terminate();else generation.current++;
    setResult(null);setError("");setTiming({});setElapsed(undefined);setRenderStarted(null);setProgress(null);setRunning(true);
    setStatus("Starting local worker");started.current=performance.now();
    const id=generation.current;
@@ -142,16 +146,16 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    }catch(e){terminate();setError(String(e));setStatus("Worker error");}
  }
  function switchUnits(to:string){
-   try{edit(convertFitUnits(values,to));}catch(e){setError(e instanceof Error?e.message:String(e));}
+   try{edit(convertFitUnits(values,to),true);}catch(e){setError(e instanceof Error?e.message:String(e));}
  }
  function restorePreviousDraft(){
    const prior=readDraft(scope,method);
    if(!prior){setStatus("No previous method draft");return;}
-   edit(prior.inputs);setInputOrigin(prior.inputOrigin??"Saved draft");setMode(prior.mode??"reference");setHistory(prior.recordedRun);setHistorySource(prior.historySource??"Recorded");
+   edit(prior.inputs);setGeometryBinding(prior.geometryBinding);setFitFrequencyManual(prior.fitFrequencyManual??false);setInputOrigin(prior.inputOrigin??"Saved draft");setMode(prior.mode??"reference");setHistory(prior.recordedRun);setHistorySource(prior.historySource??"Recorded");
    setSelectedBenchmark(prior.selectedBenchmark);setLoadedBenchmark(cases.find(b=>b.id===prior.loadedId)??null);
    setStatus("Previous draft restored; calculate to verify");
  }
- function restore(raw:string,source:"Imported"|"Saved"="Imported"){try{const p=readProject(raw);if(!allowed.includes(p.method))throw Error("Open this case in its mechanism or All methods");setSelectedBenchmark("");setMethod(p.method);edit(p.inputs);setInputOrigin(source==="Saved"?"Saved draft":"Imported evidence");setHistory(p.recordedRun);setHistorySource(source);setMode(p.runMode??"reference");setStatus("Inputs loaded; recompute to verify");}catch(e){setError(String(e));}}
+ function restore(raw:string,source:"Imported"|"Saved"="Imported"){try{const p=readProject(raw);if(!allowed.includes(p.method))throw Error("Open this case in its mechanism or All methods");setSelectedBenchmark("");setMethod(p.method);edit(p.inputs);setGeometryBinding(p.geometryBinding);setFitFrequencyManual(true);setInputOrigin(source==="Saved"?"Saved draft":"Imported evidence");setHistory(p.recordedRun);setHistorySource(source);setMode(p.runMode??"reference");setStatus("Inputs loaded; recompute to verify");}catch(e){setError(String(e));}}
  const fieldLabel=(label:string)=>method==="FIT"&&values.units==="US"?label.replace("(m)","(in)").replace("span (in)","span (ft)").replace("kg/m³","lb/ft³").replace("kg/s","lb/s").replace("Pa·s","cP").replace("m/s","ft/s"):label;
  const visible=(key:string)=>{
    if(method==="FIT"&&/^(gas|liquid)_(mass|density)/.test(key))return values.phase==="multiphase";
@@ -168,7 +172,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  const inputFields=method?profiles[method].fields.filter(f=>visible(f.key)):[];
  // Structured messages from the existing validators name known, visible fields only.
  const errorField=inputFields.find(f=>error.startsWith(f.key+" ")||error.startsWith("Select "+f.key+" ")||error==="Select "+f.key)?.key;
- const p=useMemo(()=>method?{...project(method,values,result,status,error,elapsed,loadedBenchmark??undefined,method==="DFG2D"?mode:undefined),input_origin:inputOrigin}:null,[method,values,result,status,error,elapsed,loadedBenchmark,mode,inputOrigin]);
+ const p=useMemo(()=>method?{...project(method,values,result,status,error,elapsed,loadedBenchmark??undefined,method==="DFG2D"?mode:undefined),input_origin:inputOrigin,geometry_binding:method==="FIT"?geometryBinding:undefined}:null,[method,values,result,status,error,elapsed,loadedBenchmark,mode,inputOrigin,geometryBinding]);
  const fieldId=useId();
  useEffect(()=>{onCaseChange?.(p);},[onCaseChange,p]);
  useEffect(()=>{if(errorField)document.getElementById(fieldId+"-"+errorField)?.focus();},[errorField,error,fieldId]);
@@ -185,9 +189,9 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
   <div className="benchmark-controls"><label>Benchmark<select ref={benchmarkControl} aria-label="Local benchmark" value={selectedBenchmark} onChange={e=>setSelectedBenchmark(e.target.value)}><option value="">Choose a benchmark</option>{allowed.filter(m=>cases.some(b=>b.method===m)).map(m=><optgroup key={m} label={profiles[m].title}>{cases.filter(b=>b.method===m).map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</optgroup>)}</select></label><button onClick={loadBenchmark} disabled={!selectedBenchmark}>Load benchmark</button></div></div>
 
   {method&&<div className="case-action-row">
-    <div className="local-actions case-action-buttons"><button disabled={running} onClick={solve}>{method==="DFG2D"?(mode==="preview"?"Run DFG preview":"Run DFG reference"):"Calculate locally"}</button>
+    <div className="local-actions case-action-buttons"><button disabled={running||Boolean(geometryBinding?.stale)} onClick={solve}>{method==="DFG2D"?(mode==="preview"?"Run DFG preview":"Run DFG reference"):"Calculate locally"}</button>
       <button disabled={!running} onClick={()=>{terminate();setStatus("Cancelled; inputs retained");}}>Cancel worker</button>
-      <button onClick={()=>saveCase()}>Save case</button>{openResults&&<button onClick={openResults}>View local result</button>}
+      <button onClick={()=>saveCase()}>Save case</button>{openResults&&<button onClick={openResults}>View local result</button>}{method==="FIT"&&hasEntryImport&&<button onClick={()=>document.getElementById("uxml-import")?.focus()}>Open UXML geometry</button>}
       {confirmReplace&&<div role="group" aria-label="Replace previous case">
         <p>A previous draft or saved case exists for this workbench. Replace it with this case?</p>
         <button onClick={()=>saveCase(true)}>Replace previous case</button>
@@ -200,15 +204,28 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
       {error&&<p className="validation-summary">{errorField?<a href={"#"+fieldId+"-"+errorField} onClick={e=>{e.preventDefault();document.getElementById(fieldId+"-"+errorField)?.focus();}}>Review {inputFields.find(f=>f.key===errorField)?.label}: {error}</a>:<span role="alert">{error}. Edit or save/export as entered.</span>}</p>}
     </div>}
   <div className="local-actions">{!hasEntryImport&&<label className="local-file">Import case JSON<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];if(file)restore(await file.text());e.target.value="";}}/></label>}
-    <button onClick={()=>{try{const raw=localStorage.getItem(savedKey);if(raw)restore(raw,"Saved");else restorePreviousDraft();}catch(e){setError(String(e));}}}>Restore saved case</button>{temporary&&<button onClick={restorePreviousDraft}>Restore previous draft</button>}{method&&<><button onClick={()=>{edit({...profiles[method].reference});setInputOrigin("Reference preset");setMode("reference");setStatus("Reference inputs loaded explicitly");}}>Load reference case</button><button onClick={()=>edit({})}>Clear inputs</button></>}</div>
+    <button onClick={()=>{try{const raw=localStorage.getItem(savedKey);if(raw)restore(raw,"Saved");else restorePreviousDraft();}catch(e){setError(String(e));}}}>Restore saved case</button>{temporary&&<button onClick={restorePreviousDraft}>Restore previous draft</button>}{method&&<><button onClick={()=>{edit({...profiles[method].reference});setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference preset");setMode("reference");setStatus("Reference inputs loaded explicitly");}}>Load reference case</button><button onClick={()=>{edit({});setGeometryBinding(undefined);}}>Clear inputs</button></>}</div>
   {method&&<>
     {temporary&&<p>Temporary case. Leaving before Save case keeps the previous draft. Save case replaces the saved case and current method draft.</p>}
     <p className="case-basis"><strong>{evidenceCategory[method]} · {methodBasis[method]}</strong> · {profiles[method].description} <span className="input-origin">Inputs: {inputOrigin}</span></p>
     <p className="method-note">{methodLimit[method]} Fields marked optional may be left blank where the method allows; other inputs depend on the selected model.</p>
-    {method==="FIT"&&<section className="geometry-inspector" aria-label="Geometry and Supports">
-      <div><svg viewBox="0 0 360 100" role="img" aria-label="Straight scalar pipe span schematic"><rect x="24" y="28" width="312" height="34" rx="5" fill="#304c67" stroke="#7dd3fc"/><path d="M24 18v54m312-54v54M24 76h312m-312 0 8-5m-8 5 8 5m304-5-8-5m8 5-8 5" stroke="#cbd5e1" fill="none"/><text x="180" y="93" textAnchor="middle" fill="#e2e8f0" fontSize="12">Entered span: {values.span_m??"—"} {values.units==="US"?"ft":"m"}</text></svg></div>
-      <div><strong>Geometry &amp; Supports</strong><p>OD {values.od_m??"—"} {values.units==="US"?"in":"m"} · wall {values.wall_m??"—"} {values.units==="US"?"in":"m"}</p><p>Scalar input preview only; no support constraints inferred. Browser UXML import and pipe modes are not implemented yet.</p></div>
-    </section>}
+    {method==="FIT"&&hasEntryImport&&<>
+      {geometryBinding&&<div className="geometry-binding" data-geometry-binding={geometryBinding.stale?"stale":"current"}>
+        <strong>{geometryBinding.stale?"Imported geometry changed: reapply span before Calculate":"Applied UXML span · explicit screening assumption"}</strong>
+        <p>{geometryBinding.span.segmentId} · revision {geometryBinding.span.geometryRevision} · {geometryBinding.span.spanMm.toFixed(3)} mm</p>
+        {geometryBinding.stale&&<button onClick={()=>{setGeometryBinding(undefined);setInputOrigin("Manual geometry (former imported scalar values)");setStatus("Manual geometry selected; review dimensions and calculate");}}>Use retained scalar geometry manually</button>}
+      </div>}
+      <GeometrySupports values={values} onGeometryChange={(id,revision)=>{
+        if(geometryBinding&&(geometryBinding.span.geometryId!==id||geometryBinding.span.geometryRevision!==revision)){edit(values,true);setGeometryBinding({...geometryBinding,stale:true});setStatus("Geometry changed; reapply a qualified FIT span");}
+      }} onApply={span=>{
+        const odM=span.section.odMm/1000,wallM=span.section.wallMm/1000;
+        const geometry=convertFitUnits({units:"SI",od_m:odM,wall_m:wallM,id_m:odM-2*wallM,span_m:span.spanMm/1000},values.units==="US"?"US":"SI");
+        const clearReferenceFrequency=!fitFrequencyManual&&/reference|benchmark/i.test(inputOrigin)&&(values.fn_hz!==undefined||values.fn_rpm!==undefined);
+        edit({...values,...geometry,...(clearReferenceFrequency?{fn_hz:undefined,fn_rpm:undefined}:{})},true);
+        if(clearReferenceFrequency)setFitFrequencyManual(false);
+        setGeometryBinding({span,stale:false});setInputOrigin("Imported UXML · explicitly applied scalar span");setStatus(clearReferenceFrequency?"Geometry applied; unrelated reference frequency cleared; enter justified Hz if available":"Geometry applied; calculate to verify");
+      }}/>
+    </>}
     {(["Geometry","Fluid and operating conditions","Method options"] as const).map(group=>{
       const fields=inputFields.filter(f=>inputGroup(f.key)===group);
       return fields.length>0&&<fieldset key={group} className="case-fields">
