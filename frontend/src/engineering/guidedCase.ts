@@ -29,3 +29,19 @@ export function resultLabel(key:string){
   const unit=units.find(([suffix])=>key.endsWith(suffix));
   return (names[key]??(unit?key.slice(0,-unit[0].length):key).replace(/_/g," "))+(unit?" ("+unit[1]+")":"");
 }
+
+export const evidenceCategory:Record<Method,string>={
+ FIT:"EI correlation",FIT_SUPPORT:"EI correlation",FIP_EI:"EI correlation",FIP:"Browser numerical model",BRANCH_ACOUSTIC:"Browser numerical model",
+ TW_EI:"EI correlation",TW:"Browser numerical model",AIV:"EI correlation",TRANS:"Browser numerical model",CAV_FLASH:"EI correlation",SBC:"EI correlation / Browser numerical model",
+ FLOW2D:"Browser numerical model",DFG2D:"Browser numerical model",ACOUSTIC2D:"Browser numerical model"
+};
+export const methodLimit:Record<Method,string>={
+ FIT:"Standard LOF and eligible advanced LOF are separate. Enter a measured or otherwise justified frequency; pipe-span modal calculation and UXML are not yet available.",
+ FIT_SUPPORT:"Span-based EI support class, not an explicit structural boundary condition.",
+ FIP_EI:"EI pulsation screening and quarter-wave estimate; not a pipe structural frequency.",
+ FIP:"1D acoustic pressure modes; not a structural modal result.",BRANCH_ACOUSTIC:"Linear branch acoustic modes; not a pipe structural modal result.",
+ TW_EI:"Historical EI screening with mounting basis; not ASME PTC 19.3.",TW:"Mounted beam response with declared mass and mounting; not coupled native FSI.",
+ AIV:"Source sound power only; pipe response is not assessed.",TRANS:"Signed pressure change or reflected-wave bound; event and reservoir assumptions govern.",
+ CAV_FLASH:"Absolute pressure datum and entered valve-recovery evidence govern.",SBC:"EI score and optional nominal cantilever response; not hotspot stress.",
+ FLOW2D:"Advanced diagnostic; not a plant CFD result.",DFG2D:"Advanced diagnostic; preview is not a benchmark verdict.",ACOUSTIC2D:"Advanced diagnostic; not a structural pipe mode."
+};

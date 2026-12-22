@@ -141,7 +141,7 @@ export function OfflineDelivery({reloadBlocked=false}:{reloadBlocked?:boolean}){
   return <section className="offline-delivery" aria-label="Desktop offline access">
     <div>
       <p data-offline-status data-offline-ready={ready?"yes":"no"} data-offline-build={current?.version??""} role="status">{status}</p>
-      <p>Local calculators work offline after setup. Native jobs and authenticated exports still require a connection.</p>
+      <details><summary>Offline access details</summary><p>Local calculators work offline after setup. Native jobs and authenticated exports still require a connection.</p></details>
       {note&&<p data-offline-note>{note}</p>}
       {waiting&&!otherBuild&&<p data-offline-update>Update downloaded. Your current calculation and case stay open.</p>}
       {otherBuild&&<p>Export any cases you want to keep outside this browser before reloading.</p>}

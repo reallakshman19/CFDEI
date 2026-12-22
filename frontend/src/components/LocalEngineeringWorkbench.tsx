@@ -1,12 +1,12 @@
-import {useEffect,useMemo,useRef,useState} from "react";
+import {useEffect,useMemo,useRef,useState,useId} from "react";
 import {beginBrowserRun} from "../engineering/browserRuns";
 import {methods,type Method} from "../engineering/runner";
-import {methodBasis,inputGroup} from "../engineering/guidedCase";
+import {methodBasis,inputGroup,evidenceCategory,methodLimit} from "../engineering/guidedCase";
 import {dfgCellCounts,dfgPlan,readDfgInputs} from "../engineering/dfgFlow";
 import type {WorkerReply} from "../engineering/workerProtocol";
 import {convertFitUnits} from "../engineering/fit";
 import {profiles} from "../engineering/profiles";
-import {project,readProject,resultCsv,meshCsv,withDigest,methodRevision,type LocalDraft} from "../engineering/project";
+import {project,readProject,resultCsv,meshCsv,withDigest,methodRevision,type LocalDraft,type LocalProject} from "../engineering/project";
 import {type EngineeringResult,type FieldValues} from "../engineering/values";
 import {LocalResult} from "./LocalResult";
 import {benchmarks,benchmarkInputs,type Benchmark} from "../engineering/benchmarks";
@@ -17,7 +17,7 @@ function download(filename:string,content:string,type:string){
 }
 type Scope={id:string;title:string;methods:readonly Method[];cases:readonly Benchmark[]};
 type Snapshot={revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;
- selectedBenchmark:string;loadedId?:string;status:string;mode?:"preview"|"reference";recordedRun?:LocalDraft["recordedRun"];historySource?:"Imported"|"Recorded"|"Saved"};
+ selectedBenchmark:string;loadedId?:string;status:string;mode?:"preview"|"reference";recordedRun?:LocalDraft["recordedRun"];historySource?:"Imported"|"Recorded"|"Saved";inputOrigin?:string};
 const interrupted="Previous browser run interrupted; inputs retained";
 function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
  if(!method)return null;
@@ -26,7 +26,7 @@ function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
    return value?.revision===methodRevision&&value.method===method&&value.inputs&&typeof value.inputs==="object"?value:null;
  }catch{return null;}
 }
-export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,hasEntryImport}:{draft?:LocalDraft|null;scope?:Scope;entryFocus?:"benchmark"|"inputs";openNative?:()=>void;hasEntryImport?:boolean}){
+export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,hasEntryImport,onCaseChange,openResults}:{draft?:LocalDraft|null;scope?:Scope;entryFocus?:"benchmark"|"inputs";openNative?:()=>void;hasEntryImport?:boolean;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void}){
  const allowed=scope?.methods??methods, cases=scope?.cases??benchmarks;
  const savedKey=scope?storage+"/"+scope.id:storage;
  const [initialMethod]=useState<Method|null>(()=>{
@@ -53,6 +53,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  const [mode,setMode]=useState<"preview"|"reference">(draft?.runMode??initial?.mode??"reference");
  const [history,setHistory]=useState<LocalDraft["recordedRun"]>(draft?.recordedRun??initial?.recordedRun);
  const [historySource,setHistorySource]=useState<"Imported"|"Recorded"|"Saved">(draft?"Imported":initial?.historySource??"Recorded");
+ const [inputOrigin,setInputOrigin]=useState(initial?.inputOrigin??(draft?.benchmarkId?"Reference benchmark":draft?"Imported evidence":"Manual entry"));
  const [error,setError]=useState(""),[elapsed,setElapsed]=useState<number|undefined>();
  const [selectedBenchmark,setSelectedBenchmark]=useState(initial?.selectedBenchmark??draft?.benchmarkId??"");
  const [loadedBenchmark,setLoadedBenchmark]=useState<Benchmark|null>(()=>cases.find(b=>b.id===(initial?.loadedId??draft?.benchmarkId))??null);
@@ -60,7 +61,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    if(!method||temporary)return;
    const persistResult=method==="DFG2D"?null:result;
    const snapshot:Snapshot={revision:methodRevision,method,inputs:values,result:persistResult,selectedBenchmark,
-     loadedId:loadedBenchmark?.id,mode,recordedRun:method==="DFG2D"&&result?
+     loadedId:loadedBenchmark?.id,mode,inputOrigin,recordedRun:method==="DFG2D"&&result?
        {revision:methodRevision,mode,completedSeconds:Number(result.values.time_s),elapsedMs:elapsed}:history,
      historySource:method==="DFG2D"&&result?"Recorded":historySource,
      status:running?interrupted:persistResult?"Calculated":
@@ -69,7 +70,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
      localStorage.setItem("cfdei-draft/"+(scope?.id??"all")+"/"+method,JSON.stringify(snapshot));
      localStorage.setItem("cfdei-method/"+(scope?.id??"all"),method);
    }catch{/* An open panel still works when the browser disallows persistence. */}
- },[scope,method,values,result,selectedBenchmark,loadedBenchmark,status,running,mode,temporary,history,historySource,elapsed]);
+ },[scope,method,values,result,selectedBenchmark,loadedBenchmark,status,running,mode,temporary,history,historySource,elapsed,inputOrigin]);
  const benchmarkControl=useRef<HTMLSelectElement>(null),methodControl=useRef<HTMLSelectElement>(null);
  useEffect(()=>{
    if(entryFocus==="benchmark")benchmarkControl.current?.focus();
@@ -87,19 +88,19 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    });});
    return ()=>{cancelAnimationFrame(first);cancelAnimationFrame(second);};
  },[result,renderStarted]);
- function edit(next:FieldValues){setConfirmReplace(false);setLoadedBenchmark(null);const wasRunning=busy.current;if(wasRunning)terminate();else generation.current++;
+ function edit(next:FieldValues){setInputOrigin(v=>v.startsWith("Edited ")?v:"Edited "+v.toLowerCase());setConfirmReplace(false);setLoadedBenchmark(null);const wasRunning=busy.current;if(wasRunning)terminate();else generation.current++;
    setValues(next);setResult(null);setError("");setElapsed(undefined);setTiming({});setRenderStarted(null);setHistory(undefined);
    setStatus(wasRunning?"Run cancelled after input edit; calculate to refresh":"Inputs edited; run to refresh");
  }
  function choose(m:Method|null){
    const previous=temporary?null:readDraft(scope,m);
-   setMethod(m);edit(previous?.inputs??{});
+   setMethod(m);edit(previous?.inputs??{});setInputOrigin(previous?.inputOrigin??"Manual entry");
    setSelectedBenchmark(previous?.selectedBenchmark??"");
    setLoadedBenchmark(cases.find(b=>b.id===previous?.loadedId)??null);
    setResult(previous?.result??null);setMode(previous?.mode??"reference");setHistory(previous?.recordedRun);setHistorySource(previous?.historySource??"Recorded");
    setStatus(previous?.status??(m?"Enter inputs":"Choose a method"));
  }
- function loadBenchmark(){const b=cases.find(x=>x.id===selectedBenchmark);if(!b)return;setMethod(b.method);edit(benchmarkInputs(b));setMode("reference");setLoadedBenchmark(b);setStatus("Benchmark inputs loaded; calculate to compare");}
+ function loadBenchmark(){const b=cases.find(x=>x.id===selectedBenchmark);if(!b)return;setMethod(b.method);edit(benchmarkInputs(b));setInputOrigin("Reference benchmark");setMode("reference");setLoadedBenchmark(b);setStatus("Benchmark inputs loaded; calculate to compare");}
  const plan=(()=>{
    if(method!=="DFG2D")return null;
    try{return dfgPlan(readDfgInputs(values));}catch{return null;}
@@ -146,11 +147,11 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  function restorePreviousDraft(){
    const prior=readDraft(scope,method);
    if(!prior){setStatus("No previous method draft");return;}
-   edit(prior.inputs);setMode(prior.mode??"reference");setHistory(prior.recordedRun);setHistorySource(prior.historySource??"Recorded");
+   edit(prior.inputs);setInputOrigin(prior.inputOrigin??"Saved draft");setMode(prior.mode??"reference");setHistory(prior.recordedRun);setHistorySource(prior.historySource??"Recorded");
    setSelectedBenchmark(prior.selectedBenchmark);setLoadedBenchmark(cases.find(b=>b.id===prior.loadedId)??null);
    setStatus("Previous draft restored; calculate to verify");
  }
- function restore(raw:string,source:"Imported"|"Saved"="Imported"){try{const p=readProject(raw);if(!allowed.includes(p.method))throw Error("Open this case in its mechanism or All methods");setSelectedBenchmark("");setMethod(p.method);edit(p.inputs);setHistory(p.recordedRun);setHistorySource(source);setMode(p.runMode??"reference");setStatus("Inputs loaded; recompute to verify");}catch(e){setError(String(e));}}
+ function restore(raw:string,source:"Imported"|"Saved"="Imported"){try{const p=readProject(raw);if(!allowed.includes(p.method))throw Error("Open this case in its mechanism or All methods");setSelectedBenchmark("");setMethod(p.method);edit(p.inputs);setInputOrigin(source==="Saved"?"Saved draft":"Imported evidence");setHistory(p.recordedRun);setHistorySource(source);setMode(p.runMode??"reference");setStatus("Inputs loaded; recompute to verify");}catch(e){setError(String(e));}}
  const fieldLabel=(label:string)=>method==="FIT"&&values.units==="US"?label.replace("(m)","(in)").replace("span (in)","span (ft)").replace("kg/m³","lb/ft³").replace("kg/s","lb/s").replace("Pa·s","cP").replace("m/s","ft/s"):label;
  const visible=(key:string)=>{
    if(method==="FIT"&&/^(gas|liquid)_(mass|density)/.test(key))return values.phase==="multiphase";
@@ -167,36 +168,58 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  const inputFields=method?profiles[method].fields.filter(f=>visible(f.key)):[];
  // Structured messages from the existing validators name known, visible fields only.
  const errorField=inputFields.find(f=>error.startsWith(f.key+" ")||error.startsWith("Select "+f.key+" ")||error==="Select "+f.key)?.key;
- const p=method?project(method,values,result,status,error,elapsed,loadedBenchmark??undefined,method==="DFG2D"?mode:undefined):null;
+ const p=useMemo(()=>method?{...project(method,values,result,status,error,elapsed,loadedBenchmark??undefined,method==="DFG2D"?mode:undefined),input_origin:inputOrigin}:null,[method,values,result,status,error,elapsed,loadedBenchmark,mode,inputOrigin]);
+ const fieldId=useId();
+ useEffect(()=>{onCaseChange?.(p);},[onCaseChange,p]);
+ useEffect(()=>{if(errorField)document.getElementById(fieldId+"-"+errorField)?.focus();},[errorField,error,fieldId]);
  function saveCase(replace=false){
    try{
      if(!p)return;
-     if(temporary&&!replace&&(readDraft(scope,method)||localStorage.getItem(savedKey))){setConfirmReplace(true);return;}
+     if(temporary&&!replace&&(Object.values(readDraft(scope,method)?.inputs??{}).some(v=>v!==undefined&&v!=="")||localStorage.getItem(savedKey))){setConfirmReplace(true);return;}
      localStorage.setItem(savedKey,JSON.stringify(p));setTemporary(false);setConfirmReplace(false);setStatus("Case saved on this device");
    }catch(e){setError(String(e));}
  }
  return <section className="local-workbench">
-  <h2>{scope?.title??"Local engineering workbench"}</h2><p>Runs in this browser without API or login.</p>
-  <label>Method<select ref={methodControl} aria-label="Local method" value={method??""} onChange={e=>choose(e.target.value as Method||null)}>{!scope&&<option value="">Choose method</option>}{allowed.map(m=><option key={m} value={m}>{profiles[m].title}</option>)}</select></label>
-  <div className="benchmark-controls"><label>Benchmark<select ref={benchmarkControl} aria-label="Local benchmark" value={selectedBenchmark} onChange={e=>setSelectedBenchmark(e.target.value)}><option value="">Choose a benchmark</option>{allowed.filter(m=>cases.some(b=>b.method===m)).map(m=><optgroup key={m} label={profiles[m].title}>{cases.filter(b=>b.method===m).map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</optgroup>)}</select></label><button onClick={loadBenchmark} disabled={!selectedBenchmark}>Load benchmark</button></div>
-  {loadedBenchmark&&mode!=="preview"&&<BenchmarkComparison benchmark={loadedBenchmark} result={result}/>}
+  <h2>{scope?.title??"Advanced Diagnostics · all methods"}</h2>
+  <div className="case-selectors"><label>Method<select ref={methodControl} aria-label="Local method" value={method??""} onChange={e=>choose(e.target.value as Method||null)}>{!scope&&<option value="">Choose method</option>}{allowed.map(m=><option key={m} value={m}>{profiles[m].title}</option>)}</select></label>
+  <div className="benchmark-controls"><label>Benchmark<select ref={benchmarkControl} aria-label="Local benchmark" value={selectedBenchmark} onChange={e=>setSelectedBenchmark(e.target.value)}><option value="">Choose a benchmark</option>{allowed.filter(m=>cases.some(b=>b.method===m)).map(m=><optgroup key={m} label={profiles[m].title}>{cases.filter(b=>b.method===m).map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</optgroup>)}</select></label><button onClick={loadBenchmark} disabled={!selectedBenchmark}>Load benchmark</button></div></div>
+
+  {method&&<div className="case-action-row">
+    <div className="local-actions case-action-buttons"><button disabled={running} onClick={solve}>{method==="DFG2D"?(mode==="preview"?"Run DFG preview":"Run DFG reference"):"Calculate locally"}</button>
+      <button disabled={!running} onClick={()=>{terminate();setStatus("Cancelled; inputs retained");}}>Cancel worker</button>
+      <button onClick={()=>saveCase()}>Save case</button>{openResults&&<button onClick={openResults}>View local result</button>}
+      {confirmReplace&&<div role="group" aria-label="Replace previous case">
+        <p>A previous draft or saved case exists for this workbench. Replace it with this case?</p>
+        <button onClick={()=>saveCase(true)}>Replace previous case</button>
+        <button onClick={()=>setConfirmReplace(false)}>Keep editing</button>
+      </div>}
+    </div>
+  <p role="status" data-local-status>{status}{elapsed===undefined?"":" · "+elapsed.toFixed(1)+" ms"}</p>
+  {running&&<p>Changing inputs, method or mechanism cancels this run. Inputs are retained where browser storage is available.</p>}
+  {progress&&<p><progress aria-label="Completed DFG steps" value={progress.completed} max={progress.total}/> {progress.completed.toLocaleString("en-US")} / {progress.total.toLocaleString("en-US")} steps</p>}
+      {error&&<p className="validation-summary">{errorField?<a href={"#"+fieldId+"-"+errorField} onClick={e=>{e.preventDefault();document.getElementById(fieldId+"-"+errorField)?.focus();}}>Review {inputFields.find(f=>f.key===errorField)?.label}: {error}</a>:<span role="alert">{error}. Edit or save/export as entered.</span>}</p>}
+    </div>}
   <div className="local-actions">{!hasEntryImport&&<label className="local-file">Import case JSON<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];if(file)restore(await file.text());e.target.value="";}}/></label>}
-    <button onClick={()=>{try{const raw=localStorage.getItem(savedKey);if(raw)restore(raw,"Saved");else restorePreviousDraft();}catch(e){setError(String(e));}}}>Restore saved case</button>{temporary&&<button onClick={restorePreviousDraft}>Restore previous draft</button>}</div>
+    <button onClick={()=>{try{const raw=localStorage.getItem(savedKey);if(raw)restore(raw,"Saved");else restorePreviousDraft();}catch(e){setError(String(e));}}}>Restore saved case</button>{temporary&&<button onClick={restorePreviousDraft}>Restore previous draft</button>}{method&&<><button onClick={()=>{edit({...profiles[method].reference});setInputOrigin("Reference preset");setMode("reference");setStatus("Reference inputs loaded explicitly");}}>Load reference case</button><button onClick={()=>edit({})}>Clear inputs</button></>}</div>
   {method&&<>
     {temporary&&<p>Temporary case. Leaving before Save case keeps the previous draft. Save case replaces the saved case and current method draft.</p>}
-    <p className="case-basis"><strong>{methodBasis[method]} · Browser</strong> · {profiles[method].description}</p>
-    <div className="local-actions"><button onClick={()=>{edit({...profiles[method].reference});setMode("reference");setStatus("Reference inputs loaded explicitly");}}>Load reference case</button><button onClick={()=>edit({})}>Clear inputs</button></div>
+    <p className="case-basis"><strong>{evidenceCategory[method]} · {methodBasis[method]}</strong> · {profiles[method].description} <span className="input-origin">Inputs: {inputOrigin}</span></p>
+    <p className="method-note">{methodLimit[method]} Fields marked optional may be left blank where the method allows; other inputs depend on the selected model.</p>
+    {method==="FIT"&&<section className="geometry-inspector" aria-label="Geometry and Supports">
+      <div><svg viewBox="0 0 360 100" role="img" aria-label="Straight scalar pipe span schematic"><rect x="24" y="28" width="312" height="34" rx="5" fill="#304c67" stroke="#7dd3fc"/><path d="M24 18v54m312-54v54M24 76h312m-312 0 8-5m-8 5 8 5m304-5-8-5m8 5-8 5" stroke="#cbd5e1" fill="none"/><text x="180" y="93" textAnchor="middle" fill="#e2e8f0" fontSize="12">Entered span: {values.span_m??"—"} {values.units==="US"?"ft":"m"}</text></svg></div>
+      <div><strong>Geometry &amp; Supports</strong><p>OD {values.od_m??"—"} {values.units==="US"?"in":"m"} · wall {values.wall_m??"—"} {values.units==="US"?"in":"m"}</p><p>Scalar input preview only; no support constraints inferred. Browser UXML import and pipe modes are not implemented yet.</p></div>
+    </section>}
     {(["Geometry","Fluid and operating conditions","Method options"] as const).map(group=>{
       const fields=inputFields.filter(f=>inputGroup(f.key)===group);
       return fields.length>0&&<fieldset key={group} className="case-fields">
         <legend>{group}</legend><div className="local-fields">{fields.map(f=>{
           const invalid=errorField===f.key;
-          const a11y={"aria-invalid":invalid||undefined,"aria-describedby":invalid?"local-field-error":undefined};
+          const a11y={id:fieldId+"-"+f.key,"aria-invalid":invalid||undefined,"aria-describedby":invalid?fieldId+"-error":undefined};
           return <label key={f.key} className={f.wide?"local-wide":""}>{fieldLabel(f.label)}{f.optional?" (optional)":""}
             {f.options?<select {...a11y} aria-label={fieldLabel(f.label)} data-field={f.key} value={values[f.key]??""} onChange={e=>method==="FIT"&&f.key==="units"?switchUnits(e.target.value):edit({...values,[f.key]:e.target.value})}><option value="">Choose</option>{f.options.map(x=><option key={x}>{x}</option>)}</select>:
             f.wide?<textarea {...a11y} data-field={f.key} value={values[f.key]??""} onChange={e=>edit({...values,[f.key]:e.target.value})}/>:
             <input {...a11y} data-field={f.key} inputMode={f.key==="source"?"text":"decimal"} value={values[f.key]??""} onChange={e=>edit({...values,[f.key]:e.target.value})}/>}
-            {invalid&&<span id="local-field-error" role="alert">{error.replace(f.key,fieldLabel(f.label))}</span>}
+            {invalid&&<span id={fieldId+"-error"} role="alert">{error.replace(f.key,fieldLabel(f.label))}</span>}
           </label>;
         })}</div>
       </fieldset>;
@@ -211,19 +234,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
       <button disabled={!plan||running} onClick={loadPreview}>Load short preview</button>
       {mode==="preview"&&<p>Diagnostic preview; not a benchmark verdict. Reload reference inputs for the full run.</p>}
     </section>}
-    <div className="local-actions"><button disabled={running} onClick={solve}>{method==="DFG2D"?(mode==="preview"?"Run DFG preview":"Run DFG reference"):"Calculate locally"}</button>
-      <button disabled={!running} onClick={()=>{terminate();setStatus("Cancelled; inputs retained");}}>Cancel worker</button>
-      <button onClick={()=>saveCase()}>Save case</button>
-      {confirmReplace&&<div role="group" aria-label="Replace previous case">
-        <p>A previous draft or saved case exists for this workbench. Replace it with this case?</p>
-        <button onClick={()=>saveCase(true)}>Replace previous case</button>
-        <button onClick={()=>setConfirmReplace(false)}>Keep editing</button>
-      </div>}
-    </div>
   </>}
-  <p role="status" data-local-status>{status}{elapsed===undefined?"":" · "+elapsed.toFixed(1)+" ms"}</p>
-  {running&&<p>Changing inputs, method or tab cancels this run. Inputs are retained where browser storage is available.</p>}
-  {progress&&<p><progress aria-label="Completed DFG steps" value={progress.completed} max={progress.total}/> {progress.completed.toLocaleString("en-US")} / {progress.total.toLocaleString("en-US")} steps</p>}
   {timing.solve!==undefined&&<p data-run-timing>
     Dispatch to worker: {timing.startup?.toFixed(1)??"unavailable"} ms · Solve: {timing.solve.toFixed(1)} ms
     {timing.render!==undefined&&" · Result to render frame: "+timing.render.toFixed(1)+" ms"}
@@ -231,7 +242,8 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
   {history&&<p>{historySource} history (not rerun): {history.revision} · {history.mode} · {history.completedSeconds} s completed
     {history.elapsedMs!==undefined&&" · "+history.elapsedMs.toFixed(1)+" ms recorded elapsed"}</p>}
   {result&&method==="DFG2D"&&<p data-dfg-receipt>{mode==="preview"?"Diagnostic preview":"Reference run"} · server-free · {methodRevision} · requested {values.duration_s} s · completed {result.values.time_s} s · {result.values.steps} steps</p>}
-  {error&&!errorField&&<p role="alert">{error}. Edit the case or save/export it as entered.</p>}
+  {!method&&<p role="status" data-local-status>{status}</p>}
+  {loadedBenchmark&&mode!=="preview"&&<BenchmarkComparison benchmark={loadedBenchmark} result={result}/>}
   {result&&method&&<LocalResult result={result} method={method}/>}
   {method&&<section aria-label="Case files"><h3>Case files</h3><div className="local-actions">
       <button onClick={async()=>{if(p)download("cfdei-local-case.json",JSON.stringify(await withDigest(p),null,2),"application/json");}}>Export JSON</button>

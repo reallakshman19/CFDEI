@@ -11,7 +11,10 @@ import { MeshQaReceipt, NativeMeshPreflight } from "./components/NativeMeshPrefl
 import { nativePreflight } from "./engineering/nativePreflight";
 import { useJobTelemetry } from "./hooks/useJobTelemetry";
 import { downloadArtifact, loadApiBase, request } from "./apiClient";
-import { type LocalDraft } from "./engineering/project";
+import { type LocalDraft,type LocalProject,withDigest,resultCsv,meshCsv } from "./engineering/project";
+import {LocalResult} from "./components/LocalResult";
+import {profiles} from "./engineering/profiles";
+import {evidenceCategory,methodBasis} from "./engineering/guidedCase";
 import { MechanismWorkbench } from "./components/MechanismWorkbench";
 import { ApiConnection } from "./components/ApiConnection";
 import type {NativeBenchmark} from "./engineering/nativeBenchmarks";
@@ -28,8 +31,11 @@ export default function App() {
   const [error,setError]=useState<string|null>(null);
   const [stl,setStl]=useState<StlInfo|null>(null),[spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
   const [stlFile,setStlFile]=useState<File|null>(null);
-  const [tab, setTab] = useState<TabId>(apiBase&&online?"screen":"local");
-  const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null),[localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
+  const [tab, setTab] = useState<TabId>("local");
+  useEffect(()=>{window.scrollTo(0,0);},[tab]);
+  const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null),[localEntry,setLocalEntry]=useState(0),[localCase,setLocalCase]=useState<LocalProject|null>(null);
+  const [connectionOpen,setConnectionOpen]=useState(false),[screenMethodsOpen,setScreenMethodsOpen]=useState(false);
+  const [localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
   const backendReady=online&&!!apiBase&&["Authenticated API","Sign in required","Isolated demo API"].includes(apiStatus)&&(!authRequired||!!token);
@@ -82,7 +88,9 @@ export default function App() {
   const [reportState, setReportState] = useState<{jobId:string; data:any}|null>(null);
   const reportData=reportState?.jobId===jobId?reportState.data:null;
   const activeJobRef=useRef(jobId);activeJobRef.current=jobId;
-  const { latest, history, connected, error: telemetryError } = useJobTelemetry(jobId, token, online?apiBase:"");
+  const { latest: telemetry, history, connected, error: telemetryError,lastUpdate } = useJobTelemetry(jobId, token, online?apiBase:"");
+  const latest=telemetry?.job_id===jobId?telemetry:null;
+  const [cancelPending,setCancelPending]=useState<string|null>(null);
   const epoch=useRef(0);
   const call = async (route:string, options:RequestInit={}) => {
     const current=epoch.current;
@@ -90,7 +98,7 @@ export default function App() {
     if(current!==epoch.current)throw new Error("Connection changed");
     return result;
   };
-  const download = (fmt:string) => {if(jobId)void downloadArtifact(apiBase,jobId,fmt,token).catch(e=>setError(String(e)));};
+  const download = (fmt:string) => {if(jobId&&backendReady&&latest?.stage==="COMPLETED"&&reportState?.jobId===jobId)void downloadArtifact(apiBase,jobId,fmt,token).catch(e=>setError(String(e)));};
   const resetConnection=(_base:string)=>{
     epoch.current++;sessionStorage.removeItem("ei_jwt");sessionStorage.removeItem("ei_jwt_base");
     // The connection control saved the selected base; reload clears all tenant-specific builder data.
@@ -120,7 +128,7 @@ export default function App() {
     let active=true;
     const controller=new AbortController();
     refreshHistory();
-    void call(`/jobs/${jobId}/report`,{signal:controller.signal}).then(r=>r.json()).then(d=>{if(active)setReportState({jobId,data:d});}).catch(e=>{if(active)setError(String(e));});
+    void call(`/jobs/${jobId}/report`,{signal:controller.signal}).then(r=>r.json()).then(d=>{if(active){if(d?.job_id&&d.job_id!==jobId)throw Error("Native report job ID does not match selected job");setReportState({jobId,data:d});}}).catch(e=>{if(active)setError(String(e));});
     return()=>{active=false;controller.abort();};
   },[jobId,latest?.stage,token,apiBase,online]);
   async function handleLogin(e: React.FormEvent) {
@@ -245,7 +253,7 @@ export default function App() {
     }else{
       setLocalDraft({method:"FIT",inputs:{...fields,units:"SI",phase:row.fluid_type??undefined,od_m:i.wall_thickness_m===undefined?undefined:i.pipe_id_m+2*i.wall_thickness_m,id_m:i.pipe_id_m,wall_m:i.wall_thickness_m,span_m:i.span_length_m??undefined,support:i.support_class??undefined,fn_hz:i.fit_natural_frequency_hz??undefined,mass_flow_kg_s:i.mass_flow_kg_s??undefined,source:row.fluid_provenance??undefined}});
     }
-    setTab("local");
+    setLocalEntry(n=>n+1);setTab("local");
   }
   function loadNativeBenchmark(b:NativeBenchmark){
     setCaseType(b.kind);setLineId(b.id);setPipeIdM(b.pipeId);setDensity(b.density);setViscosity(b.viscosity);setVelocity(b.velocity);
@@ -320,25 +328,19 @@ export default function App() {
       const data=await (await call(`/jobs/${encodeURIComponent(submittedJob)}/reprocess`,{
         method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(settings),
       })).json();
-      if(activeJobRef.current===submittedJob)setReportState({jobId:submittedJob,data});
+      if(activeJobRef.current===submittedJob){if(data?.job_id&&data.job_id!==submittedJob)throw Error("Reprocessed report job ID does not match selected job");setReportState({jobId:submittedJob,data});}
     }catch(e){if(activeJobRef.current===submittedJob)setError(String(e));}
   }
-  if (authRequired && !token && tab!=="local"&&tab!=="screen"&&tab!=="builder") {
-    return (
-      <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 400, margin: "6rem auto", padding: 24, background: "#1e293b", borderRadius: 12, border: "1px solid #334155" }}>
-        <ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection}/>
-        <h2 style={{ marginTop: 0 }}>EI Piping CFD Sign-In</h2>
-        <button onClick={()=>setTab("local")}>Open local workbench without login</button>
-        <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <label>Username<input value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: "100%", padding: 8 }} /></label>
-          <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: "100%", padding: 8 }} /></label>
-          {authError && <div style={{ color: "#f87171", fontSize: 13 }}>{authError}</div>}
-          <button type="submit" style={{ padding: 10, background: "#0284c7", color: "#fff", border: "none", borderRadius: 6, fontWeight: 700, cursor: "pointer" }}>
-            Sign In
-          </button>
-        </form>
-      </main>
-    );
+  function connectionSettings(){setConnectionOpen(true);document.getElementById("connection-settings")?.scrollIntoView({block:"nearest"});}
+  function openLocalFit(){try{sessionStorage.setItem("cfdei-mechanism","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
+  function downloadLocal(filename:string,content:string,type:string){
+    const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  async function cancelNative(){
+    if(!jobId||!backendReady||cancelPending===jobId)return;
+    const id=jobId;setCancelPending(id);
+    try{await call(`/jobs/${encodeURIComponent(id)}/cancel`,{method:"POST"});}
+    catch(e){setCancelPending(null);setError(String(e));}
   }
   const cardStyle: React.CSSProperties = {
     background: "#1e293b",
@@ -350,7 +352,8 @@ export default function App() {
   const tabBtn = (id: TabId, label: string) => (
     <button
       key={id}
-      onClick={() => setTab(id)}
+      aria-current={tab===id?"page":undefined}
+      onClick={() => {if(id!=="local"&&id!=="exports"){setLocalDraft(null);setLocalCase(null);}setTab(id);if(id===tab)window.scrollTo(0,0);}}
       style={{
         padding: "0.6rem 1.1rem",
         borderRadius: 8,
@@ -365,12 +368,12 @@ export default function App() {
     </button>
   );
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1160, margin: "0 auto", padding: "1.5rem" }}>
+    <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1380, margin: "0 auto", padding: "1rem" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 24 }}>EI Piping Vibration &amp; OpenFOAM CFD/FSI Platform</h1>
           <div style={{ color: "#94a3b8", fontSize: 13, marginTop: 4 }}>
-            EI FIT/AIV/FIP/VIV Screening &rarr; Elbow DES &bull; Dead-Leg Compressible LES &bull; Thermowell preCICE FSI
+            CFDEI desktop engineering · Local screening and models · Separate connected native execution
           </div>
         </div>
         <div style={{ display: "flex", gap: 12, alignItems: "center", fontSize: 13 }}>
@@ -389,22 +392,34 @@ export default function App() {
           )}
         </div>
       </header>
-      <ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection}/>
-      <OfflineDelivery reloadBlocked={tab!=="local"}/>
-      {authRequired&&!token&&<button onClick={()=>setTab("monitor")}>Sign in to native backend</button>}
-      {(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
-      <nav style={{ display: "flex", gap: 8, marginTop: 20, flexWrap: "wrap" }}>
-        {([["screen","1. EI Screening Register"],["builder","2. CFD / FSI Case Builder"],["monitor","3. Live Compute Monitor"],["exports","4. Results & FEA Exports"],["local","Local engineering workbench"]] as const).map(([id,label])=>tabBtn(id,label))}
+      <nav className="primary-nav" aria-label="Primary navigation">
+        {([["local","Work on a case"],["screen","Screening Register"],["builder","Native case builder"],["monitor","Compute monitor"],["exports","Results & exports"]] as const).map(([id,label])=>tabBtn(id,label))}
       </nav>
-      {tab === "local" && <MechanismWorkbench draft={localDraft} openNative={()=>setTab("builder")}/>}
+      <div className="shell-services">
+        <div id="connection-settings"><ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection} open={connectionOpen} onToggle={setConnectionOpen}>
+          {authRequired&&!token&&<form onSubmit={handleLogin} style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"end"}}>
+            <label>Username<input value={username} onChange={e=>setUsername(e.target.value)}/></label>
+            <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label>
+            {authError&&<p role="alert">{authError}</p>}<button type="submit">Sign In</button>
+          </form>}
+        </ApiConnection>{authRequired&&!token&&<button onClick={connectionSettings}>Sign in to native backend</button>}</div>
+        <OfflineDelivery reloadBlocked={tab!=="local"}/>
+      </div>
+      {(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
+      {(tab==="local"||tab==="exports")&&<div hidden={tab!=="local"}><MechanismWorkbench key={localEntry} draft={localDraft} onCaseChange={setLocalCase}
+        openNative={()=>{setLocalDraft(null);setTab("builder");}} openResults={()=>setTab("exports")}/></div>}
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <h2 style={{ margin: 0 }}>Energy Institute Level 1/2 Screening</h2>
+            <h2 style={{ margin: 0 }}>EI Screening Register</h2>
+          </div>
+          <LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>{setLocalDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id});setLocalEntry(n=>n+1);setTab("local");}}/>
+          <details className="connected-section" open={screenMethodsOpen} onToggle={e=>setScreenMethodsOpen(e.currentTarget.open)}><summary>Screening methods and reference views</summary>{screenMethodsOpen&&<MechanismWorkbench screening/>}</details>
+          <section className="connected-section" aria-label="Connected screening"><h3>Connected screening and native transfers</h3>
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
               <label style={{ padding: "0.5rem 0.9rem", background: "#334155", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
                 Upload CSV / XLSX
-                <input type="file" accept=".csv,.xlsx" disabled={!backendReady} onChange={handleCsvUpload} style={{ display: "none" }} />
+                <input type="file" accept=".csv,.xlsx" disabled={!backendReady} onChange={handleCsvUpload} />
               </label>
               <button
                 onClick={runSampleScreening}
@@ -432,18 +447,17 @@ export default function App() {
                 </select>
               )}
             </div>
-          </div>
           <p style={{fontSize:12,color:"#cbd5e1"}}>Supply composition JSON and EOS, or entered fluid properties. FIT can calculate with the applicable density, flow and gas viscosity; other missing properties leave only the affected mechanisms unassessed. Save or open an editable local draft.</p>
           {!backendReady&&<p>Server batch and file import require a connected backend. The local reference batch below is fully available.</p>}
-          <MechanismWorkbench screening/>
-          <LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>{setLocalDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id});setTab("local");}}/>
+
           {screenResults.length > 0 && <ScreeningTable rows={screenResults} onTransfer={escalateToBuilder} onLocal={openLocalDraft}/>}
+          </section>
         </section>
       )}
       {tab === "builder" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <h2 style={{ margin: 0 }}>Parameterized OpenFOAM / preCICE Case Builder</h2>
+            <h2 style={{ margin: 0 }}>Native case builder · OpenFOAM / preCICE</h2>
             <div className="case-controls" style={{ display: "flex", flexWrap:"wrap", gap: 8, minWidth:0, maxWidth:"100%" }}>
               <select aria-label="Native case family" value={caseType} onChange={(e) => {setCaseType(e.target.value as CaseType);setNativeBenchmarkLoaded("");}} style={{ padding: 7, borderRadius: 6, fontWeight: 600 }}>
                 <option value="elbow_fit_des">Elbow FIT (OpenFOAM kOmegaSSTIDDES)</option>
@@ -454,12 +468,13 @@ export default function App() {
               {caseType==="stl_spool_des" && <label>Upload STL <input type="file" accept=".stl" disabled={!backendReady} onChange={handleStlUpload}/>{stl && <span>{stl.original_name}: {stl.triangles} triangles</span>}</label>}
               {caseType === "elbow_fit_des" && (
                 <label style={{ padding: "0.45rem 0.85rem", background: "#4f46e5", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
-                  Import 3D Piping XML
-                  <input type="file" accept=".xml" disabled={!backendReady} onChange={handleXmlUpload} style={{ display: "none" }} />
+                  Connected legacy piping XML
+                  <input type="file" accept=".xml" disabled={!backendReady} onChange={handleXmlUpload} />
                 </label>
               )}
             </div>
           </div>
+          {caseType==="elbow_fit_des"&&<p><button onClick={openLocalFit}>Open browser FIT geometry &amp; supports</button> · Browser UXML import is planned for P2; legacy XML upload uses the connected backend.</p>}
           <NativeBenchmarkPicker loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark}/>
           {caseType==="stl_spool_des"&&stl&&<StlSpoolControls key={stl.filename} info={stl} onChange={setSpoolInput}/>}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: 12, marginTop: 14 }}>
@@ -530,10 +545,11 @@ export default function App() {
             :preflight&&<NativeMeshPreflight preflight={preflight}
               submitted={latest?.job_id===submittedMesh?.jobId?latest:null}
               stale={!!submittedMesh&&submittedMesh.requestJson!==requestJson}/>}
-          {!backendReady&&<p>Native OpenFOAM / preCICE execution requires a running backend. Export this editable request or use the browser workbench.</p>}
+          <p data-launch-reason>{!backendReady?`Not ready to launch: ${apiStatus}. Export the editable request or open connection settings.`:preflight?.issues.length?"Not ready to launch: resolve geometry/mesh preflight issues.":caseType==="stl_spool_des"&&(!stl||!spoolInput)?"Not ready to launch: define STL and region mappings.":dryRun?"Ready: Synthetic fixture (no solver/mesh QA).":"Ready: Native worker (connected solver execution)."}</p>
+          {!backendReady&&<button onClick={connectionSettings}>Open connection settings</button>}
           <div className="local-actions"><button onClick={()=>saveJson("cfdei-native-case.json",currentRequest)}>Export native case JSON</button>
           <button
-            disabled={!backendReady||Boolean(preflight?.issues.length)}
+            disabled={!backendReady||Boolean(preflight?.issues.length)||(caseType==="stl_spool_des"&&(!stl||!spoolInput))}
             onClick={launchJob}
             style={{ marginTop: 16, padding: "0.7rem 1.4rem", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 700 }}
           >
@@ -544,10 +560,10 @@ export default function App() {
       {tab === "monitor" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <h2 style={{ margin: 0 }}>Live Solver Telemetry {jobId ? `— ${jobId}` : ""}</h2>
+            <h2 style={{ margin: 0 }}>Native compute monitor {jobId ? `— ${jobId}` : ""}</h2>
             <div style={{ display: "flex", gap: 8 }}>
               {jobsList.length > 0 && (
-                <select value={jobId || ""} onChange={(e) => setJobId(e.target.value)} style={{ padding: 6, borderRadius: 6 }}>
+                <select aria-label="Native job" value={jobId || ""} onChange={(e) => setJobId(e.target.value)} style={{ padding: 6, borderRadius: 6 }}>
                   <option value="" disabled>Select Past Job ({jobsList.length})</option>
                   {jobsList.map((j) => (
                     <option key={j.job_id} value={j.job_id}>
@@ -557,9 +573,9 @@ export default function App() {
                 </select>
               )}
               {latest?.job_id===jobId&&<MeshQaReceipt frame={latest}/>}
-          {jobId && latest && !["COMPLETED","FAILED","CANCELLED","CANCEL_REQUESTED","REPROCESSING"].includes(latest.stage) && (
+          {backendReady && jobId && latest && !["COMPLETED","FAILED","CANCELLED","CANCEL_REQUESTED","REPROCESSING"].includes(latest.stage) && (
                 <button
-                  onClick={() => void call(`/jobs/${jobId}/cancel`, {method:"POST"}).catch(e=>setError(String(e)))}
+                  disabled={cancelPending===jobId} onClick={()=>void cancelNative()}
                   style={{ padding: "6px 12px", background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}
                 >
                   Cancel Job
@@ -569,10 +585,10 @@ export default function App() {
           </div>
           {latest ? (
             <>
-              <p>Run: <strong>{latest.run_kind}</strong> | Stage: <strong>{latest.stage}</strong> | Progress: <strong>{latest.progress_pct}%</strong></p>
-              <div style={{ width: "100%", height: 10, background: "#0f172a", borderRadius: 6, overflow: "hidden", marginBottom: 16 }}>
-                <div style={{ width: `${latest.progress_pct}%`, height: "100%", background: "#38bdf8", transition: "width 0.2s" }} />
-              </div>
+              <p>Source: <strong>{latest.run_kind==="SYNTHETIC_REGRESSION"?"Synthetic fixture":latest.run_kind==="LIVE_SOLVER"?"Native worker":"Source not reported"}</strong> · Run: {latest.run_kind} | Stage: <strong>{latest.stage}</strong> | Progress: <strong>{latest.progress_pct}%</strong></p>
+              <p>Last update: {lastUpdate?new Date(lastUpdate).toLocaleTimeString():"Not received"} · {connected?"Live telemetry":"Persisted status / disconnected socket"}</p>
+              {cancelPending===jobId&&!["CANCELLED","COMPLETED","FAILED"].includes(latest.stage)&&<p role="status">Cancel requested; waiting for terminal state.</p>}
+              <progress className="native-progress" aria-label="Native job progress" value={Math.max(0,Math.min(100,latest.progress_pct))} max={100}/>
               <InteractiveChart
                 title="Max Courant Number vs Simulation Time"
                 xValues={history.map((h) => h.telemetry?.sim_time_s ?? 0)}
@@ -590,25 +606,38 @@ export default function App() {
               )}
             </>
           ) : (
-            <p style={{ color: "#94a3b8" }}>No active job selected. Connect a native backend and launch a job, or use the local workbench.</p>
+            <div><p>No active job selected · {apiStatus}. {jobId?"Waiting for telemetry.":"Choose a connected job or return to local engineering."}</p><button onClick={()=>setTab("local")}>Return to workbench</button> <button onClick={connectionSettings}>Open connection settings</button></div>
           )}
         </section>
       )}
       {tab === "exports" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <h2 style={{ margin: 0 }}>Analysis Results &amp; Download Packages</h2>
-            {jobId && (
+            <h2 style={{ margin: 0 }}>Results &amp; exports</h2>
+          </div>
+          <section className="result-section" aria-label="Local result">
+            <h3>Local result</h3>
+            {localCase?<><p>{profiles[localCase.method].title} · {evidenceCategory[localCase.method]} · {methodBasis[localCase.method]} · Inputs: {localCase.input_origin??"Manual / imported draft"} · Case: {localCase.benchmark?.id??String(localCase.inputs.source??"Manual / imported draft")}</p>
+              <p>{localCase.result?"Current calculation":"No current result / inputs need calculation"} · {localCase.status} · {localCase.revision}</p>
+              {localCase.result&&<LocalResult method={localCase.method} result={localCase.result}/>}
+              <div className="local-actions"><button onClick={()=>setTab("local")}>Return to inputs</button><button onClick={async()=>downloadLocal("cfdei-local-case.json",JSON.stringify(await withDigest(localCase),null,2),"application/json")}>Export local case JSON</button>
+                <button disabled={!localCase.result} onClick={()=>downloadLocal("cfdei-local-result.csv",resultCsv(localCase),"text/csv")}>Export local result CSV</button>
+                {localCase.result?.mesh&&<button onClick={()=>downloadLocal("cfdei-local-mesh.csv",meshCsv(localCase.result!),"text/csv")}>Export local mesh CSV</button>}</div>
+            </>:<p>No active local case. <button onClick={()=>setTab("local")}>Start or resume a case</button></p>}
+          </section>
+          <section className="result-section" aria-label="Native packages"><h3>Native packages</h3>
+          <p>{jobId?`Selected job: ${jobId} · ${latest?.stage??"Waiting for status"}`:"No connected job selected"} · {apiStatus}</p>
+            {backendReady&&jobId&&latest?.stage==="COMPLETED"&&reportData && (
               <button onClick={()=>download("case_bundle_zip")} style={{ padding: "8px 14px", background: "#f59e0b", color: "#0f172a", borderRadius: 6, textDecoration: "none", fontWeight: 700, fontSize: 13 }}>
                 Download Full OpenFOAM/preCICE Case (.zip)
               </button>
             )}
-          </div>
-          {reportData?.run_kind && <p><strong>{reportData.run_kind}</strong> — {reportData.run_kind==="SYNTHETIC_REGRESSION"?"Not a live solver result or plant qualification.":"Engineering qualification remains pending."}</p>}
-          {jobId && reportData?.bends && Object.keys(reportData.bends).length>0 &&
+          {backendReady&&reportData?.run_kind && <p>Source: {reportData.run_kind==="SYNTHETIC_REGRESSION"?"Synthetic fixture":reportData.run_kind==="LIVE_SOLVER"?"Native worker":"Source not reported"} · <strong>{reportData.run_kind}</strong> — {reportData.run_kind==="SYNTHETIC_REGRESSION"?"Not a live solver result or plant qualification.":"Engineering qualification remains pending."}</p>}
+          {backendReady&&latest?.stage==="COMPLETED"&&jobId && reportData?.bends && Object.keys(reportData.bends).length>0 &&
             <ForceResults key={jobId+":"+(reportData.export_revision??"original")} report={reportData} reprocess={reprocessLoads} download={download}/>}
-          <SolverReportDetails jobId={jobId} reportData={reportData} download={download}/>
-          {!reportData && <p style={{ color: "#94a3b8", marginTop: 14 }}>Complete a job (or Dry-Run) to view interactive Plotly charts and download FEA/CFD packages.</p>}
+          {backendReady&&latest?.stage==="COMPLETED"&&<SolverReportDetails jobId={jobId} reportData={reportData} download={download}/>}
+          {(!reportData||!backendReady||latest?.stage!=="COMPLETED")&&<p>Native report packages require a completed connected job and current report. <button onClick={()=>setTab("monitor")}>Open compute monitor</button></p>}
+          </section>
         </section>
       )}
     </main>

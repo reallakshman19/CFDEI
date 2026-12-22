@@ -21,10 +21,11 @@ const terminal = new Set(["COMPLETED","FAILED","CANCELLED"]);
 export function useJobTelemetry(jobId: string | null, token: string | null, base: string) {
   const [latest, setLatest] = useState<TelemetryFrame | null>(null);
   const [history, setHistory] = useState<TelemetryFrame[]>([]);
+  const [lastUpdate,setLastUpdate]=useState<number|null>(null);
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    setLatest(null); setHistory([]); setConnected(false); setError(null);
+    setLatest(null); setLastUpdate(null); setHistory([]); setConnected(false); setError(null);
     if (!jobId || !base) return;
     let active=true, finished=false, timer:number|undefined, lastSocket=0;
     let last:TelemetryFrame|null=null, socket:WebSocket|undefined;
@@ -37,7 +38,7 @@ export function useJobTelemetry(jobId: string | null, token: string | null, base
         mesh_profile:frame.mesh_profile!==undefined?frame.mesh_profile:last?.mesh_profile,
         qa_metrics:frame.qa_metrics!==undefined?frame.qa_metrics:last?.qa_metrics,run_kind:frame.run_kind??last?.run_kind};
       last=frame;
-      setLatest(frame);
+      setLatest(frame);setLastUpdate(Date.now());
       if(frame.telemetry?.co_max!==undefined) setHistory(prev=>{
         const tail=prev[prev.length-1]?.telemetry;
         if(tail?.sim_time_s===frame.telemetry?.sim_time_s && tail?.co_max===frame.telemetry?.co_max)return prev;
@@ -69,5 +70,5 @@ export function useJobTelemetry(jobId: string | null, token: string | null, base
     void poll();
     return ()=>{active=false;controller.abort();window.clearTimeout(timer);ws?.close();};
   },[jobId,token,base]);
-  return {latest, history, connected, error};
+  return {latest, history, connected, error,lastUpdate};
 }

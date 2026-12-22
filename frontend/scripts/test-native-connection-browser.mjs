@@ -13,16 +13,16 @@ const expect=async(id,fn)=>{try{rows.push({id,status:"PASS",actual:await fn()});
 const btn=name=>page.getByRole("button",{name,exact:true});
 const api=process.env.CFDEI_REAL_API;
 await page.goto(process.env.CFDEI_TEST_URL);
-await expect("C1-connect-real-health",async()=>{await page.getByLabel("Backend API").fill(api);await btn("Connect").click();await page.getByRole("status",{exact:true}).filter({hasText:"Sign in required"}).waitFor();assert.ok(await btn("Run server sample batch").isDisabled());return "Actual health check: Redis reachable, auth required";});
-await expect("C2-auth-unconnected-local",async()=>{await btn("Local engineering workbench").click();await page.getByLabel("Local method",{exact:true}).waitFor();await btn("1. EI Screening Register").click();assert.ok(await btn("Run local reference batch").isEnabled());return "Local workflow available before login";});
-await expect("C3-real-auth",async()=>{await btn("Sign in to native backend").click();await page.getByLabel("Username").fill(process.env.ADMIN_USERNAME);await page.getByLabel("Password").fill(process.env.ADMIN_PASSWORD);await btn("Sign In").click();await page.getByRole("status").filter({hasText:"Authenticated API"}).waitFor();await btn("1. EI Screening Register").click();assert.ok(await btn("Run server sample batch").isEnabled());return "JWT issued by actual API; server controls enabled";});
-await btn("2. CFD / FSI Case Builder").click();
+await expect("C1-connect-real-health",async()=>{await page.getByText(/Native connection settings/).click();await page.getByLabel("Backend API").fill(api);await btn("Connect").click();await page.getByRole("status",{exact:true}).filter({hasText:"Sign in required"}).waitFor();await btn("Screening Register").click();assert.ok(await btn("Run server sample batch").isDisabled());return "Actual health check: Redis reachable, auth required";});
+await expect("C2-auth-unconnected-local",async()=>{await btn("Work on a case").click();await page.getByLabel("Local method",{exact:true}).waitFor();await btn("Screening Register").click();assert.ok(await btn("Run local reference batch").isEnabled());return "Local workflow available before login";});
+await expect("C3-real-auth",async()=>{await btn("Sign in to native backend").click();await page.getByLabel("Username").fill(process.env.ADMIN_USERNAME);await page.getByLabel("Password").fill(process.env.ADMIN_PASSWORD);await btn("Sign In").click();await page.getByRole("status").filter({hasText:"Authenticated API"}).waitFor();await btn("Screening Register").click();assert.ok(await btn("Run server sample batch").isEnabled());return "JWT issued by actual API; server controls enabled";});
+await btn("Native case builder").click();
 await expect("C4-all-native-preset-exports",async()=>{const select=page.getByLabel("Native benchmark",{exact:true}),ids=await select.locator("option").evaluateAll(opts=>opts.map(o=>o.value).filter(Boolean));const all=[];
  // Chromium automatically throttles repeated downloads in one document.
  // Exercise separate real browser sessions in groups of six.
  for(let start=0;start<ids.length;start+=6){
   const offline=await browser.newPage({acceptDownloads:true});
-  await offline.goto(process.env.CFDEI_TEST_URL);await offline.getByRole("button",{name:"2. CFD / FSI Case Builder",exact:true}).click();
+  await offline.goto(process.env.CFDEI_TEST_URL);await offline.getByRole("button",{name:"Native case builder",exact:true}).click();
   for(const id of ids.slice(start,start+6)){
    await offline.getByLabel("Native benchmark",{exact:true}).selectOption(id);await offline.getByRole("button",{name:"Load native benchmark",exact:true}).click();
    const [download]=await Promise.all([offline.waitForEvent("download"),offline.getByRole("button",{name:"Export native case JSON",exact:true}).click()]);const dest=path.join(out,"native-case-"+id+".json");await download.saveAs(dest);all.push({id,request:JSON.parse(await fs.readFile(dest,"utf8"))});

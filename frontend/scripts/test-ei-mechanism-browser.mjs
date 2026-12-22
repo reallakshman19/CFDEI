@@ -72,7 +72,7 @@ try{
       assert.equal(await button("Calculate locally").count(),0);
     }
     await page.getByRole("tab",{name:"RS",exact:true}).press("ArrowRight");
-    assert.equal(await page.getByRole("tab",{name:"FIP",exact:true}).getAttribute("aria-selected"),"true");
+    assert.equal(await page.getByRole("tab",{name:"Advanced Diagnostics",exact:true}).getAttribute("aria-selected"),"true");
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     // Fresh entry, inline validation, and exact edited-case round trips for the three pilot models.
     for(const [family,methodId,fieldId,edited,resultKey,expected] of [
@@ -122,7 +122,8 @@ try{
       await cell.waitFor();
       assert.equal(Number(await cell.textContent()),value);
     }
-    await button("1. EI Screening Register").click();
+    await button("Screening Register").click();
+    await page.getByText("Screening methods and reference views",{exact:true}).click();
     await page.getByRole("tab",{name:"FIT",exact:true}).waitFor();
     assert.equal(await page.getByRole("tablist",{name:"Screening mechanisms"}).getByRole("tab").count(),10);
     assert.deepEqual(errors,[]);

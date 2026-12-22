@@ -1,7 +1,7 @@
 import {useEffect,useRef} from "react";
 import type {EngineeringResult} from "../engineering/values";
 import type {Method} from "../engineering/runner";
-import {methodBasis,primaryResult,resultLabel} from "../engineering/guidedCase";
+import {methodBasis,primaryResult,resultLabel,evidenceCategory,methodLimit} from "../engineering/guidedCase";
 export function LocalResult({result,method}:{result:EngineeringResult;method:Method}){
  const canvas=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{
@@ -18,7 +18,7 @@ export function LocalResult({result,method}:{result:EngineeringResult;method:Met
  const ordered=[...primary,...Object.keys(result.values).filter(key=>!primary.includes(key))];
  return <>
   <h3>Calculated result</h3>
-  <p><strong>{methodBasis[method]} · Browser</strong>. Local calculation; see the method limits below.</p>
+  <p><strong>{evidenceCategory[method]} · {methodBasis[method]}</strong>. {methodLimit[method]}</p>
   <div className="local-results">{ordered.map(k=>[k,result.values[k]] as const).map(([k,x])=><div key={k} className={primary.includes(k)?"case-primary":undefined}><span>{resultLabel(k)}</span><strong data-result={k}>{typeof x==="number"?x.toPrecision(8):(x===null||x==="UNASSESSED"?"Not assessed":x)}</strong></div>)}</div>
   {result.mesh&&<div><h4>Computed cell field · {result.mesh.nx} × {result.mesh.ny}</h4><canvas ref={canvas} width={720} height={300} aria-label="Computed numerical mesh field" style={{width:"100%",maxHeight:300}}/><p>Dark cells are solid; color intensity represents field magnitude. Numerical values and sample coordinates are available in the mesh CSV.</p></div>}
   {result.series?.map(s=><ResultPlot key={s.label} s={s}/>)}

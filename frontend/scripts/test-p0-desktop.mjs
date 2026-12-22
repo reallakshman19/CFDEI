@@ -53,7 +53,7 @@ try{
  await field("od_m").fill("oops");await field("units").selectOption("US");
  assert.equal(await value("units"),"SI");assert.equal(await value("od_m"),"oops");assert.equal(await value("source"),"audit");await field("od_m").locator("..").getByRole("alert").waitFor();
  await button("Restore saved case").click();assert.equal(await value("velocity_m_s"),"5");
- await tab("All methods").click();await page.getByLabel("Local method",{exact:true}).selectOption("DFG2D");await button("Load reference case").click();await button("Load short preview").click();await field("sample_interval_s").fill(".012");
+ await tab("Advanced Diagnostics").click();await page.getByLabel("Local method",{exact:true}).selectOption("DFG2D");await button("Load reference case").click();await button("Load short preview").click();await field("sample_interval_s").fill(".012");
  await calculate("Run DFG preview");const json=await exportFile("Export JSON"),preview=JSON.parse(json);
  assert.equal(preview.run_mode,"preview");near(preview.inputs.duration_s,.3585);assert.equal(preview.result.values.steps,120);assert.equal(preview.benchmark,undefined);
  assert.match(await page.locator("[data-dfg-receipt]").textContent(),/Diagnostic preview.*120 steps/);

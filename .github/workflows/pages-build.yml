@@ -1,7 +1,7 @@
 name: Pages static build verification
 on:
   push:
-    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop]
+    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -44,9 +44,10 @@ jobs:
         run: |
           python -m pip install jinja2==3.1.6 numpy==2.5.5 pydantic==2.14.4 pydantic-settings==2.16.4
           node --experimental-strip-types scripts/test-native-preflight.mjs
-      - name: Desktop P0 and mechanism regressions
+      - name: Desktop P0/P1 and mechanism regressions
         run: |
           node --experimental-strip-types scripts/test-p0-desktop.mjs
+          node --experimental-strip-types scripts/test-p1-desktop.mjs
           node --experimental-strip-types scripts/test-ei-mechanism-numerics.mjs
           node scripts/test-ei-mechanism-browser.mjs
           node --experimental-strip-types scripts/test-guided-dfg-browser.mjs
@@ -67,6 +68,7 @@ jobs:
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs
+          node scripts/test-static-first-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

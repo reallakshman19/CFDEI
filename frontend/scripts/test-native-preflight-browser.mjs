@@ -116,14 +116,14 @@ try {
     return route.fulfill({json:[]});
   };
   const online=await contextWithRoutes(fixtureRoute),p=online.page;
-  await button(p,"2. CFD / FSI Case Builder").click();
+  await button(p,"Native case builder").click();
   await text(p,"Mesh resolution").selectOption("coarse");
   await p.getByRole("checkbox",{name:/Synthetic regression mode/}).uncheck();
   const expected=await exported(p);
   await button(p,"Launch Solver Job").click();
   await p.locator('[data-mesh-qa="observed"]').waitFor();
   assert.deepEqual(posted,expected);
-  await button(p,"2. CFD / FSI Case Builder").click();
+  await button(p,"Native case builder").click();
   await p.locator('[data-mesh-qa="observed"]').waitFor();
   await text(p,"Mesh resolution").selectOption("fine");
   await p.locator('[data-mesh-qa="stale"]').waitFor();

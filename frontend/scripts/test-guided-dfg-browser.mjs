@@ -44,6 +44,7 @@ try {
     await waits("Running local worker");
     await progress.waitFor();
   };
+  await tab("Advanced Diagnostics").click();
   await load();
   assert.match(await page.locator("[data-dfg-plan]").textContent(),/221 × 41.*2,000 steps/);
   await button("Load short preview").click();
@@ -92,7 +93,7 @@ try {
   await button("Load reference case").click();await long();
   await tab("FIT").click();
   await button("Calculate locally").waitFor();
-  await tab("All methods").click();
+  await tab("Advanced Diagnostics").click();
   await waits("Previous browser run interrupted");
   assert.equal(await field("duration_s").inputValue(),"60");
   assert.equal(await result("steps").count(),0);

@@ -29,7 +29,7 @@ for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
  const page=await context.newPage();const errors=[],requests=[];
  page.on("pageerror",e=>errors.push(String(e)));
  page.on("request",r=>requests.push(r.url()));
- await page.goto(base,{waitUntil:"networkidle"});await page.getByRole("button",{name:"Local engineering workbench",exact:true}).click();
+ await page.goto(base,{waitUntil:"networkidle"});await page.getByRole("button",{name:"Work on a case",exact:true}).click();await page.getByRole("tab",{name:"Advanced Diagnostics",exact:true}).click();
  const select=page.getByLabel("Local method",{exact:true});
  for(const [method,key,expected,tol] of measures){
   const started=performance.now();
@@ -54,7 +54,7 @@ for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
   await page.locator('input[type="file"]').setInputFiles(target);
   await calculate(page,"standard_lof",1.05,1e-7);
   await page.getByRole("button",{name:"Save case",exact:true}).click();
-  await page.reload({waitUntil:"networkidle"});await page.getByRole("button",{name:"Local engineering workbench",exact:true}).click();
+  await page.reload({waitUntil:"networkidle"});await page.getByRole("button",{name:"Work on a case",exact:true}).click();await page.getByRole("tab",{name:"Advanced Diagnostics",exact:true}).click();
   await page.getByRole("button",{name:"Restore saved case",exact:true}).click();
   await calculate(page,"standard_lof",1.05,1e-7);
   await context.setOffline(true);await page.locator('[data-field="velocity_m_s"]').fill("0");await calculate(page,"standard_lof",0,1e-8);

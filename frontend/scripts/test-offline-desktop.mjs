@@ -135,7 +135,7 @@ try{
  assert.equal(await workerState(page),"redundant");
  await buildStatus(page,a.version).waitFor();
  assert.equal(await button(page,"Apply downloaded update").count(),0);
- await tab(page,"All methods").click();
+ await tab(page,"Advanced Diagnostics").click();
  const local=page.getByLabel("Local method",{exact:true});
  await local.selectOption("DFG2D");await button(page,"Load reference case").click();
  await field(page,"cells_per_diameter").fill("40");await field(page,"duration_s").fill("60");

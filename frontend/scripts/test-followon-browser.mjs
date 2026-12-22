@@ -8,7 +8,7 @@ const params={headless:true};if(process.env.CHROMIUM_EXECUTABLE){params.executab
 const browser=await chromium.launch(params),results=[];
 for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
  const context=await browser.newContext({serviceWorkers:"block",viewport:{width,height:width===390?844:1000},acceptDownloads:true});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
- await page.goto(base,{waitUntil:'networkidle'});await page.getByRole('button',{name:'Local engineering workbench',exact:true}).click();
+ await page.goto(base,{waitUntil:'networkidle'});await page.getByRole('button',{name:'Work on a case',exact:true}).click();await page.getByRole('tab',{name:'Advanced Diagnostics',exact:true}).click();
  const select=page.getByLabel('Local method',{exact:true});const field=k=>page.locator(`[data-field="${k}"]`);const val=async k=>Number(await page.locator(`[data-result="${k}"]`).textContent());
  const choose=async m=>{await select.selectOption(m);await page.getByRole('button',{name:'Load reference case',exact:true}).click();};
  const run=()=>page.getByRole('button',{name:/^(Calculate locally|Run DFG reference)$/});
