@@ -37,7 +37,7 @@ export function plotCoordinates(series:{x:number[];y:number[]},width=410,height=
 }
 // Only presentation-side constraints on individual fields, same admitted domain as existing solver.
 export function processNumericInvalid(method:ProcessMethod,key:string,raw:string,values:FieldValues):boolean{
- if(raw.trim()==='')return false;
+ if(raw.trim()==='')return raw!=='';
  const n=Number(raw);if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw.trim())||!Number.isFinite(n))return true;
  if(method==='AIV'&&(key==='up_pa'||key==='down_pa'))return values.pressure_basis==='absolute'&&n<=0;
  if(method==='TRANS'&&key==='delta_velocity_m_s')return false;

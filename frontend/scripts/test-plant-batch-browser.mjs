@@ -1,3 +1,4 @@
+import {assertCalculatedParity} from './cross-engine-parity.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -43,7 +44,7 @@ const ready=p=>p.locator('[data-plant-status]').filter({hasText:'Imported; revie
 const solve=async p=>{const start=performance.now();await button(p,'Run plant batch locally').click();await p.locator('[data-plant-status]').filter({hasText:'Batch complete'}).waitFor();return +(performance.now()-start).toFixed(1);};
 const exportFile=async(p,label,name)=>{const pending=p.waitForEvent('download');await button(p,label).click();const bytes=await readFile(await(await pending).path());await writeFile(join(out,name),bytes);return bytes;};
 const json=async(p,name)=>JSON.parse(await exportFile(p,'Export plant batch JSON',name));
-const assertParity=(j,plan)=>{for(const c of plan.cases){const r=j.results.find(x=>x.case.id===c.id);assert.equal(r.status,'ASSESSED',c.id);assert.deepEqual(r.result,run(c.method,r.case.inputs),c.id+' exact imported-input parity');const expected=run(c.method,c.inputs);for(const [k,v] of Object.entries(expected.values)){if(typeof v==='number')assert.ok(Math.abs(r.result.values[k]-v)<=1e-10*Math.max(1,Math.abs(v)),c.id+' '+k);else assert.equal(r.result.values[k],v,c.id+' '+k);}assert.deepEqual(r.result.warnings,expected.warnings);assert.equal(r.case.propertySource,c.propertySource);}};
+const assertParity=(j,plan)=>{for(const c of plan.cases){const r=j.results.find(x=>x.case.id===c.id);assert.equal(r.status,'ASSESSED',c.id);assertCalculatedParity(r.result,run(c.method,r.case.inputs),c.id+' imported-input calculated parity');const expected=run(c.method,c.inputs);for(const [k,v] of Object.entries(expected.values)){if(typeof v==='number')assert.ok(Math.abs(r.result.values[k]-v)<=1e-10*Math.max(1,Math.abs(v)),c.id+' '+k);else assert.equal(r.result.values[k],v,c.id+' '+k);}assert.deepEqual(r.result.warnings,expected.warnings);assert.equal(r.case.propertySource,c.propertySource);}};
 const ctx=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block',acceptDownloads:true});
 try{
  await ctx.addInitScript(origin=>localStorage.setItem('ei_api_base',origin+'/api/v1'),new URL(base).origin);const p=await ctx.newPage();record(p);await p.goto(base);await openPanel(p);
@@ -62,7 +63,7 @@ try{
  // Exercise the full declared CSV row bound with real worker calculations, separate from cancellation.
  const scaleRows=Array.from({length:500},(_,i)=>({...testRows[i%testRows.length],case_id:'SCALE-'+i,line_id:'L'+i}));
  const scaleBytes=Buffer.from([batchHeaders,...scaleRows.map(r=>batchHeaders.map(k=>r[k]??''))].map(a=>a.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'));
- await upload(p,'scale-500.csv',scaleBytes);await ready(p);const scaleMs=await solve(p);const scale=await json(p,'scale-500.json');assert.equal(scale.summary.ASSESSED,500);assert.equal(scale.summary.INVALID,0);assert.equal(scale.results.length,500);for(const row of scale.results)assert.deepEqual(row.result,run(row.case.method,row.case.inputs));
+ await upload(p,'scale-500.csv',scaleBytes);await ready(p);const scaleMs=await solve(p);const scale=await json(p,'scale-500.json');assert.equal(scale.summary.ASSESSED,500);assert.equal(scale.summary.INVALID,0);assert.equal(scale.results.length,500);for(const row of scale.results)assertCalculatedParity(row.result,run(row.case.method,row.case.inputs),row.case.id);
  // Real XLSX triage: 490 assessed, 10 invalid; visible filter/sort must never truncate export.
  const triageBytes=await readFile(join(scratch,'triage500.xlsx'));await upload(p,'triage500.xlsx',triageBytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');await ready(p);await solve(p);const triage=await json(p,'triage500.json');assert.equal(triage.summary.ASSESSED,490);assert.equal(triage.summary.INVALID,10);assert.equal(triage.results.length,500);
  await p.getByLabel('Plant batch status filter',{exact:true}).selectOption('INVALID');assert.equal(await p.locator('[data-plant-row]').count(),10);

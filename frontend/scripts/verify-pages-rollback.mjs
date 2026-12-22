@@ -9,7 +9,7 @@ import {packagePagesRollback} from "./package-pages-rollback.mjs";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const baseline=process.argv[2],artifact=process.argv[3];
 if(!/^[a-f0-9]{40}$/.test(baseline??""))throw new Error("Pass the full pre-H4 Pages baseline SHA");
-const temp=await mkdtemp(path.join(tmpdir(),"cfdei-pages-rollback-")),checkout=path.join(temp,"baseline");
+const temp=await mkdtemp(path.join(process.platform==="win32"?path.dirname(root):tmpdir(),"cfdei-pages-rollback-")),checkout=path.join(temp,"baseline");
 const prior=path.join(checkout,"frontend"),originalDist=path.join(temp,"original-pages"),packaged=artifact?path.resolve(artifact):path.join(temp,"rollback-pages");
 const git=(args)=>execFileSync("git",args,{cwd:root,stdio:"inherit"});
 try{

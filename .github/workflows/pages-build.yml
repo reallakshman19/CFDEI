@@ -1,7 +1,7 @@
 name: Pages static build verification
 on:
   push:
-    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot, dot/cfdei-r13-canvas-first, dot/cfdei-r14-catalog-project, dot/cfdei-r15-visual-adapters, dot/cfdei-r152-process-visual, dot/cfdei-r153-advanced-visual, dot/cfdei-r161-unified-register]
+    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot, dot/cfdei-r13-canvas-first, dot/cfdei-r14-catalog-project, dot/cfdei-r15-visual-adapters, dot/cfdei-r152-process-visual, dot/cfdei-r153-advanced-visual, dot/cfdei-r161-unified-register, dot/cfdei-r161-audit-hardening]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -121,6 +121,9 @@ jobs:
           node --experimental-strip-types scripts/test-r161-register-numerics.mjs > browser-evidence/r161-register/numerics.json
           node --experimental-strip-types scripts/test-r161-register-browser.mjs
           node --experimental-strip-types scripts/test-r161-register-zoom.mjs
+          mkdir -p browser-evidence/r161-audit
+          node --experimental-strip-types scripts/test-r161-audit-numerics.mjs > browser-evidence/r161-audit/numerics.json
+          node --experimental-strip-types scripts/test-r161-audit-browser.mjs
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs
@@ -136,7 +139,7 @@ jobs:
           node --experimental-strip-types scripts/test-r12-p0-browser.mjs
           node --experimental-strip-types scripts/test-r12-p1-browser.mjs
       - name: Seal exact desktop pilot candidate and rollback manifest
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot' || github.ref == 'refs/heads/dot/cfdei-r13-canvas-first' || github.ref == 'refs/heads/dot/cfdei-r14-catalog-project' || github.ref == 'refs/heads/dot/cfdei-r15-visual-adapters' || github.ref == 'refs/heads/dot/cfdei-r152-process-visual' || github.ref == 'refs/heads/dot/cfdei-r153-advanced-visual' || github.ref == 'refs/heads/dot/cfdei-r161-unified-register')
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot' || github.ref == 'refs/heads/dot/cfdei-r13-canvas-first' || github.ref == 'refs/heads/dot/cfdei-r14-catalog-project' || github.ref == 'refs/heads/dot/cfdei-r15-visual-adapters' || github.ref == 'refs/heads/dot/cfdei-r152-process-visual' || github.ref == 'refs/heads/dot/cfdei-r153-advanced-visual' || github.ref == 'refs/heads/dot/cfdei-r161-unified-register' || github.ref == 'refs/heads/dot/cfdei-r161-audit-hardening')
         run: node scripts/create-pilot-release-receipt.mjs
       - uses: actions/upload-artifact@v4
         if: always()

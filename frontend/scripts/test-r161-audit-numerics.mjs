@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {csvCell} from '../src/engineering/csvSafe.ts';
+import {csvCell as batchCell,parseCsv} from '../src/engineering/plantBatch.ts';
+import {project,resultCsv,withDigest} from '../src/engineering/project.ts';
+import {processNumericInvalid} from '../src/workspace/processVisual.ts';
+import {makePack,syntheticRows} from './r14-synthetic-pack.mjs';
+import {validateCatalog} from '../src/workspace/catalog.ts';
+import {assertCalculatedParity} from './cross-engine-parity.mjs';
+const cases=['=1+1','+1+1','-1+1','@SUM(1)','  =1','\t=1','\r=1','\n=1','\uFEFF=1','＝1','normal, "quoted"'];
+const verify=x=>parseCsv('heading\n'+csvCell(x))[1].cells[0];
+for(const v of cases.slice(0,-1)){assert.equal(verify(v),"'"+v);assert.equal(batchCell(v),csvCell(v));}
+assert.equal(verify(cases.at(-1)),cases.at(-1));assert.equal(verify(-12.5),'-12.5');assert.equal(verify(0),'0');
+const p={...project('FIT',{source:'=1+1',velocity_m_s:-1},{values:{signed:-3.125},warnings:[' @SUM(1)']},'Calculated','+1+1'),input_origin:'-1+1'};
+const before=await withDigest(p),rows=parseCsv(resultCsv(p)).map(r=>r.cells),cell=(section,key)=>rows.find(r=>r[0]===section&&r[1]===key)[2];
+assert.equal(cell('input','source'),"'=1+1");assert.equal(cell('input','velocity_m_s'),'-1');assert.equal(cell('result','signed'),'-3.125');assert.equal(cell('case','input_origin'),"'-1+1");assert.equal(cell('warning',''),"' @SUM(1)");assert.equal(cell('error',''),"'+1+1");assert.deepEqual(await withDigest(p),before);
+assertCalculatedParity({a:1.25+Number.EPSILON,b:[null,'same',3],warnings:['fixed']},{a:1.25,b:[null,'same',3],warnings:['fixed']});
+for(const v of [{a:1.26,b:[null,'same',3],warnings:['fixed']},{a:1.25,b:[null,'different',3],warnings:['fixed']},{a:1.25,b:[null,'same',4],warnings:['fixed']},{a:1.25,b:[null,'same',3],warnings:['changed']},{a:1.25,b:[null,'same',3],warnings:['fixed'],extra:0}])assert.throws(()=>assertCalculatedParity(v,{a:1.25,b:[null,'same',3],warnings:['fixed']}));
+assert.throws(()=>assertCalculatedParity(1e-14,0));assert.throws(()=>assertCalculatedParity(1,1+1e-4));
+for(const raw of [' ','   ','\t','\n'])assert.equal(processNumericInvalid('AIV','up_pa',raw,{}),true);
+assert.equal(processNumericInvalid('CAV_FLASH','p_local_abs_pa','',{}),false);assert.equal(processNumericInvalid('TRANS','delta_velocity_m_s','-1',{}),false);
+const fixture=syntheticRows();fixture.rows.geometry_assets.push({asset_id:'MISSING-TEST',format:'UXML',file_name:'absent.uxml',sha256:'a'.repeat(64),revision:'TEST',source_status:'REFERENCE_ONLY'});const catalog=await validateCatalog((await makePack(fixture)).zip.buffer);assert.ok(catalog.limitations.some(x=>x.includes('MISSING-TEST')&&x.includes('not verified or adoptable')));
+console.log(JSON.stringify({passed:5,checks:['CSV dangerous text and signed number guard','result CSV all user-text sources protected, JSON/digest unchanged','tight calculated-float comparator preserves exact structure, integers, text and warnings','whitespace-only precision rejects, empty optional and signed physical values unchanged','metadata-only geometry explicitly unverified and not adoptable']}));

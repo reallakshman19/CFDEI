@@ -1,3 +1,4 @@
+import {csvCell} from './csvSafe.ts';
 import {readCatalogEvidence,type FieldEvidence} from '../workspace/catalogEvidence.ts';
 import {frequencyBasis} from "./workbenchPresentation.ts";
 import {assessmentPresentation,geometryLineage,newCaseContext,readCaseContext,referenceMatchLabel,type CaseContext} from "./casePresentation.ts";
@@ -59,7 +60,6 @@ export function readProject(raw:string):LocalDraft{
   return {method:p.method,inputs,...(catalogProvenance?.length?{catalogProvenance}:{}),...(caseContext?{caseContext}:{}),...(p.fluid_evidence?{inputOrigin:"Imported manual inputs; historical fluid overlay not applied"}:{}),...(p.method==="FIT"&&p.modal_form?{modalForm:parseModalForm(p.modal_form)}:{}),...(geometryBinding?{geometryBinding}:{}),...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
 }
 export function resultCsv(p:LocalProject){
-  const q=(x:unknown)=>'"'+String(x??"").replace(/"/g,'""')+'"';
   return [["section","key","value"],["case","method",p.method],["case","revision",p.revision],["case","status",p.status],
     ["case","assessment_scope","SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY"],["case","engineering_qualified",false],
     ["case","screening_assessment",JSON.stringify(assessmentPresentation(p.method,p.result))],
@@ -77,7 +77,7 @@ export function resultCsv(p:LocalProject){
     ...(p.result?.series??[]).flatMap(s=>s.x.map((x,i)=>["series",s.label,JSON.stringify({x,y:s.y[i]})])),
     ...(p.benchmark?[["benchmark","source",JSON.stringify({...p.benchmark,comparisons:undefined})],
       ...p.benchmark.comparisons.map(row=>["comparison",row.key,JSON.stringify(row)])]:[]),
-    ...(p.result?.warnings??[]).map(x=>["warning","",x]),...(p.error?[["error","",p.error]]:[])].map(r=>r.map(q).join(",")).join("\n")+"\n";
+    ...(p.result?.warnings??[]).map(x=>["warning","",x]),...(p.error?[["error","",p.error]]:[])].map(r=>r.map(csvCell).join(",")).join("\n")+"\n";
 }
 export function meshCsv(r:EngineeringResult){
   const m=r.mesh;if(!m)throw Error("No mesh calculated");

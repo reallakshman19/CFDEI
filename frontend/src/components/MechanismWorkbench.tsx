@@ -24,6 +24,10 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
   const [namedWorkspace,setNamedWorkspace]=useState(false),[currentCase,setCurrentCase]=useState<LocalProject|null>(null),[catalog,setCatalog]=useState<Catalog|null>(null);
   const [sharedGeometry,setSharedGeometry]=useState<ImportedGeometry|null>(null);
   const [fitObservation,setFitObservation]=useState<LocalProject["modal_evidence"]>();
+  const [standalone,setStandalone]=useState<{selected:string;geometry:ImportedGeometry|null;fitObservation:LocalProject["modal_evidence"]}|null>(null);
+  const [confirmExit,setConfirmExit]=useState(false);
+  const beginNamed=()=>{if(!namedWorkspace)setStandalone({selected,geometry:sharedGeometry,fitObservation});setConfirmExit(false);setNamedWorkspace(true);};
+  const exitNamed=()=>{const prior=standalone;setNamedWorkspace(false);setConfirmExit(false);setStandalone(null);setLibraryOpen(false);setSharedGeometry(prior?.geometry??null);setFitObservation(prior?.fitObservation);choose(prior?.selected??"FIT");publishCase(null);setEntry(e=>({sequence:e.sequence+1}));};
   // Local-only observation of the last FIT run; it is never a field transfer.
   // A fresh/invalidated FIT case supersedes the earlier observation.
   const publishCase=useCallback((p:LocalProject|null)=>{
@@ -54,16 +58,18 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
     {!screening&&<section className="local-workbench local-entry" aria-label="Case entry">
       <div><h2>Case entry</h2><p>Desktop browser models · no API or login required.</p></div>
       <div className="local-actions">
-        <button disabled={!families.includes(selected)} onClick={()=>enter("benchmark")}>Open a benchmark</button>
-        <button disabled={!families.includes(selected)} onClick={()=>enter("inputs")}>Start a case</button>
-        <label className="local-file">Import case JSON<input aria-label="Import any local case JSON" type="file" accept=".json,application/json" onChange={e=>{
+        <button disabled={!families.includes(selected)||confirmExit} onClick={()=>enter("benchmark")}>Open a benchmark</button>
+        <button disabled={!families.includes(selected)||confirmExit} onClick={()=>enter("inputs")}>Start a case</button>
+        <label className="local-file">Import case JSON<input aria-label="Import any local case JSON" type="file" disabled={namedWorkspace} accept=".json,application/json" onChange={e=>{
           const file=e.target.files?.[0];e.target.value="";if(file)void importCase(file);
         }}/></label>
       </div>
+      {namedWorkspace&&<div className="local-actions"><span>Named project workspace · standalone autosave protected.</span><button onClick={()=>setConfirmExit(true)}>Exit named workspace</button></div>}
+      {confirmExit&&namedWorkspace&&<div role="alert" className="case-risk"><p>Return to the previous standalone draft? Unsaved named case changes will be discarded. Save an immutable revision or export the current case first. Existing saved revisions remain unchanged.</p><button onClick={exitNamed}>Exit and restore standalone draft</button><button onClick={()=>setConfirmExit(false)}>Keep named workspace</button></div>}
       {importError&&<p role="alert">{importError}</p>}
     </section>}
     {!screening&&<details className="r14-library-entry" open={libraryOpen} onToggle={e=>{setLibraryOpen(e.currentTarget.open);if(e.currentTarget.open)setLibraryMounted(true);}}><summary>Offline projects and catalogs{namedWorkspace?" · named case workspace":""}</summary>
-      {libraryMounted&&<Suspense fallback={<p>Loading local library…</p>}><ProjectCatalogPanel current={currentCase} geometry={sharedGeometry} onCatalog={setCatalog} onOpen={(d,g)=>{setNamedWorkspace(true);choose(familyFor(d.method));setFitObservation(undefined);setSharedGeometry(g);setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:d}));setLibraryOpen(false);}} onNew={()=>{setNamedWorkspace(true);setSharedGeometry(null);setFitObservation(undefined);if(references.includes(selected)||selected==="all")choose("FIT");setEntry(e=>({sequence:e.sequence+1,focus:"inputs"}));setLibraryOpen(false);}}/></Suspense>}
+      {libraryMounted&&<Suspense fallback={<p>Loading local library…</p>}><ProjectCatalogPanel current={currentCase} geometry={sharedGeometry} onCatalog={setCatalog} onOpen={(d,g)=>{beginNamed();choose(familyFor(d.method));setFitObservation(undefined);setSharedGeometry(g);setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:d}));setLibraryOpen(false);}} onNew={()=>{beginNamed();setSharedGeometry(null);setFitObservation(undefined);if(references.includes(selected)||selected==="all")choose("FIT");setEntry(e=>({sequence:e.sequence+1,focus:"inputs"}));setLibraryOpen(false);}}/></Suspense>}
     </details>}
     <div className="mechanism-tabs" role="tablist" aria-label="Screening mechanisms">
       {options.map(id=><button key={id} type="button" role="tab" id={idPrefix+"-"+id}

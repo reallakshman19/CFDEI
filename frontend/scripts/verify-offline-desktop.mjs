@@ -6,7 +6,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
-const work=await mkdtemp(path.join(tmpdir(),"cfdei-offline-replay-"));
+const work=await mkdtemp(path.join(process.platform==="win32"?path.dirname(root):tmpdir(),"cfdei-offline-replay-"));
 const first=path.join(work,"build-a"),next=path.join(work,"build-b"),copy=path.join(work,"candidate-b");
 const vite=path.join(root,"node_modules/vite/bin/vite.js");
 const build=(cwd,outDir)=>execFileSync(process.execPath,[vite,"build","--base","/CFDEI/","--outDir",outDir,"--emptyOutDir"],{cwd,stdio:"inherit"});

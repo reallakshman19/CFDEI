@@ -40,7 +40,7 @@ export function FitScalarCanvas({values,engineeringUnits,sourceBound,activeAdopt
  }
  function undo(){if(!canUndo||!before)return;setEditor(null);setHistory(h=>h.slice(0,-1));setRedo(h=>[...h,before]);onEdit({...before.before});setNotice("Scalar values restored. Review and recalculate; adoption is not restored.");}
  function reapply(){if(!canRedo||!next)return;setEditor(null);setRedo(h=>h.slice(0,-1));setHistory(h=>[...h,next]);onEdit({...next.after});setNotice("Scalar edit redone; recalculate.");}
- const invalid=!!editor&&editor.draft.trim()!==""&&(!Number.isFinite(Number(editor.draft))||!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(editor.draft.trim())||(editor.key==="velocity_m_s"?Number(editor.draft)<0:Number(editor.draft)<=0));
+ const invalid=!!editor&&editor.draft!==""&&(editor.draft.trim()===""||!Number.isFinite(Number(editor.draft))||!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(editor.draft.trim())||(editor.key==="velocity_m_s"?Number(editor.draft)<0:Number(editor.draft)<=0));
  const number=(key:ScalarKey)=>{const v=values[key];return v===undefined||String(v).trim()===""?NaN:Number(v);};
  const od=number("od_m"),wall=number("wall_m"),span=number("span_m"),spanSame=values.units==="US"?span*12:span;
  const valid=Number.isFinite(od)&&Number.isFinite(wall)&&Number.isFinite(spanSame)&&od>2*wall&&wall>0&&spanSame>0;

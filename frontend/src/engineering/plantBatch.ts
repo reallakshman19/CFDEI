@@ -1,3 +1,5 @@
+import {csvCell} from './csvSafe.ts';
+export {csvCell} from './csvSafe.ts';
 import {checkFluidState,type FluidState,type FluidAdoption} from './fluidAdoption.ts';
 import {profiles} from './profiles.ts';
 import type {FieldValues,EngineeringResult} from './values.ts';
@@ -24,8 +26,6 @@ export function receipt(c:BatchCase,result?:EngineeringResult,error?:string,solv
 }
 export function statusSummary(rows:BatchReceipt[]){return Object.fromEntries((['PENDING','ASSESSED','PARTIAL','UNASSESSED','INVALID','CANCELLED'] as const).map(s=>[s,rows.filter(r=>r.status===s).length]));}
 export function batchReceipt(plan:BatchPlan,rows:BatchReceipt[]){return {schema:'CFDEI-local-plant-batch/1',methodRevision,source:plan.source,layout:plan.schema,sourceRows:plan.rows,totalCases:plan.cases.length,summary:statusSummary(rows),notes:plan.notes,results:rows};}
-// Safe CSV text export: guard spreadsheet formula entry in *strings*; preserve signed numeric results as numbers.
-export function csvCell(x:unknown){let s=String(x??'');if(typeof x==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 export function batchCsv(plan:BatchPlan,rows:BatchReceipt[]){return [ ['source_sha256','source_file','sheet','row','case_id','line_id','method','status','metric','value','basis','source','warnings','error','inputs_json','result_json','fluid_request_json','fluid_adoption_json','effective_inputs_json'],...rows.map(r=>[plan.source.sha256,plan.source.filename,plan.source.sheet??'',r.case.row,r.case.id,r.case.lineId,r.case.method??'',r.status,r.case.method?metric[r.case.method]:'',r.case.method?r.result?.values[metric[r.case.method]]:null,r.result?.values.governing_basis??r.result?.values.basis??'',r.case.propertySource,[...r.case.notes,...(r.result?.warnings??[])].join(' | '),r.error??'',JSON.stringify(r.case.inputs),JSON.stringify(r.result?.values??{}),JSON.stringify(r.case.fluidRequest??null),JSON.stringify(r.case.fluidAdoption??null),JSON.stringify(r.case.effectiveInputs??null)])].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';}
 const normalize=(s:string)=>s.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
 const decimal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
