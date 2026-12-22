@@ -47,7 +47,7 @@ fixed constraints; zero rate means free. An exported review is a versioned
 record, not an active P4 boundary condition. Nonlinear contact/friction,
 preload, thermal engagement, gaps and graphical lane offsets are not solved.
 Editing draft physical gap/stiffness invalidates prior review and applied FIT
-geometry binding; view-only controls don't. Original UXML remains byte exact.
+geometry binding; a changed decision fingerprint suppresses the review receipt in the same render, before effect cleanup. View-only controls don't. Original UXML remains byte exact.
 No engineering assumptions are inferred from glyphs.
 
 ## Qualification gate

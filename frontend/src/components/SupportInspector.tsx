@@ -8,7 +8,11 @@ function quantityInput(s:string):number|null|undefined{const v=s.trim();if(!v)re
 export function SupportInspector({draft,support,rowId,onSelectRow,onEditQuantities,allowReview=true}:{draft:GeometryDraft;support:SupportRecord;rowId?:string;onSelectRow:(id:string)=>void;onEditQuantities?:(rowIndex:number,gap:number|null|undefined,stiffness:number|null|undefined)=>void;allowReview?:boolean}){
  const rows=useMemo(()=>sourceSupportRows(draft,support),[draft,support]),row=rows.find(x=>x.rowId===rowId)??rows[0];
  const rate=row.springRate.newtonsPerMetre??row.stiffness.newtonsPerMetre;
- const [plane,setPlane]=useState(["","",""]),[condition,setCondition]=useState<EngineeringChoice["condition"]|"">(""),[stiffness,setStiffness]=useState(""),[basis,setBasis]=useState(""),[engaged,setEngaged]=useState(false),[review,setReview]=useState<EngineeringReview|null>(null),[err,setErr]=useState("");
+ const [plane,setPlane]=useState(["","",""]),[condition,setCondition]=useState<EngineeringChoice["condition"]|"">(""),[stiffness,setStiffness]=useState(""),[basis,setBasis]=useState(""),[engaged,setEngaged]=useState(false),[receipt,setReview]=useState<{key:string;value:EngineeringReview}|null>(null),[err,setErr]=useState("");
+ // Gate receipt visibility in the same render as a source/review change.
+ // Post-render cleanup alone permits a stale receipt to be exported for one frame.
+ const decisionKey=JSON.stringify([draft.id,draft.revision,draft.source.sha256,row.rowId,plane,condition,stiffness,basis,engaged]);
+ const review=receipt?.key===decisionKey?receipt.value:null;
  const [editGap,setEditGap]=useState(""),[editStiffness,setEditStiffness]=useState(""),[replaceConfirmed,setReplaceConfirmed]=useState(false);
  useEffect(()=>{setPlane(["","",""]);setCondition("");setStiffness("");setBasis("");setEngaged(false);setReview(null);setErr("");setReplaceConfirmed(false);
    setEditGap(row.gap.state==="null"?"null":row.gap.mm!==undefined?String(row.gap.mm):"");
@@ -21,7 +25,7 @@ export function SupportInspector({draft,support,rowId,onSelectRow,onEditQuantiti
    try{if(!condition||plane.some(v=>!v.trim()||!Number.isFinite(Number(v)))||!engaged)throw Error("Choose a condition, direction, and explicitly approve the operating equivalence");
     const k=condition==="bilateral-spring"?(stiffness.trim()?Number(stiffness):NaN):undefined;
     const value=reviewEngineeringChoice(row,{geometryId:draft.id,geometryRevision:draft.revision,rowId:row.rowId,transverse:{x:Number(plane[0]),y:Number(plane[1]),z:Number(plane[2])},condition,stiffnessNPerM:k,engagement:"approved-equivalent-bilateral",basis});
-    setReview(value);setErr("");
+    setReview({key:decisionKey,value});setErr("");
    }catch(e){setReview(null);setErr(e instanceof Error?e.message:String(e));}
  }
  function saveQuantities(){

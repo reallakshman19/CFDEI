@@ -54,6 +54,11 @@ try{
  await btn("Review equivalent restraint").click();await page.locator("[data-support-review-error]").filter({hasText:/out of the selected bending plane|orthogonal/}).waitFor();
  await inspector.getByRole("button",{name:/Choose source axis 1/}).click();await btn("Review equivalent restraint").click();await page.locator('[data-engineering-review="user-reviewed-equivalent"]').waitFor();
  const review=JSON.parse(await download("Export restraint review JSON"));assert.equal(review.review.geometryRevision,0);assert.equal(review.review.rowId,"S-05:SUPPORT#1");assert.equal(review.review.dofs.length,1);assert.equal(review.review.state,"user-reviewed-equivalent");assert.ok(!("modeHz" in review.review));
+ // An edited review basis immediately hides the previous receipt, even before effects flush.
+ await label("Basis for equivalent operating condition").fill("Updated explicit operating basis; must re-review.");
+ assert.equal(await page.locator("[data-engineering-review]").count(),0);
+ assert.equal(await btn("Export restraint review JSON").count(),0);
+ await btn("Review equivalent restraint").click();await page.locator('[data-engineering-review="user-reviewed-equivalent"]').waitFor();
  await btn("Plan").click();const plan=page.getByRole("img",{name:"Plan normalized UXML piping geometry"});assert.ok(await plan.locator('[data-end-on="toward"]').count()>0);
  await btn("Elevation").click();await page.getByRole("img",{name:"Elevation normalized UXML piping geometry"}).waitFor();
  await btn("Isometric").click();await label("Support display zoom").selectOption("1.25");await label("Support labels").uncheck();
