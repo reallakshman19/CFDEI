@@ -6,6 +6,7 @@ import type {Catalog} from "../workspace/catalog";
 import {LocalEngineeringWorkbench} from "./LocalEngineeringWorkbench";
 
 const ProjectCatalogPanel=lazy(()=>import("./ProjectCatalogPanel"));
+const NetworkFoundationPanel=lazy(()=>import("./NetworkFoundationPanel"));
 const families=["FIT","FIP","TW","AIV","TRANS","CAV_FLASH","SBC"];
 const references=["MECH","REC","RS"];
 const selections=[...families,...references,"all"];
@@ -21,6 +22,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
   const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
   const [importError,setImportError]=useState("");
   const [libraryOpen,setLibraryOpen]=useState(false),[libraryMounted,setLibraryMounted]=useState(false);
+  const [networkOpen,setNetworkOpen]=useState(false),[networkMounted,setNetworkMounted]=useState(false);
   const [namedWorkspace,setNamedWorkspace]=useState(false),[currentCase,setCurrentCase]=useState<LocalProject|null>(null),[catalog,setCatalog]=useState<Catalog|null>(null);
   const [sharedGeometry,setSharedGeometry]=useState<ImportedGeometry|null>(null);
   const [fitObservation,setFitObservation]=useState<LocalProject["modal_evidence"]>();
@@ -60,6 +62,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
       <div className="local-actions">
         <button disabled={!families.includes(selected)||confirmExit} onClick={()=>enter("benchmark")}>Open a benchmark</button>
         <button disabled={!families.includes(selected)||confirmExit} onClick={()=>enter("inputs")}>Start a case</button>
+        <button aria-expanded={networkOpen} onClick={()=>{setNetworkMounted(true);setNetworkOpen(v=>!v)}}>{networkOpen?"Hide network draft":"Open network / section draft"}</button>
         <label className="local-file">Import case JSON<input aria-label="Import any local case JSON" type="file" disabled={namedWorkspace} accept=".json,application/json" onChange={e=>{
           const file=e.target.files?.[0];e.target.value="";if(file)void importCase(file);
         }}/></label>
@@ -68,6 +71,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
       {confirmExit&&namedWorkspace&&<div role="alert" className="case-risk"><p>Return to the previous standalone draft? Unsaved named case changes will be discarded. Save an immutable revision or export the current case first. Existing saved revisions remain unchanged.</p><button onClick={exitNamed}>Exit and restore standalone draft</button><button onClick={()=>setConfirmExit(false)}>Keep named workspace</button></div>}
       {importError&&<p role="alert">{importError}</p>}
     </section>}
+    {!screening&&networkMounted&&<div hidden={!networkOpen}><Suspense fallback={<p role="status">Loading network authoring…</p>}><NetworkFoundationPanel/></Suspense></div>}
     {!screening&&<details className="r14-library-entry" open={libraryOpen} onToggle={e=>{setLibraryOpen(e.currentTarget.open);if(e.currentTarget.open)setLibraryMounted(true);}}><summary>Offline projects and catalogs{namedWorkspace?" · named case workspace":""}</summary>
       {libraryMounted&&<Suspense fallback={<p>Loading local library…</p>}><ProjectCatalogPanel current={currentCase} geometry={sharedGeometry} onCatalog={setCatalog} onOpen={(d,g)=>{beginNamed();choose(familyFor(d.method));setFitObservation(undefined);setSharedGeometry(g);setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:d}));setLibraryOpen(false);}} onNew={()=>{beginNamed();setSharedGeometry(null);setFitObservation(undefined);if(references.includes(selected)||selected==="all")choose("FIT");setEntry(e=>({sequence:e.sequence+1,focus:"inputs"}));setLibraryOpen(false);}}/></Suspense>}
     </details>}

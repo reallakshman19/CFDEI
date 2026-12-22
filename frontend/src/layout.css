@@ -433,3 +433,51 @@ input[type="file"] { width: 100%; }
 .r161-triage-heading h3{margin:8px 0}.r161-triage-heading:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
 .plant-batch [data-plant-status],.plant-batch [data-plant-summary]{margin:7px 0}
 .plant-batch [data-plant-source]{margin:8px 0}
+
+/* V0: shared desktop SVG foundation. Independent draft, no numerical scope. */
+.v0-foundation{min-width:0;overflow-wrap:anywhere}
+.v0-title,.v0-revision,.v0-tools,.v0-viewport-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.v0-title{justify-content:space-between;align-items:flex-start}.v0-title h2{margin:0 0 4px}.v0-title p{margin:0 0 8px;color:#cbd5e1}
+.v0-unassessed,.v0-revision span{padding:5px 8px;background:#0f172a;border:1px solid #475569;border-radius:5px;font-size:12px}
+.v0-unassessed{color:#fde68a;border-color:#a16207}
+.v0-revision{padding:7px 0}.v0-tools{padding:8px 0;border-block:1px solid #475569}
+.v0-tools label{max-width:160px;min-width:90px}.v0-tools label:last-child{width:92px}
+.v0-tools button[aria-pressed=true]{background:#075985;border-color:#7dd3fc}
+.v0-help,.v0-legend,.v0-message{color:#cbd5e1;font-size:13px;margin:8px 0}
+.v0-preview{border:1px solid #fbbf24;border-radius:6px;padding:10px;background:#322819;margin:10px 0;color:#fef3c7}
+.v0-preview p{margin:5px 0 8px}
+.v0-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,310px);align-items:start;gap:12px}
+.v0-canvas-panel,.v0-inspector{min-width:0}.v0-canvas-panel{border:1px solid #475569;border-radius:8px;padding:8px;background:#0f172a}
+.v0-viewport-tools{margin-bottom:6px}.v0-viewport-tools button{font-size:12px;padding:5px 9px}
+.v0-svg-canvas{width:100%;height:auto;aspect-ratio:19/9;min-height:260px;display:block;background:#0b1526;border:1px solid #334155;border-radius:6px;touch-action:none}
+.v0-svg-canvas text{fill:#e2e8f0;font:12px system-ui;paint-order:stroke;stroke:#0b1526;stroke-width:3px;stroke-linejoin:round}
+.v0-edge-line,.v0-edge-unknown{stroke:#7dd3fc;stroke-width:3;fill:none;pointer-events:none}
+.v0-edge-unknown{stroke:#fbbf24;stroke-dasharray:6 5}
+.v0-node>circle,.v0-node>path,.v0-node>rect{fill:#18304b;stroke:#7dd3fc;stroke-width:2.4}
+.v0-attachment>path{fill:#422d55;stroke:#c4b5fd;stroke-width:2.2}
+.v0-edge,.v0-node,.v0-attachment{cursor:pointer}
+.v0-node.v0-origin>circle,.v0-node.v0-origin>path,.v0-node.v0-origin>rect{stroke:#fbbf24;stroke-width:4}
+.v0-selected>circle,.v0-selected>path,.v0-selected>rect,.v0-selected>.v0-edge-line,.v0-selected>.v0-edge-unknown{stroke:#fde68a;stroke-width:4}
+.v0-svg-canvas [role=button]:focus-visible{outline:none;filter:drop-shadow(0 0 5px #fde68a)}
+.v0-inspector{padding:12px;border:1px solid #475569;border-radius:8px;background:#111d2f}
+.v0-inspector h3{margin:0 0 10px;font-size:16px}.v0-inspector-fields{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.v0-inspector-fields p{font-size:12px;color:#cbd5e1;margin:0}.v0-inspector-fields button{align-self:flex-start;text-align:left}
+.v0-inspector details{margin-top:12px;font-size:13px}.v0-inspector details label{margin:6px 0}
+.v0-delete{border-color:#a85d62!important}.v0-source{overflow-wrap:anywhere}
+.v0-custody{margin-top:10px}.v0-custody textarea{font:12px monospace}
+@media(max-width:950px){.v0-layout{grid-template-columns:minmax(0,1fr)}}
+/* Keep the actual drafting surface high in the desktop viewport. */
+.v0-title h2{font-size:19px;line-height:1.2}
+.v0-title p{font-size:13px;margin:3px 0}
+.v0-revision{gap:6px;padding:3px 0}
+.v0-files.local-actions{align-items:center;margin:6px 0;gap:6px}
+.v0-files label{flex-direction:row;align-items:center;max-width:none;white-space:nowrap}
+.v0-files input[type=file]{width:190px;padding:5px}
+.v0-files button,.v0-tools button{padding:5px 9px;font-size:12px}
+.v0-tools{padding:6px 0;gap:6px}
+.v0-tools label{flex-direction:row;align-items:center;min-width:0;max-width:none;white-space:nowrap}
+.v0-tools label select{width:auto;max-width:145px;padding:5px}
+.v0-tools label:last-child{width:auto}.v0-tools input{width:65px;padding:5px}
+.v0-help,.v0-message,.v0-legend{font-size:12px;margin:4px 0}
+.v0-svg-canvas{height:clamp(260px,35vh,350px);min-height:260px;aspect-ratio:auto}
+.v0-viewport-tools{gap:4px}
