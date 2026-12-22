@@ -1,7 +1,7 @@
 name: Pages static build verification
 on:
   push:
-    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot, dot/cfdei-r13-canvas-first, dot/cfdei-r14-catalog-project]
+    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot, dot/cfdei-r13-canvas-first, dot/cfdei-r14-catalog-project, dot/cfdei-r15-visual-adapters]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -104,6 +104,10 @@ jobs:
           mkdir -p browser-evidence/r14-workspace
           node --experimental-strip-types scripts/test-r14-workspace-numerics.mjs > browser-evidence/r14-workspace/numerics.json
           node --experimental-strip-types scripts/test-r14-workspace-browser.mjs
+          mkdir -p browser-evidence/r15-visual
+          node --experimental-strip-types scripts/test-r15-visual-numerics.mjs > browser-evidence/r15-visual/numerics.json
+          node --experimental-strip-types scripts/test-r15-visual-browser.mjs
+          node --experimental-strip-types scripts/test-r15-visual-zoom.mjs
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs
@@ -119,7 +123,7 @@ jobs:
           node --experimental-strip-types scripts/test-r12-p0-browser.mjs
           node --experimental-strip-types scripts/test-r12-p1-browser.mjs
       - name: Seal exact desktop pilot candidate and rollback manifest
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot' || github.ref == 'refs/heads/dot/cfdei-r13-canvas-first' || github.ref == 'refs/heads/dot/cfdei-r14-catalog-project')
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot' || github.ref == 'refs/heads/dot/cfdei-r13-canvas-first' || github.ref == 'refs/heads/dot/cfdei-r14-catalog-project' || github.ref == 'refs/heads/dot/cfdei-r15-visual-adapters')
         run: node scripts/create-pilot-release-receipt.mjs
       - uses: actions/upload-artifact@v4
         if: always()

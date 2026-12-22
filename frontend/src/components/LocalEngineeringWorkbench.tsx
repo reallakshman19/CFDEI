@@ -28,6 +28,9 @@ import {DisplayNumberInput} from "./DisplayNumberInput";
 import {geometryLineage,newCaseContext,readCaseContext,type CaseContext} from "../engineering/casePresentation";
 import type {Catalog} from "../workspace/catalog";
 import {readCatalogEvidence,type FieldEvidence} from "../workspace/catalogEvidence";
+import type {VisualMethod} from "./MethodVisualCanvas";
+const MethodVisualCanvas=lazy(()=>import("./MethodVisualCanvas"));
+const visualMethods:readonly Method[]=["FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC"];
 const CatalogSchedulePanel=lazy(()=>import("./CatalogSchedulePanel"));
 const storage="cfdei-local-project-v1";
 function download(filename:string,content:string,type:string){
@@ -243,6 +246,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    }catch(e){setError(String(e));}
  }
  const fitCanvas=method==="FIT"&&hasEntryImport;
+ const methodCanvas=Boolean(method&&hasEntryImport&&visualMethods.includes(method));
  const geometryCanvas=fitCanvas?<div className="fit-canvas-pane">      {geometryBinding&&<div className="geometry-binding" data-geometry-binding={geometryBinding.stale?"stale":"current"}>
         <strong>{geometryBinding.stale?"Imported geometry changed: reapply span before Calculate":"Applied UXML span · explicit screening assumption"}</strong>
         <p>{geometryBinding.span.segmentId} · revision {geometryBinding.span.geometryRevision} · {geometryBinding.span.spanMm.toFixed(3)} mm</p>
@@ -293,10 +297,11 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
     {!namedWorkspace&&<button onClick={()=>{try{const raw=localStorage.getItem(savedKey);if(raw)restore(raw,"Saved");else restorePreviousDraft();}catch(e){setError(String(e));}}}>Restore saved case</button>}{temporary&&!namedWorkspace&&<button onClick={restorePreviousDraft}>Restore previous draft</button>}{method&&<><button onClick={()=>{edit({...profiles[method].reference});setCaseContext({...newCaseContext(),reference:{kind:"preset",id:method}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference preset");setMode("reference");setStatus("Reference inputs loaded explicitly");}} title="Editable method example, separate from the selected frozen benchmark">Use editable example</button><button onClick={()=>{edit({});setCaseContext(newCaseContext());resetModal();setGeometryBinding(undefined);}}>Clear inputs</button><label className="engineering-unit-toggle"><input type="checkbox" checked={engineeringUnits} onChange={e=>setEngineeringUnits(e.target.checked)}/> Engineering display units (where supported)</label></>}</div>
   {method&&<>
     {temporary&&!namedWorkspace&&<p>Temporary case. Leaving before Save case keeps the previous draft. Save case replaces the saved case and current method draft.</p>}
-    <div className={fitCanvas?"fit-workspace-grid":"case-input-workspace"} data-fit-workspace={fitCanvas?"yes":undefined}>
+    <div className={fitCanvas?"fit-workspace-grid":methodCanvas?"r15-workspace-grid":"case-input-workspace"} data-fit-workspace={fitCanvas?"yes":undefined} data-method-workspace={methodCanvas?method:undefined}>
     {geometryCanvas}
-    <div id={fieldId+"-inputs"} className={fitCanvas?"fit-input-inspector":undefined}>
-    {fitCanvas&&<div className="inspector-heading"><h3>Exact case inputs</h3><p>Manual entry · existing solver requirements</p>{catalog&&<button onClick={()=>{const area=document.getElementById(fieldId+"-catalog");const details=area?.querySelector("details");if(details)details.open=true;area?.scrollIntoView({block:"start"});}}>Review selected catalog dimensions</button>}</div>}
+    {methodCanvas&&<Suspense fallback={<div className="r15-visual-pane" role="status">Loading method schematic…</div>}><MethodVisualCanvas key={method+":"+caseContext.id} method={method as VisualMethod} fields={inputFields} values={values} engineeringUnits={engineeringUnits} result={visibleResult} hasAdoption={Boolean(fluidAdoption)} onEdit={edit} onInspect={key=>document.getElementById(fieldId+"-"+key)?.focus()}/></Suspense>}
+    <div id={fieldId+"-inputs"} className={fitCanvas||methodCanvas?"fit-input-inspector":undefined}>
+    {(fitCanvas||methodCanvas)&&<div className="inspector-heading"><h3>Exact case inputs</h3><p>Manual entry · existing solver requirements</p>{fitCanvas&&catalog&&<button onClick={()=>{const area=document.getElementById(fieldId+"-catalog");const details=area?.querySelector("details");if(details)details.open=true;area?.scrollIntoView({block:"start"});}}>Review selected catalog dimensions</button>}</div>}
     {(["Geometry","Fluid and operating conditions","Method options"] as const).map(group=>{
       const fields=inputFields.filter(f=>inputGroup(f.key)===group);
       return fields.length>0&&<fieldset key={group} className="case-fields">
