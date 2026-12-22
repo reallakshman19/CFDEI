@@ -17,6 +17,8 @@ import type {ImportedGeometry} from "../engineering/uxml/parse";
 import type {FitSpanSelection} from "../engineering/uxml/edit";
 import {LocalResult} from "./LocalResult";
 import {benchmarks,benchmarkInputs,type Benchmark} from "../engineering/benchmarks";
+import {FluidPropertyPanel} from "./FluidPropertyPanel";
+import {FLUID_METHODS,type FluidAdoption} from "../engineering/fluidAdoption";
 import {BenchmarkComparison} from "./BenchmarkComparison";
 const storage="cfdei-local-project-v1";
 function download(filename:string,content:string,type:string){
@@ -24,7 +26,7 @@ function download(filename:string,content:string,type:string){
 }
 type Scope={id:string;title:string;methods:readonly Method[];cases:readonly Benchmark[]};
 type Snapshot={revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;
- selectedBenchmark:string;loadedId?:string;status:string;mode?:"preview"|"reference";recordedRun?:LocalDraft["recordedRun"];historySource?:"Imported"|"Recorded"|"Saved";inputOrigin?:string;geometryBinding?:GeometryBinding;fitFrequencyManual?:boolean;modalForm?:ModalForm;modalApplied?:boolean};
+ selectedBenchmark:string;loadedId?:string;status:string;mode?:"preview"|"reference";recordedRun?:LocalDraft["recordedRun"];historySource?:"Imported"|"Recorded"|"Saved";inputOrigin?:string;geometryBinding?:GeometryBinding;fitFrequencyManual?:boolean;modalForm?:ModalForm;modalApplied?:boolean;fluidApplied?:boolean};
 const interrupted="Previous browser run interrupted; inputs retained";
 function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
  if(!method)return null;
@@ -59,10 +61,11 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  const modalBuild=useMemo(()=>{if(method!=="FIT"||!hasEntryImport)return {scenario:null,error:"FIT only"};try{return {scenario:buildModalScenario(values,geometryBinding,sharedGeometry?.draft,modalForm),error:""};}catch(e){return {scenario:null,error:e instanceof Error?e.message:String(e)};}},[method,hasEntryImport,values,geometryBinding,sharedGeometry,modalForm]);
  const modalCurrent=currentReceipt(modalReceipt,modalBuild.scenario);
  const activeModal=Boolean(modalApplied&&modalCurrent);
- const effectiveValues:FieldValues=activeModal?{...values,fn_hz:modalReceipt!.solution!.modeHz,fn_rpm:undefined}:values;
+ const [fluidAdoption,setFluidAdoption]=useState<FluidAdoption|null>(null),[fluidEpoch,setFluidEpoch]=useState(0);
+ const effectiveValues:FieldValues={...values,...fluidAdoption?.applied,...(activeModal?{fn_hz:modalReceipt!.solution!.modeHz,fn_rpm:undefined}:{})};
  const [fitFrequencyManual,setFitFrequencyManual]=useState(initial?.fitFrequencyManual??Boolean(draft));
- const [result,setResult]=useState<EngineeringResult|null>(initial?.geometryBinding?.stale||initial?.modalApplied?null:initial?.result??null);
- const [status,setStatus]=useState((initial?.modalApplied?"Saved modal application needs a fresh modal run and explicit adoption":initial?.status)??(draft?"Inputs loaded; recompute to verify":initialMethod?"Enter inputs":"Choose a method"));
+ const [result,setResult]=useState<EngineeringResult|null>(initial?.geometryBinding?.stale||initial?.modalApplied||initial?.fluidApplied?null:initial?.result??null);
+ const [status,setStatus]=useState((initial?.fluidApplied?"Saved fluid adoption needs fresh calculation and explicit apply":initial?.modalApplied?"Saved modal application needs a fresh modal run and explicit adoption":initial?.status)??(draft?"Inputs loaded; recompute to verify":initialMethod?"Enter inputs":"Choose a method"));
  const [running,setRunning]=useState(false);
  const [progress,setProgress]=useState<{completed:number;total:number}|null>(null);
  const [timing,setTiming]=useState<{startup?:number;solve?:number;render?:number}>({});
@@ -76,9 +79,9 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  const [loadedBenchmark,setLoadedBenchmark]=useState<Benchmark|null>(()=>cases.find(b=>b.id===(initial?.loadedId??draft?.benchmarkId))??null);
  useEffect(()=>{
    if(!method||temporary)return;
-   const persistResult=method==="DFG2D"||modalApplied&&!modalCurrent?null:result;
+   const persistResult=method==="DFG2D"||fluidAdoption||modalApplied&&!modalCurrent?null:result;
    const snapshot:Snapshot={revision:methodRevision,method,inputs:values,result:persistResult,selectedBenchmark,
-     loadedId:loadedBenchmark?.id,mode,inputOrigin,geometryBinding,fitFrequencyManual,modalForm:method==="FIT"?modalForm:undefined,modalApplied:method==="FIT"?activeModal:undefined,recordedRun:method==="DFG2D"&&result?
+     loadedId:loadedBenchmark?.id,mode,inputOrigin,geometryBinding,fitFrequencyManual,fluidApplied:Boolean(fluidAdoption),modalForm:method==="FIT"?modalForm:undefined,modalApplied:method==="FIT"?activeModal:undefined,recordedRun:method==="DFG2D"&&result?
        {revision:methodRevision,mode,completedSeconds:Number(result.values.time_s),elapsedMs:elapsed}:history,
      historySource:method==="DFG2D"&&result?"Recorded":historySource,
      status:running?interrupted:persistResult?"Calculated":
@@ -87,7 +90,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
      localStorage.setItem("cfdei-draft/"+(scope?.id??"all")+"/"+method,JSON.stringify(snapshot));
      localStorage.setItem("cfdei-method/"+(scope?.id??"all"),method);
    }catch{/* An open panel still works when the browser disallows persistence. */}
- },[scope,method,values,result,selectedBenchmark,loadedBenchmark,status,running,mode,temporary,history,historySource,elapsed,inputOrigin,geometryBinding,fitFrequencyManual,modalForm,activeModal,modalApplied,modalCurrent]);
+ },[scope,method,values,result,selectedBenchmark,loadedBenchmark,status,running,mode,temporary,history,historySource,elapsed,inputOrigin,geometryBinding,fitFrequencyManual,modalForm,activeModal,modalApplied,modalCurrent,fluidAdoption]);
  const benchmarkControl=useRef<HTMLSelectElement>(null),methodControl=useRef<HTMLSelectElement>(null);
  useEffect(()=>{
    if(entryFocus==="benchmark")benchmarkControl.current?.focus();
@@ -110,7 +113,8 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    });});
    return ()=>{cancelAnimationFrame(first);cancelAnimationFrame(second);};
  },[result,renderStarted]);
- function edit(next:FieldValues,keepGeometry=false){if(method==="FIT"&&(next.fn_hz!==values.fn_hz||next.fn_rpm!==values.fn_rpm)){setFitFrequencyManual(true);setModalApplied(false);}
+ function removeFluid(){if(busy.current)terminate();else generation.current++;setFluidAdoption(null);setResult(null);setElapsed(undefined);setTiming({});setRenderStarted(null);setStatus("Fluid adoption removed; retained manual inputs require recalculation");}
+ function edit(next:FieldValues,keepGeometry=false){setFluidAdoption(null);setFluidEpoch(x=>x+1);if(method==="FIT"&&(next.fn_hz!==values.fn_hz||next.fn_rpm!==values.fn_rpm)){setFitFrequencyManual(true);setModalApplied(false);}
    if(method==="FIT"&&!keepGeometry&&["od_m","wall_m","id_m","span_m"].some(k=>next[k]!==values[k])){setModalApplied(false);setModalForm(f=>({...f,engaged:false,revision:f.revision+1}));}const manualGeometry=Boolean(geometryBinding&&!geometryBinding.stale&&!keepGeometry&&["od_m","wall_m","id_m","span_m"].some(k=>next[k]!==values[k]));if(manualGeometry)setGeometryBinding(undefined);setInputOrigin(v=>manualGeometry?"Manual geometry (edited after UXML)":v.startsWith("Edited ")?v:"Edited "+v.toLowerCase());setConfirmReplace(false);setLoadedBenchmark(null);const wasRunning=busy.current;if(wasRunning)terminate();else generation.current++;
    setValues(next);setResult(null);setError("");setElapsed(undefined);setTiming({});setRenderStarted(null);setHistory(undefined);
    setStatus(wasRunning?"Run cancelled after input edit; calculate to refresh":"Inputs edited; run to refresh");
@@ -120,8 +124,8 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    setMethod(m);edit(previous?.inputs??{});resetModal(previous?.modalForm);setGeometryBinding(previous?.geometryBinding);setFitFrequencyManual(previous?.fitFrequencyManual??false);setInputOrigin(previous?.inputOrigin??"Manual entry");
    setSelectedBenchmark(previous?.selectedBenchmark??"");
    setLoadedBenchmark(cases.find(b=>b.id===previous?.loadedId)??null);
-   setResult(previous?.geometryBinding?.stale||previous?.modalApplied?null:previous?.result??null);setMode(previous?.mode??"reference");setHistory(previous?.recordedRun);setHistorySource(previous?.historySource??"Recorded");
-   setStatus(previous?.modalApplied?"Saved modal application needs fresh run and adoption":previous?.status??(m?"Enter inputs":"Choose a method"));
+   setResult(previous?.geometryBinding?.stale||previous?.modalApplied||previous?.fluidApplied?null:previous?.result??null);setMode(previous?.mode??"reference");setHistory(previous?.recordedRun);setHistorySource(previous?.historySource??"Recorded");
+   setStatus(previous?.fluidApplied?"Saved fluid adoption needs fresh calculation and explicit apply":previous?.modalApplied?"Saved modal application needs fresh run and adoption":previous?.status??(m?"Enter inputs":"Choose a method"));
  }
  function loadBenchmark(){const b=cases.find(x=>x.id===selectedBenchmark);if(!b)return;setMethod(b.method);edit(benchmarkInputs(b));resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference benchmark");setMode("reference");setLoadedBenchmark(b);setStatus("Benchmark inputs loaded; calculate to compare");}
  const plan=(()=>{
@@ -161,7 +165,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
        else {setRenderStarted(performance.now());setResult(msg.result);setStatus("Calculated");}
      };
      w.onerror=e=>{if(id!==generation.current)return;terminate();setError(e.message||"Worker execution failed");setStatus("Worker error");};
-     w.postMessage({id,method,values:method==="FIT"?effectiveValues:values,telemetry:true});
+     w.postMessage({id,method,values:effectiveValues,telemetry:true});
    }catch(e){terminate();setError(String(e));setStatus("Worker error");}
  }
  function switchUnits(to:string){
@@ -174,7 +178,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    setSelectedBenchmark(prior.selectedBenchmark);setLoadedBenchmark(cases.find(b=>b.id===prior.loadedId)??null);
    setStatus("Previous draft restored; calculate to verify");
  }
- function restore(raw:string,source:"Imported"|"Saved"="Imported"){try{const p=readProject(raw);if(!allowed.includes(p.method))throw Error("Open this case in its mechanism or All methods");setSelectedBenchmark("");setMethod(p.method);edit(p.inputs);resetModal(p.modalForm);setGeometryBinding(p.geometryBinding);setFitFrequencyManual(true);setInputOrigin(source==="Saved"?"Saved draft":"Imported evidence");setHistory(p.recordedRun);setHistorySource(source);setMode(p.runMode??"reference");setStatus("Inputs loaded; recompute to verify");}catch(e){setError(String(e));}}
+ function restore(raw:string,source:"Imported"|"Saved"="Imported"){try{const p=readProject(raw);if(!allowed.includes(p.method))throw Error("Open this case in its mechanism or All methods");setSelectedBenchmark("");setMethod(p.method);edit(p.inputs);resetModal(p.modalForm);setGeometryBinding(p.geometryBinding);setFitFrequencyManual(true);setInputOrigin(p.inputOrigin??(source==="Saved"?"Saved draft":"Imported evidence"));setHistory(p.recordedRun);setHistorySource(source);setMode(p.runMode??"reference");setStatus(p.inputOrigin?.includes("fluid overlay")?"Imported manual values only; fresh property calculation and apply required":"Inputs loaded; recompute to verify");}catch(e){setError(String(e));}}
  const fieldLabel=(label:string)=>method==="FIT"&&values.units==="US"?label.replace("(m)","(in)").replace("span (in)","span (ft)").replace("kg/m³","lb/ft³").replace("kg/s","lb/s").replace("Pa·s","cP").replace("m/s","ft/s"):label;
  const visible=(key:string)=>{
    if(method==="FIT"&&/^(gas|liquid)_(mass|density)/.test(key))return values.phase==="multiphase";
@@ -193,7 +197,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  const errorField=inputFields.find(f=>error.startsWith(f.key+" ")||error.startsWith("Select "+f.key+" ")||error==="Select "+f.key)?.key;
  const visibleResult=modalApplied&&!modalCurrent?null:result;
  const p=useMemo(()=>method?{...project(method,values,visibleResult,status,error,elapsed,loadedBenchmark??undefined,method==="DFG2D"?mode:undefined),input_origin:inputOrigin,geometry_binding:method==="FIT"?geometryBinding:undefined,
-   ...(method==="FIT"&&hasEntryImport?{modal_form:modalForm,...(modalReceipt?{modal_evidence:{receipt:modalReceipt,application:activeModal?"active" as const:modalCurrent?"not-applied" as const:"stale" as const}}:{}),...(activeModal?{effective_inputs:effectiveValues}:{})}:{})}:null,[method,values,visibleResult,status,error,elapsed,loadedBenchmark,mode,inputOrigin,geometryBinding,hasEntryImport,modalForm,modalReceipt,activeModal,modalCurrent]);
+   ...(method==="FIT"&&hasEntryImport?{modal_form:modalForm,...(modalReceipt?{modal_evidence:{receipt:modalReceipt,application:activeModal?"active" as const:modalCurrent?"not-applied" as const:"stale" as const}}:{}),}:{}),...(fluidAdoption?{fluid_evidence:fluidAdoption}:{}),...((activeModal||fluidAdoption)?{effective_inputs:effectiveValues}:{})}:null,[method,values,visibleResult,status,error,elapsed,loadedBenchmark,mode,inputOrigin,geometryBinding,hasEntryImport,modalForm,modalReceipt,activeModal,modalCurrent,fluidAdoption]);
  const fieldId=useId();
  useEffect(()=>{onCaseChange?.(p);},[onCaseChange,p]);
  useEffect(()=>{if(errorField)document.getElementById(fieldId+"-"+errorField)?.focus();},[errorField,error,fieldId]);
@@ -255,6 +259,8 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
       {activeModal&&<p className="engineering-receipt" data-fit-model-frequency={modalReceipt!.solution!.modeHz}>Effective FIT frequency: {modalReceipt!.solution!.modeHz.toPrecision(7)} Hz · verified pipe modal run. Manual Hz/rpm below are retained but not used while model adoption is active.</p>}
     </>}
     {hasEntryImport&&method!=="FIT"&&["FIT_SUPPORT","FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC","AIV","TRANS","CAV_FLASH"].includes(method)&&<SupportReferencePanel geometry={sharedGeometry??null} onChange={onSharedGeometryChange} modalEvidence={sharedFitObservation} method={method}/>}
+    {FLUID_METHODS.includes(method)&&<FluidPropertyPanel key={fluidEpoch} method={method} values={values} active={fluidAdoption} disabled={running||modalBusy} onApply={a=>{if(busy.current||modalBusy)return;setFluidAdoption(a);setLoadedBenchmark(null);setResult(null);setElapsed(undefined);setTiming({});setRenderStarted(null);setHistory(undefined);setStatus("Reviewed pure-fluid properties applied; calculate locally to use them");}} onRemove={removeFluid}/>}
+    {fluidAdoption&&<p className="engineering-receipt" data-fluid-active>Active pure-fluid property overlay: {fluidAdoption.receipt.input.fluid} · {fluidAdoption.receipt.input.T_K} K · {fluidAdoption.receipt.input.P_MPa_abs} MPa abs. Manual inputs below are retained; effective fields: {Object.entries(fluidAdoption.applied).map(([k,v])=>k+" = "+(typeof v==="number"?v.toPrecision(8):v)).join("; ")}. Editing any case input removes this overlay.</p>}
     {(["Geometry","Fluid and operating conditions","Method options"] as const).map(group=>{
       const fields=inputFields.filter(f=>inputGroup(f.key)===group);
       return fields.length>0&&<fieldset key={group} className="case-fields">

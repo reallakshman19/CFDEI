@@ -15,3 +15,4 @@ data/
 # R5 generated offline qualification package and pinned vendor download cache
 /frontend/qualification-output/
 /frontend/qualification-vendor-cache/
+/frontend/public/assets/cfdei-fluid-r6/

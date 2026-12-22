@@ -1,3 +1,4 @@
+import {checkFluidState,type FluidState,type FluidAdoption} from './fluidAdoption.ts';
 import {profiles} from './profiles.ts';
 import type {FieldValues,EngineeringResult} from './values.ts';
 import {methodRevision} from './project.ts';
@@ -6,7 +7,7 @@ export type BatchMethod=typeof BATCH_METHODS[number];
 export const BATCH_LIMITS={fileBytes:5*1024*1024,expandedBytes:16*1024*1024,rows:500,columns:128,cells:64000,cellChars:4000,cases:2000} as const;
 export type TableRow={number:number;cells:string[];formulaColumns?:number[];cellErrors?:number[]};
 export type BatchSource={filename:string;format:'csv'|'xlsx';sha256:string;bytes:number;sheet?:string};
-export type BatchCase={id:string;row:number;lineId:string;method:BatchMethod|null;inputs:FieldValues;propertySource:string;notes:string[];error?:string};
+export type BatchCase={id:string;row:number;lineId:string;method:BatchMethod|null;inputs:FieldValues;propertySource:string;notes:string[];error?:string;fluidRequest?:FluidState;fluidAdoption?:FluidAdoption;effectiveInputs?:FieldValues};
 export type BatchPlan={source:BatchSource;schema:'method-rows'|'legacy-line-list';rows:number;cases:BatchCase[];notes:string[]};
 export type BatchStatus='PENDING'|'ASSESSED'|'PARTIAL'|'UNASSESSED'|'INVALID'|'CANCELLED';
 export type BatchReceipt={case:BatchCase;status:BatchStatus;result?:EngineeringResult;error?:string;solveMs?:number};
@@ -25,7 +26,7 @@ export function statusSummary(rows:BatchReceipt[]){return Object.fromEntries((['
 export function batchReceipt(plan:BatchPlan,rows:BatchReceipt[]){return {schema:'CFDEI-local-plant-batch/1',methodRevision,source:plan.source,layout:plan.schema,sourceRows:plan.rows,totalCases:plan.cases.length,summary:statusSummary(rows),notes:plan.notes,results:rows};}
 // Safe CSV text export: guard spreadsheet formula entry in *strings*; preserve signed numeric results as numbers.
 export function csvCell(x:unknown){let s=String(x??'');if(typeof x==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
-export function batchCsv(plan:BatchPlan,rows:BatchReceipt[]){return [ ['source_sha256','source_file','sheet','row','case_id','line_id','method','status','metric','value','basis','source','warnings','error','inputs_json','result_json'],...rows.map(r=>[plan.source.sha256,plan.source.filename,plan.source.sheet??'',r.case.row,r.case.id,r.case.lineId,r.case.method??'',r.status,r.case.method?metric[r.case.method]:'',r.case.method?r.result?.values[metric[r.case.method]]:null,r.result?.values.governing_basis??r.result?.values.basis??'',r.case.propertySource,[...r.case.notes,...(r.result?.warnings??[])].join(' | '),r.error??'',JSON.stringify(r.case.inputs),JSON.stringify(r.result?.values??{})])].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';}
+export function batchCsv(plan:BatchPlan,rows:BatchReceipt[]){return [ ['source_sha256','source_file','sheet','row','case_id','line_id','method','status','metric','value','basis','source','warnings','error','inputs_json','result_json','fluid_request_json','fluid_adoption_json','effective_inputs_json'],...rows.map(r=>[plan.source.sha256,plan.source.filename,plan.source.sheet??'',r.case.row,r.case.id,r.case.lineId,r.case.method??'',r.status,r.case.method?metric[r.case.method]:'',r.case.method?r.result?.values[metric[r.case.method]]:null,r.result?.values.governing_basis??r.result?.values.basis??'',r.case.propertySource,[...r.case.notes,...(r.result?.warnings??[])].join(' | '),r.error??'',JSON.stringify(r.case.inputs),JSON.stringify(r.result?.values??{}),JSON.stringify(r.case.fluidRequest??null),JSON.stringify(r.case.fluidAdoption??null),JSON.stringify(r.case.effectiveInputs??null)])].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';}
 const normalize=(s:string)=>s.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
 const decimal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 function scalar(value:string,label:string):number {if(!decimal.test(value)||!Number.isFinite(Number(value)))throw Error(`${label}: enter a finite decimal value`);return Number(value);}
@@ -41,7 +42,7 @@ export function parseCsv(text:string):TableRow[]{
  }
  if(quoted)throw Error('Unterminated quoted CSV field');if(cell!==''||row.length||closed)end();return out;
 }
-const metadata=['case_id','line_id','method','phase','fluid_property_source','input_source','notes'];
+const metadata=['case_id','line_id','method','phase','fluid_property_source','input_source','notes','property_mode','property_fluid','property_temperature_k','property_pressure_mpa_abs'];
 export const batchHeaders=[...new Set([...metadata,...BATCH_METHODS.flatMap(m=>profiles[m].fields.map(f=>f.key))])];
 const canonical=new Map(batchHeaders.map(x=>[normalize(x),x]));
 const aliases:Record<string,string[]>={line_id:['line_id','line_number','tag','line'],phase:['fluid_type','phase','service'],density_kg_m3:['density_kg_m3'],viscosity_pa_s:['viscosity_pa_s'],sound_m_s:['sound_speed_m_s','sound_m_s'],molar_mass_kg_kmol:['molar_mass_kg_kmol'],fluid_property_source:['fluid_property_source'],id_m:['pipe_id_m','id_m','internal_diameter_m'],id_mm:['pipe_id_mm','id_mm','internal_diameter_mm'],wall_m:['wall_thickness_m','wt_m','thickness_m'],wall_mm:['wall_thickness_mm','wt_mm','thickness_mm'],span_m:['span_length_m','span_m'],support:['support_class','support','stiffness'],mass_flow_kg_s:['mass_flow_kg_s','flow_kg_s','mdot_kg_s'],velocity_m_s:['fit_velocity_m_s','velocity_m_s','fluid_velocity_m_s'],fn_hz:['fit_natural_frequency_hz','natural_frequency_hz','fn_hz'],fn_rpm:['fit_natural_frequency_rpm','natural_frequency_rpm','fn_rpm'],flow_basis:['fit_flow_basis','flow_basis'],dead_length:['dead_leg_length_m','dead_leg_l_m','stub_length_m'],dead_id:['dead_leg_id_m','stub_id_m'],dead_id_mm:['dead_leg_id_mm','stub_id_mm'],p1:['valve_p1_bara','p1_bara','upstream_p_bara'],p2:['valve_p2_bara','p2_bara','downstream_p_bara'],temp_c:['temp_c','temperature_c','tc'],sonic:['sonic_at_branch'],tw_length:['tw_length_mm','tw_insertion_length_mm'],tw_root:['tw_root_od_mm'],tw_tip:['tw_tip_od_mm'],tw_bore:['tw_bore_id_mm'],tw_step:['tw_step_length_mm'],tw_young:['tw_youngs_modulus_pa'],tw_rho:['tw_solid_density_kg_m3'],tw_shape:['tw_shape'],tw_schedule:['tw_parent_schedule','parent_schedule'],tw_gussets:['tw_gussets','gussets'],eos:['eos'],composition:['composition_json','composition'],phase_basis:['multiphase_flow_basis_json'],gas_mass_kg_s:['gas_mass_kg_s'],gas_density_kg_m3:['gas_density_kg_m3'],liquid_mass_kg_s:['liquid_mass_kg_s'],liquid_density_kg_m3:['liquid_density_kg_m3']};
@@ -58,7 +59,7 @@ export function planBatch(source:BatchSource,table:TableRow[]):BatchPlan{
  if(table.length<2)throw Error('Select a header row and at least one nonblank data row');if(table.length>BATCH_LIMITS.rows+1)throw Error('Row limit exceeded');
  const header=table[0];if(header.formulaColumns?.length||header.cellErrors?.length)throw Error('Formula headers are not allowed');if(header.cells.length>BATCH_LIMITS.columns)throw Error('Column limit exceeded');
  const names=header.cells.map(normalize);if(names.some(x=>!x)||new Set(names).size!==names.length)throw Error('Blank or duplicate normalized column names');
- const typed=names.includes('method');const schema=typed?'method-rows':'legacy-line-list';
+ const typed=names.includes('method');if(!typed&&['property_mode','property_fluid','property_temperature_k','property_pressure_mpa_abs'].some(k=>names.includes(normalize(k))))throw Error('Pure-fluid property columns require explicit method rows; no legacy fallback.');const schema=typed?'method-rows':'legacy-line-list';
  const index=typed?canonical:aliasIndex;const columns=names.map(n=>index.get(n));const unknown=header.cells.filter((_,i)=>!columns[i]);
  if(typed&&unknown.length)throw Error('Unknown method-row headers: '+unknown.join(', '));
  if(!columns.includes('line_id'))throw Error('Include line_id (legacy Line_ID/Line_Number/Tag/Line accepted)');
@@ -79,6 +80,14 @@ export function planBatch(source:BatchSource,table:TableRow[]):BatchPlan{
     if(typed){const fields=profiles[method].fields;const permitted=new Set([...metadata,...fields.map(f=>f.key)]);for(const key of mapped.keys())if(!permitted.has(key))throw Error(`Unexpected nonblank ${key} for ${method}; separate the cases`);
      for(const f of fields){const v=get(f.key);if(!v)continue;item.inputs[f.key]=f.options||f.key==='source'?strValue(v,f.key):scalar(v,f.key);if(f.options&&!f.options.includes(v))throw Error(`${f.key}: select ${f.options.join(' / ')}`);}
      if(method==='FIT'){if(item.inputs.units&&item.inputs.units!=='SI')throw Error('Batch geometry and fluid columns are SI only');item.inputs.units='SI';item.inputs.phase=phase;item.inputs.source=String(item.inputs.source??propertySource);}
+     const mode=get('property_mode');const fluid=get('property_fluid'),temp=get('property_temperature_k'),pressure=get('property_pressure_mpa_abs');
+     if(mode&&mode!=='manual'&&mode!=='coolprop-pure')throw Error('property_mode must be manual or coolprop-pure');
+     if(mode==='coolprop-pure'){
+       if(!fluid||!temp||!pressure)throw Error('Opted-in row requires property_fluid, property_temperature_k, property_pressure_mpa_abs');
+       const state={fluid,phase:phase as FluidState['phase'],T_K:scalar(temp,'property_temperature_k'),P_MPa_abs:scalar(pressure,'property_pressure_mpa_abs')};
+       checkFluidState(method,item.inputs,state);item.fluidRequest=state;
+     }else if(fluid||temp||pressure)throw Error('Property state requires explicit property_mode=coolprop-pure; no inferred EOS.');
+
     }else{
      const num=(k:string)=>get(k)===undefined?undefined:scalar(get(k)!,k);const mm=(k:string)=>num(k)===undefined?undefined:num(k)!/1000;
      const reconcile=(metres:string,millimetres:string)=>{const m=num(metres),m2=mm(millimetres);if(m!==undefined&&m2!==undefined&&Math.abs(m-m2)>1e-8*Math.max(Math.abs(m),Math.abs(m2),1e-12))throw Error(`${metres} and ${millimetres} disagree`);return m??m2;};
@@ -92,7 +101,7 @@ export function planBatch(source:BatchSource,table:TableRow[]):BatchPlan{
      item.notes.push('Legacy columns translated to SI method inputs; missing mounting/properties remain unassessed, not server defaults.');
     }
     // Keep the chosen engineering domain separate from existing solver defaults.
-    item.notes.push(method==='SBC'?'SBC uses explicit scores/solid dimensions; no fluid property synthesis.':`Declared phase: ${phase}. No EOS or inferred fluid property.`);
+    item.notes.push(item.fluidRequest?'Explicit pure-fluid request; manual values retained, no fallback on EOS failure.':method==='SBC'?'SBC uses explicit scores/solid dimensions; no fluid property synthesis.':`Declared phase: ${phase}. No EOS or inferred fluid property.`);
    }catch(e){item.error=e instanceof Error?e.message:String(e);}
   }
  }

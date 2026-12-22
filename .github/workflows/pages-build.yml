@@ -105,6 +105,7 @@ jobs:
           mkdir -p browser-evidence/plant-batch
           node --experimental-strip-types scripts/test-plant-batch-numerics.mjs > browser-evidence/plant-batch/numerics.json
           node --experimental-strip-types scripts/test-plant-batch-browser.mjs
+          node --experimental-strip-types scripts/test-fluid-adoption-browser.mjs
       - name: Seal exact desktop pilot candidate and rollback manifest
         if: github.event_name == 'push' && github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot'
         run: node scripts/create-pilot-release-receipt.mjs

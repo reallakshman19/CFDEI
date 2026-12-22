@@ -43,6 +43,13 @@ export function offlinePages(){
         return [file,sha256(await readFile(path.join(out,file)))];
       }));
       if(!entries.some(([file])=>/^assets\/worker-.*\.js$/.test(file)))throw Error("Offline package is missing the compiled calculation Worker");
+      // The optional execution pack is part of verified offline readiness.
+      const pin=JSON.parse(await readFile(new URL("./qualification/fluid/vendor-pin.json",import.meta.url),"utf8"));
+      const packPrefix="assets/cfdei-fluid-r6/";
+      for(const file of pin.files){
+        const filename=file.name.startsWith("coolprop.")?"coolprop-"+file.sha256+"."+file.name.split(".").pop():file.name;
+        if(!entries.some(([name,digest])=>name===packPrefix+filename&&digest===file.sha256))throw Error("Missing or invalid pinned R6 asset "+filename+"; run npm run build:pages.");
+      }
       const version=sha256(JSON.stringify({entries,shell,workerTemplate})).slice(0,20);
       const index=shell.replace("</head>",`  <meta name="cfdei-offline-build" content="${version}" />\n    <meta name="theme-color" content="#0f172a" />\n    <link rel="manifest" href="${config.base}cfdei.webmanifest" />\n  </head>`);
       await writeFile(shellFile,index);

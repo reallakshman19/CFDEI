@@ -1,3 +1,4 @@
+import type {FluidAdoption} from "./fluidAdoption.ts";
 import {parseModalForm,type ModalForm} from "./modal/scenario.ts";
 import type {ModalReceipt} from "./modal/pipeModes.ts";
 import type {FitSpanSelection} from "./uxml/edit.ts";
@@ -9,7 +10,7 @@ export const methodRevision="IR02-static-r1";
 export type RecordedRun={revision:string;mode:"preview"|"reference"|"unlabelled";completedSeconds:number;elapsedMs?:number};
 export type GeometryBinding={span:FitSpanSelection;stale:boolean};
 export type LocalDraft={method:Method;inputs:FieldValues;inputOrigin?:string;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun;geometryBinding?:GeometryBinding;modalForm?:ModalForm};
-export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>};
+export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;fluid_evidence?:FluidAdoption;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>};
 export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark,run_mode?:"preview"|"reference"):LocalProject{
  return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
 }
@@ -41,7 +42,7 @@ export function readProject(raw:string):LocalDraft{
   }:undefined;
   const runMode=p.method==="DFG2D"&&(p.run_mode==="preview"||p.run_mode==="reference")?p.run_mode as LocalDraft["runMode"]:undefined;
   const inputs=Object.fromEntries(entries) as FieldValues;const geometryBinding=p.method==="FIT"?readGeometryBinding(p.geometry_binding,inputs):undefined;
-  return {method:p.method,inputs,...(p.method==="FIT"&&p.modal_form?{modalForm:parseModalForm(p.modal_form)}:{}),...(geometryBinding?{geometryBinding}:{}),...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
+  return {method:p.method,inputs,...(p.fluid_evidence?{inputOrigin:"Imported manual inputs; historical fluid overlay not applied"}:{}),...(p.method==="FIT"&&p.modal_form?{modalForm:parseModalForm(p.modal_form)}:{}),...(geometryBinding?{geometryBinding}:{}),...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
 }
 export function resultCsv(p:LocalProject){
   const q=(x:unknown)=>'"'+String(x??"").replace(/"/g,'""')+'"';
@@ -50,6 +51,7 @@ export function resultCsv(p:LocalProject){
     ...(p.input_origin?[["case","input_origin",p.input_origin]]:[]),
     ...(p.geometry_binding?[["case","geometry_binding",JSON.stringify(p.geometry_binding)]]:[]),
     ...(p.modal_evidence?[["case","pipe_modal_evidence",JSON.stringify(p.modal_evidence)]]:[]),
+    ...(p.fluid_evidence?[["case","fluid_evidence",JSON.stringify(p.fluid_evidence)]]:[]),
     ...(p.effective_inputs?Object.entries(p.effective_inputs).map(([k,x])=>["effective_input",k,x]):[]),
     ...Object.entries(p.inputs).map(([k,x])=>["input",k,x]),
     ...Object.entries(p.result?.values??{}).map(([k,x])=>["result",k,x]),
@@ -64,7 +66,7 @@ export function meshCsv(r:EngineeringResult){
 }
 
 export async function withDigest(p:LocalProject){
-  const canonical=JSON.stringify({method:p.method,revision:p.revision,inputs:Object.fromEntries(Object.entries(p.inputs).sort(([a],[b])=>a.localeCompare(b))),...(p.effective_inputs&&p.modal_evidence?.application==="active"?{effective_inputs:Object.fromEntries(Object.entries(p.effective_inputs).sort(([a],[b])=>a.localeCompare(b))),modal_scenario:p.modal_evidence.receipt.scenario,modal_solver:p.modal_evidence.receipt.solverRevision}:{})});
+  const canonical=JSON.stringify({method:p.method,revision:p.revision,inputs:Object.fromEntries(Object.entries(p.inputs).sort(([a],[b])=>a.localeCompare(b))),...(p.effective_inputs&&p.modal_evidence?.application==="active"?{effective_inputs:Object.fromEntries(Object.entries(p.effective_inputs).sort(([a],[b])=>a.localeCompare(b))),modal_scenario:p.modal_evidence.receipt.scenario,modal_solver:p.modal_evidence.receipt.solverRevision}:{}),...(p.fluid_evidence?{fluid_evidence:p.fluid_evidence,effective_inputs:Object.fromEntries(Object.entries(p.effective_inputs??{}).sort(([a],[b])=>a.localeCompare(b)))}:{})});
   const bytes=new TextEncoder().encode(canonical);
   try{const hash=await crypto.subtle.digest("SHA-256",bytes);
     return {...p,canonical_input:canonical,input_sha256:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("")};
