@@ -50,6 +50,9 @@ export function offlinePages(){
         const filename=file.name.startsWith("coolprop.")?"coolprop-"+file.sha256+"."+file.name.split(".").pop():file.name;
         if(!entries.some(([name,digest])=>name===packPrefix+filename&&digest===file.sha256))throw Error("Missing or invalid pinned R6 asset "+filename+"; run npm run build:pages.");
       }
+      const kitSource=await readFile(path.join(config.root,"src/engineering/nativeKit.generated.ts"),"utf8");
+      const kitHash=/nativeKitSha256="([a-f0-9]{64})"/.exec(kitSource)?.[1];
+      if(!kitHash||!entries.some(([name,digest])=>name==="assets/cfdei-native-kit/kit.json"&&digest===kitHash))throw Error("Missing or invalid pinned R7 native kit; run npm run build:pages.");
       const version=sha256(JSON.stringify({entries,shell,workerTemplate})).slice(0,20);
       const index=shell.replace("</head>",`  <meta name="cfdei-offline-build" content="${version}" />\n    <meta name="theme-color" content="#0f172a" />\n    <link rel="manifest" href="${config.base}cfdei.webmanifest" />\n  </head>`);
       await writeFile(shellFile,index);

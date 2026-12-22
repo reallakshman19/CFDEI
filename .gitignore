@@ -16,3 +16,7 @@ data/
 /frontend/qualification-output/
 /frontend/qualification-vendor-cache/
 /frontend/public/assets/cfdei-fluid-r6/
+
+# R7 generated exact native execution pack
+/frontend/public/assets/cfdei-native-kit/
+/frontend/src/engineering/nativeKit.generated.ts

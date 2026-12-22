@@ -13,7 +13,7 @@ const build=(cwd,outDir)=>execFileSync(process.execPath,[vite,"build","--base","
 try{
  build(root,first);
  await mkdir(copy);
- for(const entry of ["src","tests","offline","qualification/fluid","public/assets/cfdei-fluid-r6","index.html","vite.config.ts","vite.offline.mjs","package.json"]){
+ for(const entry of ["src","tests","offline","qualification/fluid","public/assets/cfdei-fluid-r6","public/assets/cfdei-native-kit","index.html","vite.config.ts","vite.offline.mjs","package.json"]){
    await mkdir(path.dirname(path.join(copy,entry)),{recursive:true});
    await cp(path.join(root,entry),path.join(copy,entry),{recursive:true});
  }

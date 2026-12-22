@@ -1,0 +1,6 @@
+# Existing native worker numerical pins for Python 3.12+; no Celery, Redis, API, DB or NeqSim.
+jinja2==3.1.6
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.17.0
+pydantic==2.14.4

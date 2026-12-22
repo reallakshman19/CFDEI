@@ -157,3 +157,13 @@ input[type="file"] { width: 100%; }
 .fluid-preview-table { border-collapse: collapse; margin: .6rem 0; width: min(100%, 680px); }
 .fluid-preview-table th, .fluid-preview-table td { padding: .45rem .65rem; border-bottom: 1px solid #334155; text-align: left; }
 .fluid-preview-table td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
+
+/* R7 optional external workspace, without changing connected-native controls. */
+.external-builder input:not([type=checkbox]):not([type=range]), .external-builder select,
+.external-bundle input:not([type=checkbox]) { background:#0f172a; color:#e2e8f0; border:1px solid #475569; border-radius:5px; padding:.4rem; max-width:100%; box-sizing:border-box; }
+.external-builder input[type=file], .external-bundle input[type=file] { padding:.25rem; }
+.external-builder button, .external-bundle button { background:#23354d; color:#e2e8f0; border:1px solid #475569; border-radius:5px; padding:.45rem .7rem; cursor:pointer; }
+.external-builder button:disabled, .external-bundle button:disabled { opacity:.5; cursor:not-allowed; }
+.external-bundle .local-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+.external-bundle [data-external-expected], .external-bundle [data-external-job-export], .external-bundle [data-external-imported] p { overflow-wrap:anywhere; }
+.external-psd { max-width:850px; margin:.5rem 0 1rem; }

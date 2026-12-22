@@ -23,6 +23,10 @@ import {LocalScreeningBatch} from "./components/LocalScreeningBatch";
 import {saveJson,type ScreeningReceipt} from "./engineering/localScreeningBatch";
 import {benchmarkInputs} from "./engineering/benchmarks";
 import type {PlantSession} from "./components/PlantBatchPanel";
+import type {ExpectedJob} from "./engineering/nativeBundle";
+import type {LocalStl} from "./engineering/nativeLocalStl";
+const NativeBundleExport=lazy(()=>import("./components/NativeBundleExport"));
+const NativeBundleResults=lazy(()=>import("./components/NativeBundleResults"));
 const PlantBatchPanel=lazy(()=>import("./components/PlantBatchPanel"));
 type TabId = "screen" | "builder" | "monitor" | "exports" | "local";
 type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "stl_spool_des";
@@ -35,6 +39,13 @@ export default function App() {
   const [apiStatus,setApiStatus]=useState(nativeMode?"Checking API":"Static workspace");
   const [error,setError]=useState<string|null>(null);
   const [stl,setStl]=useState<StlInfo|null>(null),[spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
+  const [externalBuilder,setExternalBuilder]=useState(false),[externalExpected,setExternalExpected]=useState<ExpectedJob|null>(null);
+  const [externalStl,setExternalStl]=useState<{file:File;buffer:ArrayBuffer;parsed:LocalStl;info:StlInfo}|null>(null),[externalSpool,setExternalSpool]=useState<SpoolInput|null>(null),[externalStlError,setExternalStlError]=useState(""),[externalStlReading,setExternalStlReading]=useState(false);
+  const externalStlGeneration=useRef(0);
+  async function readExternalStl(file:File){const id=++externalStlGeneration.current;setExternalStl(null);setExternalSpool(null);setExternalStlError("");setExternalStlReading(true);
+    try{if(file.size>20*1024**2)throw Error("Local STL exceeds 20 MiB");const buffer=await file.arrayBuffer();const {inspectLocalStl}=await import("./engineering/nativeLocalStl");const parsed=inspectLocalStl(buffer);if(id===externalStlGeneration.current)setExternalStl({file,buffer,parsed,info:{filename:"local-fluid-volume.stl",original_name:file.name,triangles:parsed.triangles,format:parsed.format,solids:parsed.solids,centroid:parsed.centroid}});}
+    catch(e){if(id===externalStlGeneration.current)setExternalStlError(String(e));}finally{if(id===externalStlGeneration.current)setExternalStlReading(false);}
+  }
   const [stlFile,setStlFile]=useState<File|null>(null);
   const [tab, setTab] = useState<TabId>("local");
   useEffect(()=>{window.scrollTo(0,0);},[tab]);
@@ -256,7 +267,7 @@ export default function App() {
       setCaseType("thermowell_viv_fsi"); setTwLen(input.tw_insertion_length_m!); setTwRootOd(input.tw_root_od_m!); setTwTipOd(input.tw_tip_od_m!);
       setTwMaterial(m=>({...m,bore_id_m:input.tw_bore_id_m??m.bore_id_m,fillet_radius_m:input.tw_fillet_radius_m??m.fillet_radius_m,youngs_modulus_pa:input.tw_youngs_modulus_pa??m.youngs_modulus_pa,solid_density_kg_m3:input.tw_solid_density_kg_m3??m.solid_density_kg_m3,structural_damping_ratio:input.tw_damping_ratio??m.structural_damping_ratio,sensor_density_kg_m3:input.tw_sensor_density_kg_m3??m.sensor_density_kg_m3}));
     } else setCaseType("elbow_fit_des");
-    setTab("builder");
+    setExternalBuilder(false);setTab("builder");
   }
   function openLocalDraft(row: ScreeningResult){
     const i=row.input_data;if(!i)return;
@@ -279,7 +290,7 @@ export default function App() {
     if(b.kind==="thermowell_viv_fsi"){setTwLen(.2);setTwRootOd(.024);setTwTipOd(.024);setTwTipThickness(.003);setTwSectors(String(b.sectors));setTwAxial(String(b.axial));setTwMaterial({bore_id_m:.008,fillet_radius_m:0,youngs_modulus_pa:1.93e11,solid_density_kg_m3:8000,poisson_ratio:.3,structural_damping_ratio:.0005,sensor_density_kg_m3:2707.1,endurance_limit_mpa:165});}
     setNativeBenchmarkLoaded(b.label+" — "+b.source);
   }
-  function nativeRequest(){return {
+  function nativeRequest(){const stlObj=externalBuilder?externalStl?.info:stl,spool=externalBuilder?externalSpool:spoolInput;return {
         line_id:lineId,case_type:caseType,
         pipe_id_m:pipeIdM,bend_radius_d:bendRadiusD,
         density_kg_m3:density,viscosity_pa_s:viscosity,
@@ -311,10 +322,10 @@ export default function App() {
                 ...twMaterial,
               }
             : null,
-        stl_spool_spec: caseType==="stl_spool_des" && stl && spoolInput ? {stl_filename:stl.filename,...spoolInput}:null,
+        stl_spool_spec: caseType==="stl_spool_des" && stlObj && spool ? {stl_filename:stlObj.filename,...spool}:null,
         dry_run: dryRun,
-        bends: [{ bend_id: "ELB_01", patch_name: caseType==="stl_spool_des"&&spoolInput?spoolInput.force_patch:"elbow_01_wall", node_id: nodeId, cof_r: cofR },
-          ...(caseType==="stl_spool_des"&&spoolInput?spoolInput.additional_walls.map(b=>({...b,bend_id:"STL_"+b.patch_name.toUpperCase()})):[])],
+        bends: [{ bend_id: "ELB_01", patch_name: caseType==="stl_spool_des"&&spool?spool.force_patch:"elbow_01_wall", node_id: nodeId, cof_r: cofR },
+          ...(caseType==="stl_spool_des"&&spool?spool.additional_walls.map(b=>({...b,bend_id:"STL_"+b.patch_name.toUpperCase()})):[])],
       };}
   const currentRequest=nativeRequest();
   const requestJson=JSON.stringify(currentRequest);
@@ -360,7 +371,7 @@ export default function App() {
     if(tab==="builder"||tab==="monitor")setTab("local");
   }
   function connectionSettings(){enableNative();setConnectionOpen(true);requestAnimationFrame(()=>document.getElementById("connection-settings")?.scrollIntoView({block:"nearest"}));}
-  function openNativeBuilder(){enableNative();setTab("builder");if(!backendReady)setConnectionOpen(true);}
+  function openNativeBuilder(){setExternalBuilder(false);enableNative();setTab("builder");if(!backendReady)setConnectionOpen(true);}
   function openLocalFit(){focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
   function downloadLocal(filename:string,content:string,type:string){
     const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -382,7 +393,7 @@ export default function App() {
     <button
       key={id}
       aria-current={tab===id?"page":undefined}
-      onClick={() => {if(id!=="local"&&id!=="exports"){setLocalDraft(null);setLocalCase(null);}if((id==="builder"||id==="monitor")&&!backendReady)setConnectionOpen(true);setTab(id);if(id===tab)window.scrollTo(0,0);}}
+      onClick={() => {if(id==="builder")setExternalBuilder(false);if(id!=="local"&&id!=="exports"){setLocalDraft(null);setLocalCase(null);}if((id==="builder"||id==="monitor")&&!backendReady)setConnectionOpen(true);setTab(id);if(id===tab)window.scrollTo(0,0);}}
       style={{
         padding: "0.6rem 1.1rem",
         borderRadius: 8,
@@ -486,10 +497,10 @@ export default function App() {
           </section>}
         </section>
       )}
-      {nativeMode&&tab === "builder" && (
-        <section style={cardStyle}>
+      {(nativeMode||externalBuilder)&&tab === "builder" && (
+        <section style={cardStyle} className={externalBuilder?"external-builder":undefined}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <h2 style={{ margin: 0 }}>Native case builder · OpenFOAM / preCICE</h2>
+            <h2 style={{ margin: 0 }}>{externalBuilder?"External native job preparation · no server":"Native case builder · OpenFOAM / preCICE"}</h2>
             <div className="case-controls" style={{ display: "flex", flexWrap:"wrap", gap: 8, minWidth:0, maxWidth:"100%" }}>
               <select aria-label="Native case family" value={caseType} onChange={(e) => {setCaseType(e.target.value as CaseType);setNativeBenchmarkLoaded("");}} style={{ padding: 7, borderRadius: 6, fontWeight: 600 }}>
                 <option value="elbow_fit_des">Elbow FIT (OpenFOAM kOmegaSSTIDDES)</option>
@@ -497,8 +508,9 @@ export default function App() {
                 <option value="thermowell_viv_fsi">Thermowell VIV (OpenFOAM + preCICE + CalculiX FSI)</option>
                 <option value="stl_spool_des">Arbitrary Multi-Bend Spool (STL + snappyHexMesh DES)</option>
               </select>
-              {caseType==="stl_spool_des" && <label>Upload STL <input type="file" accept=".stl" disabled={!backendReady} onChange={handleStlUpload}/>{stl && <span>{stl.original_name}: {stl.triangles} triangles</span>}</label>}
-              {caseType === "elbow_fit_des" && (
+              {caseType==="stl_spool_des" && externalBuilder&&<label>Local fluid-volume STL<input aria-label="Select local fluid-volume STL" type="file" accept=".stl" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void readExternalStl(f);}}/>{externalStl&&<span>{externalStl.file.name}: {externalStl.info.triangles} triangles</span>}</label>}
+              {caseType==="stl_spool_des" && !externalBuilder&&<label>Upload STL <input type="file" accept=".stl" disabled={!backendReady} onChange={handleStlUpload}/>{stl && <span>{stl.original_name}: {stl.triangles} triangles</span>}</label>}
+              {caseType === "elbow_fit_des" && !externalBuilder&& (
                 <label style={{ padding: "0.45rem 0.85rem", background: "#4f46e5", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
                   Connected legacy piping XML
                   <input type="file" accept=".xml" disabled={!backendReady} onChange={handleXmlUpload} />
@@ -506,9 +518,13 @@ export default function App() {
               )}
             </div>
           </div>
-          {caseType==="elbow_fit_des"&&<p><button onClick={openLocalFit}>Open browser FIT geometry &amp; supports</button> · Browser UXML import is local to FIT; legacy XML upload uses the connected backend.</p>}
-          <NativeBenchmarkPicker loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark}/>
-          {caseType==="stl_spool_des"&&stl&&<StlSpoolControls key={stl.filename} info={stl} onChange={setSpoolInput}/>}
+          {caseType==="elbow_fit_des"&&<p><button onClick={openLocalFit}>Open browser FIT geometry &amp; supports</button> · {externalBuilder?"Browser UXML import is local to FIT. Native request is an explicit separate geometry assumption.":"Browser UXML import is local to FIT; legacy XML upload uses the connected backend."}</p>}
+          {externalBuilder&&<p className="method-note">Review the line identifier, fluid inputs and geometry after switching families. Shared fields are retained, not automatically inferred from a different case.</p>}
+          <NativeBenchmarkPicker key={externalBuilder?caseType:"connected"} loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark} external={externalBuilder}/>
+          {externalBuilder&&caseType==="stl_spool_des"&&externalStlReading&&<p role="status">Checking local STL surface…</p>}
+          {externalBuilder&&caseType==="stl_spool_des"&&externalStlError&&<p role="alert" data-external-stl-error>{externalStlError}</p>}
+          {externalBuilder&&caseType==="stl_spool_des"&&externalStl&&<><p data-external-stl-ready>Closed outward-oriented surface · {externalStl.parsed.volume_m3.toPrecision(8)} m³. Select physical caps and interior point; no mesh QA yet.</p><StlSpoolControls key={externalStlGeneration.current} info={externalStl.info} onChange={setExternalSpool}/></>}
+          {!externalBuilder&&caseType==="stl_spool_des"&&stl&&<StlSpoolControls key={stl.filename} info={stl} onChange={setSpoolInput}/>}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: 12, marginTop: 14 }}>
             <label>Line ID<input value={lineId} onChange={(e) => {setLineId(e.target.value);}} style={{ width: "100%", padding: 6 }} /></label>
             <label>Pipe ID (m)<input type="number" step="0.001" value={pipeIdM} onChange={(e) => setPipeIdM(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
@@ -527,6 +543,11 @@ export default function App() {
                 <label>Plant Z-Rotation (deg)<input type="number" step="5" value={rzDeg} onChange={(e) => setRzDeg(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
               </>
             )}
+            {caseType==="stl_spool_des"&&externalBuilder&&<>
+              <label>Primary FEA node ID<input type="number" min={1} value={nodeId} onChange={e=>setNodeId(+e.target.value)}/></label>
+              <label>Plant Z-Rotation (deg)<input type="number" step="any" value={rzDeg} onChange={e=>setRzDeg(+e.target.value)}/></label>
+              {(["X","Y","Z"] as const).map((axis,i)=><label key={axis}>Primary force centre {axis} (m)<input type="number" step="any" value={cofR[i]} onChange={e=>setCofR(old=>old.map((v,j)=>j===i?+e.target.value:v) as [number,number,number])}/></label>)}
+            </>}
             {caseType === "deadleg_fip_les" && (
               <>
                 <label>Tee fluid geometry<select aria-label="Tee fluid geometry" value={dlGeometry} onChange={e=>{setDlGeometry(e.target.value as typeof dlGeometry);setDlEdge("sharp");}}><option value="square_surrogate">Area-equivalent square surrogate</option><option value="circular_saddle">Circular sharp saddle</option></select></label>
@@ -573,10 +594,11 @@ export default function App() {
             </label>
           </div>
           {caseType==="stl_spool_des"
-            ?(stl&&stlFile?<StlPreview file={stlFile} info={stl}/>:<p>Upload a fluid-volume STL to preview its actual geometry.</p>)
+            ?(externalBuilder?(externalStl?<StlPreview file={externalStl.file} info={externalStl.info}/>:<p>Select a local closed fluid-volume STL.</p>):(stl&&stlFile?<StlPreview file={stlFile} info={stl}/>:<p>Upload a fluid-volume STL to preview its actual geometry.</p>))
             :preflight&&<NativeMeshPreflight preflight={preflight}
-              submitted={latest?.job_id===submittedMesh?.jobId?latest:null}
-              stale={!!submittedMesh&&submittedMesh.requestJson!==requestJson}/>}
+              submitted={!externalBuilder&&latest?.job_id===submittedMesh?.jobId?latest:null}
+              stale={!externalBuilder&&!!submittedMesh&&submittedMesh.requestJson!==requestJson}/>}
+          {externalBuilder?<Suspense fallback={<p>Loading external bundle tools…</p>}><NativeBundleExport request={currentRequest} stl={caseType==="stl_spool_des"?externalStl?.buffer:undefined} parsed={caseType==="stl_spool_des"?externalStl?.parsed:undefined} onExport={setExternalExpected} onResults={()=>setTab("exports")}/></Suspense>:<>
           <p data-launch-reason>{!backendReady?`Not ready to launch: ${apiStatus}. Export the editable request or open connection settings.`:preflight?.issues.length?"Not ready to launch: resolve geometry/mesh preflight issues.":caseType==="stl_spool_des"&&(!stl||!spoolInput)?"Not ready to launch: define STL and region mappings.":dryRun?"Ready: Synthetic fixture (no solver/mesh QA).":"Ready: Native worker (connected solver execution)."}</p>
           {caseType==="stl_spool_des"&&(!stl||!spoolInput)&&<p data-stl-draft-state="incomplete">STL request export is an incomplete native draft (no qualified fluid volume or region mappings). A connected native upload and explicit mapping are required before launch.</p>}
           {!backendReady&&<button onClick={connectionSettings}>Open connection settings</button>}
@@ -587,7 +609,7 @@ export default function App() {
             style={{ marginTop: 16, padding: "0.7rem 1.4rem", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 700 }}
           >
             Launch Solver Job
-          </button></div>
+          </button></div></>}
         </section>
       )}
       {nativeMode&&tab === "monitor" && (
@@ -661,6 +683,7 @@ export default function App() {
                 {localCase.result?.mesh&&<button onClick={()=>downloadLocal("cfdei-local-mesh.csv",meshCsv(localCase.result!),"text/csv")}>Export local mesh CSV</button>}</div>
             </>:<p>No active local case. <button onClick={()=>setTab("local")}>Start or resume a case</button></p>}
           </section>
+          <Suspense fallback={<p>Loading external job tools…</p>}><NativeBundleResults expected={externalExpected} onExpected={setExternalExpected} onPrepare={()=>{setExternalBuilder(true);setTab("builder");}}/></Suspense>
           {nativeMode&&<section className="result-section" aria-label="Native packages"><h3>Native packages</h3>
           <p>{jobId?`Selected job: ${jobId} · ${latest?.stage??"Waiting for status"}`:"No connected job selected"} · {apiStatus}</p>
             {backendReady&&jobId&&latest?.stage==="COMPLETED"&&reportData && (

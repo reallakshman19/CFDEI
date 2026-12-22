@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {nativeBenchmarks,type NativeBenchmark} from "../engineering/nativeBenchmarks";
 
-export function NativeBenchmarkPicker({loaded,onLoad}:{loaded:string;onLoad:(benchmark:NativeBenchmark)=>void}){
+export function NativeBenchmarkPicker({loaded,onLoad,external=false}:{loaded:string;onLoad:(benchmark:NativeBenchmark)=>void;external?:boolean}){
  const [id,setId]=useState("");
  return <>
   <div className="benchmark-controls">
@@ -11,6 +11,6 @@ export function NativeBenchmarkPicker({loaded,onLoad}:{loaded:string;onLoad:(ben
    </select></label>
    <button disabled={!id} onClick={()=>{const b=nativeBenchmarks.find(x=>x.id===id);if(b)onLoad(b);}}>Load native benchmark</button>
   </div>
-  {loaded&&<p className="benchmark-note" role="status">Last loaded: {loaded}. Editable prefill only. Native job requires connected solver API and explicit Launch Solver Job; harness-only time-step/precursor controls may differ from the archived run. No archived results are presented as current results.</p>}
+  {loaded&&<p className="benchmark-note" role="status">Last loaded: {loaded}. Editable prefill only. {external?"External job requires explicit ZIP export and compatible separately installed solver;":"Native job requires connected solver API and explicit Launch Solver Job;"} harness-only time-step/precursor controls may differ from the archived run. No archived results are presented as current results.</p>}
  </>;
 }
