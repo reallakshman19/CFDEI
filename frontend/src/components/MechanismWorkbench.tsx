@@ -1,5 +1,5 @@
 import type {ImportedGeometry} from "../engineering/uxml/parse";
-import {useEffect,useState} from "react";
+import {useCallback,useEffect,useState} from "react";
 import {mechanisms,mechanismCases} from "../engineering/mechanisms";
 import {readProject,type LocalDraft,type LocalProject} from "../engineering/project";
 import {LocalEngineeringWorkbench} from "./LocalEngineeringWorkbench";
@@ -19,6 +19,13 @@ export function MechanismWorkbench({draft,screening=false,openNative,onCaseChang
   const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,draft:draft??undefined});
   const [importError,setImportError]=useState("");
   const [sharedGeometry,setSharedGeometry]=useState<ImportedGeometry|null>(null);
+  const [fitObservation,setFitObservation]=useState<LocalProject["modal_evidence"]>();
+  // Local-only observation of the last FIT run; it is never a field transfer.
+  // A fresh/invalidated FIT case supersedes the earlier observation.
+  const publishCase=useCallback((p:LocalProject|null)=>{
+    onCaseChange?.(p);
+    if(!screening&&p?.method==="FIT")setFitObservation(p.modal_evidence);
+  },[onCaseChange,screening]);
   const idPrefix=screening?"screening-mechanism":"local-mechanism";
   const options=screening?selections.filter(x=>x!=="all"):selections;
   const mechanism=mechanisms.find(m=>m.id===selected);
@@ -71,7 +78,7 @@ export function MechanismWorkbench({draft,screening=false,openNative,onCaseChang
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
       </section>:<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
-        onCaseChange={onCaseChange} openResults={openResults} sharedGeometry={screening?null:sharedGeometry} onSharedGeometryChange={screening?undefined:setSharedGeometry}
+        onCaseChange={publishCase} openResults={openResults} sharedFitObservation={screening?undefined:fitObservation} sharedGeometry={screening?null:sharedGeometry} onSharedGeometryChange={screening?undefined:setSharedGeometry}
         scope={mechanism&&{id:mechanism.id,title:mechanism.title,methods:mechanism.methods,cases:mechanismCases(mechanism)}}/>}
     </div>
   </section>;

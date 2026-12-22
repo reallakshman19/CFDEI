@@ -548,6 +548,7 @@ export default function App() {
               submitted={latest?.job_id===submittedMesh?.jobId?latest:null}
               stale={!!submittedMesh&&submittedMesh.requestJson!==requestJson}/>}
           <p data-launch-reason>{!backendReady?`Not ready to launch: ${apiStatus}. Export the editable request or open connection settings.`:preflight?.issues.length?"Not ready to launch: resolve geometry/mesh preflight issues.":caseType==="stl_spool_des"&&(!stl||!spoolInput)?"Not ready to launch: define STL and region mappings.":dryRun?"Ready: Synthetic fixture (no solver/mesh QA).":"Ready: Native worker (connected solver execution)."}</p>
+          {caseType==="stl_spool_des"&&(!stl||!spoolInput)&&<p data-stl-draft-state="incomplete">STL request export is an incomplete native draft (no qualified fluid volume or region mappings). A connected native upload and explicit mapping are required before launch.</p>}
           {!backendReady&&<button onClick={connectionSettings}>Open connection settings</button>}
           <div className="local-actions"><button onClick={()=>saveJson("cfdei-native-case.json",currentRequest)}>Export native case JSON</button>
           <button
