@@ -125,7 +125,7 @@ try{
     await button("Screening Register").click();
     await page.getByText("Screening methods and reference views",{exact:true}).click();
     await page.getByRole("tab",{name:"FIT",exact:true}).waitFor();
-    assert.equal(await page.getByRole("tablist",{name:"Screening mechanisms"}).getByRole("tab").count(),10);
+    assert.equal(await page.getByRole("tablist",{name:"Screening mechanisms"}).getByRole("tab").count(),10);assert.equal(await page.getByLabel("Local method",{exact:true}).count(),0);assert.equal(await button("Calculate locally").count(),0);await button("Open FIT in Work on a case").click();await page.getByLabel("Local method",{exact:true}).waitFor();assert.equal(await page.getByLabel("Local method",{exact:true}).inputValue(),"FIT");assert.equal(await page.locator("[data-result]").count(),0);
     assert.deepEqual(errors,[]);
     assert.deepEqual(blocked,[]);
     console.log(width+" px: seven EI worker cases, reference views, keyboard, persistence, both exports and three edited-case round trips passed");

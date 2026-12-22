@@ -26,6 +26,8 @@ import {LocalScreeningBatch} from "./components/LocalScreeningBatch";
 import {saveJson,type ScreeningReceipt} from "./engineering/localScreeningBatch";
 import {benchmarkInputs} from "./engineering/benchmarks";
 import type {PlantSession} from "./components/PlantBatchPanel";
+import {ScreeningMethodDirectory} from "./components/ScreeningMethodDirectory";
+import {freshRegisterView} from "./workspace/plantRegisterView";
 import type {ExpectedJob} from "./engineering/nativeBundle";
 import type {LocalStl} from "./engineering/nativeLocalStl";
 const NativeBundleExport=lazy(()=>import("./components/NativeBundleExport"));
@@ -56,11 +58,13 @@ export default function App() {
   useEffect(()=>{window.scrollTo(0,0);},[tab]);
   const focusLocalGeometry=useRef(false);
   const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null),[localEntry,setLocalEntry]=useState(0),[localCase,setLocalCase]=useState<LocalProject|null>(null);
+  const registerDraftRef=useRef<LocalDraft|null>(null);
   const preparedLocalExport=usePreparedCaseExport(tab==="exports"?localCase:null);
   useEffect(()=>{if(tab==="local"&&focusLocalGeometry.current){focusLocalGeometry.current=false;requestAnimationFrame(()=>document.getElementById("uxml-import")?.focus());}},[tab,localEntry]);
   const [connectionOpen,setConnectionOpen]=useState(nativeMode),[screenMethodsOpen,setScreenMethodsOpen]=useState(false);
   const [localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
   const [plantSession,setPlantSession]=useState<PlantSession|null>(null);
+  const [plantView,setPlantView]=useState(freshRegisterView);
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
   const backendReady=nativeMode&&online&&!!apiBase&&["Authenticated API","Sign in required","Isolated demo API"].includes(apiStatus)&&(!authRequired||!!token);
@@ -378,6 +382,7 @@ export default function App() {
   }
   function connectionSettings(){enableNative();setConnectionOpen(true);requestAnimationFrame(()=>{const target=document.getElementById("connection-settings");target?.scrollIntoView({block:"nearest"});target?.querySelector<HTMLInputElement>('input[type="text"]')?.focus({preventScroll:true});});}
   function routeWithFocus(next:TabId){pendingRouteFocus.current=next;setTab(next);}
+  function openRegisterDraft(draft:LocalDraft){registerDraftRef.current=draft;setLocalDraft(draft);setLocalEntry(n=>n+1);routeWithFocus("local");}
   function openNativeBuilder(){setExternalBuilder(false);enableNative();setTab("builder");if(!backendReady)setConnectionOpen(true);}
   function openLocalFit(){focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
   function downloadLocal(filename:string,content:string,type:string){
@@ -468,16 +473,16 @@ export default function App() {
       </div>
       {nativeMode&&(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       <div id="current-workspace" role="region" tabIndex={-1} aria-label="Current workspace" className="workspace-focus-target">
-      {(tab==="local"||tab==="exports")&&<div hidden={tab!=="local"}><MechanismWorkbench key={localEntry} draft={localDraft} onCaseChange={setLocalCase}
+      {(tab==="local"||tab==="exports")&&<div hidden={tab!=="local"}><MechanismWorkbench key={localEntry} draft={localDraft} temporaryDraft={Boolean(localDraft&&registerDraftRef.current===localDraft)} onCaseChange={setLocalCase}
         openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>routeWithFocus("exports")}/></div>}
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>EI Screening Register</h2>
           </div>
-          <Suspense fallback={<p>Loading local plant import tools…</p>}><PlantBatchPanel session={plantSession} setSession={setPlantSession} open={(c,source)=>{if(!c.method)return;setLocalDraft({method:c.method,inputs:c.inputs,caseContext:newCaseContext(c.id),inputOrigin:`Local plant batch ${source.filename}${source.sheet?" / "+source.sheet:""} · row ${c.row} · ${c.id} · SHA256 ${source.sha256}${c.fluidRequest? " · Original manual fields only; recalculate and explicitly adopt pure-fluid properties":""}`});setLocalEntry(n=>n+1);setTab("local");}}/></Suspense>
-          <LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>{setLocalDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id});setLocalEntry(n=>n+1);setTab("local");}}/>
-          <details className="connected-section" open={screenMethodsOpen} onToggle={e=>setScreenMethodsOpen(e.currentTarget.open)}><summary>Screening methods and reference views</summary>{screenMethodsOpen&&<MechanismWorkbench screening/>}</details>
+          <Suspense fallback={<p>Loading local plant import tools…</p>}><PlantBatchPanel session={plantSession} setSession={setPlantSession} view={plantView} setView={setPlantView} open={(c,source)=>{if(!c.method)return;openRegisterDraft({method:c.method,inputs:c.inputs,caseContext:newCaseContext(c.id),inputOrigin:`Local plant batch ${source.filename}${source.sheet?" / "+source.sheet:""} · row ${c.row} · ${c.id} · SHA256 ${source.sha256}${c.fluidRequest? " · Original manual fields only; recalculate and explicitly adopt pure-fluid properties":""}`});}}/></Suspense>
+          <LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>openRegisterDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id})}/>
+          <details className="connected-section" open={screenMethodsOpen} onToggle={e=>setScreenMethodsOpen(e.currentTarget.open)}><summary>Screening methods and reference views</summary>{screenMethodsOpen&&<ScreeningMethodDirectory open={method=>openRegisterDraft({method,inputs:{},caseContext:newCaseContext(),inputOrigin:"Manual entry from screening method directory"})}/>}</details>
           {nativeMode&&<section className="connected-section" aria-label="Connected screening"><h3>Connected screening and native transfers</h3>
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
               <label style={{ padding: "0.5rem 0.9rem", background: "#334155", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>

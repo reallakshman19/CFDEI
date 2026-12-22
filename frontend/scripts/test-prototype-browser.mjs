@@ -153,8 +153,8 @@ try{
   await btn("Screening Register").click();await btn("Run local reference batch").click();await page.locator("[data-batch-status]").filter({hasText:"Reference batch complete"}).waitFor();const summary=await page.locator("[data-screen-summary]").textContent();assert.match(summary,/Assessed: \d+.*Unassessed/);
   await page.getByText("Screening methods and reference views",{exact:true}).click();const names=["FIT","FIP","TW","AIV","TRANS","CAV/FLASH","SBC","MECH","REC","RS"];
   const nav=page.getByRole("tablist",{name:"Screening mechanisms"});await nav.getByRole("tab",{name:"FIT",exact:true}).waitFor();assert.equal(await nav.getByRole("tab").count(),10);
-  for(const name of names){await choose(name);assert.equal(await btn("Run pipe modal solver").count(),0);if(["MECH","REC","RS"].includes(name))assert.equal(await btn("Calculate locally").count(),0);else assert.ok(await label("Local method").isVisible());}
-  return {screeningViews:names.length,summary,screenshot:await shot("09-screening")};
+  for(const name of names){await choose(name);assert.equal(await btn("Run pipe modal solver").count(),0);assert.equal(await btn("Calculate locally").count(),0);assert.equal(await label("Local method").count(),0);if(["MECH","REC","RS"].includes(name))assert.match(await page.getByRole("tabpanel").textContent(),/Reference only/);else assert.ok(await page.locator("[data-open-register-method]").first().isVisible());}
+  await choose("FIT");await btn("Open FIT in Work on a case").click();await label("Local method").waitFor();assert.equal(await label("Local method").inputValue(),"FIT");assert.equal(await page.locator("[data-result]").count(),0);await btn("Screening Register").click();return {screeningViews:names.length,summary,screenshot:await shot("09-screening")};
  });
  await note("10 All four native request drafts; no upload or native launch",async()=>{
   assert.equal(await btn("Native case builder").count(),0);await btn("Enable Native 3D Mode").click();await label("Backend API").waitFor();await btn("Native case builder").click();

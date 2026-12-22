@@ -51,7 +51,7 @@ try{
  assert.equal(await page.getByLabel("Local method",{exact:true}).locator('option[value="DFG2D"]').count(),0);
  await tab("Advanced Diagnostics").click();for(const m of ["FLOW2D","DFG2D","ACOUSTIC2D"])assert.equal(await page.getByLabel("Local method",{exact:true}).locator('option[value="'+m+'"]').count(),1);
  for(const ref of ["MECH","REC","RS"]){await tab(ref).click();assert.match(await page.getByRole("tabpanel").textContent(),/Reference only/);assert.equal(await button("Calculate locally").count(),0);}
- await button("Screening Register").click();assert.ok(await box(button("Run local reference batch"))<500);
+ await button("Screening Register").click();assert.ok(await box(page.getByLabel("Import plant CSV or XLSX",{exact:true}))<500);assert.ok(await button("Run local reference batch").isEnabled());
  await button("Run local reference batch").click();await page.locator("[data-batch-status]").filter({hasText:"Reference batch complete"}).waitFor();
  assert.match(await page.locator("[data-screen-summary]").textContent(),/Assessed: \d+.*Unassessed/);
  await page.screenshot({path:out+"/p1-screening.png",fullPage:false});
@@ -61,7 +61,8 @@ try{
  for(const name of ["FIT","FIP","TW","AIV","TRANS","CAV/FLASH","SBC","MECH","REC","RS"]){
    await tab(name).click();
    if(["MECH","REC","RS"].includes(name))assert.match(await page.getByRole("tabpanel").textContent(),/Reference only/);
-   else assert.ok(await page.getByLabel("Local method",{exact:true}).isVisible());
+   else assert.ok(await page.locator("[data-open-register-method]").first().isVisible());
+   assert.equal(await page.getByLabel("Local method",{exact:true}).count(),0);assert.equal(await button("Calculate locally").count(),0);
  }
  await page.getByText("Screening methods and reference views",{exact:true}).click();
  await button("Open EI-D2-FIT-RECYCLE-SUCTION-6IN").click();assert.equal(await tab("FIT").getAttribute("aria-selected"),"true");assert.equal(await field("od_m").inputValue(),"0.1683");

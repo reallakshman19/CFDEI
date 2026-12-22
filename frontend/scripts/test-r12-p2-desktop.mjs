@@ -99,7 +99,7 @@ try{
   tabs+=await activate(p,button(p,"Run plant batch locally"));await p.locator("[data-plant-status]").filter({hasText:"Batch complete"}).waitFor();
   const filter=label(p,"Plant batch status filter");tabs+=await tabTo(p,filter);await p.keyboard.press("Home");for(let i=0;i<5;i++)await p.keyboard.press("ArrowDown");assert.equal(await filter.inputValue(),"INVALID");
   assert.equal(await p.locator("[data-plant-row]").count(),1);const invalid=p.locator('[data-plant-row="KEYBOARD-INVALID"]');assert.match(await invalid.textContent(),/INVALID.*density_kg_m3/s);
-  tabs+=await activate(p,p.getByLabel("Review inputs and warnings for KEYBOARD-INVALID",{exact:true}));assert.equal(await invalid.locator("details").getAttribute("open"),"");
+  tabs+=await activate(p,p.getByLabel("Review inputs and warnings for KEYBOARD-INVALID",{exact:true}));const inspect=p.getByRole("region",{name:"Selected case inspection"});await inspect.waitFor();assert.match(await inspect.textContent(),/KEYBOARD-INVALID.*density_kg_m3/s);assert.equal(await p.locator("[data-selected-plant-index]").count(),1);
   assert.equal(await button(p,"Open plant case KEYBOARD-INVALID").isEnabled(),true);
   await shot(p,`register-invalid-${percent}`);
   const exportButton=button(p,"Export plant batch JSON");tabs+=await tabTo(p,exportButton);const d=p.waitForEvent("download");await p.keyboard.press("Enter");const receipt=JSON.parse(await readFile(await(await d).path()));assert.equal(receipt.results.length,2);assert.equal(receipt.summary.ASSESSED,1);assert.equal(receipt.summary.INVALID,1);assert.ok((await noOverflow(p)).ok);
