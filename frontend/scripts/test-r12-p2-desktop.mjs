@@ -61,7 +61,13 @@ try{
   if(!layoutOnly)await p.waitForFunction(({z,b})=>Math.abs(devicePixelRatio/b.dpr-z)<.02&&Math.abs(innerWidth-b.width/z)<=2&&Math.abs(innerHeight-b.height/z)<=2,{z,b:baseline});metrics=await frameMetrics(p);
   let tabs=0;
   tabs+=await activate(p,p.getByRole("link",{name:"Skip to current workspace"}));assert.equal(await p.locator("#current-workspace").evaluate(el=>el===document.activeElement),true);
-  tabs+=await activate(p,button(p,"Load reference case"));
+  tabs+=await activate(p,button(p,"Use editable example"));
+  // R13 keyboard context actions at actual desktop zoom: opening and Escape must not modify the case.
+  const canvasSpan=p.locator('[data-scalar-hotspot="span_m"]');tabs+=await tabTo(p,canvasSpan);await p.keyboard.press("Shift+F10");
+  const contextMenu=p.getByRole("menu",{name:"Unsupported span"});await contextMenu.waitFor();
+  assert.ok(await contextMenu.evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight;}));
+  await p.keyboard.press("Escape");assert.equal(await canvasSpan.evaluate(el=>el===document.activeElement),true);
+  assert.equal(await p.locator("[data-scalar-editor]").count(),0);
   const density=p.locator('[data-field="density_kg_m3"]'),first=p.locator(".case-fields [data-field]").first();const original=await density.inputValue();
   tabs+=await activate(p,button(p,"Jump to inputs"));assert.equal(await first.evaluate(e=>e===document.activeElement),true);
   assert.equal(await visibleHit(p,first),true,"First input is obscured");
@@ -97,7 +103,7 @@ try{
   assert.equal(await button(p,"Open plant case KEYBOARD-INVALID").isEnabled(),true);
   await shot(p,`register-invalid-${percent}`);
   const exportButton=button(p,"Export plant batch JSON");tabs+=await tabTo(p,exportButton);const d=p.waitForEvent("download");await p.keyboard.press("Enter");const receipt=JSON.parse(await readFile(await(await d).path()));assert.equal(receipt.results.length,2);assert.equal(receipt.summary.ASSESSED,1);assert.equal(receipt.summary.INVALID,1);assert.ok((await noOverflow(p)).ok);
-  reports.push({percent,metrics,nativeBrowserZoom:!layoutOnly,tabPresses:tabs,fitLof:lof,fitErrorFocus:true,resultFocus:true,geometryViews:3,selectedGuideGapMm:3,fitZoomReset:true,invalidReview:true,filteredExport:2,documentOverflow:false});
+  reports.push({percent,metrics,nativeBrowserZoom:!layoutOnly,contextMenuKeyboard:true,tabPresses:tabs,fitLof:lof,fitErrorFocus:true,resultFocus:true,geometryViews:3,selectedGuideGapMm:3,fitZoomReset:true,invalidReview:true,filteredExport:2,documentOverflow:false});
  }
  // Native workspace opt-in remains a disconnected UI-only rehearsal: no API or native calls.
  if(layoutOnly)await p.setViewportSize({width:1440,height:900});else await nativeZoom(1);

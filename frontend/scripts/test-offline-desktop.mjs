@@ -112,10 +112,10 @@ try{
    ["TW","TW","tip_force_n","-15","tip_deflection_m",-0.00002567274],
  ];
  for(const [name,method,key,value,result,expected] of caseRows){
-   await page.getByLabel("Case family",{exact:true}).selectOption(name);
+   await page.getByRole("tab",{name:name==="CAV_FLASH"?"CAV/FLASH":name,exact:true}).click();
    await button(page,"Start a case").click();
    await page.getByLabel("Local method",{exact:true}).selectOption(method);
-   await button(page,"Load reference case").click();
+   await button(page,"Use editable example").click();
    await field(page,key).fill(value);
    await button(page,"Calculate locally").click();
    const reading=page.locator('[data-result="'+result+'"]');await reading.waitFor();
@@ -137,7 +137,7 @@ try{
  assert.equal(await button(page,"Apply downloaded update").count(),0);
  await tab(page,"Advanced Diagnostics").click();
  const local=page.getByLabel("Local method",{exact:true});
- await local.selectOption("DFG2D");await button(page,"Load reference case").click();
+ await local.selectOption("DFG2D");await button(page,"Use editable example").click();
  await field(page,"cells_per_diameter").fill("40");await field(page,"duration_s").fill("60");
  await button(page,"Run DFG reference").click();
  await page.getByRole("progressbar",{name:"Completed DFG steps"}).waitFor();

@@ -30,11 +30,11 @@ try{
  const exportFile=async name=>{const d=page.waitForEvent("download");await button(name).click();return readFile(await(await d).path());};
  const calculate=async name=>{await button(name).click();await wait("Calculated");};
  await tab("FIT").click();await page.getByLabel("Local method",{exact:true}).selectOption("FIT");
- await button("Load reference case").click();await field("velocity_m_s").fill("4.2");
+ await button("Use editable example").click();await field("velocity_m_s").fill("4.2");
  await tab("TW").click();await tab("FIT").click();assert.equal(await value("velocity_m_s"),"4.2");
  await button("Start a case").click();assert.equal(await value("velocity_m_s"),"");
  await tab("TW").click();await tab("FIT").click();assert.equal(await value("velocity_m_s"),"4.2");
- await button("Start a case").click();await button("Load reference case").click();await field("velocity_m_s").fill("4.8");
+ await button("Start a case").click();await button("Use editable example").click();await field("velocity_m_s").fill("4.8");
  await page.reload();assert.equal(await value("velocity_m_s"),"4.2");
  await button("Start a case").click();await button("Restore previous draft").click();assert.equal(await value("velocity_m_s"),"4.2");
  await field("velocity_m_s").fill("5");await field("source").fill("audit");await button("Save case").click();await button("Keep editing").click();
@@ -53,7 +53,7 @@ try{
  await field("od_m").fill("oops");await field("units").selectOption("US");
  assert.equal(await value("units"),"SI");assert.equal(await value("od_m"),"oops");assert.equal(await value("source"),"audit");await field("od_m").locator("..").getByRole("alert").waitFor();
  await button("Restore saved case").click();assert.equal(await value("velocity_m_s"),"5");
- await tab("Advanced Diagnostics").click();await page.getByLabel("Local method",{exact:true}).selectOption("DFG2D");await button("Load reference case").click();await button("Load short preview").click();await field("sample_interval_s").fill(".012");
+ await tab("Advanced Diagnostics").click();await page.getByLabel("Local method",{exact:true}).selectOption("DFG2D");await button("Use editable example").click();await button("Load short preview").click();await field("sample_interval_s").fill(".012");
  await calculate("Run DFG preview");const json=await exportFile("Export JSON"),preview=JSON.parse(json);
  assert.equal(preview.run_mode,"preview");near(preview.inputs.duration_s,.3585);assert.equal(preview.result.values.steps,120);assert.equal(preview.benchmark,undefined);
  assert.match(await page.locator("[data-dfg-receipt]").textContent(),/Diagnostic preview.*120 steps/);
@@ -63,7 +63,7 @@ try{
  await page.getByText(/Imported history \(not rerun\).*preview/).waitFor();await button("Run DFG preview").waitFor();
  await field("duration_s").fill("60");await field("cells_per_diameter").fill("30");await button("Run DFG preview").click();await page.getByRole("progressbar",{name:"Completed DFG steps"}).waitFor();await button("Cancel worker").click();await wait("Cancelled; inputs retained");
  await page.reload();await button("Run DFG preview").waitFor();assert.equal(await value("duration_s"),"60");
- await button("Load reference case").click();await button("Run DFG reference").waitFor();
+ await button("Use editable example").click();await button("Run DFG reference").waitFor();
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log(JSON.stringify({passed:["legacy unit factors and round trip","invalid conversion preserves prior fields","draft tab and abandoned start","edited temporary reload","explicit restore/save and invalid import","physical unit and LOF invariance","preview 120-step receipt and CSV","preview import/cancel/reload/reference reset"],siLof:si.result.values.governing_lof,usLof:us.result.values.governing_lof,previewSteps:preview.result.values.steps,requestedSeconds:preview.inputs.duration_s}));
  await context.close();

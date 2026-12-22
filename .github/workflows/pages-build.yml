@@ -1,7 +1,7 @@
 name: Pages static build verification
 on:
   push:
-    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot]
+    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot, dot/cfdei-r13-canvas-first]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -100,6 +100,7 @@ jobs:
             sleep 1
           done
           node --experimental-strip-types scripts/test-r12-p2-desktop.mjs
+          node --experimental-strip-types scripts/test-r13-fit-desktop.mjs
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs
@@ -115,7 +116,7 @@ jobs:
           node --experimental-strip-types scripts/test-r12-p0-browser.mjs
           node --experimental-strip-types scripts/test-r12-p1-browser.mjs
       - name: Seal exact desktop pilot candidate and rollback manifest
-        if: github.event_name == 'push' && github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot' || github.ref == 'refs/heads/dot/cfdei-r13-canvas-first')
         run: node scripts/create-pilot-release-receipt.mjs
       - uses: actions/upload-artifact@v4
         if: always()

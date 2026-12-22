@@ -44,7 +44,7 @@ async function setup(){
 }
 try{
  const p=await setup(),{page,btn,label,field,modal}=p;
- await btn("Load reference case").click();await p.upload("modal-synthetic-14m.uxml",synthetic);await p.applySpan();
+ await btn("Use editable example").click();await p.upload("modal-synthetic-14m.uxml",synthetic);await p.applySpan();
  await field("velocity_m_s").fill("2");assert.equal(await field("fn_hz").inputValue(),"");
  await p.calc();near(await page.locator('[data-result="governing_lof"]').textContent(),1.526116);assert.equal(await page.locator('[data-result="band"]').textContent(),"VERY_HIGH");
  await field("fn_hz").fill("4.2"); // retained measured input deliberately outside advanced gate
@@ -83,7 +83,7 @@ try{
  await label("Modal mesh levels").selectOption("32");await p.engage();await p.run();await p.adopt();
  // UXML support edit invalidates both selected scalar binding and modal evidence.
  await label("Geometry element").selectOption(d.supports[0].componentId);
- await page.getByText("Override physical gap / stiffness in this draft",{exact:true}).click();await label("Draft support gap mm").fill("1");await page.getByRole("checkbox",{name:/Explicitly replace this row/}).check();await btn("Apply support quantity override").click();
+ await page.getByText("Override physical gap / stiffness in this draft",{exact:true}).click();await label("Draft support gap mm").fill("1");await page.getByRole("checkbox",{name:/Explicitly replace this row/}).check();await btn("Preview support quantity override").click();await btn("Apply geometry change").click();
  await page.locator('[data-geometry-binding="stale"]').waitFor();assert.equal(await page.locator("[data-fit-model-frequency]").count(),0);assert.ok(await btn("Calculate locally").isDisabled());assert.equal(await field("fn_hz").inputValue(),"4.2");
  // Import a prior valid case: recorded model frequency is not silently restored
  // as an active frequency. Editable modal form remains, measured input remains.
@@ -92,7 +92,7 @@ try{
  await p.context.close();
  // Real fixture: explicit reviewed anchor at a vertical straight span endpoint.
  // This is a hypothetical boundary scenario, NOT an analysis of the whole plant.
- const q=await setup();await q.btn("Load reference case").click();await q.upload("WT01_C2.uxml",fixture);
+ const q=await setup();await q.btn("Use editable example").click();await q.upload("WT01_C2.uxml",fixture);
  // Exact real secondary row survives browser parsing and remains independently selectable.
  await q.applySpan();await q.openModal();await q.page.locator("[data-modal-short-span]").filter({hasText:/L\/OD = 3\.42|L\/OD = 3\.43/}).waitFor();
  assert.match(await q.page.locator("[data-modal-short-span]").textContent(),/may overpredict/);
@@ -107,7 +107,7 @@ try{
  const real=JSON.parse(await q.download("Export modal receipt JSON")),s=real.scenario,D=s.sectionSI.odM,di=D-2*s.sectionSI.wallM,I=Math.PI*(D**4-di**4)/64,A=Math.PI*(D*D-di*di)/4,oracle=1.875104068711961**2/(2*Math.PI*s.span.lengthM**2)*Math.sqrt(s.materialSI.youngPa*I/(s.materialSI.metalDensityKgM3*A));
  near(real.solution.modeHz,oracle,.001);assert.equal(s.restraintsSI[0].sourceReview.supportId,"N3:SUPPORT");assert.equal(s.restraintsSI[0].stationM,2.5);assert.equal(await q.page.locator("[data-fit-model-frequency]").count(),0);
  await q.page.screenshot({path:evidence+"/p4-real-uxml-modal.png",fullPage:true});await q.context.close();
- const m=await setup();await m.btn("Load reference case").click();await m.field("od_m").fill(".1");await m.field("wall_m").fill(".005");await m.field("span_m").fill("4");await m.openModal();
+ const m=await setup();await m.btn("Use editable example").click();await m.field("od_m").fill(".1");await m.field("wall_m").fill(".005");await m.field("span_m").fill("4");await m.openModal();
  await m.btn("Manual pipe tangent +X").click();await m.btn("Modal transverse +Y").click();await m.material(false);await m.btn("Draft pinned–pinned endpoints").click();
  await m.label("Modal restraint 1 basis").fill("Independent analytical left pin");await m.label("Modal restraint 2 basis").fill("Independent analytical right pin");await m.engage();await m.run();
  const manual=JSON.parse(await m.download("Export modal receipt JSON"));near(manual.solution.modeHz,16.6671,.001);assert.ok(manual.scenario.restraintsSI.every(r=>r.source==="manual"));await m.adopt();await m.calc();await m.btn("Save case").click();await m.page.locator("[data-local-status]").filter({hasText:"saved on this device"}).waitFor();

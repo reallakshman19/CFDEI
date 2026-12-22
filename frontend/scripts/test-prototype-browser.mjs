@@ -63,14 +63,14 @@ try{
   blocked.push(url.pathname);return route.abort();
  });
  await note("01 Desktop case entry and reference FIT benchmark",async()=>{
-  await page.goto(root.href);assert.equal(await btn("Work on a case").getAttribute("aria-current"),"page");assert.equal(await label("Case family").inputValue(),"FIT");
+  await page.goto(root.href);assert.equal(await btn("Work on a case").getAttribute("aria-current"),"page");assert.equal(await tab("FIT").getAttribute("aria-selected"),"true");
   const actions=await Promise.all([btn("Open a benchmark").boundingBox(),btn("Start a case").boundingBox(),label("Import any local case JSON").boundingBox()]);assert.ok(actions.every(a=>a&&a.y<500));
   await page.screenshot({path:path.join(out,"01-entry.png"),fullPage:false});
   await benchmark("FIT","EI08-FIT-SUPPORT-L1","support","stiff");
   return {firstActionY:actions.map(x=>x.y),screenshot:"01-entry.png"};
  });
  await note("02 Actual UXML FIT screening, save, source custody and failure replay",async()=>{
-  await btn("Start a case").click();await label("Local method").selectOption("FIT");await btn("Load reference case").click();await field("velocity_m_s").fill("5");
+  await btn("Start a case").click();await label("Local method").selectOption("FIT");await btn("Use editable example").click();await field("velocity_m_s").fill("5");
   await upload("WT01_C2.uxml",original);const counts=await page.locator("[data-uxml-summary]").textContent();assert.match(counts,/36 components · 69 anchors · 55 ports · 32 segments · 11 supports/);
   assert.equal(await page.locator("[data-support-row-id]").count(),12);await btn("Plan").click();await btn("Elevation").click();await btn("Isometric").click();await applySpan();
   assert.equal(await field("fn_hz").inputValue(),"");await calc();near(await result("governing_lof").textContent(),.6514906781241058,1e-6);assert.equal(await result("support").textContent(),"stiff");
@@ -84,14 +84,14 @@ try{
   return {fixtureSha256:digest(original),counts,expectedLOF:.6514906781241058,observedLOF:real.result.values.governing_lof,failure:failure.error,screenshot};
  });
  await note("03 FIP benchmark and edited acoustic model; shared support reference",async()=>{
-  await benchmark("FIP","FIP-record-4","lof",1);await btn("Start a case").click();await label("Local method").selectOption("FIP");await btn("Load reference case").click();await field("length_m").fill("2");await field("sound_m_s").fill("340");
+  await benchmark("FIP","FIP-record-4","lof",1);await btn("Start a case").click();await label("Local method").selectOption("FIP");await btn("Use editable example").click();await field("length_m").fill("2");await field("sound_m_s").fill("340");
   await openShared();await shared.locator("[data-shared-geometry-revision]").filter({hasText:"WT01_C2.uxml"}).waitFor();assert.equal(await shared.locator("[data-support-id]").count(),11);
   assert.equal(await btn("Run pipe modal solver").count(),0);await calc();near(await result("fundamental_hz").textContent(),42.5);
   const j=await roundTrip("fip-edited-acoustic","length_m","fundamental_hz","2",42.5);
   await openShared();return {expectedHz:340/(4*2),observedHz:j.result.values.fundamental_hz,screeningLOF:1,screenshot:await shot("04-fip-acoustic")};
  });
  await note("04 Thermowell benchmark and edited beam; independent mounting and mass",async()=>{
-  await benchmark("TW","TW-TT-001","lof",.29);await btn("Start a case").click();await label("Local method").selectOption("TW");await btn("Load reference case").click();await field("tip_force_n").fill("-15");await openShared();assert.equal(await shared.locator("[data-support-id]").count(),11);await calc();
+  await benchmark("TW","TW-TT-001","lof",.29);await btn("Start a case").click();await label("Local method").selectOption("TW");await btn("Use editable example").click();await field("tip_force_n").fill("-15");await openShared();assert.equal(await shared.locator("[data-support-id]").count(),11);await calc();
   const I=Math.PI*(.02**4-.006**4)/64,A=Math.PI*(.02**2-.006**2)/4,L=.2,E=2e11,rho=7800,beta=1.875104068711961,expected=-15*L**3/(3*E*I),hz=beta**2/(2*Math.PI*L*L)*Math.sqrt(E*I/(rho*A));
   near(await result("tip_deflection_m").textContent(),expected,1e-6);near(await result("fundamental_hz").textContent(),hz,.001);
   const j=await roundTrip("tw-edited-beam","tip_force_n","tip_deflection_m","-15",expected);
@@ -102,7 +102,7 @@ try{
   assert.equal(benchmarks.length,7);return {benchmarkCount:benchmarks.length};
  });
  await note("06 Synthetic FIT first mode, failed plane, explicit adoption and reproducible exports",async()=>{
-  await choose("FIT");await btn("Start a case").click();await label("Local method").selectOption("FIT");await btn("Load reference case").click();await upload("pilot-synthetic-14m.uxml",synthetic);await applySpan();await field("velocity_m_s").fill("2");await calc();
+  await choose("FIT");await btn("Start a case").click();await label("Local method").selectOption("FIT");await btn("Use editable example").click();await upload("pilot-synthetic-14m.uxml",synthetic);await applySpan();await field("velocity_m_s").fill("2");await calc();
   near(await result("governing_lof").textContent(),1.5261162917617273,1e-6);assert.equal(await result("band").textContent(),"VERY_HIGH");
   await modal.locator("summary").click();await btn("Modal transverse +Z").click();await label("Modal Young modulus Pa").fill("2e11");await label("Modal metal density kg/m3").fill("7850");await label("Modal mass basis").selectOption("filled");await label("Modal fluid density kg/m3").fill("1000");
   for(let i=0;i<2;i++){await btn("Add modal restraint").click();await label("Modal restraint "+(i+1)+" source").selectOption(draft.supports[i].id+"#0");await label("Modal restraint "+(i+1)+" condition").selectOption("pin");await label("Modal restraint "+(i+1)+" basis").fill("Synthetic explicitly bilateral guide restraint for analytic pinned span, not plant assessment");}

@@ -30,8 +30,8 @@ async function setup(){
 }
 try{
  const {page,context,btn,label,tab,panel,upload,download}=await setup();
- await btn("Load reference case").click();await upload("WT01_C2.uxml",fixture);
- const svg=page.getByRole("img",{name:"Isometric normalized UXML piping geometry"});
+ await btn("Use editable example").click();await upload("WT01_C2.uxml",fixture);
+ const svg=page.getByRole("group",{name:"Isometric normalized UXML piping geometry"});
  assert.equal(await svg.locator("[data-support-id]").count(),11);assert.equal(await svg.locator("[data-support-row-id]").count(),12);
  for(const [family,count] of [["REST",4],["GUIDE",3],["ANCHOR",3],["LINE_STOP",1],["SPRING_CAN",1]])assert.equal(await svg.locator('[data-family="'+family+'"]').count(),count,family);
  assert.equal(await svg.locator('[data-geometry-status="visual-corner-only"]').count(),4);
@@ -59,14 +59,14 @@ try{
  assert.equal(await page.locator("[data-engineering-review]").count(),0);
  assert.equal(await btn("Export restraint review JSON").count(),0);
  await btn("Review equivalent restraint").click();await page.locator('[data-engineering-review="user-reviewed-equivalent"]').waitFor();
- await btn("Plan").click();const plan=page.getByRole("img",{name:"Plan normalized UXML piping geometry"});assert.ok(await plan.locator('[data-end-on="toward"]').count()>0);
- await btn("Elevation").click();await page.getByRole("img",{name:"Elevation normalized UXML piping geometry"}).waitFor();
+ await btn("Plan").click();const plan=page.getByRole("group",{name:"Plan normalized UXML piping geometry"});assert.ok(await plan.locator('[data-end-on="toward"]').count()>0);
+ await btn("Elevation").click();await page.getByRole("group",{name:"Elevation normalized UXML piping geometry"}).waitFor();
  await btn("Isometric").click();await label("Support display zoom").selectOption("1.25");await label("Support labels").uncheck();
  assert.equal(await page.locator("[data-engineering-review]").count(),1);assert.equal(await page.locator('[data-geometry-binding="current"]').count(),1);assert.match(await page.locator("[data-uxml-summary]").textContent(),/revision 0/);
  await label("Support display zoom").selectOption("1");await label("Support labels").check();
  await page.screenshot({path:evidence+"/p3-support-review.png",fullPage:true});
  // Canonical draft quantity edit is explicit and invalidates both engineering review and FIT binding.
- await page.getByText("Override physical gap / stiffness in this draft",{exact:true}).click();await label("Draft support gap mm").fill("0");await label("Draft support stiffness N/mm").fill("0");await inspector.getByRole("checkbox",{name:/Explicitly replace this row/}).check();await btn("Apply support quantity override").click();
+ await page.getByText("Override physical gap / stiffness in this draft",{exact:true}).click();await label("Draft support gap mm").fill("0");await label("Draft support stiffness N/mm").fill("0");await inspector.getByRole("checkbox",{name:/Explicitly replace this row/}).check();await btn("Preview support quantity override").click();await btn("Apply geometry change").click();
  await page.locator("[data-uxml-summary]").filter({hasText:"revision 1"}).waitFor();assert.equal(await page.locator("[data-engineering-review]").count(),0);assert.equal(await page.locator('[data-geometry-binding="stale"]').count(),1);assert.ok(await btn("Calculate locally").isDisabled());
  assert.equal(await inspector.locator("[data-gap-state]").getAttribute("data-gap-state"),"zero");assert.equal(await inspector.locator("[data-stiffness-state]").getAttribute("data-stiffness-state"),"zero");
  // Same source support model observed in FIP/TW without applying scalar or solver input.
@@ -99,7 +99,7 @@ try{
  ];
  for(const [i,[kind,restraint]] of declarations.entries()){synthetic=addSupport(synthetic,"P1:SEG",{kind:"REST",stationMm:150+i*200,unilateral:true});const g=structuredClone(synthetic.graph),q=g.supports.at(-1);q.supportKind=kind;q.restraint=restraint;synthetic=normalizeGraph(g,source,"gallery",synthetic.revision);}
  const gallery=await setup();await gallery.upload("synthetic-gallery.uxml",Buffer.from(toUxmlXml(synthetic.graph)));
- const gsvg=gallery.page.getByRole("img",{name:"Isometric normalized UXML piping geometry"});
+ const gsvg=gallery.page.getByRole("group",{name:"Isometric normalized UXML piping geometry"});
  assert.equal(await gsvg.locator('[data-family="HOLDDOWN"] [data-graphic-role^="HOLDDOWN_"]').count(),2);
  assert.equal(await gsvg.locator('[data-family="AXIS_SIGNED"] [data-graphic-role="SIGNED_REACTION"]').count(),1);
  assert.equal(await gsvg.locator('[data-family="SPRING_HANGER"] [data-spring-warning="true"]').count(),1);

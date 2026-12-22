@@ -34,7 +34,7 @@ for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
  for(const [method,key,expected,tol] of measures){
   const started=performance.now();
   try{
-   await select.selectOption(method);await page.getByRole("button",{name:"Load reference case",exact:true}).click();
+   await select.selectOption(method);await page.getByRole("button",{name:"Use editable example",exact:true}).click();
    const actual=await calculate(page,key,expected,tol);
    const layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
    assert.ok(layout.document<=layout.viewport+1,JSON.stringify(layout));
@@ -44,7 +44,7 @@ for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
  }
  // Actual worker request and DOM result, no network response substitution.
  try{
-  await select.selectOption("FIT");await page.getByRole("button",{name:"Load reference case",exact:true}).click();
+  await select.selectOption("FIT");await page.getByRole("button",{name:"Use editable example",exact:true}).click();
   await calculate(page,"standard_lof",1.05,1e-7);
   const dl=page.waitForEvent("download");await page.getByRole("button",{name:"Export JSON",exact:true}).click();
   const file=await dl;const target=path.join(out,`${width}-case.json`);await file.saveAs(target);
@@ -66,11 +66,11 @@ for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
   const fail=page.waitForEvent("download");await page.getByRole("button",{name:"Export draft/error CSV",exact:true}).click();const invalidPath=path.join(out,`${width}-invalid.csv`);await (await fail).saveAs(invalidPath);
   const invalidCsv=await fs.readFile(invalidPath,"utf8");assert.match(invalidCsv,/"error",""/);assert.doesNotMatch(invalidCsv,/^"result",/m);assert.match(invalidCsv,/SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY/);
   await page.getByRole("tab",{name:"Advanced Diagnostics",exact:true}).click();
-  await select.selectOption("FLOW2D");await page.getByRole("button",{name:"Load reference case",exact:true}).click();
+  await select.selectOption("FLOW2D");await page.getByRole("button",{name:"Use editable example",exact:true}).click();
   await page.locator('[data-field="steps"]').fill("20000");
   await page.getByRole("button",{name:"Calculate locally",exact:true}).click();await page.getByRole("button",{name:"Cancel worker",exact:true}).click();
   await page.locator("[data-local-status]").filter({hasText:"Cancelled"}).waitFor();
-  await page.getByRole("button",{name:"Load reference case",exact:true}).click();
+  await page.getByRole("button",{name:"Use editable example",exact:true}).click();
   await calculate(page,"mean_axial_velocity_m_s",.0833333333333333,.02);
   const mesh=page.waitForEvent("download");await page.getByRole("button",{name:"Export mesh CSV",exact:true}).click();
   await (await mesh).saveAs(path.join(out,`${width}-mesh.csv`));const rows=(await fs.readFile(path.join(out,`${width}-mesh.csv`),"utf8")).trim().split("\n");assert.equal(rows.length,97);
@@ -79,7 +79,7 @@ for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
  // Actual worker performance samples on 5k / 20k / 50k approximate MAC DOFs.
  for(const n of [41,82,130]) for(let repeat=1;repeat<=3;repeat++){
   try{
-   await select.selectOption("FLOW2D");await page.getByRole("button",{name:"Load reference case",exact:true}).click();
+   await select.selectOption("FLOW2D");await page.getByRole("button",{name:"Use editable example",exact:true}).click();
    for(const [key,value] of Object.entries({nx:n,ny:n,dt_s:.00005,steps:20}))await page.locator(`[data-field="${key}"]`).fill(String(value));
    const t=performance.now();
    await page.getByRole("button",{name:"Calculate locally",exact:true}).click();

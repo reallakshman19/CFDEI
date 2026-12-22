@@ -42,7 +42,7 @@ try{
  const legacy=await exportCase();assert.notEqual(legacy.case_context.id,"OLD-REFERENCE-INPUT");assert.equal(legacy.case_context.reference.id,"HISTORICAL-FIXTURE");assert.equal(legacy.benchmark,undefined);roundtrips.push({case:"legacy import",id:legacy.case_context.id});
  await bench("FIT","EI08-FIT-SUPPORT-L1");const benchmarkCaseId=await caseId();await label("Case name").fill("WT01 engineer review");
  // Keep active case identity while replacing benchmark geometry, and preserve original lineage.
- await label("Local method").selectOption("FIT");await btn("Load reference case").click();await label("Case name").fill("WT01 engineer review");
+ await label("Local method").selectOption("FIT");await btn("Use editable example").click();await label("Case name").fill("WT01 engineer review");
  const manualId=await caseId(),original=await readFile(join(process.env.CFDEI_UXML_SOURCE,"tests/fixtures/uxml-cii/WT01_C2.uxml"));
  assert.equal(createHash("sha256").update(original).digest("hex"),"1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70b1088d95c");
  await label("Import local UXML").setInputFiles({name:"WT01_C2.uxml",mimeType:"application/xml",buffer:original});await page.locator("[data-uxml-summary]").waitFor();

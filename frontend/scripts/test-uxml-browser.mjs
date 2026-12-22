@@ -36,12 +36,12 @@ async function setup(){
 const near=(a,b)=>assert.ok(Math.abs(Number(a)-b)<1e-8,`${a} != ${b}`);
 try{
  const {page,context,btn,field,label,panel,upload,download,waitSummary}=await setup();
- await btn("Load reference case").click();await field("velocity_m_s").fill("5");
+ await btn("Use editable example").click();await field("velocity_m_s").fill("5");
  const start=performance.now();await upload("WT01_C2.uxml",fixture);await waitSummary(/36 components · 69 anchors · 55 ports · 32 segments · 11 supports/);const importMs=performance.now()-start;
  assert.match(await panel.textContent(),/AXES_NOT_STATED/);
  assert.equal(await page.locator('[data-geometry-status="visual-corner-only"]').count(),4);
  assert.equal(await page.locator("[data-support-id]").count(),11);
- for(const view of ["Plan","Elevation","Isometric"]){await btn(view).click();await page.getByRole("img",{name:view+" normalized UXML piping geometry"}).waitFor();}
+ for(const view of ["Plan","Elevation","Isometric"]){await btn(view).click();await page.getByRole("group",{name:view+" normalized UXML piping geometry"}).waitFor();}
  assert.ok(await btn("Apply selected FIT span").isDisabled());await panel.getByRole("checkbox",{name:/explicitly adopt this length/}).check();await btn("Apply selected FIT span").click();
  near(await field("od_m").inputValue(),.2191);near(await field("wall_m").inputValue(),.00818);near(await field("id_m").inputValue(),.20274);near(await field("span_m").inputValue(),.7508);assert.equal(await field("fn_hz").inputValue(),"");
  await btn("Calculate locally").click();await page.locator("[data-local-status]").filter({hasText:"Calculated"}).waitFor();
@@ -51,7 +51,7 @@ try{
  await page.screenshot({path:evidence+"/p2-real-geometry.png",fullPage:true});
  const caseJson=JSON.parse(await download("Export JSON"));assert.equal(caseJson.geometry_binding.span.sourceSha256,createHash("sha256").update(fixture).digest("hex"));assert.equal(caseJson.geometry_binding.stale,false);
  await label("Input units").selectOption("US");near(await field("od_m").inputValue(),.2191/.0254);await label("Input units").selectOption("SI");near(await field("span_m").inputValue(),.7508);assert.equal(await page.locator('[data-geometry-binding="current"]').count(),1);
- await page.getByText("Edit straight dimensions",{exact:true}).click();await label("Draft OD (mm)").fill("220");await btn("Apply draft dimensions").click();await waitSummary(/revision 1/);
+ await page.getByText("Edit straight dimensions",{exact:true}).click();await label("Draft OD (mm)").fill("220");await btn("Preview draft dimensions").click();await btn("Apply geometry change").click();await waitSummary(/revision 1/);
  assert.ok(await btn("Calculate locally").isDisabled());assert.equal(await page.locator("[data-result]").count(),0);await page.locator('[data-geometry-binding="stale"]').waitFor();assert.ok(await btn("Export edited UXML").isDisabled());await page.locator("[data-uxml-export-lock]").waitFor();
  assert.deepEqual(await download("Download original UXML"),fixture);
  const json=JSON.parse(await download("Export geometry draft JSON"));assert.equal(json.components.find(c=>c.id===caseJson.geometry_binding.span.segmentId.split(":SEG")[0]).section.odMm,220);assert.equal(json.source.sha256,caseJson.geometry_binding.span.sourceSha256);
@@ -69,13 +69,13 @@ try{
 
  // A separate profile proves editable writer semantics using a synthetic graph, not the real fixture or its original bytes.
  const s=await setup();await s.upload("synthetic-straight.uxml",synthetic);await s.waitSummary(/1 components · 2 anchors · 2 ports · 1 segments/);
- await s.page.getByText("Edit straight dimensions",{exact:true}).click();await s.label("Draft OD (mm)").fill("110");await s.label("Draft length (mm)").fill("150");await s.btn("Apply draft dimensions").click();await s.waitSummary(/revision 1/);
+ await s.page.getByText("Edit straight dimensions",{exact:true}).click();await s.label("Draft OD (mm)").fill("110");await s.label("Draft length (mm)").fill("150");await s.btn("Preview draft dimensions").click();await s.btn("Apply geometry change").click();await s.waitSummary(/revision 1/);
  await s.page.getByText("Add or move a source support",{exact:true}).click();
- await s.label("Support station from EP1 (mm)").fill("25");await s.label("Gap (mm; blank or null allowed)").fill("0");await s.label("Stiffness (N/mm; blank or null allowed)").fill("null");await s.btn("Add support").click();await s.waitSummary(/1 supports · revision 2/);
- const supportId=await s.label("Existing support to move").locator("option").nth(1).getAttribute("value");await s.label("Existing support to move").selectOption(supportId);await s.label("Support station from EP1 (mm)").fill("50");await s.btn("Move support to selected host/station").click();await s.waitSummary(/revision 3/);
- await s.label("Support station from EP1 (mm)").fill("125");await s.label("Draft support kind").selectOption("GUIDE");await s.btn("Add support").click();await s.waitSummary(/2 supports · revision 4/);
+ await s.label("Support station from EP1 (mm)").fill("25");await s.label("Gap (mm; blank or null allowed)").fill("0");await s.label("Stiffness (N/mm; blank or null allowed)").fill("null");await s.btn("Preview add support").click();await s.btn("Apply geometry change").click();await s.waitSummary(/1 supports · revision 2/);
+ const supportId=await s.label("Existing support to move").locator("option").nth(1).getAttribute("value");await s.label("Existing support to move").selectOption(supportId);await s.label("Support station from EP1 (mm)").fill("50");await s.btn("Preview support move").click();await s.btn("Apply geometry change").click();await s.waitSummary(/revision 3/);
+ await s.label("Support station from EP1 (mm)").fill("125");await s.label("Draft support kind").selectOption("GUIDE");await s.btn("Preview add support").click();await s.btn("Apply geometry change").click();await s.waitSummary(/2 supports · revision 4/);
  await s.label("FIT span basis").selectOption("pair");await s.label("First support").selectOption({index:1});assert.ok(await s.btn("Apply selected FIT span").isDisabled());await s.label("Second support").selectOption({index:2});await s.panel.getByRole("checkbox",{name:/explicitly adopt this length/}).check();await s.btn("Apply selected FIT span").click();near(await s.field("span_m").inputValue(),.075);
- await s.page.getByText("Add straight, elbow or branch at a free endpoint",{exact:true}).click();await s.label("Extension length (mm)").fill("300");await s.btn("Add straight segment").click();await s.waitSummary(/4 components.*revision 5/);assert.ok(await s.btn("Calculate locally").isDisabled());
+ await s.page.getByText("Add straight, elbow or branch at a free endpoint",{exact:true}).click();await s.label("Extension length (mm)").fill("300");await s.btn("Preview straight extension").click();await s.btn("Apply geometry change").click();await s.waitSummary(/4 components.*revision 5/);assert.ok(await s.btn("Calculate locally").isDisabled());
  const edited=await s.download("Export edited UXML"),read=fromUxmlXml(edited.toString("utf8"));assert.deepEqual(validateUxmlDocument(read).blockers,[]);assert.equal(read.components[0].derived.engineeringGeometry.odMm,110);assert.equal(read.supports[0].hostCandidates[0].stationMm,50);assert.equal(read.supports[0].restraint.gap,0);assert.equal(read.supports[0].restraint.stiffness,null);assert.equal(read.segments.at(-1).length,300);
  await s.btn("Undo geometry edit").click();await s.waitSummary(/3 components.*revision 6/);
  await s.context.close();
@@ -83,7 +83,7 @@ try{
  for(const type of ["elbow","tee"]){
    const u=await setup();await u.upload("synthetic-straight.uxml",synthetic);await u.waitSummary(/revision 0/);
    await u.page.getByText("Add straight, elbow or branch at a free endpoint",{exact:true}).click();
-   await u.btn(type==="elbow"?"Add elbow":"Add branch tee").click();await u.waitSummary(/2 components.*revision 1/);
+   await u.btn(type==="elbow"?"Preview elbow":"Preview branch tee").click();await u.btn("Apply geometry change").click();await u.waitSummary(/2 components.*revision 1/);
    const id=await u.label("Geometry element").locator("option").nth(1).getAttribute("value");await u.choose(id);
    await u.page.getByText(type==="elbow"?/Verified centerline arc radius/:/Branch physical OD/).waitFor();
    const r=fromUxmlXml((await u.download("Export edited UXML")).toString("utf8"));assert.deepEqual(validateUxmlDocument(r).blockers,[]);assert.equal(r.components[1].normalizedType,type==="elbow"?"ELBOW":"TEE");

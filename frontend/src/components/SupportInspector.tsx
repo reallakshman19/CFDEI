@@ -59,10 +59,10 @@ export function SupportInspector({draft,support,rowId,onSelectRow,onEditQuantiti
    <dt>Provenance</dt><dd>{draft.source.fileName} · geometry revision {draft.revision}; original bytes and raw restraint retained.<details className="inspector-provenance"><summary>Full support, source row and host identifiers</summary><p>Support: {support.id}</p><p>Source row: {row.rowId}</p>{row.host&&<p>Host: {row.host.segmentId}</p>}<p>Source SHA-256: {draft.source.sha256}</p></details></dd>
   </dl>
   {!!row.warnings.length&&<ul className="support-warnings">{row.warnings.map((w,i)=><li key={i}>{w}</li>)}</ul>}
-  {onEditQuantities&&<details><summary>Override physical gap / stiffness in this draft</summary><p>Canonical units only. Blank = absent, null = explicit source null, 0 = actual zero. This does not establish engagement.</p>
+  {onEditQuantities&&<details data-support-quantity-override><summary>Override physical gap / stiffness in this draft</summary><p>Canonical units only. Blank = absent, null = explicit source null, 0 = actual zero. This does not establish engagement.</p>
    <div className="uxml-vector"><label>Draft gap (mm)<input aria-label="Draft support gap mm" value={editGap} onChange={e=>{setEditGap(e.target.value);setReplaceConfirmed(false);}}/></label><label>Draft stiffness (N/mm)<input aria-label="Draft support stiffness N/mm" value={editStiffness} onChange={e=>{setEditStiffness(e.target.value);setReplaceConfirmed(false);}}/></label></div>
    <label><input type="checkbox" checked={replaceConfirmed} onChange={e=>setReplaceConfirmed(e.target.checked)}/> Explicitly replace this row's draft quantities; original file stays unchanged.</label>
-   <button disabled={!replaceConfirmed} onClick={saveQuantities}>Apply support quantity override</button>
+   <button disabled={!replaceConfirmed} onClick={saveQuantities}>Preview support quantity override</button>
   </details>}
   {allowReview&&<details className="support-engineering"><summary>Explicit engineering restraint review (P4 input only)</summary>
    <p>Review one equivalent bilateral operating restraint. A graphic is not a boundary condition; no frequency is calculated and no solver is modified.</p>

@@ -19,7 +19,7 @@ try{
  assert.deepEqual(manifest.icons.map(x=>x.sizes).sort(),["192x192","512x512"]);
  const startUrl=new URL(manifest.start_url,new URL(manifestHref,app)).href;assert.equal(startUrl,app);
  const cdp=await context.newCDPSession(page),installability=await cdp.send("Page.getInstallabilityErrors");assert.deepEqual(installability.installabilityErrors,[]);
- await page.getByRole("button",{name:"Load reference case",exact:true}).click();await page.locator('[data-field="velocity_m_s"]').fill("4.2");
+ await page.getByRole("button",{name:"Use editable example",exact:true}).click();await page.locator('[data-field="velocity_m_s"]').fill("4.2");
  await page.getByRole("button",{name:"Save case",exact:true}).click();await page.locator("[data-local-status]").filter({hasText:"saved on this device"}).waitFor();
  await page.evaluate(()=>localStorage.setItem("p5-unrelated-storage","sentinel"));
  const version=await page.locator('meta[name="cfdei-offline-build"]').getAttribute("content");

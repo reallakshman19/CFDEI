@@ -30,7 +30,7 @@ try {
   const waits=async message=>status.filter({hasText:message}).waitFor();
   const load=async()=>{
     await page.getByLabel("Local method",{exact:true}).selectOption("DFG2D");
-    await button("Load reference case").click();
+    await button("Use editable example").click();
   };
   const receipt=async()=>{
     const pending=page.waitForEvent("download");
@@ -90,7 +90,7 @@ try {
   assert.equal(short.result.values.steps,shortPlan.steps);
   assert.equal(short.result.values.dt_s,shortPlan.dt);
 
-  await button("Load reference case").click();await long();
+  await button("Use editable example").click();await long();
   await tab("FIT").click();
   await button("Calculate locally").waitFor();
   await tab("Advanced Diagnostics").click();

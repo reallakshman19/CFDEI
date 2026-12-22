@@ -42,9 +42,9 @@ try{
   await page.goto(site);
   await page.locator('[data-offline-ready="yes"]').waitFor({timeout:20000});
   const marker='meta[name="cfdei-offline-build"]',version=await page.locator(marker).getAttribute("content");
-  await page.getByLabel("Case family",{exact:true}).selectOption("FIT");
+  await page.getByRole("tab",{name:"FIT",exact:true}).click();
   await page.getByRole("button",{name:"Start a case",exact:true}).click();
-  await page.getByRole("button",{name:"Load reference case",exact:true}).click();
+  await page.getByRole("button",{name:"Use editable example",exact:true}).click();
   await page.locator('[data-field="velocity_m_s"]').fill("4");
   await page.getByRole("button",{name:"Save case",exact:true}).click();
   const draftKey="cfdei-draft/FIT/FIT";

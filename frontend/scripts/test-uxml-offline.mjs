@@ -7,7 +7,7 @@ try{
  const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});let page=await context.newPage();const app=process.env.CFDEI_TEST_URL??"http://127.0.0.1:4173/CFDEI/";
  await page.goto(app);await page.locator('[data-offline-ready="yes"]').waitFor({timeout:20000});await page.close();await context.setOffline(true);
  page=await context.newPage();await page.goto(app);await page.locator('[data-offline-ready="yes"]').waitFor({timeout:20000});
- const button=name=>page.getByRole("button",{name,exact:true});await button("Load reference case").click();
+ const button=name=>page.getByRole("button",{name,exact:true});await button("Use editable example").click();
  const original=await readFile(source+"/tests/fixtures/uxml-cii/WT01_C2.uxml");
  await page.getByLabel("Import local UXML").setInputFiles({name:"WT01_C2.uxml",mimeType:"application/xml",buffer:original});
  await page.locator("[data-uxml-summary]").filter({hasText:"36 components"}).waitFor();await page.getByRole("checkbox",{name:/explicitly adopt this length/}).check();await button("Apply selected FIT span").click();

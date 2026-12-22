@@ -158,8 +158,8 @@ export function OfflineDelivery({reloadBlocked=false}:{reloadBlocked?:boolean}){
   return <section className="offline-delivery" aria-label="Desktop offline access">
     <div>
       <p data-offline-status data-offline-ready={ready?"yes":"no"} data-offline-build={current?.version??""} role="status">{status}</p>
-      <p className="offline-origin-summary" data-origin-state={originCheck.state}>Pages origin: {originCheck.state==="responded"?"responded at "+originCheck.at:originCheck.state==="unreachable"?"no valid response at "+originCheck.at:originCheck.state==="checking"?"checking…":"not checked"} · Browser reports {online?"online":"offline"} (not an origin test).</p>
-      <details><summary>Offline access details</summary><p>Local calculators work offline after setup. Native jobs and authenticated exports still require a connection.</p>
+      <details><summary>Offline access details</summary>      <p className="offline-origin-summary" data-origin-state={originCheck.state}>Pages origin: {originCheck.state==="responded"?"responded at "+originCheck.at:originCheck.state==="unreachable"?"no valid response at "+originCheck.at:originCheck.state==="checking"?"checking…":"not checked"} · Browser reports {online?"online":"offline"} (not an origin test).</p>
+<p>Local calculators work offline after setup. Native jobs and authenticated exports still require a connection.</p>
       <p data-cache-readiness>Verified cache: {ready?"ready for the current build":otherBuild?"another build is cached":"not verified"}.{originCheck.version?" Origin response build: "+originCheck.version+".":""} An existing verified cache can still work if the origin is unreachable. A past check is not a continuing connection guarantee.</p>
       <button disabled={!online||originCheck.state==="checking"} onClick={()=>void checkOrigin()}>Check origin reachability</button>
       </details>

@@ -36,7 +36,7 @@ try{
     const field=key=>page.locator('[data-field="'+key+'"]');
     const comparison=page.getByRole("table",{name:"Benchmark comparison"});
     for(const [tab,id,key,target] of cases){
-      await page.getByLabel("Case family",{exact:true}).selectOption(tab.replace("/","_"));
+      await page.getByRole("tab",{name:tab,exact:true}).click();
       await button("Open a benchmark").click();
       assert.equal(await page.getByLabel("Local benchmark",{exact:true}).evaluate(el=>el===document.activeElement),true);
       await page.getByLabel("Local benchmark",{exact:true}).selectOption(id);
@@ -80,12 +80,12 @@ try{
       ["FIP","FIP","length_m","2","fundamental_hz",42.5],
       ["TW","TW","tip_force_n","-15","tip_deflection_m",null],
     ]){
-      await page.getByLabel("Case family",{exact:true}).selectOption(family);
+      await page.getByRole("tab",{name:family==="CAV_FLASH"?"CAV/FLASH":family,exact:true}).click();
       await button("Start a case").click();
       const method=page.getByLabel("Local method",{exact:true});
       assert.equal(await method.evaluate(el=>el===document.activeElement),true);
       await method.selectOption(methodId);
-      await button("Load reference case").click();
+      await button("Use editable example").click();
       if(family==="FIT")await field("density_kg_m3").fill("");
       if(family==="FIT"){
         await button("Calculate locally").click();

@@ -48,12 +48,8 @@ export function MechanismWorkbench({draft,screening=false,openNative,onCaseChang
   };
   return <section className="mechanism-workbench" aria-label="EI mechanism modules">
     {!screening&&<section className="local-workbench local-entry" aria-label="Case entry">
-      <div><h2>Work on a case</h2><p>Desktop browser models · no API or login required.</p></div>
+      <div><h2>Case entry</h2><p>Desktop browser models · no API or login required.</p></div>
       <div className="local-actions">
-        <label>Case family<select aria-label="Case family" value={families.includes(selected)?selected:""} onChange={e=>select(e.target.value)}>
-          {!families.includes(selected)&&<option value="" disabled>Choose an engineering family</option>}
-          {families.map(id=><option key={id} value={id}>{id.replace("_","/")} · {mechanisms.find(m=>m.id===id)?.title}</option>)}
-        </select></label>
         <button disabled={!families.includes(selected)} onClick={()=>enter("benchmark")}>Open a benchmark</button>
         <button disabled={!families.includes(selected)} onClick={()=>enter("inputs")}>Start a case</button>
         <label className="local-file">Import case JSON<input aria-label="Import any local case JSON" type="file" accept=".json,application/json" onChange={e=>{
