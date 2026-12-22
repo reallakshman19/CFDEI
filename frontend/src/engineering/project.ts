@@ -3,21 +3,29 @@ import {methods,type Method} from "./runner.ts";
 import type {EngineeringResult,FieldValues} from "./values.ts";
 export const schemaVersion="CFDEI-local-case/1";
 export const methodRevision="IR02-static-r1";
-export type LocalDraft={method:Method;inputs:FieldValues;benchmarkId?:string};
-export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;error?:string;elapsed_ms?:number;benchmark?:ReturnType<typeof benchmarkEvidence>};
-export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark):LocalProject{
- return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
+type RecordedRun={revision:string;mode:"preview"|"reference"|"unlabelled";completedSeconds:number;elapsedMs?:number};
+export type LocalDraft={method:Method;inputs:FieldValues;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun};
+export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>};
+export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark,run_mode?:"preview"|"reference"):LocalProject{
+ return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
 }
 function benchmarkEvidence(b:Benchmark,result:EngineeringResult|null) {
  return {id:b.id,source:b.source,edition:b.edition,locator:b.locator,originId:b.originId,
    comparisons:benchmarkComparisons(b,result?.values)};
 }
-export function readProject(raw:string):{method:Method;inputs:FieldValues}{
+export function readProject(raw:string):LocalDraft{
   const p=JSON.parse(raw);
   if(p?.schema!==schemaVersion||!methods.includes(p.method)||!p.inputs||typeof p.inputs!=="object"||Array.isArray(p.inputs))throw Error("Unsupported case file");
   const entries=Object.entries(p.inputs);
   if(entries.some(([k,x])=>["__proto__","prototype","constructor"].includes(k)||!["string","number"].includes(typeof x) ||(typeof x==="number"&&!Number.isFinite(x))))throw Error("Invalid case input");
-  return {method:p.method,inputs:Object.fromEntries(entries) as FieldValues};
+  const completed=p.result?.values?.time_s;
+  const recordedRun=p.method==="DFG2D"&&typeof completed==="number"&&Number.isFinite(completed)&&completed>=0?{
+    revision:typeof p.revision==="string"?p.revision.slice(0,100):"unknown revision",
+    mode:(p.run_mode==="preview"||p.run_mode==="reference"?p.run_mode:"unlabelled") as RecordedRun["mode"],
+    completedSeconds:completed,elapsedMs:typeof p.elapsed_ms==="number"&&Number.isFinite(p.elapsed_ms)&&p.elapsed_ms>=0?p.elapsed_ms:undefined,
+  }:undefined;
+  const runMode=p.method==="DFG2D"&&(p.run_mode==="preview"||p.run_mode==="reference")?p.run_mode as LocalDraft["runMode"]:undefined;
+  return {method:p.method,inputs:Object.fromEntries(entries) as FieldValues,...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
 }
 export function resultCsv(p:LocalProject){
   const q=(x:unknown)=>'"'+String(x??"").replace(/"/g,'""')+'"';

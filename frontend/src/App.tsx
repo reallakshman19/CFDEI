@@ -386,7 +386,7 @@ export default function App() {
       <nav style={{ display: "flex", gap: 8, marginTop: 20, flexWrap: "wrap" }}>
         {([["screen","1. EI Screening Register"],["builder","2. CFD / FSI Case Builder"],["monitor","3. Live Compute Monitor"],["exports","4. Results & FEA Exports"],["local","Local engineering workbench"]] as const).map(([id,label])=>tabBtn(id,label))}
       </nav>
-      {tab === "local" && <MechanismWorkbench draft={localDraft}/>}
+      {tab === "local" && <MechanismWorkbench draft={localDraft} openNative={()=>setTab("builder")}/>}
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>

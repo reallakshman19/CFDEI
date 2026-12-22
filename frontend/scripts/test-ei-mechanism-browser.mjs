@@ -14,7 +14,7 @@ const cases=[
  ["SBC","EI08-SBC-D5","lof","0.66"],
 ];
 try{
-  for(const width of [1440,390]){
+  for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
     const context=await browser.newContext({viewport:{width,height:900},acceptDownloads:true});
     const page=await context.newPage(),blocked=[],errors=[];
     page.on("pageerror",error=>errors.push(error.message));
@@ -36,7 +36,9 @@ try{
     const field=key=>page.locator('[data-field="'+key+'"]');
     const comparison=page.getByRole("table",{name:"Benchmark comparison"});
     for(const [tab,id,key,target] of cases){
-      await choose(tab);
+      await page.getByLabel("Case family",{exact:true}).selectOption(tab.replace("/","_"));
+      await button("Open a benchmark").click();
+      assert.equal(await page.getByLabel("Local benchmark",{exact:true}).evaluate(el=>el===document.activeElement),true);
       await page.getByLabel("Local benchmark",{exact:true}).selectOption(id);
       await button("Load benchmark").click();
       assert.equal(await page.locator("[data-result]").count(),0);
@@ -72,12 +74,59 @@ try{
     await page.getByRole("tab",{name:"RS",exact:true}).press("ArrowRight");
     assert.equal(await page.getByRole("tab",{name:"FIP",exact:true}).getAttribute("aria-selected"),"true");
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    // Fresh entry, inline validation, and exact edited-case round trips for the three pilot models.
+    for(const [family,methodId,fieldId,edited,resultKey,expected] of [
+      ["FIT","FIT","velocity_m_s","4","rho_v2_pa",16000],
+      ["FIP","FIP","length_m","2","fundamental_hz",42.5],
+      ["TW","TW","tip_force_n","-15","tip_deflection_m",null],
+    ]){
+      await page.getByLabel("Case family",{exact:true}).selectOption(family);
+      await button("Start a case").click();
+      const method=page.getByLabel("Local method",{exact:true});
+      assert.equal(await method.evaluate(el=>el===document.activeElement),true);
+      await method.selectOption(methodId);
+      await button("Load reference case").click();
+      if(family==="FIT")await field("density_kg_m3").fill("");
+      if(family==="FIT"){
+        await button("Calculate locally").click();
+        await field("density_kg_m3").locator("..").getByRole("alert").waitFor();
+        await field("density_kg_m3").fill("1000");
+      }
+      if(family==="FIP")await field("sound_m_s").fill("340");
+      await field(fieldId).fill(edited);
+      await button("Calculate locally").click();
+      const cell=page.locator('[data-result="'+resultKey+'"]');
+      await cell.waitFor();
+      const value=Number(await cell.textContent());
+      if(expected!==null)assert.ok(Math.abs(value-expected)<1e-7,`${family}: ${value}`);
+      else assert.ok(value<0,"signed TW tip deflection");
+      await button("Save case").click();
+      const json=page.waitForEvent("download");
+      await button("Export JSON").click();
+      const exported=await readFile(await (await json).path());
+      const csv=page.waitForEvent("download");
+      await button("Export CSV").click();
+      assert.match(await readFile(await (await csv).path(),"utf-8"),new RegExp(resultKey));
+      await field(fieldId).fill("");
+      assert.equal(await page.locator("[data-result]").count(),0);
+      await button("Restore saved case").click();
+      assert.equal(await field(fieldId).inputValue(),edited);
+      assert.equal(await page.locator("[data-result]").count(),0);
+      await page.getByLabel("Import any local case JSON").setInputFiles({
+        name:"edited-case.json",mimeType:"application/json",buffer:exported,
+      });
+      await page.getByText("Inputs loaded; recompute to verify",{exact:true}).waitFor();
+      assert.equal(await field(fieldId).inputValue(),edited);
+      await button("Calculate locally").click();
+      await cell.waitFor();
+      assert.equal(Number(await cell.textContent()),value);
+    }
     await button("1. EI Screening Register").click();
     await page.getByRole("tab",{name:"FIT",exact:true}).waitFor();
     assert.equal(await page.getByRole("tablist",{name:"Screening mechanisms"}).getByRole("tab").count(),10);
     assert.deepEqual(errors,[]);
     assert.deepEqual(blocked,[]);
-    console.log(width+" px: seven EI worker cases, reference views, keyboard, persistence and both exports passed");
+    console.log(width+" px: seven EI worker cases, reference views, keyboard, persistence, both exports and three edited-case round trips passed");
     await context.close();
   }
 }finally{await browser.close();}

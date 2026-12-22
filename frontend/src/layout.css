@@ -40,3 +40,11 @@ input[type="file"] { width: 100%; }
 .mechanism-tabs button:focus-visible,.comparison-scroll:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 .comparison-scroll{max-width:100%;overflow-x:auto}
 .benchmark-note .comparison-scroll table{min-width:680px;table-layout:auto}
+
+.case-fields{min-width:0;margin:16px 0;padding:0 12px;border:1px solid #475569;border-radius:8px}
+.case-fields legend{padding:0 6px;font-weight:600}
+.case-fields [aria-invalid="true"]{border-color:#fda4af}
+.case-fields [role="alert"],.local-entry [role="alert"]{color:#fda4af}
+.local-entry .local-actions{align-items:end}
+.local-workbench :focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+.local-results .case-primary{border:1px solid #38bdf8}
