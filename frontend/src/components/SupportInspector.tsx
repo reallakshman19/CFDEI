@@ -34,6 +34,17 @@ export function SupportInspector({draft,support,rowId,onSelectRow,onEditQuantiti
  return <section className="support-inspector" aria-label="Selected support source and engineering review">
   <h4>Support source / graphic mapping</h4>
   <p className="uxml-break"><strong>{support.kind} · {support.id}</strong> · {rows.length} source restraint row{rows.length===1?"":"s"}</p>
+  <div className="restraint-row-summary">
+   <table aria-label="All source restraint rows"><thead><tr><th>Source row / axis</th><th>Gap</th><th>Stiffness / rate</th><th>Review basis</th></tr></thead><tbody>
+    {rows.map(r=><tr key={r.rowId} data-source-restraint-row={r.rowId} data-selected-row={r.rowId===row.rowId?"yes":"no"}>
+     <th scope="row"><button type="button" aria-pressed={r.rowId===row.rowId} onClick={()=>onSelectRow(r.rowId)}>{r.rowIndex===0?"Primary":"Additional "+r.rowIndex} · {r.sourceKind}<br/>{r.rawAxis??"Axis not stated"}</button></th>
+     <td data-row-clearance={r.gap.state}>{quantityLabel(r.gap,"gap")}</td>
+     <td>{quantityLabel(r.stiffness,"stiffness")}{!["absent","null"].includes(r.springRate.state)&&<><br/>Rate: {quantityLabel(r.springRate,"stiffness")}</>}</td>
+     <td>{draft.changes.some(c=>c.startsWith("Explicit support quantity override "+r.supportId+" row "+r.rowIndex+";"))?"Explicit draft quantity override":draft.revision===0?"Original source row":"Current geometry draft row"}<br/>{r.host&&r.sourceDirectionQualified?"Source review possible":"Source host / direction unresolved"}<br/><strong>Engagement not inferred</strong></td>
+    </tr>)}
+   </tbody></table>
+   <p>Both primary and additional records remain distinct. Selecting a row opens its details; no row is automatically a structural boundary condition.</p>
+  </div>
   <label>Source restraint row<select aria-label="Source restraint row" value={row.rowId} onChange={e=>onSelectRow(e.target.value)}>{rows.map(r=><option key={r.rowId} value={r.rowId}>{r.rowIndex===0?"Primary":`Additional ${r.rowIndex}`} · {r.sourceKind} · {r.rawAxis??"no axis"}</option>)}</select></label>
   <dl className="support-data">
    <dt>Graphic family</dt><dd>{row.family}</dd>

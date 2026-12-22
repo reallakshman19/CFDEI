@@ -51,7 +51,7 @@ const roundTrip=async(name,key,expected,edited,expectedValue)=>{
 async function benchmark(family,id,key,expected){
  await choose(family);await btn("Open a benchmark").click();assert.equal(await label("Local benchmark").evaluate(x=>x===document.activeElement),true);
  await label("Local benchmark").selectOption(id);await btn("Load benchmark").click();await calc();
- const comparison=page.getByRole("table",{name:"Benchmark comparison"});assert.match(await comparison.textContent(),/Pass/);assert.doesNotMatch(await comparison.textContent(),/Outside tolerance|Unavailable|Different/);
+ const comparison=page.getByRole("table",{name:"Benchmark comparison"});assert.match(await comparison.textContent(),/Match/);assert.ok(await comparison.locator('[data-reference-match="Pass"]').count());assert.doesNotMatch(await comparison.textContent(),/Outside tolerance|Unavailable|Different/);
  const j=await json("benchmark-"+family.replace("/","_")+".json");assert.equal(j.benchmark.id,id);
  if(expected!==undefined){if(typeof expected==="number")near(j.result.values[key],expected);else assert.equal(j.result.values[key],expected);}
  benchmarks.push({family,id,key,observed:j.result.values[key],comparisons:j.benchmark.comparisons});return j;

@@ -46,7 +46,7 @@ try{
       const cell=page.locator('[data-result="'+key+'"]');
       await cell.waitFor();
       if(target!==undefined){const shown=(await cell.textContent()).trim(); assert.equal(Number.isNaN(Number(target))?shown:Number(shown),Number.isNaN(Number(target))?target:Number(target),id);}
-      assert.ok((await comparison.textContent()).includes("Pass"),id);
+      assert.ok((await comparison.textContent()).includes("Match"),id);assert.ok(await comparison.locator('[data-reference-match="Pass"]').count(),id);
       assert.doesNotMatch(await comparison.textContent(),/Outside tolerance|Unavailable|Different/,id);
     }
     await choose("FIT");

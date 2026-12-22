@@ -167,3 +167,46 @@ input[type="file"] { width: 100%; }
 .external-bundle .local-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
 .external-bundle [data-external-expected], .external-bundle [data-external-job-export], .external-bundle [data-external-imported] p { overflow-wrap:anywhere; }
 .external-psd { max-width:850px; margin:.5rem 0 1rem; }
+
+/* R12-P0: keep a compact current decision rail and put scalar entry ahead of
+   optional geometry/model sections. Source review remains explicit. */
+.case-identity-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;font-size:12px}
+.case-identity-row>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.case-tag{color:#b9d8e9}
+.case-name-field{display:flex!important;flex-direction:row!important;align-items:center;gap:5px!important;white-space:nowrap}
+.case-name-field input{width:min(230px,100%);padding:5px 7px}
+.case-lineage-brief{color:#b8cce0;overflow-wrap:anywhere}
+.case-status-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.case-status-line>[data-local-status]{font-size:13px}
+.case-decision{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:8px 10px;border:1px solid #50778a;border-radius:6px;background:#112537;font-size:13px;overflow-wrap:anywhere}
+.case-status-line .case-decision{flex:1 1 350px;padding:5px 8px}
+.case-decision[data-case-decision="no-current"]{border-color:#826d47;background:#29271d;color:#fef3c7}
+.case-decision [data-case-lof]{font-weight:700;color:#f9d879}
+.case-limitation{font-size:12px;color:#c9d9ea}
+.case-warning-links{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;font-size:12px;color:#d4e2f1}
+.case-warning-links:empty{display:none}
+.case-warning-links button.case-warning-link{padding:3px 7px;font-size:12px;background:#382e1d;color:#fef3c7;border-color:#b68b41}
+.case-risk{color:#fda4af}
+.case-provenance{font-size:13px;overflow-wrap:anywhere}
+.case-provenance dl{display:grid;grid-template-columns:minmax(100px,160px) minmax(0,1fr);gap:5px 10px;margin:8px 0}
+.case-provenance dt{color:#aebed0}.case-provenance dd{margin:0}
+.case-provenance-details{border:1px solid #405873;border-radius:6px;padding:8px 12px;margin:12px 0}
+.case-review-target,.case-fields input,.case-fields select,.case-fields textarea,#uxml-import{scroll-margin-top:205px}
+.restraint-row-summary{max-width:100%;overflow-x:auto;margin:8px 0}
+.restraint-row-summary table{border-collapse:collapse;width:100%;font-size:12px;text-align:left;table-layout:fixed}
+.restraint-row-summary th,.restraint-row-summary td{padding:6px 5px;vertical-align:top;border:1px solid #38516a;overflow-wrap:anywhere}
+.restraint-row-summary th{color:#cbd5e1}
+.restraint-row-summary tr[data-selected-row="yes"]{background:#1a354c}
+.restraint-row-summary th button{padding:4px;text-align:left;font-size:12px;width:100%;white-space:normal}
+.restraint-row-summary td strong{font-weight:600;color:#fcd34d}
+.modal-review-blocked{border-left:3px solid #fbbf24;background:#362d20;padding:8px;color:#fef3c7}
+.modal-review-ready{border-left:3px solid #67e8f9;padding:8px;background:#183044}
+.reference-qualification{color:#fde68a}
+
+@media print {
+ .case-action-row{position:static;box-shadow:none}
+ .case-decision,.case-provenance,.reference-qualification,.restraint-row-summary{color:#111!important;background:#fff!important;border-color:#555}
+ .case-decision [data-case-lof],.case-limitation,.case-provenance dt{color:#111!important}
+ .restraint-row-summary{overflow:visible}
+ .case-decision,.case-provenance{break-inside:avoid}
+}

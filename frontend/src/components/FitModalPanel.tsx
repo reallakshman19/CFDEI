@@ -75,7 +75,15 @@ export function FitModalPanel({form,onForm,basis,scenario,scenarioError,receipt,
    {form.mass==="filled"&&<label>Filled fluid density (kg/m³)<input aria-label="Modal fluid density kg/m3" inputMode="decimal" value={form.fluidDensity} onChange={e=>change({fluidDensity:e.target.value})}/></label>}
    <label>Mesh convergence<select aria-label="Modal mesh levels" value={form.maxElements} onChange={e=>change({maxElements:Number(e.target.value) as 32|64})}><option value="32">8 → 16 → 32 elements</option><option value="64">8 → 16 → 32 → 64 elements</option></select></label>
   </div>
-  <h4>Explicit operating restraints</h4><p>Station is measured from the selected span start. Source review uses the current accepted host, axis, physical fields and revision. A free end needs no row; a zero spring stays free. Manual restraints are independent declared assumptions, not interpretations of a glyph.</p>
+  <h4>Explicit operating restraints</h4>
+  {!scenario&&<p className="modal-review-blocked" data-modal-validation>Unassessed: {scenarioError}</p>}
+  {scenario&&<p className="modal-review-ready">Declared scenario accepted for a bounded modal calculation; physical engagement is not independently verified.</p>}
+  {rows.length>0&&<div className="restraint-row-summary"><table aria-label="Modal source row review"><thead><tr><th>Source row / axis</th><th>Gap</th><th>Stiffness</th><th>Declared scenario status</th></tr></thead><tbody>
+    {rows.map(r=>{const declared=form.rows.filter(f=>f.source===r.rowId);const reviewed=scenario?.restraintsSI.find(x=>x.sourceReview?.rowId===r.rowId);
+      return <tr key={r.rowId}><th scope="row">{r.supportId} · {r.rowIndex===0?"Primary":"Additional "+r.rowIndex} · {r.sourceKind}<br/>{r.rawAxis??"Axis not stated"}</th><td>{quantityLabel(r.gap,"gap")}</td><td>{quantityLabel(r.stiffness,"stiffness")}</td><td>{reviewed?"Explicit model review: "+reviewed.condition:declared.length?"Selected; scenario not accepted":"Not selected"}<br/>Source engagement not inferred</td></tr>;
+    })}
+  </tbody></table></div>}
+<p>Station is measured from the selected span start. Source review uses the current accepted host, axis, physical fields and revision. A free end needs no row; a zero spring stays free. Manual restraints are independent declared assumptions, not interpretations of a glyph.</p>
   {basis?.selected&&<p>{rows.length} accepted source rows on this span; unresolved/other-host records are not selectable. Out-of-plane or unqualified rows fail review.</p>}
   <div className="local-actions"><button disabled={form.rows.length>=9} onClick={()=>change({rows:[...form.rows,blankModalRow("r"+(form.revision+1))]})}>Add modal restraint</button><button disabled={!basis} onClick={()=>preset("pins")}>Draft pinned–pinned endpoints</button><button disabled={!basis} onClick={()=>preset("cantilever")}>Draft clamped–free endpoints</button></div>
   {form.rows.map((row,i)=><fieldset key={row.id} className="modal-restraint" aria-label={"Modal restraint "+(i+1)}><legend>Restraint {i+1}</legend>
@@ -90,7 +98,6 @@ export function FitModalPanel({form,onForm,basis,scenario,scenarioError,receipt,
    <button onClick={()=>change({rows:form.rows.filter((_,j)=>i!==j)})}>Remove restraint {i+1}</button>
   </fieldset>)}
   <label><input type="checkbox" checked={form.engaged} onChange={e=>change({engaged:e.target.checked})}/> I explicitly adopt these linear equivalent bilateral operating conditions; unmodelled gap, unilateral contact, friction, preload and thermal effects are excluded.</label>
-  {!scenario&&<p data-modal-validation>Unassessed: {scenarioError}</p>}
   <div className="local-actions"><button disabled={!scenario||running||fitRunning} onClick={start}>Run pipe modal solver</button><button disabled={!running} onClick={()=>stop("Cancelled by operator; modal inputs retained",true)}>Cancel pipe modal worker</button></div>
   <p role="status" data-modal-status={shownState}>Modal state: {shownState}{running?" · local worker":""}{receipt?.solveMs!==undefined?" · solve "+fmt(receipt.solveMs)+" ms":""}</p>
   {progress&&<p><progress aria-label="Completed modal mesh levels" max={progress.total} value={progress.completed}/> {progress.completed} / {progress.total} mesh levels</p>}

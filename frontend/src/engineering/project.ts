@@ -1,3 +1,4 @@
+import {assessmentPresentation,geometryLineage,newCaseContext,readCaseContext,referenceMatchLabel,type CaseContext} from "./casePresentation.ts";
 import type {FluidAdoption} from "./fluidAdoption.ts";
 import {parseModalForm,type ModalForm} from "./modal/scenario.ts";
 import type {ModalReceipt} from "./modal/pipeModes.ts";
@@ -9,14 +10,14 @@ export const schemaVersion="CFDEI-local-case/1";
 export const methodRevision="IR02-static-r1";
 export type RecordedRun={revision:string;mode:"preview"|"reference"|"unlabelled";completedSeconds:number;elapsedMs?:number};
 export type GeometryBinding={span:FitSpanSelection;stale:boolean};
-export type LocalDraft={method:Method;inputs:FieldValues;inputOrigin?:string;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun;geometryBinding?:GeometryBinding;modalForm?:ModalForm};
-export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;fluid_evidence?:FluidAdoption;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>};
+export type LocalDraft={method:Method;inputs:FieldValues;inputOrigin?:string;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun;geometryBinding?:GeometryBinding;modalForm?:ModalForm;caseContext?:CaseContext};
+export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;fluid_evidence?:FluidAdoption;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>;case_context?:CaseContext;assessment?:ReturnType<typeof assessmentPresentation>};
 export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark,run_mode?:"preview"|"reference"):LocalProject{
- return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
+ return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,assessment:assessmentPresentation(method,result),benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
 }
 function benchmarkEvidence(b:Benchmark,result:EngineeringResult|null) {
  return {id:b.id,source:b.source,edition:b.edition,locator:b.locator,originId:b.originId,
-   comparisons:benchmarkComparisons(b,result?.values)};
+   comparison_scope:"REFERENCE_REPRODUCTION_ONLY" as const,comparisons:benchmarkComparisons(b,result?.values).map(row=>({...row,reference_match:referenceMatchLabel(row.verdict)}))};
 }
 function readGeometryBinding(raw:unknown,inputs:FieldValues):GeometryBinding|undefined{
  if(raw===undefined)return undefined;
@@ -42,11 +43,23 @@ export function readProject(raw:string):LocalDraft{
   }:undefined;
   const runMode=p.method==="DFG2D"&&(p.run_mode==="preview"||p.run_mode==="reference")?p.run_mode as LocalDraft["runMode"]:undefined;
   const inputs=Object.fromEntries(entries) as FieldValues;const geometryBinding=p.method==="FIT"?readGeometryBinding(p.geometry_binding,inputs):undefined;
-  return {method:p.method,inputs,...(p.fluid_evidence?{inputOrigin:"Imported manual inputs; historical fluid overlay not applied"}:{}),...(p.method==="FIT"&&p.modal_form?{modalForm:parseModalForm(p.modal_form)}:{}),...(geometryBinding?{geometryBinding}:{}),...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
+  // Legacy source text is not a case ID. Imported reference comparisons are
+  // historical only; keep their lineage without restoring active comparison.
+  let caseContext=readCaseContext(p.case_context);
+  if(!caseContext&&(typeof p.benchmark?.id==="string"||geometryBinding)){
+    caseContext=newCaseContext();
+    if(typeof p.benchmark?.id==="string"&&p.benchmark.id.trim()&&p.benchmark.id.length<=256&&!/[\u0000-\u001f\u007f]/.test(p.benchmark.id))caseContext.reference={kind:"benchmark",id:p.benchmark.id};
+    if(geometryBinding)caseContext.geometry=geometryLineage(geometryBinding.span);
+  }
+  if(caseContext&&!caseContext.geometry&&geometryBinding)caseContext={...caseContext,geometry:geometryLineage(geometryBinding.span)};
+  return {method:p.method,inputs,...(caseContext?{caseContext}:{}),...(p.fluid_evidence?{inputOrigin:"Imported manual inputs; historical fluid overlay not applied"}:{}),...(p.method==="FIT"&&p.modal_form?{modalForm:parseModalForm(p.modal_form)}:{}),...(geometryBinding?{geometryBinding}:{}),...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
 }
 export function resultCsv(p:LocalProject){
   const q=(x:unknown)=>'"'+String(x??"").replace(/"/g,'""')+'"';
   return [["section","key","value"],["case","method",p.method],["case","revision",p.revision],["case","status",p.status],
+    ["case","assessment_scope","SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY"],["case","engineering_qualified",false],
+    ["case","screening_assessment",JSON.stringify(assessmentPresentation(p.method,p.result))],
+    ...(p.case_context?[["case","case_id",p.case_context.id],["case","case_context",JSON.stringify(p.case_context)]]:[]),
     ...(p.run_mode?[["case","run_mode",p.run_mode]]:[]),
     ...(p.input_origin?[["case","input_origin",p.input_origin]]:[]),
     ...(p.geometry_binding?[["case","geometry_binding",JSON.stringify(p.geometry_binding)]]:[]),
