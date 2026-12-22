@@ -152,7 +152,7 @@ try{
  await note("09 Screening register and all ten screening views",async()=>{
   await btn("Screening Register").click();await btn("Run local reference batch").click();await page.locator("[data-batch-status]").filter({hasText:"Reference batch complete"}).waitFor();const summary=await page.locator("[data-screen-summary]").textContent();assert.match(summary,/Assessed: \d+.*Unassessed/);
   await page.getByText("Screening methods and reference views",{exact:true}).click();const names=["FIT","FIP","TW","AIV","TRANS","CAV/FLASH","SBC","MECH","REC","RS"];
-  const nav=page.getByRole("tablist",{name:"Screening mechanisms"});assert.equal(await nav.getByRole("tab").count(),10);
+  const nav=page.getByRole("tablist",{name:"Screening mechanisms"});await nav.getByRole("tab",{name:"FIT",exact:true}).waitFor();assert.equal(await nav.getByRole("tab").count(),10);
   for(const name of names){await choose(name);assert.equal(await btn("Run pipe modal solver").count(),0);if(["MECH","REC","RS"].includes(name))assert.equal(await btn("Calculate locally").count(),0);else assert.ok(await label("Local method").isVisible());}
   return {screeningViews:names.length,summary,screenshot:await shot("09-screening")};
  });
