@@ -125,7 +125,7 @@ export function OfflineDelivery({reloadBlocked=false}:{reloadBlocked?:boolean}){
       if(!answer.ok)setNote(answer.reason==="other-tabs"
         ?"Close other CFDEI tabs or windows before applying the update. Their work was not interrupted."
         :"The update could not be applied. This tab was not reloaded.");
-      else setNote("Update applied to the cache. Reload when you’re ready.");
+      else setNote("Activation requested. Wait for Reload updated app, or retry if it remains unavailable.");
     }catch{setNote("The update could not be confirmed. This tab was not reloaded.");}
     finally{setWorking(false);inspect.current();}
   }
@@ -142,7 +142,7 @@ export function OfflineDelivery({reloadBlocked=false}:{reloadBlocked?:boolean}){
     <div>
       <p data-offline-status data-offline-ready={ready?"yes":"no"} data-offline-build={current?.version??""} role="status">{status}</p>
       <details><summary>Offline access details</summary><p>Local calculators work offline after setup. Native jobs and authenticated exports still require a connection.</p></details>
-      {note&&<p data-offline-note>{note}</p>}
+      {note&&!otherBuild&&<p data-offline-note>{note}</p>}
       {waiting&&!otherBuild&&<p data-offline-update>Update downloaded. Your current calculation and case stay open.</p>}
       {otherBuild&&<p>Export any cases you want to keep outside this browser before reloading.</p>}
       {(waiting||otherBuild)&&reloadBlocked&&<p>Export a native draft or screening batch if needed, then return to the local workbench to update.</p>}

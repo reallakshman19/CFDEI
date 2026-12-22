@@ -158,14 +158,21 @@ try{
  await sibling.close();
  const reload=button(page,"Reload updated app");
  // Chromium can briefly report a just-closed window in clients.matchAll.
- // Retry only the explicit safe "other tabs" rejection, never a failed
- // activation or incomplete cache. The first rejection above remains tested.
+ // Retry only the explicit safe "other tabs" rejection or an acknowledged
+ // request while the verified prior controller is still active and the new
+ // worker is waiting. Never retry an unknown error or incomplete cache.
+ // The first rejection above remains tested.
  for(let attempt=0;attempt<3;attempt++){
+   if(await reload.isVisible())break;
    await apply.click();
    try{await reload.waitFor({timeout:5000});break;}
    catch(error){
-     if(attempt===2||!await page.getByText(/Close other CFDEI tabs or windows/).isVisible())throw error;
-     console.log("Activation deferred while closed sibling client is still visible; retrying.");
+     const waiting=await page.evaluate(async()=>Boolean((await navigator.serviceWorker.getRegistration())?.waiting));
+     const guarded=await page.getByText(/Close other CFDEI tabs or windows/).isVisible();
+     const pending=await page.getByText(/Activation requested/).isVisible();
+     const prior=(await page.locator("[data-offline-status]").getAttribute("data-offline-build"))===a.version;
+     if(attempt===2||!waiting||!prior||(!guarded&&!pending))throw error;
+     console.log(guarded?"Activation deferred while closed sibling client is still visible; retrying.":"Browser has not switched controller after acknowledged activation; retrying explicitly.");
    }
  }
  await reload.waitFor();

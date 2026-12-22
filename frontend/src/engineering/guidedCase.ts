@@ -22,7 +22,7 @@ export function inputGroup(key:string){
   return "Method options";
 }
 const names:Record<string,string>={support:"Support classification",band:"Screening band",lof:"Likelihood-of-failure score",
-  governing_lof:"Governing likelihood-of-failure score",rho_v2_pa:"Momentum flux",fundamental_hz:"Fundamental frequency",
+  governing_lof:"Governing likelihood-of-failure score",standard_lof:"Standard EI LOF",advanced_lof:"Advanced flexible-pipe LOF (if eligible)",governing_basis:"Governing evaluation basis",rho_v2_pa:"Momentum flux",fundamental_hz:"Fundamental frequency",
   tip_deflection_m:"Tip deflection",source_pwl_db:"Sound power level",joukowsky_dp_pa:"Joukowsky pressure change"};
 const units:[string,string][]=[["_kg_m_s","kg/(m·s)"],["_kg_s","kg/s"],["_m_s","m/s"],["_m2","m²"],["_pa","Pa"],["_hz","Hz"],["_db","dB"],["_nm","N·m"],["_m","m"],["_s","s"]];
 export function resultLabel(key:string){
