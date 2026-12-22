@@ -46,6 +46,7 @@ try{
   await page.getByRole("button",{name:"Start a case",exact:true}).click();
   await page.getByRole("button",{name:"Load reference case",exact:true}).click();
   await page.locator('[data-field="velocity_m_s"]').fill("4");
+  await page.getByRole("button",{name:"Save case",exact:true}).click();
   const draftKey="cfdei-draft/FIT/FIT";
   const draft=await page.evaluate(async key=>{
     const c=await caches.open("unrelated-release-review");await c.put("/other",new Response("preserve"));

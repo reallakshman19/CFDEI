@@ -1,7 +1,7 @@
 name: Pages static build verification
 on:
   push:
-    branches: [dot/cfdei-pages-release-candidate]
+    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -37,6 +37,20 @@ jobs:
       - run: npm run build:pages
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generated deck parity (not native execution)
+        run: |
+          python -m pip install jinja2==3.1.6 numpy==2.5.5 pydantic==2.14.4 pydantic-settings==2.16.4
+          node --experimental-strip-types scripts/test-native-preflight.mjs
+      - name: Desktop P0 and mechanism regressions
+        run: |
+          node --experimental-strip-types scripts/test-p0-desktop.mjs
+          node --experimental-strip-types scripts/test-ei-mechanism-numerics.mjs
+          node scripts/test-ei-mechanism-browser.mjs
+          node --experimental-strip-types scripts/test-guided-dfg-browser.mjs
+          node --experimental-strip-types scripts/test-native-preflight-browser.mjs
       - name: Desktop offline and update journeys
         run: node scripts/verify-offline-desktop.mjs
       - name: Rollback browser rehearsal and artifact

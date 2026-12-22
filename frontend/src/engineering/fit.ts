@@ -29,13 +29,28 @@ export function fv(d: number, ratio: number, support: Support, fn?: number): num
   }
   return (support==="medium"?150412+209*d:49397+41.21*d)*ratio**(.0815*Math.log(d)-(support==="medium"?1.3269:1.3842));
 }
+// These are the legacy FIT input factors; field names and calculation output remain SI.
+const fitUnitFactors:Record<string,number>={od_m:.0254,wall_m:.0254,id_m:.0254,span_m:.3048,
+  density_kg_m3:16.01846337396,viscosity_pa_s:.001,velocity_m_s:.3048,mass_flow_kg_s:.45359237,
+  gas_mass_kg_s:.45359237,liquid_mass_kg_s:.45359237,gas_density_kg_m3:16.01846337396,liquid_density_kg_m3:16.01846337396};
+export function convertFitUnits(values:FieldValues,to:string):FieldValues {
+  const from=values.units??"";
+  if(!["","SI","US"].includes(String(from))||!["","SI","US"].includes(to))throw Error("units: Select a supported input unit system");
+  const next:FieldValues={...values,units:to};
+  if((from==="US")===(to==="US"))return next;
+  for(const [key,factor] of Object.entries(fitUnitFactors)){
+    if(values[key]===undefined||values[key]==="")continue;
+    const n=number(values,key);
+    const converted=to==="US"?n/factor:n*factor;
+    if(!Number.isFinite(converted)||(n!==0&&converted===0))throw Error(key+" cannot be converted without losing its numerical value");
+    next[key]=converted;
+  }
+  return next;
+}
 export function fit(v: FieldValues): EngineeringResult {
   // Conversion is explicit; stored field names and output remain SI.
   if(v.units==="US"){
-    const factors:Record<string,number>={od_m:.0254,wall_m:.0254,id_m:.0254,span_m:.3048,
-      density_kg_m3:16.01846337396,viscosity_pa_s:.001,velocity_m_s:.3048,mass_flow_kg_s:.45359237,
-      gas_mass_kg_s:.45359237,liquid_mass_kg_s:.45359237,gas_density_kg_m3:16.01846337396,liquid_density_kg_m3:16.01846337396};
-    v={...v};for(const [key,factor] of Object.entries(factors))if(v[key]!==undefined&&v[key]!=="")v[key]=number(v,key)*factor;
+    v={...v};for(const [key,factor] of Object.entries(fitUnitFactors))if(v[key]!==undefined&&v[key]!=="")v[key]=number(v,key)*factor;
   } else if(v.units!==undefined&&v.units!==""&&v.units!=="SI")throw Error("Select a supported input unit system");
   const od=number(v,"od_m",0,true), t=number(v,"wall_m",0,true), id=od-2*t;
   if (id<=0) throw Error("Wall leaves no internal flow area");

@@ -3,7 +3,7 @@ import {methods,type Method} from "./runner.ts";
 import type {EngineeringResult,FieldValues} from "./values.ts";
 export const schemaVersion="CFDEI-local-case/1";
 export const methodRevision="IR02-static-r1";
-type RecordedRun={revision:string;mode:"preview"|"reference"|"unlabelled";completedSeconds:number;elapsedMs?:number};
+export type RecordedRun={revision:string;mode:"preview"|"reference"|"unlabelled";completedSeconds:number;elapsedMs?:number};
 export type LocalDraft={method:Method;inputs:FieldValues;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun};
 export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>};
 export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark,run_mode?:"preview"|"reference"):LocalProject{
@@ -30,6 +30,7 @@ export function readProject(raw:string):LocalDraft{
 export function resultCsv(p:LocalProject){
   const q=(x:unknown)=>'"'+String(x??"").replace(/"/g,'""')+'"';
   return [["section","key","value"],["case","method",p.method],["case","revision",p.revision],["case","status",p.status],
+    ...(p.run_mode?[["case","run_mode",p.run_mode]]:[]),
     ...Object.entries(p.inputs).map(([k,x])=>["input",k,x]),
     ...Object.entries(p.result?.values??{}).map(([k,x])=>["result",k,x]),
     ...(p.result?.series??[]).flatMap(s=>s.x.map((x,i)=>["series",s.label,JSON.stringify({x,y:s.y[i]})])),

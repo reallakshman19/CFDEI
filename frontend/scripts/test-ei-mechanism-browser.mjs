@@ -101,6 +101,7 @@ try{
       if(expected!==null)assert.ok(Math.abs(value-expected)<1e-7,`${family}: ${value}`);
       else assert.ok(value<0,"signed TW tip deflection");
       await button("Save case").click();
+      if(await button("Replace previous case").isVisible())await button("Replace previous case").click();
       const json=page.waitForEvent("download");
       await button("Export JSON").click();
       const exported=await readFile(await (await json).path());
