@@ -504,3 +504,23 @@ input[type="file"] { width: 100%; }
 .v1-restraint-register{padding:8px;margin:6px 0}
 .v1-restraint-register textarea{min-height:38px}
 @media(max-width:950px){.v1-fit-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* V2 directed flare source workspace: no risk coloring until qualified point assessment. */
+.v2-flare{min-width:0;overflow-wrap:anywhere}
+.v2-files,.v2-case{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v2-files label,.v2-case label{min-width:150px;max-width:320px}
+.v2-key{color:#cbd5e1;font-size:13px}
+.v2-flare-graph{padding:8px;margin:8px 0}
+.v2-flare-graph .v0-inspector{max-height:490px;overflow:auto}
+.v2-source-edit{border-top:1px solid #475569;padding-top:10px;margin-top:10px;font-size:12px}
+.v2-source-edit h4{margin:0 0 6px}
+.v2-source-fields{min-width:0;border:0;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.v2-source-fields label{min-width:0;font-size:12px}.v2-source-fields textarea{min-height:45px}.v2-full{grid-column:1/-1}
+.v2-source-fields input,.v2-source-fields select{width:100%;font-size:12px;padding:6px}
+.v2-path-highlight .v0-edge-line,.v2-path-highlight .v0-edge-unknown{stroke:#fde68a;stroke-width:5}
+.v2-source-annotation{fill:#c4eaff!important;font-size:11px!important}
+.v2-register{min-width:0}.v2-register table{width:100%;font-size:12px;border-collapse:collapse;table-layout:fixed}
+.v2-register th,.v2-register td{border:1px solid #475569;padding:6px;overflow-wrap:anywhere;text-align:left;vertical-align:top}
+.v2-register table button{font-size:12px;padding:5px;max-width:100%;white-space:normal}
+.v2-table-scroll{max-height:420px;overflow:auto;min-width:0;margin-top:8px}
+.v2-table-scroll thead{position:sticky;top:0;background:#142135}

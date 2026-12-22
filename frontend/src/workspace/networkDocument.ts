@@ -19,6 +19,7 @@ export type GraphEdit =
  | {kind:"add-attachment";attachment:NetworkAttachment}
  | {kind:"move-node";id:string;position:Point}
  | {kind:"set-label";selection:Selection;label:string}
+ | {kind:"set-node-kind";id:string;nodeKind:NodeKind}
  | {kind:"set-length";id:string;lengthM:number|null}
  | {kind:"set-station";id:string;stationM:number}
  | {kind:"reverse-edge";id:string}
@@ -91,6 +92,7 @@ export function previewGraphEdit(document:NetworkDocument,edit:GraphEdit):GraphP
  case "add-edge":next.edges.push(edge(edit.edge));affected=[edit.edge.id,edit.edge.from,edit.edge.to];description="Connect "+edit.edge.from+" → "+edit.edge.to;break;
  case "add-attachment":next.attachments.push(attachment(edit.attachment));affected=[edit.attachment.id,edit.attachment.hostEdgeId];description="Place attachment at "+edit.attachment.stationM+" m";break;
  case "move-node":{const n=getNode(next,edit.id);n.position=point(edit.position);scope="presentation";affected=[n.id];description="Move drawing node, no engineering change";break;}
+ case "set-node-kind":{const n=getNode(next,edit.id);if(!NODE_KINDS.includes(edit.nodeKind))error("Unknown node kind");n.kind=edit.nodeKind;affected=[n.id];description="Change declared node role";break;}
  case "set-label":{const n=selectedEntity(next,edit.selection)??error("Unknown entity");n.label=label(edit.label);affected=[n.id];description="Change entity label";break;}
  case "set-length":{const e=getEdge(next,edit.id);e.lengthM=length(edit.lengthM);affected=[e.id,...next.attachments.filter(a=>a.hostEdgeId===e.id).map(a=>a.id)];description="Change engineering length; existing attachments must stay in range";break;}
  case "set-station":{const a=getAttachment(next,edit.id);a.stationM=num(edit.stationM,"Station");affected=[a.id,a.hostEdgeId];description="Change engineering station";break;}

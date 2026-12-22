@@ -7,6 +7,7 @@ import {LocalEngineeringWorkbench} from "./LocalEngineeringWorkbench";
 
 const ProjectCatalogPanel=lazy(()=>import("./ProjectCatalogPanel"));
 const NetworkFoundationPanel=lazy(()=>import("./NetworkFoundationPanel"));
+const FlareNetworkPanel=lazy(()=>import("./FlareNetworkPanel"));
 const families=["FIT","FIP","TW","AIV","TRANS","CAV_FLASH","SBC"];
 const references=["MECH","REC","RS"];
 const selections=[...families,...references,"all"];
@@ -22,6 +23,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
   const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
   const [importError,setImportError]=useState("");
   const [libraryOpen,setLibraryOpen]=useState(false),[libraryMounted,setLibraryMounted]=useState(false);
+  const [flareOpen,setFlareOpen]=useState(false),[flareMounted,setFlareMounted]=useState(false);
   const [networkOpen,setNetworkOpen]=useState(false),[networkMounted,setNetworkMounted]=useState(false);
   const [namedWorkspace,setNamedWorkspace]=useState(false),[currentCase,setCurrentCase]=useState<LocalProject|null>(null),[catalog,setCatalog]=useState<Catalog|null>(null);
   const [sharedGeometry,setSharedGeometry]=useState<ImportedGeometry|null>(null);
@@ -62,6 +64,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
       <div className="local-actions">
         <button disabled={!families.includes(selected)||confirmExit} onClick={()=>enter("benchmark")}>Open a benchmark</button>
         <button disabled={!families.includes(selected)||confirmExit} onClick={()=>enter("inputs")}>Start a case</button>
+        {selected==="AIV"&&<button aria-expanded={flareOpen} onClick={()=>{setFlareMounted(true);setFlareOpen(v=>!v);}}>{flareOpen?"Hide flare network":"Open AIV flare network"}</button>}
         <button aria-expanded={networkOpen} onClick={()=>{setNetworkMounted(true);setNetworkOpen(v=>!v)}}>{networkOpen?"Hide network draft":"Open network / section draft"}</button>
         <label className="local-file">Import case JSON<input aria-label="Import any local case JSON" type="file" disabled={namedWorkspace} accept=".json,application/json" onChange={e=>{
           const file=e.target.files?.[0];e.target.value="";if(file)void importCase(file);
@@ -89,11 +92,15 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
         }}>{id==="all"?"Advanced Diagnostics":id==="CAV_FLASH"?"CAV/FLASH":id}</button>)}
     </div>
     <div role="tabpanel" id={idPrefix+"-panel"} aria-labelledby={idPrefix+"-"+selected}>
+      {!screening&&selected==="AIV"&&<div className="local-actions"><button aria-expanded={flareOpen} onClick={()=>{setFlareMounted(true);setFlareOpen(v=>!v);}}>{flareOpen?"Return to single-device calculator":"Open flare network editor"}</button></div>}
+      {!screening&&flareMounted&&<div hidden={!flareOpen||selected!=="AIV"}><Suspense fallback={<p>Loading local flare workspace…</p>}><FlareNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
+      <div hidden={!screening&&selected==="AIV"&&flareOpen}>
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
       </section>:<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={Boolean(temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
         namedWorkspace={namedWorkspace} catalog={catalog} onCaseChange={publishCase} openResults={openResults} sharedFitObservation={screening?undefined:fitObservation} sharedGeometry={screening?null:sharedGeometry} onSharedGeometryChange={screening?undefined:setSharedGeometry}
         scope={mechanism&&{id:mechanism.id,title:mechanism.title,methods:mechanism.methods,cases:mechanismCases(mechanism)}}/>}
+      </div>
     </div>
   </section>;
 }
