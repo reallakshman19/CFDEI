@@ -79,7 +79,8 @@ def get_job_status(job_id: str, user: dict = Depends(require_user)):
         return JobStatusResponse(job_id=job_id, line_id=rec.line_id, case_type=rec.case_type,
                                  celery_state=state, stage=rec.stage, progress_pct=rec.progress_pct,
                                  latest_telemetry=rec.telemetry_json, artifacts=artifacts,
-                                 run_kind=rec.run_kind)
+                                 run_kind=rec.run_kind, mesh_profile=(rec.spec_json or {}).get("mesh_profile"),
+                                 qa_metrics=rec.qa_metrics_json)
 
 
 @router.post("/{job_id}/cancel")

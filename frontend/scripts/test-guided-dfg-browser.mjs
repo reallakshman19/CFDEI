@@ -55,6 +55,10 @@ try {
   assert.equal(preview.result.values.nx,pre.nx);
   assert.equal(preview.result.values.ny,pre.ny);
   assert.equal(preview.result.values.dt_s,pre.dt);
+  const active=Number(await page.locator("[data-dfg-active]").getAttribute("data-dfg-active"));
+  const solid=Number(await page.locator("[data-dfg-solid]").getAttribute("data-dfg-solid"));
+  assert.equal(active,preview.result.values.fluid_cells);
+  assert.equal(solid,preview.result.mesh.active.filter(n=>!n).length);
   assert.ok(preview.result.values.time_s>=preview.inputs.duration_s);
   assert.ok(pre.steps<=120);
   assert.match(await page.locator("[data-dfg-receipt]").textContent(),/Diagnostic preview/);

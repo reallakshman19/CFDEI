@@ -12,6 +12,15 @@ export function dfgPlan(input:DfgInput) {
  if(!Number.isFinite(dt)||dt<=0||!Number.isSafeInteger(steps)||steps<1||!Number.isFinite(stride))throw Error("DFG duration and time step do not define a finite run");
  return {dx,nx,ny,U,dt,steps,stride,cellSteps:nx*ny*steps};
 }
+function isFluidCell(i:number,j:number,dx:number,d:number){
+ const x=i*dx-2*d,y=(j+.5)*dx-2*d,r=d/2;
+ return x*x+y*y>r*r;
+}
+export function dfgCellCounts(nx:number,ny:number,dx:number,diameter:number){
+ let active=0;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(isFluidCell(i,j,dx,diameter))active++;
+ return {active,solid:nx*ny-active};
+}
 export type DfgProgress=(completed:number,total:number)=>void;
 export function dfgSolve(input:DfgInput,onProgress?:DfgProgress):EngineeringResult {
  const {re,resolution:n,uLattice:ul,sample_start_s:burn,rho,nu,diameter:d,trt_magic:magic}=input;
@@ -20,7 +29,7 @@ export function dfgSolve(input:DfgInput,onProgress?:DfgProgress):EngineeringResu
  const N=nx*ny,active=new Uint8Array(N),post=new Float64Array(N*9),target=new Int32Array(N*9),fraction=new Float64Array(N*9),far=new Int32Array(N*9);far.fill(-1);target.fill(-3);
  let a=new Float64Array(N*9),b=new Float64Array(N*9);const field=new Float64Array(N),density=new Float64Array(N),eqv=new Float64Array(9);
  const tau=.5+3*ul*n/re,op=1/tau,om=1/(.5+magic/(tau-.5)),profile=(j:number)=>{const y=(j+.5)*dx;return 6*ul*y*(H-y)/(H*H);};
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let k=j*nx+i,x=i*dx-xm,y=(j+.5)*dx-ym;active[k]=x*x+y*y>radius*radius?1:0;if(active[k])for(let q=0;q<9;q++)a[9*k+q]=eq(q,1,profile(j),0);}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;active[k]=isFluidCell(i,j,dx,d)?1:0;if(active[k])for(let q=0;q<9;q++)a[9*k+q]=eq(q,1,profile(j),0);}
  // Precompute streaming destinations, wall half-way reflections, and curved-body
  // Bouzidi-Firdaouss-Lallemand interpolation fractions via analytic link-circle intersection.
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){

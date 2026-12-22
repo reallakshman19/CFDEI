@@ -23,7 +23,9 @@ class JobCancelled(Exception):
 
 def snapshot(rec):
     return {"job_id": rec.job_id, "stage": rec.stage, "progress_pct": rec.progress_pct,
-            "run_kind": rec.run_kind or "LEGACY_UNVERIFIED", "telemetry": rec.telemetry_json or {}}
+            "run_kind": rec.run_kind or "LEGACY_UNVERIFIED", "telemetry": rec.telemetry_json or {},
+            "case_type": rec.case_type, "mesh_profile": (rec.spec_json or {}).get("mesh_profile"),
+            "qa_metrics": rec.qa_metrics_json}
 
 
 def notify(payload):

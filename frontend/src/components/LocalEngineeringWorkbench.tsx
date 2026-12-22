@@ -1,7 +1,7 @@
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import {methods,type Method} from "../engineering/runner";
 import {methodBasis,inputGroup} from "../engineering/guidedCase";
-import {dfgPlan,readDfgInputs} from "../engineering/dfgFlow";
+import {dfgCellCounts,dfgPlan,readDfgInputs} from "../engineering/dfgFlow";
 import type {WorkerReply} from "../engineering/workerProtocol";
 import {profiles} from "../engineering/profiles";
 import {project,readProject,resultCsv,meshCsv,withDigest,methodRevision,type LocalDraft} from "../engineering/project";
@@ -93,6 +93,8 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    if(method!=="DFG2D")return null;
    try{return dfgPlan(readDfgInputs(values));}catch{return null;}
  })();
+ const dfgNx=plan?.nx,dfgNy=plan?.ny,dfgDx=plan?.dx,dfgD=Number(values.diameter_m);
+ const dfgCounts=useMemo(()=>dfgNx&&dfgNy&&dfgDx?dfgCellCounts(dfgNx,dfgNy,dfgDx,dfgD):null,[dfgNx,dfgNy,dfgDx,dfgD]);
  function loadPreview(){
    // A visible, editable case, never a hidden override of a reference run.
    if(!plan||plan.steps<1)return;
@@ -173,6 +175,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
       <h3>DFG run plan</h3>
       {plan?<p data-dfg-plan>Grid {plan.nx} × {plan.ny} · time step {plan.dt.toPrecision(6)} s · {plan.steps.toLocaleString("en-US")} steps · {plan.cellSteps.toLocaleString("en-US")} cell-steps</p>:
         <p>Enter valid DFG inputs to see the grid, time step and work estimate.</p>}
+      {dfgCounts&&<p data-dfg-cells>Configured grid: <span data-dfg-active={dfgCounts.active}>{dfgCounts.active.toLocaleString("en-US")}</span> active, <span data-dfg-solid={dfgCounts.solid}>{dfgCounts.solid.toLocaleString("en-US")}</span> solid cells.</p>}
       <p>This estimates work, not wall time. Long reference cases can take hours; the batch CLI is an alternative.</p>
       <p><code>node --experimental-strip-types scripts/run-dfg-matrix.mjs receipt.jsonl &lt;Re&gt; &lt;cells/D&gt; &lt;lattice speed&gt;</code></p>
       <button disabled={!plan||running} onClick={loadPreview}>Load short preview</button>

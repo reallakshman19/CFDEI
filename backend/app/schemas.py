@@ -305,6 +305,8 @@ class JobStatusResponse(BaseModel):
     celery_state: str
     stage: str
     progress_pct: float
+    mesh_profile: Literal["coarse", "medium", "fine"] | None = None
+    qa_metrics: dict | None = None
     run_kind: str | None = None
     latest_telemetry: dict | None = None
     artifacts: dict | None = None

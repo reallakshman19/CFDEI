@@ -48,3 +48,17 @@ input[type="file"] { width: 100%; }
 .local-entry .local-actions{align-items:end}
 .local-workbench :focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 .local-results .case-primary{border:1px solid #38bdf8}
+
+.native-preflight{margin-top:16px;padding:16px;border:1px solid #475569;border-radius:8px;background:#141e2f;color:#e2e8f0}
+.native-preflight h3{margin:0 0 8px}
+.native-preflight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.native-schematic{width:100%;max-width:650px;height:auto;background:#0f172a;border-radius:6px}
+.native-schematic text{fill:#e2e8f0;font:13px system-ui}
+.native-mesh-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:6px;margin:0}
+.native-mesh-values div{padding:8px 10px;background:#0f172a;border-radius:4px}
+.native-mesh-values dt{font-size:12px;color:#cbd5e1}
+.native-mesh-values dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.native-preflight [role="alert"],.native-preflight [data-mesh-qa="stale"]{color:#fda4af}
+.native-preflight table{width:100%;font-size:13px;text-align:left;margin-block:8px 12px}
+.native-preflight th,.native-preflight td{padding:4px 6px}
+.native-mesh-receipt{margin-block:8px;padding:4px 10px;border-left:2px solid #64748b}
