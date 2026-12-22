@@ -61,7 +61,9 @@ for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
   await context.setOffline(false);
   await page.locator('[data-field="wall_m"]').fill("1");await page.getByRole("button",{name:"Calculate locally",exact:true}).click();
   await page.locator("[data-local-status]").filter({hasText:"Review input"}).waitFor();
-  const fail=page.waitForEvent("download");await page.getByRole("button",{name:"Export CSV",exact:true}).click();await (await fail).saveAs(path.join(out,`${width}-invalid.csv`));
+  assert.ok(await page.getByRole("button",{name:"Export CSV",exact:true}).isDisabled());
+  const fail=page.waitForEvent("download");await page.getByRole("button",{name:"Export draft/error CSV",exact:true}).click();const invalidPath=path.join(out,`${width}-invalid.csv`);await (await fail).saveAs(invalidPath);
+  const invalidCsv=await fs.readFile(invalidPath,"utf8");assert.match(invalidCsv,/"error",""/);assert.doesNotMatch(invalidCsv,/^"result",/m);assert.match(invalidCsv,/SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY/);
   await select.selectOption("FLOW2D");await page.getByRole("button",{name:"Load reference case",exact:true}).click();
   await page.locator('[data-field="steps"]').fill("20000");
   await page.getByRole("button",{name:"Calculate locally",exact:true}).click();await page.getByRole("button",{name:"Cancel worker",exact:true}).click();

@@ -324,6 +324,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
   {method&&<section aria-label="Case files"><h3>Case files</h3><div className="local-actions">
       <button onClick={async()=>{if(p)download("cfdei-local-case.json",JSON.stringify(await withDigest(p),null,2),"application/json");}}>Export JSON</button>
       <button disabled={!visibleResult} onClick={()=>p&&visibleResult&&download("cfdei-local-result.csv",resultCsv(p),"text/csv")}>Export CSV</button>
+      {!visibleResult&&<button onClick={()=>p&&download("cfdei-local-draft-or-error.csv",resultCsv(p),"text/csv")}>Export draft/error CSV</button>}
       {result?.mesh&&<button onClick={()=>download("cfdei-local-mesh.csv",meshCsv(result),"text/csv")}>Export mesh CSV</button>}</div>
   </section>}
   {openNative&&<p><button onClick={openNative}>Open native case builder</button> · OpenFOAM / preCICE · Native worker</p>}
