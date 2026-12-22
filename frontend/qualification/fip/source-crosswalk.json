@@ -1,0 +1,849 @@
+{
+  "sourceCommit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+  "manifestSha256": "4235dbfdb527b893b15d818ed30914650cc7386806d2cc46d9351c960af87a40",
+  "sourceCases": 21,
+  "sourceChecks": 88,
+  "records": [
+    {
+      "id": "EI_D22_COOLER_SUPPLY_DCRIT",
+      "basis": "PUBLISHED",
+      "sourceSha256": "f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738",
+      "sourceExpectedLof": 0.2,
+      "inputsSI": {
+        "main_id_m": 0.33655,
+        "diameter_m": 0.154,
+        "length_m": null,
+        "density_kg_m3": 18,
+        "sound_m_s": null,
+        "viscosity_pa_s": null,
+        "velocity_m_s": 10.2983278039,
+        "mass_kg_s": null
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 258,
+          "unit": "mm",
+          "tolerance": 0.002
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 0.2,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "EI_D22_PSV_BYPASS_DOWNSTREAM",
+      "basis": "PUBLISHED",
+      "sourceSha256": "3048ebdbe54f32a5af3dbd5c1f87b539c2f1ca5f79a644c8d6d1ef15263a6905",
+      "sourceExpectedLof": 1,
+      "inputsSI": {
+        "main_id_m": 0.154,
+        "diameter_m": 0.049,
+        "length_m": 1.1,
+        "density_kg_m3": 4,
+        "sound_m_s": 428.4052662887188,
+        "viscosity_pa_s": 1e-05,
+        "velocity_m_s": 199.263017141,
+        "mass_kg_s": null
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 28,
+          "unit": "mm",
+          "tolerance": 0.018
+        },
+        {
+          "quantity": "Reynolds number",
+          "value": 12300000,
+          "unit": "",
+          "tolerance": 0.0041
+        },
+        {
+          "quantity": "Sound speed",
+          "value": 428.4,
+          "unit": "m/s",
+          "tolerance": 0.00012
+        },
+        {
+          "quantity": "Strouhal number S",
+          "value": 0.265,
+          "unit": "",
+          "tolerance": 0.0005
+        },
+        {
+          "quantity": "Excitation frequency Fv",
+          "value": 1076.8,
+          "unit": "Hz",
+          "tolerance": 5e-05
+        },
+        {
+          "quantity": "Acoustic natural frequency Fs",
+          "value": 80.2,
+          "unit": "Hz",
+          "tolerance": 0.00063
+        },
+        {
+          "quantity": "Fv / Fs",
+          "value": 13.42,
+          "unit": "",
+          "tolerance": 0.00038
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 1,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "EI_D22_PSV_BYPASS_UPSTREAM",
+      "basis": "PUBLISHED",
+      "sourceSha256": "c22cd068edc5a2f778f2552e5c1bc34ad307c3f586072da19a31d4ea6cd4250f",
+      "sourceExpectedLof": 0.29,
+      "inputsSI": {
+        "main_id_m": 0.092,
+        "diameter_m": 0.043,
+        "length_m": 0.3,
+        "density_kg_m3": 62,
+        "sound_m_s": 456.38796331352916,
+        "viscosity_pa_s": 2e-05,
+        "velocity_m_s": 35.9666063758,
+        "mass_kg_s": null
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 40,
+          "unit": "mm",
+          "tolerance": 0.0125
+        },
+        {
+          "quantity": "Reynolds number",
+          "value": 10300000,
+          "unit": "",
+          "tolerance": 0.0049
+        },
+        {
+          "quantity": "Sound speed",
+          "value": 456.4,
+          "unit": "m/s",
+          "tolerance": 0.00011
+        },
+        {
+          "quantity": "Strouhal number S",
+          "value": 0.35,
+          "unit": "",
+          "tolerance": 0.001
+        },
+        {
+          "quantity": "Excitation frequency Fv",
+          "value": 293.4,
+          "unit": "Hz",
+          "tolerance": 0.0014
+        },
+        {
+          "quantity": "Acoustic natural frequency Fs",
+          "value": 313.4,
+          "unit": "Hz",
+          "tolerance": 0.00016
+        },
+        {
+          "quantity": "Fv / Fs",
+          "value": 0.94,
+          "unit": "",
+          "tolerance": 0.005
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 0.29,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "EI_D22_RECYCLE_LINE",
+      "basis": "PUBLISHED",
+      "sourceSha256": "603dc0badf42c9df11e8650dd54f270d04fcc6eda471f63745d48d11cce81d50",
+      "sourceExpectedLof": 1,
+      "inputsSI": {
+        "main_id_m": 0.183,
+        "diameter_m": 0.183,
+        "length_m": 5.1,
+        "density_kg_m3": 62,
+        "sound_m_s": 456.38796331352916,
+        "viscosity_pa_s": 2e-05,
+        "velocity_m_s": 9.15018067863,
+        "mass_kg_s": null
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 157,
+          "unit": "mm",
+          "tolerance": 0.0032
+        },
+        {
+          "quantity": "Reynolds number",
+          "value": 5190000,
+          "unit": "",
+          "tolerance": 0.001
+        },
+        {
+          "quantity": "Sound speed",
+          "value": 456.4,
+          "unit": "m/s",
+          "tolerance": 0.00011
+        },
+        {
+          "quantity": "Strouhal number S",
+          "value": 1.044,
+          "unit": "",
+          "tolerance": 0.0005
+        },
+        {
+          "quantity": "Excitation frequency Fv",
+          "value": 52.2,
+          "unit": "Hz",
+          "tolerance": 0.001
+        },
+        {
+          "quantity": "Acoustic natural frequency Fs",
+          "value": 18.4,
+          "unit": "Hz",
+          "tolerance": 0.0028
+        },
+        {
+          "quantity": "Fv / Fs",
+          "value": 2.83,
+          "unit": "",
+          "tolerance": 0.0018
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 1,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_BELOW_CRITICAL_DIAMETER",
+      "basis": "HAND",
+      "sourceSha256": "705402a2827724d34d757f54105b2ab01d876bbefb8954c0fa3411496a78a7c7",
+      "sourceExpectedLof": 0.2,
+      "inputsSI": {
+        "main_id_m": 0.3,
+        "diameter_m": 0.15,
+        "length_m": null,
+        "density_kg_m3": 20,
+        "sound_m_s": null,
+        "viscosity_pa_s": null,
+        "velocity_m_s": 10,
+        "mass_kg_s": null
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 252.313252202,
+          "unit": "mm",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 0.2,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_BORES_NEARLY_EQUAL",
+      "basis": "HAND",
+      "sourceSha256": "7066b1f03db7d3e587dc0ab2c62b23a7962c7b654d4ddf2b5ec05d198dce85a5",
+      "sourceExpectedLof": 0.29,
+      "inputsSI": {
+        "main_id_m": 0.2,
+        "diameter_m": 0.196,
+        "length_m": 1.2,
+        "density_kg_m3": 10,
+        "sound_m_s": 340,
+        "viscosity_pa_s": 1.5e-05,
+        "velocity_m_s": 20,
+        "mass_kg_s": null
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 178.412411615,
+          "unit": "mm",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Reynolds number",
+          "value": 2666666.66667,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Strouhal number S",
+          "value": 0.495354397963,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Excitation frequency Fv",
+          "value": 50.5463671391,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Acoustic natural frequency Fs",
+          "value": 58.3666666667,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Fv / Fs",
+          "value": 0.86601428565,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 0.29,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_EQUAL_BORES",
+      "basis": "HAND",
+      "sourceSha256": "484c6646a261d71dc9c23fbffc830677268d8c48d8eb481c8d3e7f2526b4592c",
+      "sourceExpectedLof": 1,
+      "inputsSI": {
+        "main_id_m": 0.2,
+        "diameter_m": 0.2,
+        "length_m": 1.2,
+        "density_kg_m3": 10,
+        "sound_m_s": 340,
+        "viscosity_pa_s": 1.5e-05,
+        "velocity_m_s": 20,
+        "mass_kg_s": null
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 178.412411615,
+          "unit": "mm",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Reynolds number",
+          "value": 2666666.66667,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Strouhal number S",
+          "value": 0.997053767652,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Excitation frequency Fv",
+          "value": 99.7053767652,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Acoustic natural frequency Fs",
+          "value": 58.3666666667,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Fv / Fs",
+          "value": 1.70825888233,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 1,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_HIGH_REYNOLDS",
+      "basis": "HAND",
+      "sourceSha256": "4b133bfbacb95deca754311cdb4da69108af5fb0c5c718ca0739d12560454401",
+      "sourceExpectedLof": 1,
+      "inputsSI": {
+        "main_id_m": 0.3,
+        "diameter_m": 0.15,
+        "length_m": 2,
+        "density_kg_m3": 50,
+        "sound_m_s": 400,
+        "viscosity_pa_s": 2e-05,
+        "velocity_m_s": 30,
+        "mass_kg_s": null
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 53.1923040535,
+          "unit": "mm",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Reynolds number",
+          "value": 22500000,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Strouhal number S",
+          "value": 0.375138296486,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Excitation frequency Fv",
+          "value": 75.0276592971,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Acoustic natural frequency Fs",
+          "value": 41.2,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Fv / Fs",
+          "value": 1.82105969168,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 1,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_HIGH_RE_EQUAL_BORES",
+      "basis": "HAND",
+      "sourceSha256": "3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e",
+      "sourceExpectedLof": 0.29,
+      "inputsSI": {
+        "main_id_m": 0.3,
+        "diameter_m": 0.3,
+        "length_m": 1.5,
+        "density_kg_m3": 50,
+        "sound_m_s": 400,
+        "viscosity_pa_s": 2e-05,
+        "velocity_m_s": 30,
+        "mass_kg_s": null
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 53.1923040535,
+          "unit": "mm",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Reynolds number",
+          "value": 22500000,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Strouhal number S",
+          "value": 0.467,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Excitation frequency Fv",
+          "value": 46.7,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Acoustic natural frequency Fs",
+          "value": 54.9333333333,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Fv / Fs",
+          "value": 0.850121359223,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 0.29,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_MASS_FLOW",
+      "basis": "HAND",
+      "sourceSha256": "4781e622fbacc63f9fc36aca582af4b8f637ed5b031506482c80eac63cd36723",
+      "sourceExpectedLof": 0.29,
+      "inputsSI": {
+        "main_id_m": 0.25,
+        "diameter_m": 0.1,
+        "length_m": 0.5,
+        "density_kg_m3": 30,
+        "sound_m_s": 410,
+        "viscosity_pa_s": 2e-05,
+        "velocity_m_s": null,
+        "mass_kg_s": 40.0
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 75.8447622092,
+          "unit": "mm",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Reynolds number",
+          "value": 10185916.3579,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Strouhal number S",
+          "value": 0.338705218028,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Excitation frequency Fv",
+          "value": 92.0006138883,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Acoustic natural frequency Fs",
+          "value": 168.92,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Fv / Fs",
+          "value": 0.544640148522,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 0.29,
+          "unit": "",
+          "tolerance": 1e-12
+        },
+        {
+          "quantity": "Main line velocity",
+          "value": 27.162443621,
+          "unit": "m/s",
+          "tolerance": 1e-10
+        }
+      ]
+    },
+    {
+      "id": "HAND_REYNOLDS_AT_SWITCH",
+      "basis": "HAND",
+      "sourceSha256": "3e3018de58e8eb32ef2acb14e4d9a5340dc49efaf520f0398ddeeb45d5ef980b",
+      "sourceExpectedLof": 1,
+      "inputsSI": {
+        "main_id_m": 0.4,
+        "diameter_m": 0.2,
+        "length_m": 4,
+        "density_kg_m3": 40,
+        "sound_m_s": 400,
+        "viscosity_pa_s": 2e-05,
+        "velocity_m_s": 20,
+        "mass_kg_s": null
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 89.2062058076,
+          "unit": "mm",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Reynolds number",
+          "value": 16000000,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Strouhal number S",
+          "value": 0.361277988767,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Excitation frequency Fv",
+          "value": 36.1277988767,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Acoustic natural frequency Fs",
+          "value": 20.6,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Fv / Fs",
+          "value": 1.7537766445,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 1,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_STEAM_GAS_DATA",
+      "basis": "HAND",
+      "sourceSha256": "80437188dc961d53e51e10170611148cc16fd2df4f33baa9144fe1cf8e9dda82",
+      "sourceExpectedLof": 1,
+      "inputsSI": {
+        "main_id_m": 0.15,
+        "diameter_m": 0.08,
+        "length_m": 0.8,
+        "density_kg_m3": 10,
+        "sound_m_s": 547.9304497632686,
+        "viscosity_pa_s": 2e-05,
+        "velocity_m_s": 60,
+        "mass_kg_s": null
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Critical sidebranch diameter",
+          "value": 59.4708038718,
+          "unit": "mm",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Reynolds number",
+          "value": 4500000,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Strouhal number S",
+          "value": 0.375188685036,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Excitation frequency Fv",
+          "value": 281.391513777,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Acoustic natural frequency Fs",
+          "value": 141.092090814,
+          "unit": "Hz",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Fv / Fs",
+          "value": 1.99438191151,
+          "unit": "",
+          "tolerance": 1e-10
+        },
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 1,
+          "unit": "",
+          "tolerance": 1e-12
+        },
+        {
+          "quantity": "Sound speed",
+          "value": 547.930449763,
+          "unit": "m/s",
+          "tolerance": 1e-10
+        }
+      ]
+    },
+    {
+      "id": "REFUSE_ABOVE_SOUND_SPEED",
+      "basis": "REFUSAL",
+      "sourceSha256": "9c94fbd28f71d59786d435534c5a3c2e90947a30eb03d6c7434acb08831ff6ed",
+      "sourceExpectedLof": null,
+      "expectedChecks": [
+        {
+          "quantity": "Calculation refuses the input",
+          "value": "INPUT_INVALID",
+          "unit": "",
+          "tolerance": null
+        }
+      ]
+    },
+    {
+      "id": "REFUSE_DIVIDED_SIDEBRANCH",
+      "basis": "REFUSAL",
+      "sourceSha256": "3f02d99fd57ffdfcf6cef422d4b9212c09aed4f6bcf9ec5fa27cc508e5013b58",
+      "sourceExpectedLof": null,
+      "expectedChecks": [
+        {
+          "quantity": "Calculation refuses the input",
+          "value": "INPUT_OUTSIDE_APPLICABILITY",
+          "unit": "",
+          "tolerance": null
+        }
+      ]
+    },
+    {
+      "id": "REFUSE_LIQUID",
+      "basis": "REFUSAL",
+      "sourceSha256": "9dad8a52b6379eccdd4e568a46165c60a9c6c8f785d802629fb4bc6dff4e775d",
+      "sourceExpectedLof": null,
+      "expectedChecks": [
+        {
+          "quantity": "Calculation refuses the input",
+          "value": "INPUT_OUTSIDE_APPLICABILITY",
+          "unit": "",
+          "tolerance": null
+        }
+      ]
+    },
+    {
+      "id": "REFUSE_NO_LENGTH",
+      "basis": "REFUSAL",
+      "sourceSha256": "0c9f6d6072e1f9934188ae34ade871f4995a821a11b2ff2cd5eee36dcc60dcc3",
+      "sourceExpectedLof": null,
+      "expectedChecks": [
+        {
+          "quantity": "Calculation refuses the input",
+          "value": "INPUT_REQUIRED",
+          "unit": "",
+          "tolerance": null
+        }
+      ]
+    },
+    {
+      "id": "REFUSE_NO_PHASE",
+      "basis": "REFUSAL",
+      "sourceSha256": "b1113e75d7c354b670902fa30809fc2946be9d2175777ea664721a6939313a34",
+      "sourceExpectedLof": null,
+      "expectedChecks": [
+        {
+          "quantity": "Calculation refuses the input",
+          "value": "INPUT_REQUIRED",
+          "unit": "",
+          "tolerance": null
+        }
+      ]
+    },
+    {
+      "id": "REFUSE_NO_SOUND_SPEED",
+      "basis": "REFUSAL",
+      "sourceSha256": "854cf756b992250a285f14934535f56c7ef9e3ff44ed35689374b161bcf287ae",
+      "sourceExpectedLof": null,
+      "expectedChecks": [
+        {
+          "quantity": "Calculation refuses the input",
+          "value": "INPUT_REQUIRED",
+          "unit": "",
+          "tolerance": null
+        }
+      ]
+    },
+    {
+      "id": "REFUSE_NO_VISCOSITY",
+      "basis": "REFUSAL",
+      "sourceSha256": "642e0a9bcc29d712a992b97efccf63f34235c2f34fae6e373ae6c8a4f7cae78d",
+      "sourceExpectedLof": null,
+      "expectedChecks": [
+        {
+          "quantity": "Calculation refuses the input",
+          "value": "INPUT_REQUIRED",
+          "unit": "",
+          "tolerance": null
+        }
+      ]
+    },
+    {
+      "id": "VERIDIAN_LINE_4",
+      "basis": "ORACLE",
+      "sourceSha256": "19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638",
+      "sourceExpectedLof": 1,
+      "inputsSI": {
+        "main_id_m": 0.18254900000000002,
+        "diameter_m": 0.18255000000000002,
+        "length_m": 5.1,
+        "density_kg_m3": 62,
+        "sound_m_s": 456.4,
+        "viscosity_pa_s": 2e-05,
+        "velocity_m_s": null,
+        "mass_kg_s": 14.856111111111112
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 1,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "VERIDIAN_LINE_8",
+      "basis": "ORACLE",
+      "sourceSha256": "18ea20980875a4b9c94eaae13ad175a615c1dad01275b59d52216fec8c941b14",
+      "sourceExpectedLof": 1,
+      "inputsSI": {
+        "main_id_m": 0.154051,
+        "diameter_m": 0.04925,
+        "length_m": 1.1,
+        "density_kg_m3": 4,
+        "sound_m_s": 428.4,
+        "viscosity_pa_s": 1e-05,
+        "velocity_m_s": null,
+        "mass_kg_s": 14.856111111111112
+      },
+      "expectedChecks": [
+        {
+          "quantity": "Deadleg pulsation LOF",
+          "value": 1,
+          "unit": "",
+          "tolerance": 1e-12
+        }
+      ]
+    }
+  ],
+  "line7": {
+    "ei": 0.29,
+    "legacy": 1,
+    "disposition": "unresolved; no tolerance fitting"
+  }
+}

@@ -543,3 +543,17 @@ input[type="file"] { width: 100%; }
 .v3-point-panel label:has(input[type=checkbox]){display:flex;flex-direction:row;align-items:flex-start;gap:7px}
 .v3-point-panel label input[type=checkbox]{width:auto;min-width:0;flex:0 0 auto;margin-top:3px}
 .v3-table th button{font-size:12px;white-space:normal;padding:4px 7px}
+
+/* V5 FIP: scoped desktop network/result adapter */
+.v5-fip .v0-foundation{margin-top:12px}
+.v5-fip .v5-status{padding:9px 12px;background:#17283b;border:1px solid #42617d;border-radius:6px;margin:8px 0;overflow-wrap:anywhere}
+.v5-fip .v5-quantities{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.v5-fip .v5-quantities div{border:1px solid #42536a;border-radius:6px;padding:7px;min-width:0;overflow-wrap:anywhere}
+.v5-fip .v5-quantities dt{font-size:.85rem}.v5-fip .v5-quantities dd{margin:3px 0;font-weight:600}
+.v5-fip .v5-spectrum{width:min(100%,650px);max-height:180px;display:block}
+.v5-fip .v5-result{border:1px solid #42617d;padding:12px;margin-top:10px;border-radius:8px}
+.v5-fip .v2-source-fields{min-width:0}
+.v5-fip label:has(input[type=checkbox]){display:flex;flex-direction:row;align-items:flex-start;gap:7px}
+.v5-fip label input[type=checkbox]{width:auto;min-width:0;flex:0 0 auto;margin-top:3px}
+.v5-fip .v5-result input[type=range]{max-width:650px}
+.v5-fip .v5-result select{max-width:240px}

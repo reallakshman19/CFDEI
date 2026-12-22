@@ -7,6 +7,7 @@ import {LocalEngineeringWorkbench} from "./LocalEngineeringWorkbench";
 
 const ProjectCatalogPanel=lazy(()=>import("./ProjectCatalogPanel"));
 const NetworkFoundationPanel=lazy(()=>import("./NetworkFoundationPanel"));
+const FipNetworkPanel=lazy(()=>import("./FipNetworkPanel"));
 const FlareNetworkPanel=lazy(()=>import("./FlareNetworkPanel"));
 const families=["FIT","FIP","TW","AIV","TRANS","CAV_FLASH","SBC"];
 const references=["MECH","REC","RS"];
@@ -23,6 +24,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
   const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
   const [importError,setImportError]=useState("");
   const [libraryOpen,setLibraryOpen]=useState(false),[libraryMounted,setLibraryMounted]=useState(false);
+  const [fipOpen,setFipOpen]=useState(false),[fipMounted,setFipMounted]=useState(false);
   const [flareOpen,setFlareOpen]=useState(false),[flareMounted,setFlareMounted]=useState(false);
   const [networkOpen,setNetworkOpen]=useState(false),[networkMounted,setNetworkMounted]=useState(false);
   const [namedWorkspace,setNamedWorkspace]=useState(false),[currentCase,setCurrentCase]=useState<LocalProject|null>(null),[catalog,setCatalog]=useState<Catalog|null>(null);
@@ -94,7 +96,9 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
     <div role="tabpanel" id={idPrefix+"-panel"} aria-labelledby={idPrefix+"-"+selected}>
       {!screening&&selected==="AIV"&&<div className="local-actions"><button aria-expanded={flareOpen} onClick={()=>{setFlareMounted(true);setFlareOpen(v=>!v);}}>{flareOpen?"Return to single-device calculator":"Open flare network editor"}</button></div>}
       {!screening&&flareMounted&&<div hidden={!flareOpen||selected!=="AIV"}><Suspense fallback={<p>Loading local flare workspace…</p>}><FlareNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
-      <div hidden={!screening&&selected==="AIV"&&flareOpen}>
+      {!screening&&selected==="FIP"&&<div className="local-actions"><button aria-expanded={fipOpen} onClick={()=>{setFipMounted(true);setFipOpen(v=>!v);}}>{fipOpen?"Return to legacy FIP calculator":"Open FIP acoustic network editor"}</button></div>}
+      {!screening&&fipMounted&&<div hidden={!fipOpen||selected!=="FIP"}><Suspense fallback={<p>Loading FIP workspace…</p>}><FipNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
+      <div hidden={!screening&&(selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen)}>
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
       </section>:<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={Boolean(temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
