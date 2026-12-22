@@ -6,7 +6,7 @@ import {restoreGeometry} from "../engineering/uxml/storage";
 import type {ViewMode} from "../engineering/geometry/supportGraphics";
 import {SupportDiagram} from "./SupportDiagram";
 import {SupportInspector} from "./SupportInspector";
-export function SupportReferencePanel({geometry,onChange,modalEvidence,method}:{geometry:ImportedGeometry|null;onChange?:(next:ImportedGeometry)=>void;modalEvidence?:LocalProject["modal_evidence"];method?:Method}){
+export function SupportReferencePanel({geometry,onChange,modalEvidence,method,namedWorkspace=false}:{geometry:ImportedGeometry|null;onChange?:(next:ImportedGeometry)=>void;modalEvidence?:LocalProject["modal_evidence"];method?:Method;namedWorkspace?:boolean}){
  const [local,setLocal]=useState<ImportedGeometry|null>(null),d=(geometry??local)?.draft;
  const [mode,setMode]=useState<ViewMode>("Isometric"),[selected,setSelected]=useState(""),[row,setRow]=useState(""),[error,setError]=useState("");
  useEffect(()=>{setSelected(d?.supports[0]?.componentId??"");setRow("");},[d?.id,d?.revision]);
@@ -19,7 +19,7 @@ export function SupportReferencePanel({geometry,onChange,modalEvidence,method}:{
  return <details className="connected-section support-reference" aria-label="Shared support geometry reference">
   <summary>Shared support geometry (read-only)</summary>
   <p>Observe the same UXML support graphics used by FIT. This does not populate this mechanism's scalar inputs or introduce solver conditions.</p>
-  {!d?<button onClick={()=>void restore()}>Load saved support geometry</button>:<>
+  {!d?(namedWorkspace?<p>Open a named case with its stored source geometry, or import UXML in FIT.</p>:<button onClick={()=>void restore()}>Load saved support geometry</button>):<>
    <p data-shared-geometry-revision>{d.source.fileName} · revision {d.revision} · {d.supports.length} support records</p>
    <div className="local-actions">{(["Plan","Elevation","Isometric"] as const).map(x=><button key={x} aria-pressed={mode===x} onClick={()=>setMode(x)}>{x}</button>)}</div>
    <SupportDiagram draft={d} selected={selected} onSelect={setSelected} selectedRow={row} onSelectRow={setRow} mode={mode}/>

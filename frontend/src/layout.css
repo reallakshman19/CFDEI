@@ -348,3 +348,18 @@ input[type="file"] { width: 100%; }
 .scalar-hotspot:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 .method-label{white-space:nowrap;flex:none}
 .canvas-endpoint{cursor:pointer}.canvas-endpoint:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+
+/* R14: local vault is opt-in and collapsed by default. */
+.r14-library-entry{border:1px solid var(--border,#64748b);border-radius:.5rem;padding:.4rem .75rem;margin:.35rem 0;}
+.r14-library-entry>summary,.r14-catalog-schedule>summary{cursor:pointer;font-weight:650}
+.r14-library{padding:.6rem;min-width:0;overflow-wrap:anywhere}
+.r14-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.r14-library-grid>section{min-width:0;border:1px solid var(--border,#64748b);padding:.75rem;border-radius:.5rem}
+.r14-library label{display:block;margin:.4rem 0}.r14-library label input:not([type=checkbox]),.r14-library label select{display:block;max-width:100%;width:100%}
+.r14-library .local-actions{flex-wrap:wrap}.r14-history{max-height:15rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
+.r14-catalog-review{grid-column:1/-1;min-width:0;padding:.6rem}.r14-catalog-schedule table{width:100%;table-layout:fixed;overflow-wrap:anywhere}
+@media(max-width:1050px){.r14-library-grid{grid-template-columns:1fr}}
+
+.r14-catalog-schedule label:has(input[type=checkbox]),.r14-library label:has(input[type=checkbox]){display:flex;flex-direction:row;align-items:flex-start;gap:.5rem;margin:.5rem 0}
+.r14-catalog-schedule input[type=checkbox],.r14-library input[type=checkbox]{width:auto!important;flex:0 0 auto;margin:.2rem 0}
+.r14-catalog-review{scroll-margin-top:9rem}

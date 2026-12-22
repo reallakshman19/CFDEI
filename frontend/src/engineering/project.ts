@@ -1,3 +1,4 @@
+import {readCatalogEvidence,type FieldEvidence} from '../workspace/catalogEvidence.ts';
 import {frequencyBasis} from "./workbenchPresentation.ts";
 import {assessmentPresentation,geometryLineage,newCaseContext,readCaseContext,referenceMatchLabel,type CaseContext} from "./casePresentation.ts";
 import type {FluidAdoption} from "./fluidAdoption.ts";
@@ -11,8 +12,8 @@ export const schemaVersion="CFDEI-local-case/1";
 export const methodRevision="IR02-static-r1";
 export type RecordedRun={revision:string;mode:"preview"|"reference"|"unlabelled";completedSeconds:number;elapsedMs?:number};
 export type GeometryBinding={span:FitSpanSelection;stale:boolean};
-export type LocalDraft={method:Method;inputs:FieldValues;inputOrigin?:string;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun;geometryBinding?:GeometryBinding;modalForm?:ModalForm;caseContext?:CaseContext};
-export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;fluid_evidence?:FluidAdoption;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>;case_context?:CaseContext;assessment?:ReturnType<typeof assessmentPresentation>;quantity_basis?:Record<string,string>};
+export type LocalDraft={method:Method;inputs:FieldValues;inputOrigin?:string;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun;geometryBinding?:GeometryBinding;modalForm?:ModalForm;caseContext?:CaseContext;catalogProvenance?:FieldEvidence[]};
+export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;fluid_evidence?:FluidAdoption;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>;case_context?:CaseContext;catalog_provenance?:FieldEvidence[];assessment?:ReturnType<typeof assessmentPresentation>;quantity_basis?:Record<string,string>};
 export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark,run_mode?:"preview"|"reference"):LocalProject{
  const quantity_basis=Object.fromEntries(Object.keys(result?.values??{}).flatMap(k=>{const basis=frequencyBasis(method,k);return basis?[[k,basis+" (Hz)"]]:[];}));
  return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,...(Object.keys(quantity_basis).length?{quantity_basis}:{}),assessment:assessmentPresentation(method,result),benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
@@ -54,7 +55,8 @@ export function readProject(raw:string):LocalDraft{
     if(geometryBinding)caseContext.geometry=geometryLineage(geometryBinding.span);
   }
   if(caseContext&&!caseContext.geometry&&geometryBinding)caseContext={...caseContext,geometry:geometryLineage(geometryBinding.span)};
-  return {method:p.method,inputs,...(caseContext?{caseContext}:{}),...(p.fluid_evidence?{inputOrigin:"Imported manual inputs; historical fluid overlay not applied"}:{}),...(p.method==="FIT"&&p.modal_form?{modalForm:parseModalForm(p.modal_form)}:{}),...(geometryBinding?{geometryBinding}:{}),...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
+  const catalogProvenance=p.method==="FIT"?readCatalogEvidence(p.catalog_provenance,inputs):undefined;
+  return {method:p.method,inputs,...(catalogProvenance?.length?{catalogProvenance}:{}),...(caseContext?{caseContext}:{}),...(p.fluid_evidence?{inputOrigin:"Imported manual inputs; historical fluid overlay not applied"}:{}),...(p.method==="FIT"&&p.modal_form?{modalForm:parseModalForm(p.modal_form)}:{}),...(geometryBinding?{geometryBinding}:{}),...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
 }
 export function resultCsv(p:LocalProject){
   const q=(x:unknown)=>'"'+String(x??"").replace(/"/g,'""')+'"';
@@ -64,6 +66,7 @@ export function resultCsv(p:LocalProject){
     ...(p.case_context?[["case","case_id",p.case_context.id],["case","case_context",JSON.stringify(p.case_context)]]:[]),
     ...(p.run_mode?[["case","run_mode",p.run_mode]]:[]),
     ...Object.entries(p.quantity_basis??{}).map(([k,x])=>["quantity_basis",k,x]),
+    ...(p.catalog_provenance?.length?[["case","catalog_provenance",JSON.stringify(p.catalog_provenance)]]:[]),
     ...(p.input_origin?[["case","input_origin",p.input_origin]]:[]),
     ...(p.geometry_binding?[["case","geometry_binding",JSON.stringify(p.geometry_binding)]]:[]),
     ...(p.modal_evidence?[["case","pipe_modal_evidence",JSON.stringify(p.modal_evidence)]]:[]),

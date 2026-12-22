@@ -13,7 +13,7 @@ const num=(v:string,label:string)=>{if(!v.trim()||!Number.isFinite(Number(v)))th
 const quantity=(v:string,label:string)=>v.trim()===""?undefined:v.trim()==="null"?null:num(v,label);
 const fmt=(n:number|undefined)=>n===undefined?"—":String(Number(n.toFixed(4)));
 const qLabel=(n:number|null|undefined)=>n===undefined?"missing":n===null?"null (source)":String(n);
-export function GeometrySupports({caseId,scalarCanvas,onApply,onGeometryChange,initialGeometry,onSharedGeometryChange}:{caseId:string;scalarCanvas:ReactNode;onApply:(span:FitSpanSelection)=>void;onGeometryChange:(id:string,revision:number)=>void;initialGeometry?:ImportedGeometry|null;onSharedGeometryChange?:(next:ImportedGeometry)=>void}){
+export function GeometrySupports({caseId,scalarCanvas,onApply,onGeometryChange,initialGeometry,onSharedGeometryChange,namedWorkspace=false}:{caseId:string;scalarCanvas:ReactNode;onApply:(span:FitSpanSelection)=>void;onGeometryChange:(id:string,revision:number)=>void;initialGeometry?:ImportedGeometry|null;onSharedGeometryChange?:(next:ImportedGeometry)=>void;namedWorkspace?:boolean}){
  const [loaded,setLoaded]=useState<ImportedGeometry|null>(initialGeometry??null),[history,setHistory]=useState<GeometryDraft[]>([]),[redoHistory,setRedoHistory]=useState<GeometryDraft[]>([]),[selected,setSelected]=useState(initialGeometry?.draft.components.find(c=>c.geometryStatus==="straight")?.id??""),[mode,setMode]=useState<ViewMode>("Isometric");
  const [selectedRow,setSelectedRow]=useState(""),[showLabels,setShowLabels]=useState(true),[zoom,setZoom]=useState(1),[pan,setPan]=useState(false);
  const [menu,setMenu]=useState<{object:DiagramObject;anchor:CanvasMenuAnchor}|null>(null);
@@ -107,8 +107,8 @@ export function GeometrySupports({caseId,scalarCanvas,onApply,onGeometryChange,i
  function supportInfo(s:SupportRecord){return <p>{s.kind} · {s.id} · {s.rawAxis??"direction unspecified"} · gap {qLabel(s.gap)} {s.gapUnit} · stiffness {qLabel(s.stiffness)} {s.stiffnessUnit} · {s.acceptedHost?`host ${s.acceptedHost.segmentId}, station ${fmt(s.acceptedHost.stationMm)} mm (${s.acceptedHost.evidence})`:"host unresolved"} · extra restraints {s.additionalRestraints.length}. No structural engagement inferred.</p>;}
  const entryControls=<div className="uxml-entry" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)void load(f);}}>
    <label>Import local UXML (up to {MAX_UXML_BYTES/1024/1024} MiB)<input id="uxml-import" aria-label="Import local UXML" type="file" accept=".uxml,application/xml,text/xml" disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void load(f);}}/></label>
-   <button onClick={()=>void restore()} disabled={busy}>Restore geometry draft</button>
-   {d&&<><button onClick={()=>void save()}>Save geometry draft</button><button disabled={!history.length||!!preview} onClick={undo}>Undo geometry edit</button><button disabled={!redoHistory.length||!!preview} onClick={redo}>Redo geometry edit</button></>}
+   {!namedWorkspace&&<button onClick={()=>void restore()} disabled={busy}>Restore geometry draft</button>}
+   {d&&<>{!namedWorkspace?<button onClick={()=>void save()}>Save geometry draft</button>:<span>Geometry is saved with an immutable named case revision.</span>}<button disabled={!history.length||!!preview} onClick={undo}>Undo geometry edit</button><button disabled={!redoHistory.length||!!preview} onClick={redo}>Redo geometry edit</button></>}
   </div>;
  return <section className="uxml-panel" aria-label="Geometry and Supports">
   <h3>Geometry &amp; Supports · browser UXML</h3>

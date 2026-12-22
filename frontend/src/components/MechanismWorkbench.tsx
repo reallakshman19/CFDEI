@@ -1,9 +1,11 @@
 import type {ImportedGeometry} from "../engineering/uxml/parse";
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useState,lazy,Suspense} from "react";
 import {mechanisms,mechanismCases} from "../engineering/mechanisms";
 import {readProject,type LocalDraft,type LocalProject} from "../engineering/project";
+import type {Catalog} from "../workspace/catalog";
 import {LocalEngineeringWorkbench} from "./LocalEngineeringWorkbench";
 
+const ProjectCatalogPanel=lazy(()=>import("./ProjectCatalogPanel"));
 const families=["FIT","FIP","TW","AIV","TRANS","CAV_FLASH","SBC"];
 const references=["MECH","REC","RS"];
 const selections=[...families,...references,"all"];
@@ -18,12 +20,14 @@ export function MechanismWorkbench({draft,screening=false,openNative,onCaseChang
   const [selected,setSelected]=useState(()=>screening?"FIT":initialSelection(draft));
   const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
   const [importError,setImportError]=useState("");
+  const [libraryOpen,setLibraryOpen]=useState(false),[libraryMounted,setLibraryMounted]=useState(false);
+  const [namedWorkspace,setNamedWorkspace]=useState(false),[currentCase,setCurrentCase]=useState<LocalProject|null>(null),[catalog,setCatalog]=useState<Catalog|null>(null);
   const [sharedGeometry,setSharedGeometry]=useState<ImportedGeometry|null>(null);
   const [fitObservation,setFitObservation]=useState<LocalProject["modal_evidence"]>();
   // Local-only observation of the last FIT run; it is never a field transfer.
   // A fresh/invalidated FIT case supersedes the earlier observation.
   const publishCase=useCallback((p:LocalProject|null)=>{
-    onCaseChange?.(p);
+    onCaseChange?.(p);setCurrentCase(p);
     if(!screening&&p?.method==="FIT")setFitObservation(p.modal_evidence);
   },[onCaseChange,screening]);
   const idPrefix=screening?"screening-mechanism":"local-mechanism";
@@ -34,7 +38,7 @@ export function MechanismWorkbench({draft,screening=false,openNative,onCaseChang
     setSelected(id);
     if(!screening)try{sessionStorage.setItem("cfdei-mechanism",id);}catch{/* Optional persistence. */}
   };
-  const select=(id:string)=>{if(id===selected)return;choose(id);setEntry(e=>({sequence:e.sequence+1}));if(references.includes(id))onCaseChange?.(null);};
+  const select=(id:string)=>{if(id===selected)return;choose(id);setEntry(e=>({sequence:e.sequence+1}));if(references.includes(id))publishCase(null);};
   const enter=(focus:"benchmark"|"inputs")=>setEntry(e=>({sequence:e.sequence+1,focus}));
   const importCase=async(file:File)=>{
     setImportError("");
@@ -42,7 +46,7 @@ export function MechanismWorkbench({draft,screening=false,openNative,onCaseChang
       const imported=readProject(await file.text());
       // Ordinary cases always reopen in their actual engineering family;
       // only diagnostic methods without a family belong in Advanced.
-      choose(familyFor(imported.method));
+      choose(familyFor(imported.method));setNamedWorkspace(false);
       setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:imported}));
     }catch(error){setImportError(error instanceof Error?error.message:String(error));}
   };
@@ -58,6 +62,9 @@ export function MechanismWorkbench({draft,screening=false,openNative,onCaseChang
       </div>
       {importError&&<p role="alert">{importError}</p>}
     </section>}
+    {!screening&&<details className="r14-library-entry" open={libraryOpen} onToggle={e=>{setLibraryOpen(e.currentTarget.open);if(e.currentTarget.open)setLibraryMounted(true);}}><summary>Offline projects and catalogs{namedWorkspace?" · named case workspace":""}</summary>
+      {libraryMounted&&<Suspense fallback={<p>Loading local library…</p>}><ProjectCatalogPanel current={currentCase} geometry={sharedGeometry} onCatalog={setCatalog} onOpen={(d,g)=>{setNamedWorkspace(true);choose(familyFor(d.method));setFitObservation(undefined);setSharedGeometry(g);setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:d}));setLibraryOpen(false);}} onNew={()=>{setNamedWorkspace(true);setSharedGeometry(null);setFitObservation(undefined);if(references.includes(selected)||selected==="all")choose("FIT");setEntry(e=>({sequence:e.sequence+1,focus:"inputs"}));setLibraryOpen(false);}}/></Suspense>}
+    </details>}
     <div className="mechanism-tabs" role="tablist" aria-label="Screening mechanisms">
       {options.map(id=><button key={id} type="button" role="tab" id={idPrefix+"-"+id}
         className={references.includes(id)?"reference-tab":id==="all"?"advanced-tab":undefined}
@@ -75,7 +82,7 @@ export function MechanismWorkbench({draft,screening=false,openNative,onCaseChang
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
       </section>:<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
-        onCaseChange={publishCase} openResults={openResults} sharedFitObservation={screening?undefined:fitObservation} sharedGeometry={screening?null:sharedGeometry} onSharedGeometryChange={screening?undefined:setSharedGeometry}
+        namedWorkspace={namedWorkspace} catalog={catalog} onCaseChange={publishCase} openResults={openResults} sharedFitObservation={screening?undefined:fitObservation} sharedGeometry={screening?null:sharedGeometry} onSharedGeometryChange={screening?undefined:setSharedGeometry}
         scope={mechanism&&{id:mechanism.id,title:mechanism.title,methods:mechanism.methods,cases:mechanismCases(mechanism)}}/>}
     </div>
   </section>;
