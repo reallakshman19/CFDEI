@@ -152,3 +152,4 @@ input[type="file"] { width: 100%; }
 
 .workspace-mode-toggle{padding:7px 12px;color:#e2e8f0;background:#24364d;border:1px solid #526b86;border-radius:6px;font-weight:600;cursor:pointer;white-space:nowrap}
 .workspace-mode-toggle:hover{background:#334d68}
+.plant-batch{padding:12px 16px;margin:12px 0;border-color:#48738b}.plant-batch>summary{font-size:16px;font-weight:700;cursor:pointer;color:#a5e5f7}.plant-batch pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:380px;font-size:11px}.plant-batch [data-plant-source]{overflow-wrap:anywhere}.plant-batch progress{width:100%;height:12px}.plant-batch th,.plant-batch td{vertical-align:top;text-align:left;padding:8px;border-bottom:1px solid #334155}.plant-batch [data-plant-row-status="INVALID"]{color:#fca5a5}.plant-batch [data-plant-row-status="PARTIAL"],.plant-batch [data-plant-row-status="UNASSESSED"]{color:#fcd34d}

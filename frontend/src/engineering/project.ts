@@ -8,7 +8,7 @@ export const schemaVersion="CFDEI-local-case/1";
 export const methodRevision="IR02-static-r1";
 export type RecordedRun={revision:string;mode:"preview"|"reference"|"unlabelled";completedSeconds:number;elapsedMs?:number};
 export type GeometryBinding={span:FitSpanSelection;stale:boolean};
-export type LocalDraft={method:Method;inputs:FieldValues;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun;geometryBinding?:GeometryBinding;modalForm?:ModalForm};
+export type LocalDraft={method:Method;inputs:FieldValues;inputOrigin?:string;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun;geometryBinding?:GeometryBinding;modalForm?:ModalForm};
 export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>};
 export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark,run_mode?:"preview"|"reference"):LocalProject{
  return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,benchmark:benchmark&&benchmarkEvidence(benchmark,result)};

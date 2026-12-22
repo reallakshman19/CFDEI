@@ -5,7 +5,7 @@ import { SolverReportDetails } from "./components/SolverReportDetails";
 import { ForceResults, type ReprocessInput } from "./components/ForceResults";
 import { SAMPLE_LINES } from "./sampleLines";
 import { ScreeningTable, canTransfer, type ScreeningResult } from "./components/ScreeningTable";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { InteractiveChart } from "./components/InteractiveChart";
 import { MeshQaReceipt, NativeMeshPreflight } from "./components/NativeMeshPreflight";
 import { nativePreflight } from "./engineering/nativePreflight";
@@ -22,6 +22,8 @@ import {NativeBenchmarkPicker} from "./components/NativeBenchmarkPicker";
 import {LocalScreeningBatch} from "./components/LocalScreeningBatch";
 import {saveJson,type ScreeningReceipt} from "./engineering/localScreeningBatch";
 import {benchmarkInputs} from "./engineering/benchmarks";
+import type {PlantSession} from "./components/PlantBatchPanel";
+const PlantBatchPanel=lazy(()=>import("./components/PlantBatchPanel"));
 type TabId = "screen" | "builder" | "monitor" | "exports" | "local";
 type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "stl_spool_des";
 export default function App() {
@@ -41,6 +43,7 @@ export default function App() {
   useEffect(()=>{if(tab==="local"&&focusLocalGeometry.current){focusLocalGeometry.current=false;requestAnimationFrame(()=>document.getElementById("uxml-import")?.focus());}},[tab,localEntry]);
   const [connectionOpen,setConnectionOpen]=useState(nativeMode),[screenMethodsOpen,setScreenMethodsOpen]=useState(false);
   const [localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
+  const [plantSession,setPlantSession]=useState<PlantSession|null>(null);
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
   const backendReady=nativeMode&&online&&!!apiBase&&["Authenticated API","Sign in required","Isolated demo API"].includes(apiStatus)&&(!authRequired||!!token);
@@ -441,6 +444,7 @@ export default function App() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>EI Screening Register</h2>
           </div>
+          <Suspense fallback={<p>Loading local plant import tools…</p>}><PlantBatchPanel session={plantSession} setSession={setPlantSession} open={(c,source)=>{if(!c.method)return;setLocalDraft({method:c.method,inputs:c.inputs,inputOrigin:`Local plant batch ${source.filename}${source.sheet?" / "+source.sheet:""} · row ${c.row} · ${c.id} · SHA256 ${source.sha256}`});setLocalEntry(n=>n+1);setTab("local");}}/></Suspense>
           <LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>{setLocalDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id});setLocalEntry(n=>n+1);setTab("local");}}/>
           <details className="connected-section" open={screenMethodsOpen} onToggle={e=>setScreenMethodsOpen(e.currentTarget.open)}><summary>Screening methods and reference views</summary>{screenMethodsOpen&&<MechanismWorkbench screening/>}</details>
           {nativeMode&&<section className="connected-section" aria-label="Connected screening"><h3>Connected screening and native transfers</h3>

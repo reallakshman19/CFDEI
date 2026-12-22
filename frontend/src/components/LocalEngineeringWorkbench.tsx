@@ -70,7 +70,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  const [mode,setMode]=useState<"preview"|"reference">(draft?.runMode??initial?.mode??"reference");
  const [history,setHistory]=useState<LocalDraft["recordedRun"]>(draft?.recordedRun??initial?.recordedRun);
  const [historySource,setHistorySource]=useState<"Imported"|"Recorded"|"Saved">(draft?"Imported":initial?.historySource??"Recorded");
- const [inputOrigin,setInputOrigin]=useState(initial?.inputOrigin??(draft?.benchmarkId?"Reference benchmark":draft?"Imported evidence":"Manual entry"));
+ const [inputOrigin,setInputOrigin]=useState(initial?.inputOrigin??draft?.inputOrigin??(draft?.benchmarkId?"Reference benchmark":draft?"Imported evidence":"Manual entry"));
  const [error,setError]=useState(""),[elapsed,setElapsed]=useState<number|undefined>();
  const [selectedBenchmark,setSelectedBenchmark]=useState(initial?.selectedBenchmark??draft?.benchmarkId??"");
  const [loadedBenchmark,setLoadedBenchmark]=useState<Benchmark|null>(()=>cases.find(b=>b.id===(initial?.loadedId??draft?.benchmarkId))??null);
