@@ -156,8 +156,18 @@ try{
  await page.getByText(/Close other CFDEI tabs or windows/).waitFor();
  assert.equal(await sibling.locator('meta[name="cfdei-offline-build"]').getAttribute("content"),a.version);
  await sibling.close();
- await apply.click();
  const reload=button(page,"Reload updated app");
+ // Chromium can briefly report a just-closed window in clients.matchAll.
+ // Retry only the explicit safe "other tabs" rejection, never a failed
+ // activation or incomplete cache. The first rejection above remains tested.
+ for(let attempt=0;attempt<3;attempt++){
+   await apply.click();
+   try{await reload.waitFor({timeout:5000});break;}
+   catch(error){
+     if(attempt===2||!await page.getByText(/Close other CFDEI tabs or windows/).isVisible())throw error;
+     console.log("Activation deferred while closed sibling client is still visible; retrying.");
+   }
+ }
  await reload.waitFor();
  assert.equal(await page.locator('meta[name="cfdei-offline-build"]').getAttribute("content"),a.version,"Activation must not auto-reload");
  await context.setOffline(true);

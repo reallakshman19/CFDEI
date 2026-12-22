@@ -45,12 +45,14 @@ async function assertSameDraft(page,family,profile){
   return req;
 }
 try {
-  const {context,page}=await contextWithRoutes();
-  await button(page,"Open native case builder").click();
-  const selectFamily=family=>text(page,"Native case family").selectOption(family);
-  const setProfile=profile=>text(page,"Mesh resolution").selectOption(profile);
-  const noLive=()=>button(page,"Launch Solver Job").isDisabled();
+  // Families do not share case inputs. Use separate browser profiles so a
+  // burst of rapid downloads from another family cannot throttle this journey.
   for(const family of ["elbow_fit_des","deadleg_fip_les","thermowell_viv_fsi"]){
+    const {context,page}=await contextWithRoutes();
+    await button(page,"Open native case builder").click();
+    const selectFamily=family=>text(page,"Native case family").selectOption(family);
+    const setProfile=profile=>text(page,"Mesh resolution").selectOption(profile);
+    const noLive=()=>button(page,"Launch Solver Job").isDisabled();
     await selectFamily(family);
     if(family==="deadleg_fip_les"){
       await text(page,"Tee fluid geometry").selectOption("circular_saddle");
@@ -94,12 +96,12 @@ try {
       await text(page,"Insertion Length (m)").fill(".6");
       assert.match(await page.getByRole("alert").textContent(),/positive clearance/);
     }
+    await selectFamily("stl_spool_des");
+    assert.equal(await page.getByRole("region",{name:"Geometry and mesh preflight"}).count(),0);
+    await page.getByText("Upload a fluid-volume STL to preview its actual geometry.").waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await context.close();
   }
-  await selectFamily("stl_spool_des");
-  assert.equal(await page.getByRole("region",{name:"Geometry and mesh preflight"}).count(),0);
-  await page.getByText("Upload a fluid-volume STL to preview its actual geometry.").waitFor();
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-  await context.close();
   assert.deepEqual(unsupported,[]);
 
   let posted;
