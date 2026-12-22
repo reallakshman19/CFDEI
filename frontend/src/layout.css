@@ -524,3 +524,22 @@ input[type="file"] { width: 100%; }
 .v2-register table button{font-size:12px;padding:5px;max-width:100%;white-space:normal}
 .v2-table-scroll{max-height:420px;overflow:auto;min-width:0;margin-top:8px}
 .v2-table-scroll thead{position:sticky;top:0;background:#142135}
+
+/* V3 qualification candidate uses amber authority notice, not risk colors. */
+.v3-point-panel{margin-top:12px;padding:12px;border:1px solid #a16207;border-radius:8px;background:#101c2d;min-width:0;overflow-wrap:anywhere}
+.v3-authority{color:#fde68a;border:1px solid #a16207;border-radius:6px;padding:8px;background:#322819}
+.v3-plan-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.v3-plan-head>label{min-width:200px;max-width:500px}
+.v3-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.v3-review-grid>section{min-width:0;border:1px solid #475569;border-radius:6px;padding:8px}
+.v3-review-card h4{margin:5px 0;font-size:14px}.v3-review-card p{font-size:12px;color:#cbd5e1}
+.v3-fields,.v3-evidence{min-width:0;border:1px solid #475569;border-radius:6px;padding:8px;display:grid;grid-template-columns:1fr;gap:8px;font-size:12px}
+.v3-fields input,.v3-fields select,.v3-evidence input{min-width:0;width:100%;font-size:12px}
+.v3-fields button{font-size:12px;white-space:normal}
+.v3-table{max-height:420px;overflow:auto;min-width:0;margin-top:8px}.v3-table table{width:100%;font-size:12px;table-layout:fixed;border-collapse:collapse}
+.v3-table th,.v3-table td{border:1px solid #475569;padding:6px;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+.v3-table thead{position:sticky;top:0;background:#142135}
+@media(max-width:1050px){.v3-review-grid{grid-template-columns:1fr}}
+
+.v3-point-panel label:has(input[type=checkbox]){display:flex;flex-direction:row;align-items:flex-start;gap:7px}
+.v3-point-panel label input[type=checkbox]{width:auto;min-width:0;flex:0 0 auto;margin-top:3px}
+.v3-table th button{font-size:12px;white-space:normal;padding:4px 7px}
