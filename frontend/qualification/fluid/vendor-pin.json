@@ -1,0 +1,11 @@
+{
+  "vendor":"CoolProp", "version":"8.1.0", "gitRevision":"4e19537788421c957d7dab7ba5d6bff34404a023",
+  "release":"https://github.com/CoolProp/CoolProp/releases/tag/v8.1.0", "license":"MIT and upstream third-party notices",
+  "files":[
+    {"name":"coolprop.js","url":"https://downloads.sourceforge.net/project/coolprop/CoolProp/8.1.0/Javascript/coolprop.js","bytes":171628,"sha256":"68ed3f7e36103bda30b40d3c12d68efe6e42165682ad8873b98fbd029eead02f"},
+    {"name":"coolprop.wasm","url":"https://downloads.sourceforge.net/project/coolprop/CoolProp/8.1.0/Javascript/coolprop.wasm","bytes":9977138,"sha256":"51ca165f966d015438a0c8482ef76398e7cd16c80528eae87b555e17df591a9e"},
+    {"name":"LICENSE","url":"https://raw.githubusercontent.com/CoolProp/CoolProp/4e19537788421c957d7dab7ba5d6bff34404a023/LICENSE","sha256":"9bf835333ef602af4cb19338b9f9d43671e174fa029b00280e9bdba6ea4719b2"},
+    {"name":"THIRD_PARTY_NOTICES.md","url":"https://raw.githubusercontent.com/CoolProp/CoolProp/4e19537788421c957d7dab7ba5d6bff34404a023/THIRD_PARTY_NOTICES.md","sha256":"5e2304841d3794d1eb748590f83c919ac4b6e9d406e78e8a8f91dd31097ba3ba"}
+  ],
+  "pinBasis":"SHA-256 measured from official release downloads and verified on all subsequent builds; WASM runtime version/commit checked against official release. Not a separately publisher-signed artifact digest."
+}

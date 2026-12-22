@@ -1,0 +1,13 @@
+{
+  "revision": "CFDEI-R5-CoolProp-HEOS-1",
+  "basis": "Pure-fluid, explicitly declared single-phase T/P comparisons only. This is a qualification laboratory, not a screening input source or a plant certification.",
+  "relativeTolerance": {"density_kg_m3":0.01,"viscosity_pa_s":0.05,"sound_speed_m_s":0.01,"molar_mass_kg_kmol":0.001,"vapor_pressure_pa":0.01},
+  "fluids": {
+    "Methane": {"cas":"C74828","phase":"gas","TminK":280,"TmaxK":340,"PminMPa":0.1,"PmaxMPa":4,"molarMassRef":16.0425},
+    "Nitrogen": {"cas":"C7727379","phase":"gas","TminK":260,"TmaxK":340,"PminMPa":0.1,"PmaxMPa":3,"molarMassRef":28.0134},
+    "CarbonDioxide": {"cas":"C124389","phase":"gas","TminK":290,"TmaxK":320,"PminMPa":0.1,"PmaxMPa":2,"molarMassRef":44.0095},
+    "Water": {"cas":"C7732185","phase":"liquid","TminK":285,"TmaxK":345,"PminMPa":0.2,"PmaxMPa":5,"molarMassRef":18.0153},
+    "Propane": {"cas":"C74986","phase":"liquid","TminK":280,"TmaxK":320,"PminMPa":2,"PmaxMPa":4,"molarMassRef":44.0956}
+  },
+  "matrix": "Four corner T/P points and one midpoint per fluid; liquid vapor pressure at each of three sampled temperatures; explicit phase, no extrapolation, 10% margin from saturation. Thresholds are predeclared project screening comparison gates, not normative property uncertainty or plant acceptance criteria."
+}

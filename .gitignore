@@ -11,3 +11,7 @@ data/
 *.sqlite3
 *.log
 .DS_Store
+
+# R5 generated offline qualification package and pinned vendor download cache
+/frontend/qualification-output/
+/frontend/qualification-vendor-cache/

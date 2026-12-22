@@ -1,0 +1,435 @@
+{
+  "schema": "CFDEI-R5-reference/1",
+  "source": "NIST Chemistry WebBook, SRD 69, Thermophysical Properties of Fluid Systems (selected numerical comparison points only; model/correlation cross-check, not independent experiments).",
+  "sourceUrl": "https://webbook.nist.gov/chemistry/fluid/",
+  "retrievedUtc": "2026-12-22",
+  "queries": [
+    {
+      "id": "Methane-low",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C74828&Type=IsoTherm&T=280&PLow=0.1&PHigh=4&PInc=3.9",
+      "responseSha256": "426821c77789586465328ef0419d54835a9d1859eecc8e90e56bf4ae4030e982"
+    },
+    {
+      "id": "Methane-middle",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C74828&Type=IsoTherm&T=310.0&PLow=2.05&PHigh=2.05&PInc=1",
+      "responseSha256": "e40465b435c3c86e45fd5ed0b0b47cbc471f0eaa8ddad35a8b8022d191047005"
+    },
+    {
+      "id": "Methane-high",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C74828&Type=IsoTherm&T=340&PLow=0.1&PHigh=4&PInc=3.9",
+      "responseSha256": "e431b9c8f74c1b492b98ff98c532246f332c429de1f528a2460cb45f1172464b"
+    },
+    {
+      "id": "Nitrogen-low",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C7727379&Type=IsoTherm&T=260&PLow=0.1&PHigh=3&PInc=2.9",
+      "responseSha256": "2e0b336a25cec8faa5c7b01a57d6a9cd738e197b120736b7df6ed94dd0180755"
+    },
+    {
+      "id": "Nitrogen-middle",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C7727379&Type=IsoTherm&T=300.0&PLow=1.55&PHigh=1.55&PInc=1",
+      "responseSha256": "dfb9d3f2033eb528e1e1a30f9316d428a916ecfbb5e1baa0afc35cd277044770"
+    },
+    {
+      "id": "Nitrogen-high",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C7727379&Type=IsoTherm&T=340&PLow=0.1&PHigh=3&PInc=2.9",
+      "responseSha256": "9693a1d5300a7b5fd7e547595fda8f8248dd0ad96491e679b3fd19c42c2b8607"
+    },
+    {
+      "id": "CarbonDioxide-low",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C124389&Type=IsoTherm&T=290&PLow=0.1&PHigh=2&PInc=1.9",
+      "responseSha256": "3d41cc9066cfe36225454f190cab03636e3b565812a908d2cc880dabb46d0666"
+    },
+    {
+      "id": "CarbonDioxide-middle",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C124389&Type=IsoTherm&T=305.0&PLow=1.05&PHigh=1.05&PInc=1",
+      "responseSha256": "4242549dabc60a209e62b63619c730112cddc9125425c1d9318ad9a5ae269107"
+    },
+    {
+      "id": "CarbonDioxide-high",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C124389&Type=IsoTherm&T=320&PLow=0.1&PHigh=2&PInc=1.9",
+      "responseSha256": "227e908bc21d485ef3ed03f06697224ee936379a79bdafd1100cf3bbfbb08fa0"
+    },
+    {
+      "id": "Water-low",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C7732185&Type=IsoTherm&T=285&PLow=0.2&PHigh=5&PInc=4.8",
+      "responseSha256": "a8c73505275db165f2a3f93ffa1ced0299ac4ea42b8047c2ae0de8c6e4301072"
+    },
+    {
+      "id": "Water-middle",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C7732185&Type=IsoTherm&T=315.0&PLow=2.6&PHigh=2.6&PInc=1",
+      "responseSha256": "ca10d4b51ff89fe2c0334fbe25e5e43151fcb65f53885752b738d61e3707992b"
+    },
+    {
+      "id": "Water-high",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C7732185&Type=IsoTherm&T=345&PLow=0.2&PHigh=5&PInc=4.8",
+      "responseSha256": "4f3595b7c3c67312d9a5d295d9e9abedefe8ee0ce7e46f54879bcab281af6561"
+    },
+    {
+      "id": "Water-saturation",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C7732185&Type=SatP&TLow=285&THigh=345&TInc=30.0",
+      "responseSha256": "198bb9c6e6427fde83f84b64fb546d5f47a21f7ce9dcf8b260cd05261091aa01"
+    },
+    {
+      "id": "Propane-low",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C74986&Type=IsoTherm&T=280&PLow=2&PHigh=4&PInc=2",
+      "responseSha256": "14b75ea9d86fdbc8e3f9b14c490f9232d97eec6bbbf820a4b10a17ed0fadcc6f"
+    },
+    {
+      "id": "Propane-middle",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C74986&Type=IsoTherm&T=300.0&PLow=3.0&PHigh=3.0&PInc=1",
+      "responseSha256": "65f0e38e47fe8a46a4ad5d1f6898ce8043445cc64153ec4685e41d3e40e04762"
+    },
+    {
+      "id": "Propane-high",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C74986&Type=IsoTherm&T=320&PLow=2&PHigh=4&PInc=2",
+      "responseSha256": "5c0c1eca232d897dfa57db3d4b639a4fe5877622e6c5860a3198ffe3b9355c9c"
+    },
+    {
+      "id": "Propane-saturation",
+      "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&Digits=8&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&VisUnit=Pa%2As&STUnit=N%2Fm&RefState=DEF&ID=C74986&Type=SatP&TLow=280&THigh=320&TInc=20.0",
+      "responseSha256": "8a3df52954c0afa110e3c5caf87cd5188e21bf53752dc0e1e90d4562d4f2ff9a"
+    }
+  ],
+  "states": [
+    {
+      "id": "Methane-280K-0.1MPa",
+      "fluid": "Methane",
+      "phase": "gas",
+      "T_K": 280.0,
+      "P_MPa_abs": 0.1,
+      "density_kg_m3": 0.69059917,
+      "viscosity_pa_s": 1.0482321e-05,
+      "sound_speed_m_s": 435.68002,
+      "query": "Methane-low"
+    },
+    {
+      "id": "Methane-280K-4MPa",
+      "fluid": "Methane",
+      "phase": "gas",
+      "T_K": 280.0,
+      "P_MPa_abs": 4.0,
+      "density_kg_m3": 30.134552,
+      "viscosity_pa_s": 1.1233888e-05,
+      "sound_speed_m_s": 422.17196,
+      "query": "Methane-low"
+    },
+    {
+      "id": "Methane-310K-2.05MPa",
+      "fluid": "Methane",
+      "phase": "gas",
+      "T_K": 310.0,
+      "P_MPa_abs": 2.05,
+      "density_kg_m3": 13.155003,
+      "viscosity_pa_s": 1.1744124e-05,
+      "sound_speed_m_s": 451.89648,
+      "query": "Methane-middle"
+    },
+    {
+      "id": "Methane-340K-0.1MPa",
+      "fluid": "Methane",
+      "phase": "gas",
+      "T_K": 340.0,
+      "P_MPa_abs": 0.1,
+      "density_kg_m3": 0.568086,
+      "viscosity_pa_s": 1.2394477e-05,
+      "sound_speed_m_s": 475.70271,
+      "query": "Methane-high"
+    },
+    {
+      "id": "Methane-340K-4MPa",
+      "fluid": "Methane",
+      "phase": "gas",
+      "T_K": 340.0,
+      "P_MPa_abs": 4.0,
+      "density_kg_m3": 23.608315,
+      "viscosity_pa_s": 1.2989167e-05,
+      "sound_speed_m_s": 472.14892,
+      "query": "Methane-high"
+    },
+    {
+      "id": "Nitrogen-260K-0.1MPa",
+      "fluid": "Nitrogen",
+      "phase": "gas",
+      "T_K": 260.0,
+      "P_MPa_abs": 0.1,
+      "density_kg_m3": 1.2966705,
+      "viscosity_pa_s": 1.5992078e-05,
+      "sound_speed_m_s": 328.73554,
+      "query": "Nitrogen-low"
+    },
+    {
+      "id": "Nitrogen-260K-3MPa",
+      "fluid": "Nitrogen",
+      "phase": "gas",
+      "T_K": 260.0,
+      "P_MPa_abs": 3.0,
+      "density_kg_m3": 39.514663,
+      "viscosity_pa_s": 1.6542903e-05,
+      "sound_speed_m_s": 332.29176,
+      "query": "Nitrogen-low"
+    },
+    {
+      "id": "Nitrogen-300K-1.55MPa",
+      "fluid": "Nitrogen",
+      "phase": "gas",
+      "T_K": 300.0,
+      "P_MPa_abs": 1.55,
+      "density_kg_m3": 17.447607,
+      "viscosity_pa_s": 1.8095444e-05,
+      "sound_speed_m_s": 355.61792,
+      "query": "Nitrogen-middle"
+    },
+    {
+      "id": "Nitrogen-340K-0.1MPa",
+      "fluid": "Nitrogen",
+      "phase": "gas",
+      "T_K": 340.0,
+      "P_MPa_abs": 0.1,
+      "density_kg_m3": 0.99087588,
+      "viscosity_pa_s": 1.968343e-05,
+      "sound_speed_m_s": 375.92785,
+      "query": "Nitrogen-high"
+    },
+    {
+      "id": "Nitrogen-340K-3MPa",
+      "fluid": "Nitrogen",
+      "phase": "gas",
+      "T_K": 340.0,
+      "P_MPa_abs": 3.0,
+      "density_kg_m3": 29.619649,
+      "viscosity_pa_s": 2.0056572e-05,
+      "sound_speed_m_s": 382.41385,
+      "query": "Nitrogen-high"
+    },
+    {
+      "id": "CarbonDioxide-290K-0.1MPa",
+      "fluid": "CarbonDioxide",
+      "phase": "gas",
+      "T_K": 290.0,
+      "P_MPa_abs": 0.1,
+      "density_kg_m3": 1.8352347,
+      "viscosity_pa_s": 1.4523247e-05,
+      "sound_speed_m_s": 265.25384,
+      "query": "CarbonDioxide-low"
+    },
+    {
+      "id": "CarbonDioxide-290K-2MPa",
+      "fluid": "CarbonDioxide",
+      "phase": "gas",
+      "T_K": 290.0,
+      "P_MPa_abs": 2.0,
+      "density_kg_m3": 41.438462,
+      "viscosity_pa_s": 1.4791536e-05,
+      "sound_speed_m_s": 248.04665,
+      "query": "CarbonDioxide-low"
+    },
+    {
+      "id": "CarbonDioxide-305K-1.05MPa",
+      "fluid": "CarbonDioxide",
+      "phase": "gas",
+      "T_K": 305.0,
+      "P_MPa_abs": 1.05,
+      "density_kg_m3": 19.181368,
+      "viscosity_pa_s": 1.5357845e-05,
+      "sound_speed_m_s": 264.45707,
+      "query": "CarbonDioxide-middle"
+    },
+    {
+      "id": "CarbonDioxide-320K-0.1MPa",
+      "fluid": "CarbonDioxide",
+      "phase": "gas",
+      "T_K": 320.0,
+      "P_MPa_abs": 0.1,
+      "density_kg_m3": 1.6606368,
+      "viscosity_pa_s": 1.5954594e-05,
+      "sound_speed_m_s": 277.44767,
+      "query": "CarbonDioxide-high"
+    },
+    {
+      "id": "CarbonDioxide-320K-2MPa",
+      "fluid": "CarbonDioxide",
+      "phase": "gas",
+      "T_K": 320.0,
+      "P_MPa_abs": 2.0,
+      "density_kg_m3": 36.062844,
+      "viscosity_pa_s": 1.6247475e-05,
+      "sound_speed_m_s": 265.31394,
+      "query": "CarbonDioxide-high"
+    },
+    {
+      "id": "Water-285K-0.2MPa",
+      "fluid": "Water",
+      "phase": "liquid",
+      "T_K": 285.0,
+      "P_MPa_abs": 0.2,
+      "density_kg_m3": 999.56403,
+      "viscosity_pa_s": 0.001239135,
+      "sound_speed_m_s": 1454.6093,
+      "query": "Water-low"
+    },
+    {
+      "id": "Water-285K-5MPa",
+      "fluid": "Water",
+      "phase": "liquid",
+      "T_K": 285.0,
+      "P_MPa_abs": 5.0,
+      "density_kg_m3": 1001.825,
+      "viscosity_pa_s": 0.0012356005,
+      "sound_speed_m_s": 1462.4243,
+      "query": "Water-low"
+    },
+    {
+      "id": "Water-315K-2.6MPa",
+      "fluid": "Water",
+      "phase": "liquid",
+      "T_K": 315.0,
+      "P_MPa_abs": 2.6,
+      "density_kg_m3": 992.588,
+      "viscosity_pa_s": 0.00063101742,
+      "sound_speed_m_s": 1536.2466,
+      "query": "Water-middle"
+    },
+    {
+      "id": "Water-345K-0.2MPa",
+      "fluid": "Water",
+      "phase": "liquid",
+      "T_K": 345.0,
+      "P_MPa_abs": 0.2,
+      "density_kg_m3": 976.74278,
+      "viscosity_pa_s": 0.00039355564,
+      "sound_speed_m_s": 1555.1736,
+      "query": "Water-high"
+    },
+    {
+      "id": "Water-345K-5MPa",
+      "fluid": "Water",
+      "phase": "liquid",
+      "T_K": 345.0,
+      "P_MPa_abs": 5.0,
+      "density_kg_m3": 978.85464,
+      "viscosity_pa_s": 0.00039481495,
+      "sound_speed_m_s": 1564.3992,
+      "query": "Water-high"
+    },
+    {
+      "id": "Propane-280K-2MPa",
+      "fluid": "Propane",
+      "phase": "liquid",
+      "T_K": 280.0,
+      "P_MPa_abs": 2.0,
+      "density_kg_m3": 522.28399,
+      "viscosity_pa_s": 0.0001199828,
+      "sound_speed_m_s": 861.57201,
+      "query": "Propane-low"
+    },
+    {
+      "id": "Propane-280K-4MPa",
+      "fluid": "Propane",
+      "phase": "liquid",
+      "T_K": 280.0,
+      "P_MPa_abs": 4.0,
+      "density_kg_m3": 526.37997,
+      "viscosity_pa_s": 0.00012367402,
+      "sound_speed_m_s": 889.61592,
+      "query": "Propane-low"
+    },
+    {
+      "id": "Propane-300K-3MPa",
+      "fluid": "Propane",
+      "phase": "liquid",
+      "T_K": 300.0,
+      "P_MPa_abs": 3.0,
+      "density_kg_m3": 495.59133,
+      "viscosity_pa_s": 9.9338921e-05,
+      "sound_speed_m_s": 745.22651,
+      "query": "Propane-middle"
+    },
+    {
+      "id": "Propane-320K-2MPa",
+      "fluid": "Propane",
+      "phase": "liquid",
+      "T_K": 320.0,
+      "P_MPa_abs": 2.0,
+      "density_kg_m3": 457.00966,
+      "viscosity_pa_s": 7.7409117e-05,
+      "sound_speed_m_s": 580.58255,
+      "query": "Propane-high"
+    },
+    {
+      "id": "Propane-320K-4MPa",
+      "fluid": "Propane",
+      "phase": "liquid",
+      "T_K": 320.0,
+      "P_MPa_abs": 4.0,
+      "density_kg_m3": 466.09057,
+      "viscosity_pa_s": 8.1987795e-05,
+      "sound_speed_m_s": 630.94531,
+      "query": "Propane-high"
+    }
+  ],
+  "saturation": [
+    {
+      "fluid": "Water",
+      "T_K": 285.0,
+      "vapor_pressure_pa": 1389.0307,
+      "query": "Water-saturation"
+    },
+    {
+      "fluid": "Water",
+      "T_K": 315.0,
+      "vapor_pressure_pa": 8145.0763,
+      "query": "Water-saturation"
+    },
+    {
+      "fluid": "Water",
+      "T_K": 345.0,
+      "vapor_pressure_pa": 33783.253,
+      "query": "Water-saturation"
+    },
+    {
+      "fluid": "Propane",
+      "T_K": 280.0,
+      "vapor_pressure_pa": 581684.88,
+      "query": "Propane-saturation"
+    },
+    {
+      "fluid": "Propane",
+      "T_K": 300.0,
+      "vapor_pressure_pa": 997681.1599999999,
+      "query": "Propane-saturation"
+    },
+    {
+      "fluid": "Propane",
+      "T_K": 320.0,
+      "vapor_pressure_pa": 1598854.5999999999,
+      "query": "Propane-saturation"
+    }
+  ],
+  "molarMassSources": [
+    {
+      "fluid": "Methane",
+      "value_kg_kmol": 16.0425,
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828"
+    },
+    {
+      "fluid": "Nitrogen",
+      "value_kg_kmol": 28.0134,
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379"
+    },
+    {
+      "fluid": "CarbonDioxide",
+      "value_kg_kmol": 44.0095,
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389"
+    },
+    {
+      "fluid": "Water",
+      "value_kg_kmol": 18.0153,
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185"
+    },
+    {
+      "fluid": "Propane",
+      "value_kg_kmol": 44.0956,
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74986"
+    }
+  ]
+}

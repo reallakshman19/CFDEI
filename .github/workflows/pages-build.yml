@@ -60,6 +60,10 @@ jobs:
           ln -s "$PWD/node_modules" "$RUNNER_TEMP/cfdei-review-baseline/frontend/node_modules"
           (cd "$RUNNER_TEMP/cfdei-review-baseline/frontend" && npm run build:pages)
           CFDEI_REVIEW_BASELINE_DIST="$RUNNER_TEMP/cfdei-review-baseline/frontend/dist" node scripts/test-review-desktop.mjs
+      - name: R5 standalone offline fluid-property qualification (not screening integration)
+        run: |
+          node scripts/build-fluid-qualification.mjs
+          node scripts/test-fluid-qualification.mjs
       - name: Desktop P0/P1/P2/P3/P4/P5 and mechanism regressions
         run: |
           node --experimental-strip-types scripts/test-p0-desktop.mjs
@@ -113,6 +117,12 @@ jobs:
             frontend/followon-numeric-results.json
             frontend/benchmark-catalogue-results.json
             frontend/browser-evidence/
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: cfdei-offline-fluid-qualification
+          path: frontend/qualification-output
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: cfdei-pages-static
