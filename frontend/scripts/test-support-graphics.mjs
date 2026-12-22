@@ -124,4 +124,4 @@ check("no host guessing or solver on conflicts, out-of-plane, zero fixed, stale 
  assert.equal(reviewEngineeringChoice(accepted,choice).state,"user-reviewed-equivalent");
  assert.equal(d.supports[0].raw.restraint.gap,null);assert.equal(edited.supports[0].raw.restraint.gap,0);
 });
-console.log(JSON.stringify({passedGroups:assertions,renderer:"SVG",sourceMapping:"explicit UXML reaction",solver:"not implemented",thresholds:{visualDot:.92,engineeringDegrees:1}}));
+console.log(JSON.stringify({passedGroups:assertions,renderer:"SVG",sourceMapping:"explicit UXML reaction",solver:"not exercised in P3 test",thresholds:{visualDot:.92,engineeringDegrees:1}}));

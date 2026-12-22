@@ -91,5 +91,5 @@ try{
  }
  const unknown=await setup();await unknown.upload("unknown.uxml",Buffer.from(synthetic.toString("utf8").replace("</UXML>",'<Unknown><Item data="{&quot;id&quot;:&quot;unmapped&quot;}"/></Unknown></UXML>')));await unknown.waitSummary(/revision 0/);await unknown.page.locator("[data-uxml-export-lock]").waitFor();assert.ok(await unknown.btn("Export edited UXML").isDisabled());assert.ok(await unknown.btn("Apply selected FIT span").isDisabled());await unknown.context.close();
  assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);
- console.log(JSON.stringify({desktop:"1440x900",realFixtureBytes:fixture.length,importMs,fitLof:expected,checkedOriginalDigest:true,invalidBrowserImports:4,syntheticReceiverJourneys:3,staleGeometryGuard:true,unknownXmlLocked:true,apiRequests:0,modalSolver:"not implemented"}));
+ console.log(JSON.stringify({desktop:"1440x900",realFixtureBytes:fixture.length,importMs,fitLof:expected,checkedOriginalDigest:true,invalidBrowserImports:4,syntheticReceiverJourneys:3,staleGeometryGuard:true,unknownXmlLocked:true,apiRequests:0,modalSolver:"not exercised in P2 test"}));
 }finally{await browser.close();}

@@ -110,5 +110,5 @@ try{
  assert.equal(await gallery.page.locator("[data-blocked-direction]").textContent(),"(1, 0, 0)");
  await gallery.page.screenshot({path:evidence+"/p3-synthetic-support-gallery.png",fullPage:true});await gallery.context.close();
  assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);
- console.log(JSON.stringify({desktop:"1440x900",supportRecords:11,restraintRows:12,views:["Plan","Elevation","Isometric"],linkedSelection:true,revisionInvalidatesReview:true,projectionKeepsReview:true,sharedViews:["FIP","TW"],explicitReviewOnly:true,ambiguousHostBlocked:true,inchGapMm:3.175,syntheticSvgFamilies:5,apiRequests:0,solver:"not implemented"}));
+ console.log(JSON.stringify({desktop:"1440x900",supportRecords:11,restraintRows:12,views:["Plan","Elevation","Isometric"],linkedSelection:true,revisionInvalidatesReview:true,projectionKeepsReview:true,sharedViews:["FIP","TW"],explicitReviewOnly:true,ambiguousHostBlocked:true,inchGapMm:3.175,syntheticSvgFamilies:5,apiRequests:0,solver:"not exercised in P3 test"}));
 }finally{await browser.close();}

@@ -36,7 +36,7 @@ export const evidenceCategory:Record<Method,string>={
  FLOW2D:"Browser numerical model",DFG2D:"Browser numerical model",ACOUSTIC2D:"Browser numerical model"
 };
 export const methodLimit:Record<Method,string>={
- FIT:"Standard LOF and eligible advanced LOF are separate. Enter a measured or otherwise justified frequency; UXML supplies explicitly selected scalar geometry only; pipe-span modal calculation is not yet available.",
+ FIT:"Standard LOF and eligible advanced LOF are separate. Enter a measured or otherwise justified frequency; UXML supplies explicitly selected straight-span geometry. The separate local pipe modal solver requires an explicit operating scenario and frequency adoption.",
  FIT_SUPPORT:"Span-based EI support class, not an explicit structural boundary condition.",
  FIP_EI:"EI pulsation screening and quarter-wave estimate; not a pipe structural frequency.",
  FIP:"1D acoustic pressure modes; not a structural modal result.",BRANCH_ACOUSTIC:"Linear branch acoustic modes; not a pipe structural modal result.",

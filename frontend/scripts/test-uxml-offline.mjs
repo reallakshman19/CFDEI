@@ -15,6 +15,17 @@ try{
  await button("Save geometry draft").click();await page.locator("[data-uxml-status]").filter({hasText:"saved on this browser"}).waitFor();
  await page.reload();await button("Restore geometry draft").click();await page.locator("[data-uxml-summary]").filter({hasText:"36 components"}).waitFor();
  const pending=page.waitForEvent("download");await button("Download original UXML").click();assert.deepEqual(await readFile(await(await pending).path()),original);
+ // A second compiled Worker must also be runnable from the offline package.
+ await page.locator('details[aria-label="FIT pipe-span modal solver"] summary').click();
+ const label=name=>page.getByLabel(name,{exact:true});
+ await button("Modal transverse +Y").click();
+ await label("Modal Young modulus Pa").fill("2e11");await label("Modal metal density kg/m3").fill("7850");await label("Modal mass basis").selectOption("dry");
+ await button("Add modal restraint").click();await label("Modal restraint 1 source").selectOption("N1:SUPPORT#0");await label("Modal restraint 1 condition").selectOption("clamp");
+ await label("Modal restraint 1 basis").fill("Isolated straight cantilever test with explicitly assumed fully clamped N1; not a whole-piping analysis");
+ await page.getByRole("checkbox",{name:/explicitly adopt these linear equivalent/}).check();
+ await button("Run pipe modal solver").click();await page.locator('[data-modal-status="completed"]').waitFor();
+ const modalHz=Number(await page.locator("[data-modal-hz]").getAttribute("data-modal-hz"));assert.ok(Number.isFinite(modalHz)&&modalHz>0);
+ assert.equal(await page.locator("[data-fit-model-frequency]").count(),0);
  assert.match(await page.locator("[data-offline-status]").textContent(),/Offline: using/);
- console.log(JSON.stringify({coldReopenAfterFirstSetup:true,offlineUxmlImport:true,fitSupport:"stiff",originalBytesRestoredAfterReload:true,bytes:original.length}));await context.close();
+ console.log(JSON.stringify({coldReopenAfterFirstSetup:true,offlineUxmlImport:true,fitSupport:"stiff",originalBytesRestoredAfterReload:true,bytes:original.length,offlineModalWorker:true,modalHz}));await context.close();
 }finally{await browser.close();}

@@ -141,3 +141,10 @@ input[type="file"] { width: 100%; }
 .engineering-receipt{margin-top:8px;border-left:3px solid #38bdf8;padding:8px;background:#182a42}
 .uxml-diagram [role="button"]{cursor:pointer}
 .uxml-diagram [role="button"]:focus{outline:2px solid #7dd3fc;outline-offset:3px}
+.fit-modal{margin:12px 0;padding:12px;border:1px solid #36516a;border-radius:8px;background:#142135}
+.fit-modal summary{cursor:pointer;font-weight:700}
+.modal-restraint{margin:10px 0;padding:10px;border:1px solid #425a73;border-radius:6px;min-width:0}
+.modal-restraint textarea{width:100%;min-height:44px}
+.modal-receipt{margin-top:12px;padding:12px;border-left:3px solid #67e8f9;background:#172b40}
+.modal-table{border-collapse:collapse;width:100%;text-align:left}.modal-table th,.modal-table td{padding:5px 8px;border-bottom:1px solid #3b4e64}
+.modal-shape{display:block;width:100%;max-width:850px;background:#101d2e;margin:8px 0;border-radius:5px}
