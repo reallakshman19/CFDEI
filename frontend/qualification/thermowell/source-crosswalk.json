@@ -1,0 +1,37 @@
+{
+  "schema": "CFDEI-TW-source-crosswalk/1",
+  "repository": "reallakshman19/3D_Converters",
+  "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+  "sources": [
+    {
+      "path": "ValidationRecords/VibrationMasters/ei-aviff-t4-wall-modifier-candidate-v1.json",
+      "sha256": "f1a9e9d7e644ce5f3af6223d98a07aac6e47f9d88cfa90c7b2aeb969825edc35"
+    },
+    {
+      "path": "docs/vibration/VibrationIntegrity-Worked-Example-Validation-v1.md",
+      "sha256": "ab034a635ca8513d19ba7899705db389bd63448c14cbe9097d817225df0ab304"
+    },
+    {
+      "path": "converters/vibration/user-engineering-data.js",
+      "sha256": "d9a58330c1bf2c11d0235938cf399313c0a3ae8cc22665f72dccaead5ade7312"
+    }
+  ],
+  "sourceStatus": "NOT_QUALIFIED",
+  "reconciliation": "CONTROLLED_SOURCE_RECONCILIATION_REQUIRED",
+  "controlledExecution": "BLOCKED_ENVIRONMENT",
+  "authority": {
+    "engineeringAuthority": "NONE",
+    "screeningAuthority": "NOT_AUTHORIZED",
+    "designAuthority": false
+  },
+  "secondaryCorroboration": "PASS",
+  "scheduleBasis": "EXPLICIT_CATEGORICAL_SCHEDULE_BAND",
+  "asmeReplay": "PARTIAL",
+  "asmeIndependentReynolds": 300564,
+  "asmePublishedReynolds": 300600,
+  "asmeIndependentSheddingHz": 80.667,
+  "asmePublishedSheddingHz": 80.6,
+  "asmeFullStructuralStressLof": "NOT_INDEPENDENTLY_QUALIFIED",
+  "noScheduleInference": true,
+  "noMasterPromotion": true
+}
