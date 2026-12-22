@@ -386,3 +386,9 @@ input[type="file"] { width: 100%; }
 .r15-boundary-unknown{stroke:#9ca6b4;stroke-width:2px;stroke-dasharray:3 5}
 
 .r15-gusset{fill:#b39861;stroke:#e9c67d;stroke-width:1px}
+
+/* R15.2 process input diagrams / worker-readout distinction */
+.r152-vapor{fill:#17606b;stroke:#7ccbd5;stroke-width:1.5px}.r152-readouts{border-top:1px solid #425973;margin-top:6px;padding-top:6px;color:#dce9f5;overflow-wrap:anywhere}
+.r152-readouts p{font-size:12px;margin:.4rem 0}.r152-process-plot h4{margin:.4rem 0;font-size:13px}.r152-process-plot svg{max-height:190px}
+
+.r152-axis-label{fill:#dce9f5;font-size:10px;pointer-events:none}
