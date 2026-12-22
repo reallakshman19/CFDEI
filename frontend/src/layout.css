@@ -275,3 +275,6 @@ input[type="file"] { width: 100%; }
 .uxml-legend{font-size:12px;color:#cbd5e1;margin:4px 0 8px}
 
 .native-upload-label{padding:7px 10px;background:#14233a;border:1px solid #475569;border-radius:6px}.native-upload-label:has(input:disabled){color:#94a3b8}
+/* Keep the reference-register action compact and distinct from imported plant work. */
+.local-workbench[aria-label="Local screening reference batch"] h3{margin:0 0 6px}
+.local-workbench[aria-label="Local screening reference batch"]>p{margin:6px 0}

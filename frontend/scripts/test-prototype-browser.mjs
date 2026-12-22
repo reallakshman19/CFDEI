@@ -37,7 +37,7 @@ const file=async(name,buttonName)=>{const pending=page.waitForEvent("download");
 const json=async(name,buttonName="Export JSON")=>JSON.parse(await file(name,buttonName));
 const upload=async(name,bytes)=>{await label("Import local UXML").setInputFiles({name,mimeType:"application/xml",buffer:bytes});await page.locator("[data-uxml-summary]").filter({hasText:name}).waitFor();};
 const applySpan=async()=>{await geometry.getByRole("checkbox",{name:/explicitly adopt this length/}).check();await btn("Apply selected FIT span").click();await page.locator('[data-geometry-binding="current"]').waitFor();};
-const openShared=async()=>{if(await shared.getAttribute("open")===null)await shared.locator("summary").click();};
+const openShared=async()=>{if(await shared.getAttribute("open")===null)await shared.locator(":scope > summary").click();};
 const roundTrip=async(name,key,expected,edited,expectedValue)=>{
  await save();await btn("View local result").click();const local=page.getByRole("region",{name:"Local result"});await local.getByText(/Current calculation/).waitFor();
  const bytes=await file(name+".json","Export local case JSON"),j=JSON.parse(bytes);assert.equal(j.inputs[key],edited);near(j.result.values[expected],expectedValue,1e-6);

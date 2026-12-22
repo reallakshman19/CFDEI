@@ -79,7 +79,7 @@ try{
   await label(p,"Geometry element").selectOption("S-05");await row1.focus();await p.keyboard.press("ArrowRight");assert.equal(await row2.getAttribute("data-selected"),"true");assert.equal(await row2.evaluate(e=>e===document.activeElement),true);
   const gap=geometry.locator("[data-gap-state]");assert.match(await gap.textContent(),/3 mm/);
   for(const view of ["Plan","Elevation","Isometric"]){
-   await button(p,view).click();const cue=geometry.locator('[data-view-orientation="'+view+'"]');assert.equal(await cue.locator("[data-axis]").count(),3);
+   await button(p,view).click();const cue=geometry.locator('[data-view-orientation="'+view+'"]');assert.equal(await cue.locator("[data-axis]").count(),3);assert.match(await cue.locator("[data-diagram-selected-row]").textContent(),/S-05.*Additional 1 GUIDE.*3 mm/);
    const expected=view==="Plan"?{axis:"+Z",depth:"toward"}:view==="Elevation"?{axis:"+Y",depth:"away"}:null;
    if(expected)assert.equal(await cue.locator('[data-axis="'+expected.axis+'"]').getAttribute("data-axis-depth"),expected.depth);
    else{const x=JSON.parse(await cue.locator('[data-axis="+X"]').getAttribute("data-axis-direction")),y=JSON.parse(await cue.locator('[data-axis="+Y"]').getAttribute("data-axis-direction")),v=JSON.parse(await cue.locator('[data-axis="+Z"]').getAttribute("data-axis-direction"));assert.ok(x[0]>0&&x[1]>0&&y[0]<0&&y[1]>0&&v[1]<0);}
@@ -102,7 +102,7 @@ try{
  // Native workspace opt-in remains a disconnected UI-only rehearsal: no API or native calls.
  if(layoutOnly)await p.setViewportSize({width:1440,height:900});else await nativeZoom(1);
  await p.goto(base);await button(p,"Enable Native 3D Mode").click();assert.equal(await p.getByRole("navigation",{name:"Primary navigation"}).getByRole("button").count(),5);
- await button(p,"Native case builder").click();const launch=button(p,"Launch Solver Job");assert.ok(await launch.isDisabled());assert.match(await p.locator("[data-launch-reason]").textContent(),/Not ready to launch: Disconnected/);assert.equal(await launch.getAttribute("aria-describedby"),"native-launch-reason");
+ await button(p,"Native case builder").click();const launch=button(p,"Launch Solver Job");assert.ok(await launch.isDisabled());assert.match(await p.locator("[data-launch-reason]").textContent(),/Not ready to launch: Disconnected/);assert.equal(await launch.getAttribute("aria-describedby"),"native-launch-reason");assert.match(await p.locator("[data-native-run-intent]").textContent(),/Synthetic regression; no solver or mesh QA/);
  assert.equal(await p.locator("[data-launch-reason]").evaluate(e=>e.getBoundingClientRect().bottom<innerHeight),true);assert.equal(await launch.evaluate(e=>e.getBoundingClientRect().bottom<innerHeight),true);
  await shot(p,"native-disconnected-100");await button(p,"Open connection settings").click();await p.waitForFunction(()=>document.activeElement?.getAttribute("placeholder")==="https://your-api.example/api/v1");
  await button(p,"Disable Native 3D Mode").click();assert.equal(await p.getByRole("navigation",{name:"Primary navigation"}).getByRole("button").count(),3);
