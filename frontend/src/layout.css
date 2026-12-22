@@ -570,3 +570,7 @@ input[type="file"] { width: 100%; }
 .v7-sbc .v0-attachment path{stroke-width:2.5}
 .v7-sbc .v2-source-edit input,.v7-sbc .v2-source-edit select{min-width:0;width:100%}
 .v7-sbc [data-v7-topology]{overflow-wrap:anywhere}
+
+/* V8 selected reach, explicit support evidence and actual pressure trace. */
+.v8-trans .v2-source-edit input,.v8-trans .v2-source-edit select{min-width:0;width:100%}
+.v8-trans [data-v8-reach],.v8-trans [data-v8-trace]{overflow-wrap:anywhere}

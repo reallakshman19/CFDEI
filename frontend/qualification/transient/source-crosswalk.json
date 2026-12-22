@@ -1,0 +1,357 @@
+{
+  "schema": "CFDEI-TRANS-T28-source-crosswalk/1",
+  "repository": "reallakshman19/3D_Converters",
+  "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+  "manifestSha256": "9fbeb1a6f681a6021665ab5306f837c1c35aca73c3fdcd616914d4c118f433f1",
+  "sourceReported": {
+    "cases": 8,
+    "passedCases": 8,
+    "failedCases": 0,
+    "checks": 19,
+    "passedChecks": 19,
+    "byBasis": {
+      "PUBLISHED": {
+        "cases": 3,
+        "passed": 3,
+        "largestRelativeDeviation": 0.0021461993905521155
+      },
+      "ORACLE": {
+        "cases": 3,
+        "passed": 3,
+        "largestRelativeDeviation": 0
+      },
+      "HAND": {
+        "cases": 2,
+        "passed": 2,
+        "largestRelativeDeviation": 0
+      }
+    },
+    "largestRelativeDeviation": {
+      "caseId": "EI_D25_RELIEF_UPSTREAM",
+      "label": "Limit force Flim",
+      "deviation": -0.0021461993905521155
+    }
+  },
+  "sourceAuthority": "SOURCE_BOUNDED_NOT_TRANSFERRED",
+  "cfdeiAuthority": "BENCHMARK_CANDIDATE_ONLY",
+  "unitBasis": "kg/h divided by 3600; Celsius +273.15; bara x100000; mm /1000; explicit reported P1 for source benchmark; no design/plant pressure claim",
+  "disputedD42": {
+    "publishedPressurePa": 54084,
+    "methodPressurePa": 4500,
+    "publishedForceKn": 2.75,
+    "methodForceKn": 0.23,
+    "publishedLof": 0.7,
+    "methodLof": 0.06,
+    "status": "SOURCE_PUBLISHED_CONFLICT_NOT_COMPARED"
+  },
+  "rows": [
+    {
+      "id": "EI_D25_RELIEF_UPSTREAM",
+      "sourceSha256": "996953813571fdc8634096aab56837f799ea1d1fb7391de03b1a07ccf91923e3",
+      "basis": "PUBLISHED",
+      "inputUnits": {
+        "massFlowKgS": "kg/h",
+        "upstreamTemperatureK": "C"
+      },
+      "declaredCanonical": {
+        "op": "DRY_GAS_OPENING",
+        "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS",
+        "mass": 14.856111111111112,
+        "temperature": 409.84999999999997,
+        "gamma": 1.33,
+        "molecular": 21.75,
+        "od": 0.1143,
+        "wall": 0.011125,
+        "sch40": 0.0060198,
+        "id": 0.09204999999999999,
+        "class": "MEDIUM_STIFF",
+        "theta": 2,
+        "gasConstant": 8314
+      },
+      "expected": [
+        {
+          "key": "forceKn",
+          "value": 6.28,
+          "tolerance": 0.0007961783439490445,
+          "quantity": "Peak force Fmax"
+        },
+        {
+          "key": "limitKn",
+          "value": 1.67,
+          "tolerance": 0.0029940119760479044,
+          "quantity": "Limit force Flim"
+        },
+        {
+          "key": "lof",
+          "value": 3.77,
+          "tolerance": 0.001326259946949602,
+          "quantity": "LOF = Fmax / Flim"
+        }
+      ]
+    },
+    {
+      "id": "EI_D25_RELIEF_DOWNSTREAM",
+      "sourceSha256": "188f248ae17b389539ef932888d24e9ad616955f935c12d0c0567fbaff5e804d",
+      "basis": "PUBLISHED",
+      "inputUnits": {
+        "massFlowKgS": "kg/h",
+        "upstreamTemperatureK": "C"
+      },
+      "declaredCanonical": {
+        "op": "DRY_GAS_OPENING",
+        "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS",
+        "mass": 14.856111111111112,
+        "temperature": 409.84999999999997,
+        "gamma": 1.33,
+        "molecular": 21.75,
+        "od": 0.168275,
+        "wall": 0.007112,
+        "sch40": 0.007112,
+        "id": 0.154051,
+        "class": "MEDIUM_STIFF",
+        "theta": 2,
+        "gasConstant": 8314
+      },
+      "expected": [
+        {
+          "key": "forceKn",
+          "value": 6.28,
+          "tolerance": 0.0007961783439490445,
+          "quantity": "Peak force Fmax"
+        },
+        {
+          "key": "limitKn",
+          "value": 3.55,
+          "tolerance": 0.0014084507042253522,
+          "quantity": "Limit force Flim"
+        },
+        {
+          "key": "lof",
+          "value": 1.77,
+          "tolerance": 0.002824858757062147,
+          "quantity": "LOF = Fmax / Flim"
+        }
+      ]
+    },
+    {
+      "id": "EI_D42_FCV1002_CLOSURE",
+      "sourceSha256": "52d99d9a76b558aa5c3ac758218cb007c38775c6d75c9f0b45288876750f48bf",
+      "basis": "PUBLISHED",
+      "inputUnits": {},
+      "declaredCanonical": {
+        "op": "LIQUID_CLOSURE",
+        "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS",
+        "rho": 1000,
+        "velocity": 2.9,
+        "bulk": 2190000000,
+        "young": 207000000000,
+        "length": 2,
+        "time": 5,
+        "p1": 650000,
+        "od": 0.273,
+        "wall": 0.009271000000000001,
+        "sch40": 0.009271000000000001,
+        "id": 0.254458,
+        "class": "FLEXIBLE",
+        "theta": 0.5,
+        "phi": -0.7732
+      },
+      "expected": [
+        {
+          "key": "c",
+          "value": 1293,
+          "tolerance": 0.001,
+          "quantity": "Speed of sound c (wall elasticity included)"
+        },
+        {
+          "key": "jP",
+          "value": 3749589,
+          "tolerance": 0.001,
+          "quantity": "Joukowsky pressure Pmax = rho c v"
+        },
+        {
+          "key": "jFkn",
+          "value": 190.7,
+          "tolerance": 0.001,
+          "quantity": "Initial force Fmax (before closure time)"
+        },
+        {
+          "key": "phi",
+          "value": -0.7732,
+          "tolerance": 5e-05,
+          "quantity": "Globe valve factor phi = -2.266 / Tclose - 0.32"
+        },
+        {
+          "key": "omega",
+          "value": -0.0069,
+          "tolerance": 5e-05,
+          "quantity": "Omega = rho v Lup phi / P1"
+        },
+        {
+          "key": "limitKn",
+          "value": 3.92,
+          "tolerance": 0.0012755102040816328,
+          "quantity": "Limit force Flim (flexible, theta 0.5)"
+        }
+      ]
+    },
+    {
+      "id": "VERIDIAN_LINE_7",
+      "sourceSha256": "6aedeb88859975b81c42949f4b5ab35544f9f00930a1d99b9ac590a8ea7a5aa4",
+      "basis": "ORACLE",
+      "inputUnits": {
+        "massFlowKgS": "kg/h",
+        "upstreamTemperatureK": "C"
+      },
+      "declaredCanonical": {
+        "op": "DRY_GAS_OPENING",
+        "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS",
+        "mass": 14.856111111111112,
+        "temperature": 409.84999999999997,
+        "gamma": 1.33,
+        "molecular": 21.75,
+        "od": 0.1143,
+        "wall": 0.011125,
+        "sch40": 0.0060198,
+        "id": 0.09204999999999999,
+        "class": "MEDIUM_STIFF",
+        "theta": 2,
+        "gasConstant": 8314
+      },
+      "expected": [
+        {
+          "key": "lof",
+          "value": 3.7702700564044735,
+          "tolerance": 1e-09,
+          "quantity": "Surge / momentum LOF"
+        }
+      ]
+    },
+    {
+      "id": "VERIDIAN_LINE_8",
+      "sourceSha256": "998325af34b43d0c08bc506c3bc83dd6db55e2dec8884dbfaf16f617b76ece5c",
+      "basis": "ORACLE",
+      "inputUnits": {
+        "massFlowKgS": "kg/h",
+        "upstreamTemperatureK": "C"
+      },
+      "declaredCanonical": {
+        "op": "DRY_GAS_OPENING",
+        "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS",
+        "mass": 14.856111111111112,
+        "temperature": 410.84999999999997,
+        "gamma": 1.33,
+        "molecular": 21.75,
+        "od": 0.168275,
+        "wall": 0.007112,
+        "sch40": 0.007112,
+        "id": 0.154051,
+        "class": "MEDIUM_STIFF",
+        "theta": 2,
+        "gasConstant": 8314
+      },
+      "expected": [
+        {
+          "key": "lof",
+          "value": 1.7739656209456427,
+          "tolerance": 1e-09,
+          "quantity": "Surge / momentum LOF"
+        }
+      ]
+    },
+    {
+      "id": "VERIDIAN_LINE_12",
+      "sourceSha256": "fd35c131817f4314f9e9302869fb7be9db7f3a4eaf068fd755c0b439423a3e58",
+      "basis": "ORACLE",
+      "inputUnits": {
+        "massFlowKgS": "kg/h",
+        "upstreamPressurePa": "bara"
+      },
+      "declaredCanonical": {
+        "op": "LIQUID_CLOSURE",
+        "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS",
+        "mass": 146.00444444444443,
+        "rho": 1000,
+        "bulk": 2190000000,
+        "young": 207000000000,
+        "length": 2,
+        "time": 5,
+        "p1": 650000.0,
+        "od": 0.27305,
+        "wall": 0.009271000000000001,
+        "sch40": 0.009271000000000001,
+        "id": 0.254508,
+        "class": "FLEXIBLE",
+        "theta": 0.5,
+        "phi": -0.7732,
+        "velocity": 2.869943311642512
+      },
+      "expected": [
+        {
+          "key": "lof",
+          "value": 0.057702457517102096,
+          "tolerance": 1e-09,
+          "quantity": "Surge / momentum LOF"
+        }
+      ]
+    },
+    {
+      "id": "HAND_LIQUID_OPENING",
+      "sourceSha256": "932050544706bac372ccae15abad4d370f575886cdfeff5f184ce52309e85205",
+      "basis": "HAND",
+      "inputUnits": {},
+      "declaredCanonical": {
+        "op": "LIQUID_OPENING",
+        "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS",
+        "mass": 10,
+        "rho": 1000,
+        "drop": 400000,
+        "od": 0.1143,
+        "wall": 0.0060198,
+        "sch40": 0.0060198,
+        "id": 0.1022604,
+        "class": "MEDIUM",
+        "theta": 1
+      },
+      "expected": [
+        {
+          "key": "forceKn",
+          "value": 0.40028831141371884,
+          "tolerance": 1e-12,
+          "quantity": "Fmax = W sqrt(dP/rho) / 1.58"
+        },
+        {
+          "key": "limitKn",
+          "value": 0.5306673756996148,
+          "tolerance": 1e-12,
+          "quantity": "Flim (psi 1, theta 1)"
+        },
+        {
+          "key": "lof",
+          "value": 0.754311136775634,
+          "tolerance": 1e-12,
+          "quantity": "LOF"
+        }
+      ]
+    },
+    {
+      "id": "HAND_DRY_GAS_CLOSURE",
+      "sourceSha256": "74bb1aa1497a4d2820be3d328147ac86cb4335c0bf138189cdc3d8e369523b3f",
+      "basis": "HAND",
+      "inputUnits": {},
+      "declaredCanonical": {
+        "op": "DRY_GAS_CLOSURE",
+        "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS"
+      },
+      "expected": [
+        {
+          "key": "lof",
+          "value": 0,
+          "tolerance": 0,
+          "quantity": "LOF"
+        }
+      ]
+    }
+  ],
+  "tolerancePolicy": "Source validation suites/vibration-surge.js: absolute difference <= tolerance * max(1, abs(expected)); no tolerance altered. D4 closure adjusted pressure/force/LOF excluded by source remains separate."
+}

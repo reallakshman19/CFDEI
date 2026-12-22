@@ -7,6 +7,7 @@ import {LocalEngineeringWorkbench} from "./LocalEngineeringWorkbench";
 
 const ProjectCatalogPanel=lazy(()=>import("./ProjectCatalogPanel"));
 const NetworkFoundationPanel=lazy(()=>import("./NetworkFoundationPanel"));
+const TransientReachPanel=lazy(()=>import("./TransientReachPanel"));
 const SbcTopologyPanel=lazy(()=>import("./SbcTopologyPanel"));
 const FipNetworkPanel=lazy(()=>import("./FipNetworkPanel"));
 const FlareNetworkPanel=lazy(()=>import("./FlareNetworkPanel"));
@@ -25,6 +26,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
   const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
   const [importError,setImportError]=useState("");
   const [libraryOpen,setLibraryOpen]=useState(false),[libraryMounted,setLibraryMounted]=useState(false);
+  const [transOpen,setTransOpen]=useState(false),[transMounted,setTransMounted]=useState(false);
   const [sbcOpen,setSbcOpen]=useState(false),[sbcMounted,setSbcMounted]=useState(false);
   const [fipOpen,setFipOpen]=useState(false),[fipMounted,setFipMounted]=useState(false);
   const [flareOpen,setFlareOpen]=useState(false),[flareMounted,setFlareMounted]=useState(false);
@@ -102,7 +104,9 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
       {!screening&&fipMounted&&<div hidden={!fipOpen||selected!=="FIP"}><Suspense fallback={<p>Loading FIP workspace…</p>}><FipNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
       {!screening&&selected==="SBC"&&<div className="local-actions"><button aria-expanded={sbcOpen} onClick={()=>{setSbcMounted(true);setSbcOpen(v=>!v);}}>{sbcOpen?"Return to legacy SBC calculator":"Open SBC topology editor"}</button></div>}
       {!screening&&sbcMounted&&<div hidden={!sbcOpen||selected!=="SBC"}><Suspense fallback={<p>Loading SBC workspace…</p>}><SbcTopologyPanel geometry={sharedGeometry}/></Suspense></div>}
-      <div hidden={!screening&&(selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen)}>
+      {!screening&&selected==="TRANS"&&<div className="local-actions"><button aria-expanded={transOpen} onClick={()=>{setTransMounted(true);setTransOpen(v=>!v);}}>{transOpen?"Return to legacy transient calculator":"Open transient reach editor"}</button></div>}
+      {!screening&&transMounted&&<div hidden={!transOpen||selected!=="TRANS"}><Suspense fallback={<p>Loading transient workspace…</p>}><TransientReachPanel geometry={sharedGeometry}/></Suspense></div>}
+      <div hidden={!screening&&(selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen||selected==="TRANS"&&transOpen)}>
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
       </section>:<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={Boolean(temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
