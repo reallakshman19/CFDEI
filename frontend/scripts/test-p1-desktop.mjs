@@ -16,6 +16,7 @@ async function session(api){
   blocked.push(url.pathname);return route.abort();
  });
  const page=await context.newPage();page.on("pageerror",e=>errors.push(e.message));await page.goto(root.href);
+ if(api){await page.getByRole("button",{name:"Enable Native 3D Mode",exact:true}).click();await page.getByRole("status").filter({hasText:"Authenticated API"}).waitFor();}
  return {context,page,button:name=>page.getByRole("button",{name,exact:true}),tab:name=>page.getByRole("tab",{name,exact:true}),field:key=>page.locator('[data-field="'+key+'"]')};
 }
 const box=async locator=>(await locator.boundingBox()).y;
@@ -64,6 +65,7 @@ try{
  }
  await page.getByText("Screening methods and reference views",{exact:true}).click();
  await button("Open EI-D2-FIT-RECYCLE-SUCTION-6IN").click();assert.equal(await tab("FIT").getAttribute("aria-selected"),"true");assert.equal(await field("od_m").inputValue(),"0.1683");
+ assert.equal(await button("Native case builder").count(),0);assert.equal(await button("Compute monitor").count(),0);await button("Enable Native 3D Mode").click();await page.getByLabel("Backend API",{exact:true}).waitFor();
  await button("Native case builder").click();assert.ok(await button("Launch Solver Job").isDisabled());assert.match(await page.locator("[data-launch-reason]").textContent(),/Not ready/);
  await button("Open browser FIT geometry & supports").click();await page.getByRole("region",{name:"Geometry and Supports"}).waitFor();
  await button("Compute monitor").click();await button("Return to workbench").waitFor();await button("Open connection settings").click();await page.getByLabel("Backend API").waitFor();
@@ -114,5 +116,5 @@ try{
  }
  const mismatch=await session(fixtureApi);await mismatch.button("Compute monitor").click();await mismatch.page.getByLabel("Native job",{exact:true}).selectOption("mismatch-fixture");await mismatch.page.getByText(/Stage:.*COMPLETED/).waitFor();await mismatch.button("Inspect Results & Download Packages →").click();await mismatch.page.getByText(/Native report job ID does not match selected job/).waitFor();assert.equal(await mismatch.button("Download Full OpenFOAM/preCICE Case (.zip)").count(),0);await mismatch.context.close();
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({desktop:"1440x900",entryY:firstActions,calculateY,fitLof:lof,primaryRoutes:5,screeningViews:10,diagnostics:3,referenceOnly:3,fixtureStages:["QUEUED","RUNNING","CANCEL_REQUESTED","CANCELLED","FAILED","COMPLETED"],fixtureExports:exports,blockedApi:0}));
+ console.log(JSON.stringify({desktop:"1440x900",entryY:firstActions,calculateY,fitLof:lof,staticPrimaryRoutes:3,nativePrimaryRoutes:5,screeningViews:10,diagnostics:3,referenceOnly:3,fixtureStages:["QUEUED","RUNNING","CANCEL_REQUESTED","CANCELLED","FAILED","COMPLETED"],fixtureExports:exports,blockedApi:0}));
 }finally{await browser.close();}

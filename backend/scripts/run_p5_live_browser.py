@@ -32,18 +32,20 @@ def execute(kind,view,out):
                     if r.method=="POST" and r.url.endswith("/jobs/des"):requests.append(r.post_data_json)
                 page.on("request",track)
                 def fill(label,value):page.get_by_label(label,exact=True).fill(str(value))
-                def tab(name):page.get_by_role("button",name=name,exact=False).first.click()
+                def tab(name):page.get_by_role("button",name=name,exact=True).click()
                 def download(name,dest):
                     with page.expect_download() as event:page.get_by_role("button",name=name,exact=True).click()
                     event.value.save_as(str(dest))
                 try:
                     page.goto("http://127.0.0.1:8766/CFDEI/",wait_until="domcontentloaded")
+                    page.get_by_role("button",name="Enable Native 3D Mode",exact=True).click()
                     fill("Backend API","http://127.0.0.1:8001/api/v1")
                     page.get_by_role("button",name="Connect").click()
                     fill("Username","engineer");fill("Password",os.environ["ADMIN_PASSWORD"])
                     page.get_by_role("button",name="Sign In").click()
-                    page.get_by_role("heading",name="EI Piping Vibration & OpenFOAM CFD/FSI Platform").wait_for()
-                    tab("2. CFD / FSI Case Builder")
+                    page.get_by_role("heading",name="CFDEI Piping Vibration Workbench").wait_for()
+                    page.get_by_role("status").filter(has_text="Authenticated API").wait_for()
+                    tab("Native case builder")
                     page.locator("select").filter(has=page.locator('option[value="stl_spool_des"]')).select_option("stl_spool_des")
                     page.locator('input[type=file][accept=".stl"]').set_input_files(str(stl))
                     page.locator('canvas[aria-label="Uploaded STL wireframe"]').wait_for()
@@ -119,7 +121,7 @@ def execute(kind,view,out):
                     else:rec["reprocess_note"]="1000 Hz unavailable within recorded native sample rate"
                     counts=[];heaps=[]
                     for _ in range(6):
-                        tab("2. CFD / FSI Case Builder");tab("4. Results")
+                        tab("Native case builder");tab("Results & exports")
                         page.wait_for_timeout(150)
                         counts.append(page.locator(".js-plotly-plot").count())
                         heaps.append(page.evaluate("performance.memory?.usedJSHeapSize ?? null"))

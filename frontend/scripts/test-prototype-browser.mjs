@@ -157,7 +157,7 @@ try{
   return {screeningViews:names.length,summary,screenshot:await shot("09-screening")};
  });
  await note("10 All four native request drafts; no upload or native launch",async()=>{
-  await btn("Native case builder").click();
+  assert.equal(await btn("Native case builder").count(),0);await btn("Enable Native 3D Mode").click();await label("Backend API").waitFor();await btn("Native case builder").click();
   for(const family of ["elbow_fit_des","deadleg_fip_les","thermowell_viv_fsi","stl_spool_des"]){
    await label("Native case family").selectOption(family);assert.ok(await btn("Launch Solver Job").isDisabled());assert.match(await page.locator("[data-launch-reason]").textContent(),/Not ready/);
    if(family!=="stl_spool_des")await label("Mesh resolution").selectOption("coarse");
@@ -173,7 +173,7 @@ try{
   await btn("Results & exports").click();await page.getByRole("region",{name:"Native packages"}).waitFor();assert.equal(await btn("Download Full OpenFOAM/preCICE Case (.zip)").count(),0);return {primaryDestinations:5,nativeOperation:"not executed",screenshot:await shot("11-results-no-native")};
  });
  assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);
- const summary={desktop:"1440x900",type:"scripted operator-equivalent replay",steps,benchmarks,nativeDrafts,exports,localViews:11,screeningViews:10,primaryDestinations:5,syntheticFixture:{name:"pilot-synthetic-14m.uxml",sha256:digest(synthetic),bytes:synthetic.length},apiRequests:blocked.length,pageErrors:errors.length,manualPCInstallOrUsability:"not verified; owner pilot pending"};
+ const summary={desktop:"1440x900",type:"scripted operator-equivalent replay",steps,benchmarks,nativeDrafts,exports,localViews:11,screeningViews:10,primaryDestinations:5,staticPrimaryDestinations:3,syntheticFixture:{name:"pilot-synthetic-14m.uxml",sha256:digest(synthetic),bytes:synthetic.length},apiRequests:blocked.length,pageErrors:errors.length,manualPCInstallOrUsability:"not verified; owner pilot pending"};
  await writeFile(path.join(out,"pilot-replay.json"),JSON.stringify(summary,null,2)+"\n");
  const md=["# CFDEI P5 desktop pilot walkthrough","", "Scripted operator-equivalent interactions on the production static build. Not a human user study. No API or native execution.", "",...steps.flatMap((s,i)=>["## "+s.name, s.screenshot?"!["+s.name+"]("+s.screenshot+")":"", "Observed: `"+JSON.stringify(Object.fromEntries(Object.entries(s).filter(([k])=>!["name","screenshot","elapsedMs"].includes(k))))+"`",""]), "Successful case JSON/CSV, exported modal receipt, original synthetic geometry and failure drafts are in this directory. For human pilot steps use the repository P5 handover."].join("\n");
  await writeFile(path.join(out,"walkthrough.md"),md);

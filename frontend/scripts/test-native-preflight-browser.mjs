@@ -25,6 +25,7 @@ async function contextWithRoutes(api){
   const page=await context.newPage();
   page.on("pageerror",e=>errors.push(e.message));
   await page.goto(base.href);
+  if(api){await page.getByRole("button",{name:"Enable Native 3D Mode",exact:true}).click();await page.getByRole("status").filter({hasText:"Authenticated API"}).waitFor();}
   return {context,page};
 }
 const button=(page,name)=>page.getByRole("button",{name,exact:true});

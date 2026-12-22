@@ -148,3 +148,7 @@ input[type="file"] { width: 100%; }
 .modal-receipt{margin-top:12px;padding:12px;border-left:3px solid #67e8f9;background:#172b40}
 .modal-table{border-collapse:collapse;width:100%;text-align:left}.modal-table th,.modal-table td{padding:5px 8px;border-bottom:1px solid #3b4e64}
 .modal-shape{display:block;width:100%;max-width:850px;background:#101d2e;margin:8px 0;border-radius:5px}
+.modal-warning{padding:10px 12px;border-left:4px solid #fbbf24;background:#332713;color:#fef3c7;border-radius:4px}
+
+.workspace-mode-toggle{padding:7px 12px;color:#e2e8f0;background:#24364d;border:1px solid #526b86;border-radius:6px;font-weight:600;cursor:pointer;white-space:nowrap}
+.workspace-mode-toggle:hover{background:#334d68}

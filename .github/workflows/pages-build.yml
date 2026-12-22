@@ -24,7 +24,9 @@ jobs:
         if: github.event_name == 'push'
         run: |
           test "$(git rev-parse origin/main)" = "$CFDEI_ROLLBACK_BASE"
-          git diff --exit-code "$CFDEI_ROLLBACK_BASE" HEAD -- backend .github/workflows/deploy.yml
+          git -C .. diff --exit-code "$CFDEI_ROLLBACK_BASE" HEAD -- backend .github/workflows/deploy.yml \
+            ":(exclude)backend/scripts/run_prototype_browser.py" ":(exclude)backend/scripts/run_p5_live_browser.py"
+          python -m py_compile ../backend/scripts/run_prototype_browser.py ../backend/scripts/run_p5_live_browser.py
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -51,6 +53,13 @@ jobs:
           git -C "$RUNNER_TEMP/cfdei-uxml-source" fetch --depth 1 https://github.com/reallakshman19/3D_Converters.git e9a4d6435b65b82a540c14cddf46aeeea669c25e
           git -C "$RUNNER_TEMP/cfdei-uxml-source" checkout --detach FETCH_HEAD
           echo "CFDEI_UXML_SOURCE=$RUNNER_TEMP/cfdei-uxml-source" >> "$GITHUB_ENV"
+      - name: Static-first review and cold-load comparison (desktop, mocked API only)
+        run: |
+          mkdir -p "$RUNNER_TEMP/cfdei-review-baseline"
+          git -C .. archive df9256d01f9d6ff1c194514f158093783b467cf3 frontend | tar -x -C "$RUNNER_TEMP/cfdei-review-baseline"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/cfdei-review-baseline/frontend/node_modules"
+          (cd "$RUNNER_TEMP/cfdei-review-baseline/frontend" && npm run build:pages)
+          CFDEI_REVIEW_BASELINE_DIST="$RUNNER_TEMP/cfdei-review-baseline/frontend/dist" node scripts/test-review-desktop.mjs
       - name: Desktop P0/P1/P2/P3/P4/P5 and mechanism regressions
         run: |
           node --experimental-strip-types scripts/test-p0-desktop.mjs

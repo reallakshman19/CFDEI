@@ -1,9 +1,8 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import type {FieldValues} from "../engineering/values";
-import {importUxml,type ImportedGeometry} from "../engineering/uxml/parse";
+import type {ImportedGeometry} from "../engineering/uxml/parse";
 import {type GeometryDraft,type PointMm,type SupportRecord,MAX_UXML_BYTES,GeometryError,plus,scale,sub,unit} from "../engineering/uxml/model";
 import {addStraight,addElbow,addTee,addSupport,moveSupport,editStraight,fitSpan,undoGeometry,dependencyLocked,type FitSpanSelection,type SupportEdit} from "../engineering/uxml/edit";
-import {writeEditedUxml} from "../engineering/uxml/write";
 import {saveGeometry,restoreGeometry} from "../engineering/uxml/storage";
 import {SupportDiagram} from "./SupportDiagram";
 import {SupportInspector} from "./SupportInspector";
@@ -40,7 +39,7 @@ export function GeometrySupports({values,onApply,onGeometryChange,initialGeometr
  }
  async function load(file:File){
   const serial=++generation.current;setBusy(true);setError("");setMessage("");
-  try{const start=performance.now(),next=await importUxml(file);if(serial!==generation.current)return;install(next);setMessage(`Imported ${file.name}: ${(performance.now()-start).toFixed(1)} ms parse/normalize; no network.`);}
+  try{const start=performance.now(),{importUxml}=await import("../engineering/uxml/parse"),next=await importUxml(file);if(serial!==generation.current)return;install(next);setMessage(`Imported ${file.name}: ${(performance.now()-start).toFixed(1)} ms parse/normalize; no network.`);}
   catch(e){if(serial===generation.current)setError(e instanceof Error?e.message:String(e));}finally{if(serial===generation.current)setBusy(false);}
  }
  async function save(){
@@ -59,7 +58,7 @@ export function GeometrySupports({values,onApply,onGeometryChange,initialGeometr
   if(endpointMode==="length"&&num(extension,"extension length")<=0)throw Error("Enter positive extension length");
   return addStraight(d,seg.id,side,target);
  }
- function exportEdited(){if(!d)return;try{download("cfdei-edited.uxml",new Blob([writeEditedUxml(d)],{type:"application/xml"}));setError("");}catch(e){setError(String(e));}}
+ async function exportEdited(){if(!d)return;try{const {writeEditedUxml}=await import("../engineering/uxml/write");download("cfdei-edited.uxml",new Blob([writeEditedUxml(d)],{type:"application/xml"}));setError("");}catch(e){setError(String(e));}}
  function undo(){if(!d||!loaded||!history.length)return;const next=undoGeometry(d,history[history.length-1]);setHistory(h=>h.slice(0,-1));setLoaded({...loaded,draft:next});onSharedGeometryChange?.({...loaded,draft:next});onGeometryChange(next.id,next.revision);setConfirmed(false);setMessage("Undo applied; review FIT span before recalculation.");}
  const pointFields=(label:string,values:string[],set:(v:string[])=>void)=><div className="uxml-vector">{["X","Y","Z"].map((axis,i)=><label key={axis}>{label} {axis}<input aria-label={label+" "+axis} value={values[i]} inputMode="decimal" onChange={e=>set(values.map((v,j)=>i===j?e.target.value:v))}/></label>)}</div>;
  const numberField=(label:string,value:string,set:(v:string)=>void)=><label>{label}<input aria-label={label} value={value} inputMode="decimal" onChange={e=>set(e.target.value)}/></label>;

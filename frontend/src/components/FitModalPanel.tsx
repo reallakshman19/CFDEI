@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {beginBrowserRun} from "../engineering/browserRuns";
 import {PIPE_MODAL_REVISION,RESIDUAL_LIMIT,type ModalReceipt,type ModalScenario} from "../engineering/modal/pipeModes";
 import {blankModalRow,eligibleModalRows,modalScenarioKey,type ModalForm,type ModalRowForm,type ModalSpanBasis} from "../engineering/modal/scenario";
+import {quantityLabel} from "../engineering/geometry/supportMapping";
 import type {ModalWorkerReply,ModalWorkerRequest} from "../engineering/modal/modalWorkerProtocol";
 type Props={form:ModalForm;onForm:(form:ModalForm)=>void;basis:ModalSpanBasis|null;scenario:ModalScenario|null;scenarioError:string;
  receipt:ModalReceipt|null;current:boolean;applied:boolean;onReceipt:(receipt:ModalReceipt|null)=>void;onBusy:(busy:boolean)=>void;fitRunning:boolean;onApply:()=>void;onRemove:()=>void};
@@ -62,6 +63,7 @@ export function FitModalPanel({form,onForm,basis,scenario,scenarioError,receipt,
   <h3>First natural frequency · one bending plane</h3>
   <p>A separate browser numerical model, not an EI screening or coupled CFD/FSI result. Use a uniform straight circular span and explicit equivalent bilateral operating restraints. Source graphics never supply boundary conditions automatically.</p>
   <p data-modal-basis>{basis?<>Span {fmt(basis.span.lengthM)} m · OD {fmt(basis.sectionSI.odM)} m · wall {fmt(basis.sectionSI.wallM)} m · {basis.selected?"UXML "+basis.span.segmentId+" · revision "+basis.geometryRevision:"manual FIT scalar geometry"} · tangent ({vec(basis.span.tangent)})</>:"Enter FIT scalar geometry or apply a qualified UXML span, then select an explicit basis."}</p>
+  {basis&&basis.span.lengthM/basis.sectionSI.odM<10&&<p data-modal-short-span className="modal-warning"><strong>Short span: L/OD = {fmt(basis.span.lengthM/basis.sectionSI.odM)} (&lt;10).</strong> Euler–Bernoulli omits shear deformation and rotary inertia and may overpredict frequency. Adjacent spans, bends and restraint compliance are not modelled. This is a bounded isolated-span estimate, not a plant modal result.</p>}
   {!basis?.selected&&<>{vectorFields("tangent","Manual tangent")}<div className="local-actions">{["X","Y","Z"].map((a,i)=><button key={a} onClick={()=>change({tangent:[0,1,2].map(j=>i===j?"1":"0")})}>Manual pipe tangent +{a}</button>)}</div></>}
   <p>Selected plane means the transverse displacement direction; explicitly choose a nonzero vector perpendicular to the pipe tangent.</p>
   {vectorFields("plane","Modal transverse")}
@@ -83,6 +85,7 @@ export function FitModalPanel({form,onForm,basis,scenario,scenarioError,receipt,
    <label>Condition<select aria-label={"Modal restraint "+(i+1)+" condition"} value={row.condition} onChange={e=>rowChange(i,{condition:e.target.value as ModalRowForm["condition"]})}><option value="">Choose condition</option><option value="pin">Pin · transverse translation fixed</option><option value="clamp">Clamp · translation and rotation fixed</option><option value="spring">Bilateral transverse spring</option></select></label>
    {row.condition==="spring"&&<label>Stiffness (N/m)<input aria-label={"Modal restraint "+(i+1)+" stiffness N/m"} inputMode="decimal" value={row.stiffness} onChange={e=>rowChange(i,{stiffness:e.target.value})}/></label>}
    </div>
+   {row.source!=="manual"&&rows.filter(r=>r.rowId===row.source).map(r=><p key={r.rowId} data-modal-source-gap={r.gap.state}>Source row {r.rowIndex+1} · {r.sourceKind} · gap {quantityLabel(r.gap,"gap")} · stiffness {quantityLabel(r.stiffness,"stiffness")}. Source clearance or null does not establish operating engagement; document the assumed equivalent restraint.</p>)}
    <label>Operating basis<textarea aria-label={"Modal restraint "+(i+1)+" basis"} value={row.basis} onChange={e=>rowChange(i,{basis:e.target.value})} placeholder="Explicit justification for restraint engagement and linear equivalence"/></label>
    <button onClick={()=>change({rows:form.rows.filter((_,j)=>i!==j)})}>Remove restraint {i+1}</button>
   </fieldset>)}

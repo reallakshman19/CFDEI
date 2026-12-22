@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import Plotly from "plotly.js-basic-dist-min";
+type PlotlyApi=typeof import("plotly.js-basic-dist-min").default;
+// Native charts are the largest dependency. Never evaluate Plotly on the static landing path.
+let chartModule:Promise<PlotlyApi>|undefined;
+const loadPlotly=()=>chartModule??=(import("plotly.js-basic-dist-min").then(m=>m.default).catch(e=>{chartModule=undefined;throw e;}));
 
 interface InteractiveChartProps {
   title: string;
@@ -22,13 +25,18 @@ export function InteractiveChart({
 }: InteractiveChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [logScale, setLogScale] = useState(false);
+  const [chartError,setChartError]=useState("");
+  const plotlyRef=useRef<PlotlyApi|null>(null);
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el || !xValues.length || !yValues.length) return;
 
     let active=true;
-    void Plotly.react(
+    setChartError("");
+    void loadPlotly().then(Plotly=>{
+      if(!active||!el.isConnected)return;plotlyRef.current=Plotly;
+      return Plotly.react(
       el,
       [
         {
@@ -55,7 +63,8 @@ export function InteractiveChart({
         },
       },
       { responsive: true, displaylogo: false }
-    ).then(()=>{if(!active&&!el.isConnected)Plotly.purge(el);}).catch(console.error);
+    ).then(()=>{if(!active&&!el.isConnected)Plotly.purge(el);});
+    }).catch(e=>{if(active)setChartError("Chart unavailable: "+String(e));});
     return ()=>{active=false;};
 
   }, [title, xValues, yValues, xLabel, yLabel, color, logScale]);
@@ -64,9 +73,9 @@ export function InteractiveChart({
   useEffect(() => {
     const el = containerRef.current;
     if(!el)return;
-    const observer=new ResizeObserver(()=>{if(el.isConnected&&el.clientWidth>0)void Plotly.Plots.resize(el).catch(()=>{});});
+    const observer=new ResizeObserver(()=>{if(el.isConnected&&el.clientWidth>0)void plotlyRef.current?.Plots.resize(el).catch(()=>{});});
     observer.observe(el);
-    return () => {observer.disconnect();Plotly.purge(el);};
+    return () => {observer.disconnect();plotlyRef.current?.purge(el);};
   }, [showChart]);
 
   return (
@@ -79,6 +88,7 @@ export function InteractiveChart({
           </label>
         </div>
       )}
+      {chartError&&<p role="alert">{chartError}</p>}
       {showChart ? (
         <div ref={containerRef} style={{ width: "100%", minWidth:0, height: 320 }} />
       ) : (

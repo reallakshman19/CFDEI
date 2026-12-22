@@ -93,6 +93,15 @@ try{
  // Real fixture: explicit reviewed anchor at a vertical straight span endpoint.
  // This is a hypothetical boundary scenario, NOT an analysis of the whole plant.
  const q=await setup();await q.btn("Load reference case").click();await q.upload("WT01_C2.uxml",fixture);
+ // Exact real secondary row survives browser parsing and remains independently selectable.
+ await q.applySpan();await q.openModal();await q.page.locator("[data-modal-short-span]").filter({hasText:/L\/OD = 3\.42|L\/OD = 3\.43/}).waitFor();
+ assert.match(await q.page.locator("[data-modal-short-span]").textContent(),/may overpredict/);
+ await q.label("Geometry element").selectOption("route:dbaa1d83-fa91-4858-a08c-e75611a8cf2d:seg:f56939da-ec0f-4db7-a6e6-29f9dc8f78a0");await q.applySpan();await q.openModal();
+ await q.btn("Add modal restraint").click();const source=q.label("Modal restraint 1 source");assert.equal(await source.locator('option[value="S-05:SUPPORT#0"]').count(),1);assert.equal(await source.locator('option[value="S-05:SUPPORT#1"]').count(),1);
+ await source.selectOption("S-05:SUPPORT#0");assert.match(await q.page.locator("[data-modal-source-gap]").textContent(),/null/);
+ await source.selectOption("S-05:SUPPORT#1");assert.match(await q.page.locator("[data-modal-source-gap]").textContent(),/3 mm/);assert.equal(await q.page.locator("[data-modal-source-gap]").getAttribute("data-modal-source-gap"),"value");assert.ok(await q.btn("Run pipe modal solver").isDisabled());
+ await q.page.screenshot({path:evidence+"/r2-real-secondary-restraint.png",fullPage:true});await q.btn("Remove restraint 1").click();
+
  await q.label("Geometry element").selectOption("route:0811cb79-bca8-44fb-979d-3164df78e379:seg:087c782b-63b7-4fe5-a848-ae11b414dc2b");await q.applySpan();await q.openModal();await q.material(false);await q.btn("Modal transverse +X").click();
  await q.review(1,"N3:SUPPORT#0","clamp","Hypothetical isolated-span cantilever; explicitly adopt fully clamped anchor, other end free; not a plant restraint assessment");await q.engage();await q.run();
  const real=JSON.parse(await q.download("Export modal receipt JSON")),s=real.scenario,D=s.sectionSI.odM,di=D-2*s.sectionSI.wallM,I=Math.PI*(D**4-di**4)/64,A=Math.PI*(D*D-di*di)/4,oracle=1.875104068711961**2/(2*Math.PI*s.span.lengthM**2)*Math.sqrt(s.materialSI.youngPa*I/(s.materialSI.metalDensityKgM3*A));
@@ -104,5 +113,5 @@ try{
  const manual=JSON.parse(await m.download("Export modal receipt JSON"));near(manual.solution.modeHz,16.6671,.001);assert.ok(manual.scenario.restraintsSI.every(r=>r.source==="manual"));await m.adopt();await m.calc();await m.btn("Save case").click();await m.page.locator("[data-local-status]").filter({hasText:"saved on this device"}).waitFor();
  await m.page.reload();assert.equal(await m.page.locator("[data-fit-model-frequency]").count(),0);assert.equal(await m.page.locator("[data-result]").count(),0);assert.equal(await m.field("fn_hz").inputValue(),"2");await m.openModal();assert.equal(await m.label("Modal Young modulus Pa").inputValue(),"2e11");assert.ok(!(await m.modal.getByRole("checkbox",{name:/explicitly adopt these linear equivalent/}).isChecked()));await m.context.close();
  assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);
- console.log(JSON.stringify({desktop:"1440x900",syntheticHz:receipt.solution.modeHz,standardLOF:1.526116,advancedLOF:active.result.values.governing_lof,run32WallMs:run32Ms,workerSolveMs:receipt.solveMs,cancelFeedbackMs:cancelMs,realUxmlHypotheticalHz:real.solution.modeHz,realOracleHz:oracle,manualDryHz:manual.solution.modeHz,sourceReview:true,unitInvariant:true,staleRemoval:true,manualFrequencyRetained:true,importNotAdopted:true,reloadRequiresRerun:true,apiRequests:0}));
+ console.log(JSON.stringify({desktop:"1440x900",syntheticHz:receipt.solution.modeHz,standardLOF:1.526116,advancedLOF:active.result.values.governing_lof,run32WallMs:run32Ms,workerSolveMs:receipt.solveMs,cancelFeedbackMs:cancelMs,realUxmlHypotheticalHz:real.solution.modeHz,realOracleHz:oracle,manualDryHz:manual.solution.modeHz,sourceReview:true,realSecondaryRowGapMm:3,shortSpanWarningBeforeSolve:true,unitInvariant:true,staleRemoval:true,manualFrequencyRetained:true,importNotAdopted:true,reloadRequiresRerun:true,apiRequests:0}));
 }finally{await browser.close();}

@@ -26,8 +26,11 @@ type TabId = "screen" | "builder" | "monitor" | "exports" | "local";
 type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "stl_spool_des";
 export default function App() {
   const online=useOnlineStatus();
+  // Session-scoped opt-in: a saved endpoint alone never enables network activity.
+  const [nativeMode,setNativeMode]=useState(()=>{try{return sessionStorage.getItem("cfdei-native-mode")==="enabled";}catch{return false;}});
+  const nativeModeRef=useRef(nativeMode);nativeModeRef.current=nativeMode;
   const [apiBase]=useState(loadApiBase);
-  const [apiStatus,setApiStatus]=useState("Checking API");
+  const [apiStatus,setApiStatus]=useState(nativeMode?"Checking API":"Static workspace");
   const [error,setError]=useState<string|null>(null);
   const [stl,setStl]=useState<StlInfo|null>(null),[spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
   const [stlFile,setStlFile]=useState<File|null>(null);
@@ -36,11 +39,11 @@ export default function App() {
   const focusLocalGeometry=useRef(false);
   const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null),[localEntry,setLocalEntry]=useState(0),[localCase,setLocalCase]=useState<LocalProject|null>(null);
   useEffect(()=>{if(tab==="local"&&focusLocalGeometry.current){focusLocalGeometry.current=false;requestAnimationFrame(()=>document.getElementById("uxml-import")?.focus());}},[tab,localEntry]);
-  const [connectionOpen,setConnectionOpen]=useState(false),[screenMethodsOpen,setScreenMethodsOpen]=useState(false);
+  const [connectionOpen,setConnectionOpen]=useState(nativeMode),[screenMethodsOpen,setScreenMethodsOpen]=useState(false);
   const [localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
-  const backendReady=online&&!!apiBase&&["Authenticated API","Sign in required","Isolated demo API"].includes(apiStatus)&&(!authRequired||!!token);
+  const backendReady=nativeMode&&online&&!!apiBase&&["Authenticated API","Sign in required","Isolated demo API"].includes(apiStatus)&&(!authRequired||!!token);
   const [username,setUsername]=useState(""),[password,setPassword]=useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [screenResults, setScreenResults] = useState<ScreeningResult[]>([]);
@@ -90,11 +93,12 @@ export default function App() {
   const [reportState, setReportState] = useState<{jobId:string; data:any}|null>(null);
   const reportData=reportState?.jobId===jobId?reportState.data:null;
   const activeJobRef=useRef(jobId);activeJobRef.current=jobId;
-  const { latest: telemetry, history, connected, error: telemetryError,lastUpdate } = useJobTelemetry(jobId, token, online?apiBase:"");
+  const { latest: telemetry, history, connected, error: telemetryError,lastUpdate } = useJobTelemetry(nativeMode?jobId:null, token, online&&nativeMode?apiBase:"");
   const latest=telemetry?.job_id===jobId?telemetry:null;
   const [cancelPending,setCancelPending]=useState<string|null>(null);
   const epoch=useRef(0);
   const call = async (route:string, options:RequestInit={}) => {
+    if(!nativeModeRef.current)throw new Error("Native mode is disabled");
     const current=epoch.current;
     const result=await request(apiBase,route,token,options);
     if(current!==epoch.current)throw new Error("Connection changed");
@@ -107,13 +111,14 @@ export default function App() {
     window.location.reload();
   };
   const refreshHistory = () => {
-    if(!apiBase||!online)return;
+    if(!nativeModeRef.current||!apiBase||!online)return;
     const handle=(e:unknown)=>setError(String(e));
     void call("/screening/batches").then(r=>r.json()).then(setBatches).catch(handle);
     void call("/jobs").then(r=>r.json()).then(setJobsList).catch(handle);
   };
   useEffect(()=>{
     let active=true;
+    if(!nativeMode){setApiStatus("Static workspace");return;}
     if(!apiBase){setApiStatus("Disconnected");return;}
     if(!online){setApiStatus("Offline");return;}
     const controller=new AbortController();
@@ -123,19 +128,21 @@ export default function App() {
       if(!h.auth_enabled||token)refreshHistory();
     }).catch(e=>{if(active){setApiStatus("API unavailable");setError(String(e));}});
     return()=>{active=false;controller.abort();};
-  },[apiBase,token,online]);
+  },[apiBase,token,online,nativeMode]);
   useEffect(()=>{
     setReportState(null);
-    if(!online||!jobId||latest?.stage!=="COMPLETED"||latest.job_id!==jobId)return;
+    if(!nativeMode||!online||!jobId||latest?.stage!=="COMPLETED"||latest.job_id!==jobId)return;
     let active=true;
     const controller=new AbortController();
     refreshHistory();
     void call(`/jobs/${jobId}/report`,{signal:controller.signal}).then(r=>r.json()).then(d=>{if(active){if(d?.job_id&&d.job_id!==jobId)throw Error("Native report job ID does not match selected job");setReportState({jobId,data:d});}}).catch(e=>{if(active)setError(String(e));});
     return()=>{active=false;controller.abort();};
-  },[jobId,latest?.stage,token,apiBase,online]);
+  },[jobId,latest?.stage,token,apiBase,online,nativeMode]);
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setAuthError(null);
+    if(!nativeModeRef.current)return;
+    const loginEpoch=epoch.current;
     try {
     const res = await request(apiBase,"/auth/token",null,{
       method: "POST",
@@ -147,13 +154,16 @@ export default function App() {
       return;
     }
     const data = await res.json();
+    if(!nativeModeRef.current||loginEpoch!==epoch.current)return;
     sessionStorage.setItem("ei_jwt", data.access_token);sessionStorage.setItem("ei_jwt_base",apiBase);
     setToken(data.access_token); setPassword("");
-    } catch(e){setAuthError(String(e));}
+    } catch(e){if(nativeModeRef.current&&loginEpoch===epoch.current)setAuthError(String(e));}
   }
   async function pollScreeningTask(taskId: string) {
+    const started=epoch.current;
     for (let i = 0; i < 40; i++) {
       await new Promise((r) => setTimeout(r, 350));
+      if(started!==epoch.current||!nativeModeRef.current)throw Error("Native mode changed");
       const poll = await call(`/screening/ei/${taskId}`, {  });
       const payload = await poll.json();
       if (payload.status === "FAILURE") throw new Error("Screening failed");
@@ -333,7 +343,21 @@ export default function App() {
       if(activeJobRef.current===submittedJob){if(data?.job_id&&data.job_id!==submittedJob)throw Error("Reprocessed report job ID does not match selected job");setReportState({jobId:submittedJob,data});}
     }catch(e){if(activeJobRef.current===submittedJob)setError(String(e));}
   }
-  function connectionSettings(){setConnectionOpen(true);document.getElementById("connection-settings")?.scrollIntoView({block:"nearest"});}
+  function enableNative(){
+    if(nativeModeRef.current)return;
+    nativeModeRef.current=true;epoch.current++;
+    try{sessionStorage.setItem("cfdei-native-mode","enabled");}catch{}
+    setError(null);setApiStatus(apiBase?"Checking API":"Disconnected");setNativeMode(true);setConnectionOpen(true);
+  }
+  function disableNative(){
+    // Stops local monitoring and admission only; an already submitted remote job is not cancelled.
+    nativeModeRef.current=false;epoch.current++;
+    try{sessionStorage.removeItem("cfdei-native-mode");}catch{}
+    setNativeMode(false);setConnectionOpen(false);setError(null);setAuthError(null);setPassword("");setJobId(null);setReportState(null);setSubmittedMesh(null);setCancelPending(null);setBatches([]);setJobsList([]);setScreenResults([]);setScreenBusy(false);
+    if(tab==="builder"||tab==="monitor")setTab("local");
+  }
+  function connectionSettings(){enableNative();setConnectionOpen(true);requestAnimationFrame(()=>document.getElementById("connection-settings")?.scrollIntoView({block:"nearest"}));}
+  function openNativeBuilder(){enableNative();setTab("builder");if(!backendReady)setConnectionOpen(true);}
   function openLocalFit(){focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
   function downloadLocal(filename:string,content:string,type:string){
     const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -355,7 +379,7 @@ export default function App() {
     <button
       key={id}
       aria-current={tab===id?"page":undefined}
-      onClick={() => {if(id!=="local"&&id!=="exports"){setLocalDraft(null);setLocalCase(null);}setTab(id);if(id===tab)window.scrollTo(0,0);}}
+      onClick={() => {if(id!=="local"&&id!=="exports"){setLocalDraft(null);setLocalCase(null);}if((id==="builder"||id==="monitor")&&!backendReady)setConnectionOpen(true);setTab(id);if(id===tab)window.scrollTo(0,0);}}
       style={{
         padding: "0.6rem 1.1rem",
         borderRadius: 8,
@@ -373,16 +397,18 @@ export default function App() {
     <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1380, margin: "0 auto", padding: "1rem" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 24 }}>EI Piping Vibration &amp; OpenFOAM CFD/FSI Platform</h1>
+          <h1 style={{ margin: 0, fontSize: 24 }}>CFDEI Piping Vibration Workbench</h1>
           <div style={{ color: "#94a3b8", fontSize: 13, marginTop: 4 }}>
-            CFDEI desktop engineering · Local screening and models · Separate connected native execution
+            CFDEI desktop engineering · Local screening and models
           </div>
         </div>
         <div style={{ display: "flex", gap: 12, alignItems: "center", fontSize: 13 }}>
-          <span style={{ color: connected ? "#4ade80" : "#94a3b8" }}>
+          <span data-workspace-mode={nativeMode?"native":"static"}>{nativeMode?"Native mode enabled · remote jobs continue if monitoring stops":"Static workspace · no API or login"}</span>
+          <button className="workspace-mode-toggle" type="button" onClick={nativeMode?disableNative:enableNative}>{nativeMode?"Disable Native 3D Mode":"Enable Native 3D Mode"}</button>
+          {nativeMode&&<span style={{ color: connected ? "#4ade80" : "#94a3b8" }}>
             WS Telemetry: <strong>{connected ? "LIVE" : "IDLE"}</strong>
-          </span>
-          {token && (
+          </span>}
+          {nativeMode&&token && (
             <button
               onClick={() => {
                 resetConnection(apiBase);
@@ -395,21 +421,21 @@ export default function App() {
         </div>
       </header>
       <nav className="primary-nav" aria-label="Primary navigation">
-        {([["local","Work on a case"],["screen","Screening Register"],["builder","Native case builder"],["monitor","Compute monitor"],["exports","Results & exports"]] as const).map(([id,label])=>tabBtn(id,label))}
+        {([["local","Work on a case"],["screen","Screening Register"],["builder","Native case builder"],["monitor","Compute monitor"],["exports","Results & exports"]] as const).filter(([id])=>nativeMode||id!=="builder"&&id!=="monitor").map(([id,label])=>tabBtn(id,label))}
       </nav>
       <div className="shell-services">
-        <div id="connection-settings"><ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection} open={connectionOpen} onToggle={setConnectionOpen}>
+        {nativeMode&&<div id="connection-settings"><ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection} open={connectionOpen} onToggle={setConnectionOpen}>
           {authRequired&&!token&&<form onSubmit={handleLogin} style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"end"}}>
             <label>Username<input value={username} onChange={e=>setUsername(e.target.value)}/></label>
             <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label>
             {authError&&<p role="alert">{authError}</p>}<button type="submit">Sign In</button>
           </form>}
-        </ApiConnection>{authRequired&&!token&&<button onClick={connectionSettings}>Sign in to native backend</button>}</div>
+        </ApiConnection>{authRequired&&!token&&<button onClick={connectionSettings}>Sign in to native backend</button>}</div>}
         <OfflineDelivery reloadBlocked={tab!=="local"}/>
       </div>
-      {(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
+      {nativeMode&&(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       {(tab==="local"||tab==="exports")&&<div hidden={tab!=="local"}><MechanismWorkbench key={localEntry} draft={localDraft} onCaseChange={setLocalCase}
-        openNative={()=>{setLocalDraft(null);setTab("builder");}} openResults={()=>setTab("exports")}/></div>}
+        openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>setTab("exports")}/></div>}
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
@@ -417,7 +443,7 @@ export default function App() {
           </div>
           <LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>{setLocalDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id});setLocalEntry(n=>n+1);setTab("local");}}/>
           <details className="connected-section" open={screenMethodsOpen} onToggle={e=>setScreenMethodsOpen(e.currentTarget.open)}><summary>Screening methods and reference views</summary>{screenMethodsOpen&&<MechanismWorkbench screening/>}</details>
-          <section className="connected-section" aria-label="Connected screening"><h3>Connected screening and native transfers</h3>
+          {nativeMode&&<section className="connected-section" aria-label="Connected screening"><h3>Connected screening and native transfers</h3>
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
               <label style={{ padding: "0.5rem 0.9rem", background: "#334155", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
                 Upload CSV / XLSX
@@ -453,10 +479,10 @@ export default function App() {
           {!backendReady&&<p>Server batch and file import require a connected backend. The local reference batch below is fully available.</p>}
 
           {screenResults.length > 0 && <ScreeningTable rows={screenResults} onTransfer={escalateToBuilder} onLocal={openLocalDraft}/>}
-          </section>
+          </section>}
         </section>
       )}
-      {tab === "builder" && (
+      {nativeMode&&tab === "builder" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>Native case builder · OpenFOAM / preCICE</h2>
@@ -560,7 +586,7 @@ export default function App() {
           </button></div>
         </section>
       )}
-      {tab === "monitor" && (
+      {nativeMode&&tab === "monitor" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>Native compute monitor {jobId ? `— ${jobId}` : ""}</h2>
@@ -630,7 +656,7 @@ export default function App() {
                 {localCase.result?.mesh&&<button onClick={()=>downloadLocal("cfdei-local-mesh.csv",meshCsv(localCase.result!),"text/csv")}>Export local mesh CSV</button>}</div>
             </>:<p>No active local case. <button onClick={()=>setTab("local")}>Start or resume a case</button></p>}
           </section>
-          <section className="result-section" aria-label="Native packages"><h3>Native packages</h3>
+          {nativeMode&&<section className="result-section" aria-label="Native packages"><h3>Native packages</h3>
           <p>{jobId?`Selected job: ${jobId} · ${latest?.stage??"Waiting for status"}`:"No connected job selected"} · {apiStatus}</p>
             {backendReady&&jobId&&latest?.stage==="COMPLETED"&&reportData && (
               <button onClick={()=>download("case_bundle_zip")} style={{ padding: "8px 14px", background: "#f59e0b", color: "#0f172a", borderRadius: 6, textDecoration: "none", fontWeight: 700, fontSize: 13 }}>
@@ -642,7 +668,7 @@ export default function App() {
             <ForceResults key={jobId+":"+(reportData.export_revision??"original")} report={reportData} reprocess={reprocessLoads} download={download}/>}
           {backendReady&&latest?.stage==="COMPLETED"&&<SolverReportDetails jobId={jobId} reportData={reportData} download={download}/>}
           {(!reportData||!backendReady||latest?.stage!=="COMPLETED")&&<p>Native report packages require a completed connected job and current report. <button onClick={()=>setTab("monitor")}>Open compute monitor</button></p>}
-          </section>
+          </section>}
         </section>
       )}
     </main>
