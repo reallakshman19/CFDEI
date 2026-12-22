@@ -574,3 +574,4 @@ input[type="file"] { width: 100%; }
 /* V8 selected reach, explicit support evidence and actual pressure trace. */
 .v8-trans .v2-source-edit input,.v8-trans .v2-source-edit select{min-width:0;width:100%}
 .v8-trans [data-v8-reach],.v8-trans [data-v8-trace]{overflow-wrap:anywhere}
+.v9-cav .v9-profile svg{display:block;width:100%;max-width:760px;min-height:190px}.v9-profile g[role=button]:focus{outline:2px solid #fbbf24;outline-offset:4px}.v9-register{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.v9-register button.active{border-color:#38bdf8}.v9-cav .v5-quantities{overflow-wrap:anywhere}.v9-cav .v9-profile{min-width:0}

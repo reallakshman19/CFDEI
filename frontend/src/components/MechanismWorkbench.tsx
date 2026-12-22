@@ -7,6 +7,7 @@ import {LocalEngineeringWorkbench} from "./LocalEngineeringWorkbench";
 
 const ProjectCatalogPanel=lazy(()=>import("./ProjectCatalogPanel"));
 const NetworkFoundationPanel=lazy(()=>import("./NetworkFoundationPanel"));
+const CavitationNetworkPanel=lazy(()=>import("./CavitationNetworkPanel"));
 const TransientReachPanel=lazy(()=>import("./TransientReachPanel"));
 const SbcTopologyPanel=lazy(()=>import("./SbcTopologyPanel"));
 const FipNetworkPanel=lazy(()=>import("./FipNetworkPanel"));
@@ -26,6 +27,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
   const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
   const [importError,setImportError]=useState("");
   const [libraryOpen,setLibraryOpen]=useState(false),[libraryMounted,setLibraryMounted]=useState(false);
+  const [cavOpen,setCavOpen]=useState(false),[cavMounted,setCavMounted]=useState(false);
   const [transOpen,setTransOpen]=useState(false),[transMounted,setTransMounted]=useState(false);
   const [sbcOpen,setSbcOpen]=useState(false),[sbcMounted,setSbcMounted]=useState(false);
   const [fipOpen,setFipOpen]=useState(false),[fipMounted,setFipMounted]=useState(false);
@@ -106,7 +108,9 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
       {!screening&&sbcMounted&&<div hidden={!sbcOpen||selected!=="SBC"}><Suspense fallback={<p>Loading SBC workspace…</p>}><SbcTopologyPanel geometry={sharedGeometry}/></Suspense></div>}
       {!screening&&selected==="TRANS"&&<div className="local-actions"><button aria-expanded={transOpen} onClick={()=>{setTransMounted(true);setTransOpen(v=>!v);}}>{transOpen?"Return to legacy transient calculator":"Open transient reach editor"}</button></div>}
       {!screening&&transMounted&&<div hidden={!transOpen||selected!=="TRANS"}><Suspense fallback={<p>Loading transient workspace…</p>}><TransientReachPanel geometry={sharedGeometry}/></Suspense></div>}
-      <div hidden={!screening&&(selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen||selected==="TRANS"&&transOpen)}>
+      {!screening&&selected==="CAV_FLASH"&&<div className="local-actions"><button aria-expanded={cavOpen} onClick={()=>{setCavMounted(true);setCavOpen(v=>!v);}}>{cavOpen?"Return to legacy cavitation calculator":"Open cavitation device network"}</button></div>}
+      {!screening&&cavMounted&&<div hidden={!cavOpen||selected!=="CAV_FLASH"}><Suspense fallback={<p>Loading pressure-device workspace…</p>}><CavitationNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
+      <div hidden={!screening&&(selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen||selected==="TRANS"&&transOpen||selected==="CAV_FLASH"&&cavOpen)}>
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
       </section>:<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={Boolean(temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}

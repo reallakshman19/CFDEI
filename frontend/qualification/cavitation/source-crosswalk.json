@@ -1,0 +1,1184 @@
+{
+  "schema": "CFDEI-T29-source-crosswalk/1",
+  "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+  "manifestSha256": "35b8796719da115c8263ac683331351b4b059d04c1825ad6a1c524c9bd10c749",
+  "sourceReported": {
+    "cases": 22,
+    "passedCases": 22,
+    "failedCases": 0,
+    "checks": 58,
+    "passedChecks": 58,
+    "byBasis": {
+      "HAND": {
+        "cases": 12,
+        "passed": 12,
+        "largestRelativeDeviation": 3.2786887958593194e-12
+      },
+      "ORACLE": {
+        "cases": 3,
+        "passed": 3,
+        "largestRelativeDeviation": 3.6015096827244494e-06
+      },
+      "REFUSAL": {
+        "cases": 7,
+        "passed": 7,
+        "largestRelativeDeviation": 0
+      }
+    },
+    "largestRelativeDeviation": {
+      "caseId": "DB_WATER_80_5C_INTERPOLATED",
+      "label": "Vapour pressure Pv",
+      "deviation": -3.6015096827244494e-06
+    }
+  },
+  "sourceAuthority": "B1_CONTROLLED_FAMILY_MISSING",
+  "rows": [
+    {
+      "id": "HAND_GLOBE_NO_CAVITATION",
+      "basis": "HAND",
+      "sourceSha256": "92d8adf98f58e9bcb1f69bec619dc018b21ec0483a48ccae8757545f24a4d1aa",
+      "inputUnits": {
+        "vapourPressurePa": "bara",
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "FL used",
+          "unit": "",
+          "value": 0.9,
+          "tolerance": 1e-12,
+          "note": ""
+        },
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 771120,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 0.518726008922,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 0,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "fluid": "TEST DECLARED LIQUID",
+        "pvBasis": "entered",
+        "p1": 1000000.0,
+        "p2": 600000.0,
+        "pv": 50000.0,
+        "valveType": "GLOBE",
+        "fl": 0.9
+      },
+      "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS",
+      "mapped": [
+        {
+          "key": "fl",
+          "expected": 0.9,
+          "tolerance": 1e-12
+        },
+        {
+          "key": "deltaPa",
+          "expected": 771120,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "ratio",
+          "expected": 0.518726008922,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "candidateLof",
+          "expected": 0,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_GLOBE_CAVITATION",
+      "basis": "HAND",
+      "sourceSha256": "1d89817b251d0f9cda509687c5bf9914b5b96253bdb3bdf3e1cec56fecbcbc79",
+      "inputUnits": {
+        "vapourPressurePa": "bara",
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "FL used",
+          "unit": "",
+          "value": 0.9,
+          "tolerance": 1e-12,
+          "note": ""
+        },
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 771120,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 1.10229276896,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 0.7,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "fluid": "TEST DECLARED LIQUID",
+        "pvBasis": "entered",
+        "p1": 1000000.0,
+        "p2": 150000.0,
+        "pv": 50000.0,
+        "valveType": "GLOBE",
+        "fl": 0.9
+      },
+      "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS",
+      "mapped": [
+        {
+          "key": "fl",
+          "expected": 0.9,
+          "tolerance": 1e-12
+        },
+        {
+          "key": "deltaPa",
+          "expected": 771120,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "ratio",
+          "expected": 1.10229276896,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "candidateLof",
+          "expected": 0.7,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_BALL_FLASHING",
+      "basis": "HAND",
+      "sourceSha256": "04959998123668a7a0ebfb081aca2065c620e4f52903567753b1b0395de77027",
+      "inputUnits": {
+        "vapourPressurePa": "bara",
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "FL used",
+          "unit": "",
+          "value": 0.6,
+          "tolerance": 1e-12,
+          "note": ""
+        },
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 145440,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 2.88778877888,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 1,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "fluid": "TEST DECLARED LIQUID",
+        "pvBasis": "entered",
+        "p1": 500000.0,
+        "p2": 80000.0,
+        "pv": 100000.0,
+        "valveType": "BALL",
+        "fl": 0.6
+      },
+      "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS",
+      "mapped": [
+        {
+          "key": "fl",
+          "expected": 0.6,
+          "tolerance": 1e-12
+        },
+        {
+          "key": "deltaPa",
+          "expected": 145440,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "ratio",
+          "expected": 2.88778877888,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "candidateLof",
+          "expected": 1,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_BUTTERFLY_CAVITATION",
+      "basis": "HAND",
+      "sourceSha256": "498c7b3db45b9795703615013312140e6a28047023c44fbff22be8663e4b5e6c",
+      "inputUnits": {
+        "vapourPressurePa": "bara",
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "FL used",
+          "unit": "",
+          "value": 0.62,
+          "tolerance": 1e-12,
+          "note": ""
+        },
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 223259.52,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 1.34372769412,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 0.7,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "fluid": "TEST DECLARED LIQUID",
+        "pvBasis": "entered",
+        "p1": 600000.0,
+        "p2": 300000.0,
+        "pv": 20000.0,
+        "valveType": "BUTTERFLY",
+        "fl": 0.62
+      },
+      "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS",
+      "mapped": [
+        {
+          "key": "fl",
+          "expected": 0.62,
+          "tolerance": 1e-12
+        },
+        {
+          "key": "deltaPa",
+          "expected": 223259.52,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "ratio",
+          "expected": 1.34372769412,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "candidateLof",
+          "expected": 0.7,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_GATE_NO_CAVITATION",
+      "basis": "HAND",
+      "sourceSha256": "27d7ddd81909876605951ee1b0cabf6fcff8faef2d99f6cd48ba770380778ab8",
+      "inputUnits": {
+        "vapourPressurePa": "bara",
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "FL used",
+          "unit": "",
+          "value": 0.6,
+          "tolerance": 1e-12,
+          "note": ""
+        },
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 716544,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 0.697793854948,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 0,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "fluid": "TEST DECLARED LIQUID",
+        "pvBasis": "entered",
+        "p1": 2000000.0,
+        "p2": 1500000.0,
+        "pv": 10000.0,
+        "valveType": "GATE",
+        "fl": 0.6
+      },
+      "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS",
+      "mapped": [
+        {
+          "key": "fl",
+          "expected": 0.6,
+          "tolerance": 1e-12
+        },
+        {
+          "key": "deltaPa",
+          "expected": 716544,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "ratio",
+          "expected": 0.697793854948,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "candidateLof",
+          "expected": 0,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_DATASHEET_FL",
+      "basis": "HAND",
+      "sourceSha256": "17861ebdff688c68cfaaf6ecad74b8081ce24180d6dde2f2572fab1a4ee17fb4",
+      "inputUnits": {
+        "vapourPressurePa": "bara",
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "FL used",
+          "unit": "",
+          "value": 0.75,
+          "tolerance": 1e-12,
+          "note": ""
+        },
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 658800,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 1.21432908318,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 0.7,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "fluid": "TEST DECLARED LIQUID",
+        "pvBasis": "entered",
+        "p1": 1200000.0,
+        "p2": 400000.0,
+        "pv": 30000.0,
+        "valveType": "OTHER",
+        "fl": 0.75
+      },
+      "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS",
+      "mapped": [
+        {
+          "key": "fl",
+          "expected": 0.75,
+          "tolerance": 1e-12
+        },
+        {
+          "key": "deltaPa",
+          "expected": 658800,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "ratio",
+          "expected": 1.21432908318,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "candidateLof",
+          "expected": 0.7,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_VALVE_RATIO_EXACTLY_ONE",
+      "basis": "HAND",
+      "sourceSha256": "4163b69b577f43e942346569f2e37c92a17bf908a9723ff21a23de9fca29fa11",
+      "inputUnits": {
+        "vapourPressurePa": "bara",
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 732240,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 1,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 0.7,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "fluid": "TEST DECLARED LIQUID",
+        "pvBasis": "entered",
+        "p1": 1000000.0,
+        "p2": 267760.0,
+        "pv": 100000.0,
+        "valveType": "GLOBE",
+        "fl": 0.9
+      },
+      "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS",
+      "mapped": [
+        {
+          "key": "deltaPa",
+          "expected": 732240,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "ratio",
+          "expected": 1,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "candidateLof",
+          "expected": 0.7,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_RESTRICTION_FLASHING",
+      "basis": "HAND",
+      "sourceSha256": "8590fa3eb42fff5f7e9316ca8ce992bd56e05309bd4eb39d689d0896309881ba",
+      "inputUnits": {
+        "vapourPressurePa": "bara",
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 600000,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 1.01666666667,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 1,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "restriction",
+        "datum": "absolute",
+        "fluid": "TEST DECLARED LIQUID",
+        "pvBasis": "entered",
+        "p1": 800000.0,
+        "p2": 190000.0,
+        "pv": 200000.0
+      },
+      "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS",
+      "mapped": [
+        {
+          "key": "deltaPa",
+          "expected": 600000,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "ratio",
+          "expected": 1.01666666667,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "candidateLof",
+          "expected": 1,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_RESTRICTION_NO_CAVITATION",
+      "basis": "HAND",
+      "sourceSha256": "08597e95aabfdcf2c009709213e2aef8e3e402af9f1be6ef34ce9116ac0919d9",
+      "inputUnits": {
+        "vapourPressurePa": "bara",
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 600000,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 0.833333333333,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 0,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "restriction",
+        "datum": "absolute",
+        "fluid": "TEST DECLARED LIQUID",
+        "pvBasis": "entered",
+        "p1": 800000.0,
+        "p2": 300000.0,
+        "pv": 200000.0
+      },
+      "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS",
+      "mapped": [
+        {
+          "key": "deltaPa",
+          "expected": 600000,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "ratio",
+          "expected": 0.833333333333,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "candidateLof",
+          "expected": 0,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_RESTRICTION_P2_EQUALS_PV",
+      "basis": "HAND",
+      "sourceSha256": "6570cb3adeb81e1c43209dd5637a0c35b47091291651a033c779ae8658a32b0f",
+      "inputUnits": {
+        "vapourPressurePa": "bara",
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 600000,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 1,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 0.7,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "restriction",
+        "datum": "absolute",
+        "fluid": "TEST DECLARED LIQUID",
+        "pvBasis": "entered",
+        "p1": 800000.0,
+        "p2": 200000.0,
+        "pv": 200000.0
+      },
+      "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS",
+      "mapped": [
+        {
+          "key": "deltaPa",
+          "expected": 600000,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "ratio",
+          "expected": 1,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "candidateLof",
+          "expected": 0.7,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "HAND_VERIDIAN_LINE_12",
+      "basis": "HAND",
+      "sourceSha256": "69533db77df7f008d8e3198c4355428a6554d0442404ec87218f2c928d2670e4",
+      "inputUnits": {
+        "vapourPressurePa": "bara",
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 370980,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 0,
+          "tolerance": 1e-11,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 0,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "fluid": "TEST DECLARED LIQUID",
+        "pvBasis": "entered",
+        "p1": 650000.0,
+        "p2": 650000.0,
+        "pv": 200000.0,
+        "valveType": "GLOBE",
+        "fl": 0.9
+      },
+      "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS",
+      "mapped": [
+        {
+          "key": "deltaPa",
+          "expected": 370980,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "ratio",
+          "expected": 0,
+          "tolerance": 1e-11
+        },
+        {
+          "key": "candidateLof",
+          "expected": 0,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "DB_WATER_80C_GLOBE",
+      "basis": "ORACLE",
+      "sourceSha256": "568eb0b064cdc5bd863a49fcc6b725f573e800f7f02489010d33ac5d041ab290",
+      "inputUnits": {
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "Vapour pressure Pv",
+          "unit": "Pa",
+          "value": 47414.474030233716,
+          "tolerance": 1e-05,
+          "note": ""
+        },
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 287130.5049940903,
+          "tolerance": 1e-05,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 1.044821064923682,
+          "tolerance": 1e-05,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 0.7,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "fluid": "WATER",
+        "pvBasis": "entered",
+        "p1": 400000.0,
+        "p2": 100000.0,
+        "pv": 47414.474030233716,
+        "valveType": "GLOBE",
+        "fl": 0.9
+      },
+      "disposition": "SOURCE_PV_SUPPLIED_ARITHMETIC_ONLY_OUTSIDE_CFDEI_FLUID_ENVELOPE",
+      "mapped": [
+        {
+          "key": "deltaPa",
+          "expected": 287130.5049940903,
+          "tolerance": 1e-05
+        },
+        {
+          "key": "ratio",
+          "expected": 1.044821064923682,
+          "tolerance": 1e-05
+        },
+        {
+          "key": "candidateLof",
+          "expected": 0.7,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "DB_WATER_80_5C_INTERPOLATED",
+      "basis": "ORACLE",
+      "sourceSha256": "fca82a866f2319d0e9b9e409308cca9d635bda00690cbba2523755c7d60d8f86",
+      "inputUnits": {
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "Vapour pressure Pv",
+          "unit": "Pa",
+          "value": 48382.60305351479,
+          "tolerance": 0.0001,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 0.2214263681517335,
+          "tolerance": 0.0001,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 0,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "restriction",
+        "datum": "absolute",
+        "fluid": "WATER",
+        "pvBasis": "entered",
+        "p1": 500000.0,
+        "p2": 400000.0,
+        "pv": 48382.60305351479
+      },
+      "disposition": "SOURCE_PV_SUPPLIED_ARITHMETIC_ONLY_OUTSIDE_CFDEI_FLUID_ENVELOPE",
+      "mapped": [
+        {
+          "key": "ratio",
+          "expected": 0.2214263681517335,
+          "tolerance": 0.0001
+        },
+        {
+          "key": "candidateLof",
+          "expected": 0,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "DB_HEXANE_40C_ORIFICE",
+      "basis": "ORACLE",
+      "sourceSha256": "74ae61ec589afca4c9f5b07b872591d9318f32d153ffc177f8123b01547c07f8",
+      "inputUnits": {
+        "upstreamPressurePa": "bara",
+        "downstreamPressurePa": "bara"
+      },
+      "expected": [
+        {
+          "quantity": "Vapour pressure Pv",
+          "unit": "Pa",
+          "value": 37268.37765142257,
+          "tolerance": 1e-05,
+          "note": ""
+        },
+        {
+          "quantity": "Critical pressure drop delta",
+          "unit": "Pa",
+          "value": 162731.62234857742,
+          "tolerance": 1e-05,
+          "note": ""
+        },
+        {
+          "quantity": "Drop ratio (P1 - P2) / delta",
+          "unit": "",
+          "value": 1.0446648140448906,
+          "tolerance": 1e-05,
+          "note": ""
+        },
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 1,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "restriction",
+        "datum": "absolute",
+        "fluid": "N_HEXANE",
+        "pvBasis": "entered",
+        "p1": 200000.0,
+        "p2": 30000.0,
+        "pv": 37268.37765142257
+      },
+      "disposition": "SOURCE_PV_SUPPLIED_ARITHMETIC_ONLY_OUTSIDE_CFDEI_FLUID_ENVELOPE",
+      "mapped": [
+        {
+          "key": "deltaPa",
+          "expected": 162731.62234857742,
+          "tolerance": 1e-05
+        },
+        {
+          "key": "ratio",
+          "expected": 1.0446648140448906,
+          "tolerance": 1e-05
+        },
+        {
+          "key": "candidateLof",
+          "expected": 1,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "EI_B5_PV_NOT_KNOWN",
+      "basis": "HAND",
+      "sourceSha256": "3cdf0313e1230234905a9385b28568c8a9268bef31b482776ee998629f281b26",
+      "inputUnits": {},
+      "expected": [
+        {
+          "quantity": "Main line LOF",
+          "unit": "",
+          "value": 1,
+          "tolerance": 1e-12,
+          "note": ""
+        }
+      ],
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "fluid": "oil",
+        "pvBasis": "B5"
+      },
+      "disposition": "SOURCE_RULE_EXPLICIT_ELIGIBLE_FLUID_TEST",
+      "mapped": [
+        {
+          "key": "candidateLof",
+          "expected": 1,
+          "tolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "REFUSE_NO_VALVE_TYPE",
+      "basis": "REFUSAL",
+      "sourceSha256": "85a58d0323cabe2f176bbe27ee4e97f897bb2ffa3dbbeddcd21e4327b7162b7f",
+      "inputUnits": {},
+      "expected": [
+        {
+          "quantity": "Calculation refuses the input",
+          "unit": "",
+          "value": "INPUT_REQUIRED",
+          "tolerance": null,
+          "note": ""
+        }
+      ],
+      "disposition": "RECONSTRUCTED_EXACT_SOURCE_SUITE_REFUSAL_WITH_EXPLICIT_FL",
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "pvBasis": "entered",
+        "fluid": "TEST DECLARED LIQUID",
+        "p1": 1000000,
+        "p2": 600000,
+        "pv": 50000,
+        "fl": 0.9
+      }
+    },
+    {
+      "id": "REFUSE_OTHER_VALVE_NO_FL",
+      "basis": "REFUSAL",
+      "sourceSha256": "e1670220ad4b1af4331de79f6cd134f3d9ddd8eb08f751b1543a3d665852a1ce",
+      "inputUnits": {},
+      "expected": [
+        {
+          "quantity": "Calculation refuses the input",
+          "unit": "",
+          "value": "INPUT_REQUIRED",
+          "tolerance": null,
+          "note": ""
+        }
+      ],
+      "disposition": "RECONSTRUCTED_EXACT_SOURCE_SUITE_REFUSAL_WITH_EXPLICIT_FL",
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "pvBasis": "entered",
+        "fluid": "TEST DECLARED LIQUID",
+        "p1": 1000000,
+        "p2": 600000,
+        "pv": 50000,
+        "valveType": "OTHER"
+      }
+    },
+    {
+      "id": "REFUSE_NO_PV",
+      "basis": "REFUSAL",
+      "sourceSha256": "b2b98edfd9411fc97dae13ed92858dffe315a0a9733301191ab44e9e00bafc21",
+      "inputUnits": {},
+      "expected": [
+        {
+          "quantity": "Calculation refuses the input",
+          "unit": "",
+          "value": "INPUT_REQUIRED",
+          "tolerance": null,
+          "note": ""
+        }
+      ],
+      "disposition": "RECONSTRUCTED_EXACT_SOURCE_SUITE_REFUSAL_WITH_EXPLICIT_FL",
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "pvBasis": "entered",
+        "fluid": "TEST DECLARED LIQUID",
+        "p1": 1000000,
+        "p2": 600000,
+        "fl": 0.9,
+        "valveType": "GLOBE"
+      }
+    },
+    {
+      "id": "REFUSE_NO_P2",
+      "basis": "REFUSAL",
+      "sourceSha256": "8a3848c21dbc48125be5343d78969fdeff614ba886f411d671f901f79db4f80c",
+      "inputUnits": {},
+      "expected": [
+        {
+          "quantity": "Calculation refuses the input",
+          "unit": "",
+          "value": "INPUT_REQUIRED",
+          "tolerance": null,
+          "note": ""
+        }
+      ],
+      "disposition": "RECONSTRUCTED_EXACT_SOURCE_SUITE_REFUSAL_WITH_EXPLICIT_FL",
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "pvBasis": "entered",
+        "fluid": "TEST DECLARED LIQUID",
+        "p1": 1000000,
+        "pv": 50000,
+        "fl": 0.9,
+        "valveType": "GLOBE"
+      }
+    },
+    {
+      "id": "REFUSE_TEMPERATURE_OUT_OF_TABLE",
+      "basis": "REFUSAL",
+      "sourceSha256": "1dd7a80d2824113fb0050726cdf55d222973de9d2d786390a4ea3cf6f2de86cf",
+      "inputUnits": {},
+      "expected": [
+        {
+          "quantity": "Calculation refuses the input",
+          "unit": "",
+          "value": "INPUT_INVALID",
+          "tolerance": null,
+          "note": ""
+        }
+      ],
+      "disposition": "EXPLICIT_SOURCE_SUITE_INPUT_OUTSIDE_CFDEI_EXISTING_DOMAIN",
+      "sourceState": {
+        "fluid": "Water",
+        "T_K": 593.15,
+        "P_MPa_abs": 1,
+        "phase": "liquid"
+      }
+    },
+    {
+      "id": "REFUSE_P1_BELOW_PV",
+      "basis": "REFUSAL",
+      "sourceSha256": "48f17e44cbd472adb2da04c1704a2b3227e48db43f8056dd1eeaf2996cd21eda",
+      "inputUnits": {},
+      "expected": [
+        {
+          "quantity": "Calculation refuses the input",
+          "unit": "",
+          "value": "INPUT_INVALID",
+          "tolerance": null,
+          "note": ""
+        }
+      ],
+      "disposition": "RECONSTRUCTED_EXACT_SOURCE_SUITE_REFUSAL_WITH_EXPLICIT_FL",
+      "canonical": {
+        "kind": "valve",
+        "datum": "absolute",
+        "pvBasis": "entered",
+        "fluid": "TEST DECLARED LIQUID",
+        "p1": 49000,
+        "p2": 40000,
+        "pv": 50000,
+        "fl": 0.9,
+        "valveType": "GLOBE"
+      }
+    },
+    {
+      "id": "REFUSE_GAUGE_PRESSURE",
+      "basis": "REFUSAL",
+      "sourceSha256": "45c447df5ab360a525c5779f9c4518d4d2316bad54f18e0c0e5c3bea940a5041",
+      "inputUnits": {},
+      "expected": [
+        {
+          "quantity": "Calculation refuses the input",
+          "unit": "",
+          "value": "INPUT_UNIT_UNSUPPORTED",
+          "tolerance": null,
+          "note": ""
+        }
+      ],
+      "disposition": "RECONSTRUCTED_EXACT_SOURCE_SUITE_REFUSAL_WITH_EXPLICIT_FL",
+      "canonical": {
+        "kind": "valve",
+        "datum": "gauge",
+        "pvBasis": "entered",
+        "fluid": "TEST DECLARED LIQUID",
+        "p1": 1000000,
+        "p2": 600000,
+        "pv": 50000,
+        "fl": 0.9,
+        "valveType": "GLOBE"
+      }
+    }
+  ],
+  "qualification": "No published B1, 3 source Pv oracle entries outside existing fluid envelope, refusal projects empty; inputs recovered from pinned validation suite; temperature refusal via existing CFDEI domain. No typical FL runtime table, source benchmark values explicitly provided. B5 additionally requires explicit eligible reviewed liquid. Veridian line 12 was not independently run and report blank.",
+  "validationSuiteSha256": "0165a0643886b4bcb2f7f799e5d93fee7e74571f8712da84f8ac1c99794c0c31"
+}
