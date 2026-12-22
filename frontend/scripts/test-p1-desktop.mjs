@@ -96,7 +96,7 @@ try{
  };
  const connected=await session(fixtureApi);
  const cp=connected.page,cb=connected.button;
- await cb("Screening Register").click();const upload=cp.locator('input[accept=".csv,.xlsx"]');await upload.waitFor();assert.ok(await upload.isEnabled());await upload.focus();assert.equal(await upload.evaluate(e=>e===document.activeElement),true);
+ await cb("Screening Register").click();const upload=cp.getByRole('region',{name:'Connected screening'}).locator('input[accept=".csv,.xlsx"]');await upload.waitFor();assert.ok(await upload.isEnabled());await upload.focus();assert.equal(await upload.evaluate(e=>e===document.activeElement),true);
  await cb("Compute monitor").click();const select=cp.getByLabel("Native job",{exact:true});await select.selectOption("cancel-fixture");
  const stage=async x=>cp.getByText(new RegExp("Stage:.*"+x)).waitFor({timeout:15000});
  await stage("QUEUED");assert.equal(await cp.getByRole("progressbar",{name:"Native job progress"}).getAttribute("value"),"0");
