@@ -2,10 +2,10 @@ import {number, optional, selection, close, type FieldValues, type EngineeringRe
 export const supports = ["stiff", "medium_stiff", "medium", "flexible"] as const;
 export type Support = typeof supports[number];
 export function supportSpan(d: number, span: number): Support {
-  if (d < 60 || d > 762 || span <= 0) throw Error("Span correlation: OD 60–762 mm and positive span");
+  if (!Number.isFinite(d) || !Number.isFinite(span) || d < 60 || d > 762 || span <= 0) throw Error("Span correlation: OD 60–762 mm and positive span");
   const limits = [-1.2346e-5*d*d+.020000*d+2.0563, -1.1886e-5*d*d+.025262*d+3.3601,
     -1.5968e-5*d*d+.033583*d+4.4290];
-  return supports[limits.findIndex(x=>span<=x)] ?? "flexible";
+  return supports[limits.findIndex(x=>span<=x + 4*Number.EPSILON*Math.max(Math.abs(x),span))] ?? "flexible";
 }
 export function fv(d: number, ratio: number, support: Support, fn?: number): number {
   if (d < 60 || d > 762 || ratio <= 2) throw Error("FIT correlation outside geometry range");
@@ -46,7 +46,9 @@ export function fit(v: FieldValues): EngineeringResult {
   if(suppliedId!==undefined && suppliedId!==id) warnings.push("Reported ID rounded; flow area uses explicit reported ID.");
   const area=Math.PI*(suppliedId??id)**2/4;
   const phase=selection(v,"phase",["gas","liquid","multiphase"] as const);
-  const mu=phase==="gas"?number(v,"viscosity_pa_s",0,true):optional(v,"viscosity_pa_s",0,true);
+  let mu: number | undefined;
+  try { mu=optional(v,"viscosity_pa_s",0,true); }
+  catch(e) { warnings.push("Viscosity unavailable: "+String(e)); }
   let mass=optional(v,"mass_flow_kg_s",0), vel=optional(v,"velocity_m_s",0);
   let rho:number;
   const phaseKeys=["gas_mass_kg_s","gas_density_kg_m3","liquid_mass_kg_s","liquid_density_kg_m3"];
@@ -66,15 +68,20 @@ export function fit(v: FieldValues): EngineeringResult {
     u=basis==="mass_flow"?mass/(rho*area):vel;
     warnings.push("Conflicting flow entries; explicit "+basis+" governs.");
   }
-  const span=optional(v,"span_m",0,true), support=span!==undefined?supportSpan(od*1000,span):selection(v,"support",supports);
-  if(span!==undefined && v.support && v.support!==support) warnings.push("Span-derived support governs; explicit support differs.");
-  const j=rho*u*u, fvf=phase==="gas"?Math.sqrt(mu!/.001):1;
-  const values:EngineeringResult["values"]={support, area_m2:area, velocity_m_s:u, mass_flow_kg_s:rho*area*u,
+  const j=rho*u*u, fvf=phase==="gas"?(mu===undefined?null:Math.sqrt(mu/.001)):1;
+  const values:EngineeringResult["values"]={support:null, area_m2:area, velocity_m_s:u, mass_flow_kg_s:rho*area*u,
     rho_v2_pa:j, reynolds:mu===undefined?null:rho*u*(suppliedId??id)/mu, fvf, d_over_t:od/t,
     fv_pa:null, standard_lof:null, advanced_fv_pa:null, advanced_lof:null, governing_lof:null, band:"UNASSESSED"};
   try {
-    const standard=fv(od*1000,od/t,support), lof=j*fvf/standard;
-    values.fv_pa=standard; values.standard_lof=lof;
+    const span=optional(v,"span_m",0,true);
+    const support=span!==undefined?supportSpan(od*1000,span):selection(v,"support",supports);
+    values.support=support;
+    if(span!==undefined && v.support && v.support!==support) warnings.push("Span-derived support governs; explicit support differs.");
+    const standard=fv(od*1000,od/t,support);
+    values.fv_pa=standard;
+    if(fvf===null) throw Error("Gas viscosity is required for FIT LOF");
+    const lof=j*fvf/standard;
+    values.standard_lof=lof;
     let governing=lof;values.governing_basis="standard";
     try {
     const hz=optional(v,"fn_hz",0,true),rpm=optional(v,"fn_rpm",0,true);
@@ -91,4 +98,8 @@ export function fit(v: FieldValues): EngineeringResult {
   if(phase==="multiphase")warnings.push("Bulk momentum flux only; slugging/churn loads are not predicted.");
   if(!v.source) warnings.push("Input provenance not supplied; calculated with entered values.");
   return {values,warnings};
+}
+
+export function fitSupport(v: FieldValues): EngineeringResult {
+  return {values:{support:supportSpan(number(v,"od_mm"),number(v,"span_m"))},warnings:[]};
 }

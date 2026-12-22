@@ -6,6 +6,10 @@ export interface TelemetryFrame {
   stage: string;
   progress_pct: number;
   run_kind?: string;
+  case_type?: string;
+  mesh_profile?: string | null;
+  worker_build?: string;
+  qa_metrics?: {passed?:boolean|null;cells?:number;min_volume_m3?:number;max_non_orthogonality_deg?:number}|null;
   telemetry?: {
     sim_time_s?: number; co_mean?: number; co_max?: number;
     reynolds_number?: number; delta_t_s?: number; max_non_orthogonality_deg?: number;
@@ -29,6 +33,9 @@ export function useJobTelemetry(jobId: string | null, token: string | null, base
       if(!active || finished || frame.job_id!==jobId) return;
       if(last && !terminal.has(frame.stage) && (frame.progress_pct<last.progress_pct ||
         (last.stage==="CANCEL_REQUESTED" && frame.stage!=="CANCEL_REQUESTED")))return;
+      frame={...frame,case_type:frame.case_type??last?.case_type,
+        mesh_profile:frame.mesh_profile!==undefined?frame.mesh_profile:last?.mesh_profile,
+        qa_metrics:frame.qa_metrics!==undefined?frame.qa_metrics:last?.qa_metrics,run_kind:frame.run_kind??last?.run_kind};
       last=frame;
       setLatest(frame);
       if(frame.telemetry?.co_max!==undefined) setHistory(prev=>{

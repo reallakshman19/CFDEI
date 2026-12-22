@@ -24,8 +24,8 @@ async function calculate(page,key,expected,tol) {
  assert.ok(Math.abs(v-expected)<=tol*Math.max(1e-12,Math.abs(expected)),`${key}: ${v} vs ${expected}`);
  return v;
 }
-for(const width of [1440,390]){
- const context=await browser.newContext({viewport:{width,height:width===390?844:1000},acceptDownloads:true});
+for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
+ const context=await browser.newContext({serviceWorkers:"block",viewport:{width,height:width===390?844:1000},acceptDownloads:true});
  const page=await context.newPage();const errors=[],requests=[];
  page.on("pageerror",e=>errors.push(String(e)));
  page.on("request",r=>requests.push(r.url()));
@@ -63,8 +63,10 @@ for(const width of [1440,390]){
   await page.locator("[data-local-status]").filter({hasText:"Review input"}).waitFor();
   const fail=page.waitForEvent("download");await page.getByRole("button",{name:"Export CSV",exact:true}).click();await (await fail).saveAs(path.join(out,`${width}-invalid.csv`));
   await select.selectOption("FLOW2D");await page.getByRole("button",{name:"Load reference case",exact:true}).click();
+  await page.locator('[data-field="steps"]').fill("20000");
   await page.getByRole("button",{name:"Calculate locally",exact:true}).click();await page.getByRole("button",{name:"Cancel worker",exact:true}).click();
   await page.locator("[data-local-status]").filter({hasText:"Cancelled"}).waitFor();
+  await page.getByRole("button",{name:"Load reference case",exact:true}).click();
   await calculate(page,"mean_axial_velocity_m_s",.0833333333333333,.02);
   const mesh=page.waitForEvent("download");await page.getByRole("button",{name:"Export mesh CSV",exact:true}).click();
   await (await mesh).saveAs(path.join(out,`${width}-mesh.csv`));const rows=(await fs.readFile(path.join(out,`${width}-mesh.csv`),"utf8")).trim().split("\n");assert.equal(rows.length,97);

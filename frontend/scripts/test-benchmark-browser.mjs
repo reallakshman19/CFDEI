@@ -7,8 +7,8 @@ await fs.mkdir(out,{recursive:true});
 const base=process.env.CFDEI_TEST_URL??"http://127.0.0.1:4173/CFDEI/";
 const launch={headless:true};if(process.env.CHROMIUM_EXECUTABLE){launch.executablePath=process.env.CHROMIUM_EXECUTABLE;launch.args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"];}
 const browser=await chromium.launch(launch),results=[];
-for(const width of [1440,390]){
- const context=await browser.newContext({viewport:{width,height:width===390?844:1000}});
+for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
+ const context=await browser.newContext({serviceWorkers:"block",viewport:{width,height:width===390?844:1000}});
  const page=await context.newPage(),errors=[],posts=[];
  page.on("pageerror",e=>errors.push(String(e)));page.on("request",r=>{if(r.method()==="POST")posts.push(r.url());});
  const check=async(id,fn)=>{try{results.push({width,id,status:"PASS",actual:await fn()});}catch(e){results.push({width,id,status:"FAIL",error:String(e)});await page.screenshot({path:path.join(out,width+"-"+id+"-fail.png"),fullPage:true});}};

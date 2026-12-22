@@ -3,15 +3,33 @@ import {quadraticAt,lastLiftCycle} from "./dfgObservations.ts";
 const cx=[0,1,0,-1,0,1,-1,-1,1],cy=[0,0,1,0,-1,1,1,-1,-1],opp=[0,3,4,1,2,7,8,5,6],weight=[4/9,1/9,1/9,1/9,1/9,1/36,1/36,1/36,1/36];
 const eq=(q:number,r:number,x:number,y:number)=>{const u=cx[q]*x+cy[q]*y;return weight[q]*r*(1+3*u+4.5*u*u-1.5*(x*x+y*y));};
 export type DfgInput={re:number;resolution:number;uLattice:number;duration_s:number;sample_interval_s:number;sample_start_s:number;rho:number;nu:number;diameter:number;trt_magic:number};
-export function dfgSolve(input:DfgInput):EngineeringResult {
+export function dfgPlan(input:DfgInput) {
  const {re,resolution:n,uLattice:ul,duration_s:duration,sample_interval_s:sample,sample_start_s:burn,rho,nu,diameter:d,trt_magic:magic}=input;
  if(!(re>0&&n>=4&&n<=80&&Number.isInteger(n)&&ul>0&&ul<=.12&&duration>0&&sample>0&&burn>=0&&burn<duration&&rho>0&&nu>0&&d>0&&magic>0))throw Error("Invalid DFG inputs or lattice speed above 0.12");
  // Fixed benchmark ratios, ideal plane channel. y cell centres; x=0,L boundary planes.
- const dx=d/n,ny=Math.round(4.1*n),nx=22*n+1,H=ny*dx,L=(nx-1)*dx,ym=2*d,xm=2*d,radius=d/2,U=re*nu/d,dt=dx*ul/U,steps=Math.ceil(duration/dt),stride=Math.max(1,Math.round(sample/dt));
+ const dx=d/n,ny=Math.round(4.1*n),nx=22*n+1,U=re*nu/d,dt=dx*ul/U;
+ const steps=Math.ceil(duration/dt),stride=Math.max(1,Math.round(sample/dt));
+ if(!Number.isFinite(dt)||dt<=0||!Number.isSafeInteger(steps)||steps<1||!Number.isFinite(stride))throw Error("DFG duration and time step do not define a finite run");
+ return {dx,nx,ny,U,dt,steps,stride,cellSteps:nx*ny*steps};
+}
+function isFluidCell(i:number,j:number,dx:number,d:number){
+ const x=i*dx-2*d,y=(j+.5)*dx-2*d,r=d/2;
+ return x*x+y*y>r*r;
+}
+export function dfgCellCounts(nx:number,ny:number,dx:number,diameter:number){
+ let active=0;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(isFluidCell(i,j,dx,diameter))active++;
+ return {active,solid:nx*ny-active};
+}
+export type DfgProgress=(completed:number,total:number)=>void;
+export function dfgSolve(input:DfgInput,onProgress?:DfgProgress):EngineeringResult {
+ const {re,resolution:n,uLattice:ul,sample_start_s:burn,rho,nu,diameter:d,trt_magic:magic}=input;
+ const {dx,ny,nx,U,dt,steps,stride}=dfgPlan(input);
+ const H=ny*dx,L=(nx-1)*dx,ym=2*d,xm=2*d,radius=d/2;
  const N=nx*ny,active=new Uint8Array(N),post=new Float64Array(N*9),target=new Int32Array(N*9),fraction=new Float64Array(N*9),far=new Int32Array(N*9);far.fill(-1);target.fill(-3);
  let a=new Float64Array(N*9),b=new Float64Array(N*9);const field=new Float64Array(N),density=new Float64Array(N),eqv=new Float64Array(9);
  const tau=.5+3*ul*n/re,op=1/tau,om=1/(.5+magic/(tau-.5)),profile=(j:number)=>{const y=(j+.5)*dx;return 6*ul*y*(H-y)/(H*H);};
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let k=j*nx+i,x=i*dx-xm,y=(j+.5)*dx-ym;active[k]=x*x+y*y>radius*radius?1:0;if(active[k])for(let q=0;q<9;q++)a[9*k+q]=eq(q,1,profile(j),0);}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;active[k]=isFluidCell(i,j,dx,d)?1:0;if(active[k])for(let q=0;q<9;q++)a[9*k+q]=eq(q,1,profile(j),0);}
  // Precompute streaming destinations, wall half-way reflections, and curved-body
  // Bouzidi-Firdaouss-Lallemand interpolation fractions via analytic link-circle intersection.
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
@@ -70,6 +88,7 @@ export function dfgSolve(input:DfgInput):EngineeringResult {
    const p=(probe(xm-radius,-1)-probe(xm+radius,1))/3*rho*(dx/dt)**2;
    if(s*dt>=burn){xvals.push(s*dt);drag.push(cd);lift.push(cl);press.push(p);pressQuadratic.push((probe(xm-radius,-1,true)-probe(xm+radius,1,true))/3*rho*(dx/dt)**2);massErrors.push(Math.abs(lastIn-lastOut)/Math.max(Math.abs(lastIn),1e-30));}
   }
+  onProgress?.(s,steps);
  }
  for(let k=0;k<N;k++)if(active[k]){const [r,u,v]=macros(k);density[k]=r;field[k]=Math.hypot(u,v)*dx/dt;}
  const mean=(x:number[])=>x.length?x.reduce((s,v)=>s+v,0)/x.length:null,avgL=mean(lift),crossings:number[]=[];
@@ -87,4 +106,5 @@ export function dfgSolve(input:DfgInput):EngineeringResult {
  return {values:{reynolds:re,cells_per_diameter:n,nx,ny,fluid_cells:active.reduce((s,x)=>s+x,0),diameter_m:d,channel_length_m:L,channel_height_m:H,mean_inlet_velocity_m_s:U,lattice_mean_velocity:ul,tau,dt_s:dt,steps:executed,time_s:executed*dt,samples:xvals.length,drag_mean:mean(drag),drag_max:vmax(drag),lift_mean:avgL,lift_min:vmin(lift),lift_max:vmax(lift),pressure_difference_mean_pa:mean(press),pressure_difference_max_pa:vmax(press),pressure_difference_quadratic_mean_pa:mean(pressQuadratic),pressure_difference_quadratic_max_pa:vmax(pressQuadratic),last_complete_cycle_start_s:cycle?.start??null,last_complete_cycle_end_s:cycle?.end??null,last_cycle_drag_max:cycle?.drag.max??null,last_cycle_lift_max:cycle?.lift.max??null,last_cycle_pressure_min_pa:cycle?.pressure.min??null,last_cycle_pressure_max_pa:cycle?.pressure.max??null,last_cycle_strouhal:cycle?d/U/cycle.period:null,strouhal:st,measured_periods:re===20?0:Math.max(0,crossings.length-1),max_lattice_mach:maxMach,minimum_lattice_density:minRho,maximum_lattice_density:maxRho,last_lattice_speed:stabilityLatticeSpeed,mean_relative_mass_discrepancy:mean(massErrors), inlet_mass_flow_kg_m_s:lastIn*rho*dx*dx/dt,outlet_mass_flow_kg_m_s:lastOut*rho*dx*dx/dt,reference_drag_re20:exact&&reference?reference.drag:null,reference_lift_re20:exact&&reference?reference.lift:null,reference_pressure_re20_pa:exact&&reference?reference.pressure:null,reference_drag_max_re100_low:exact&&re===100?3.22:null,reference_drag_max_re100_high:exact&&re===100?3.24:null,reference_lift_max_re100_low:exact&&re===100?.99:null,reference_lift_max_re100_high:exact&&re===100?1.01:null,reference_strouhal_re100_low:exact&&re===100?.295:null,reference_strouhal_re100_high:exact&&re===100?.305:null},warnings,
  mesh:{nx,ny,lx:L+dx,ly:H,origin_x_m:0,origin_y_m:dx/2,dx_m:dx,dy_m:dx,active:Array.from(active),field:Array.from(field)},series:[{label:"Quadratic pressure difference (Pa)",x:xvals,y:pressQuadratic},{label:"Drag coefficient",x:xvals,y:drag},{label:"Lift coefficient",x:xvals,y:lift},{label:"Pressure difference (Pa)",x:xvals,y:press}]};
 }
-export function dfgFlow(v:FieldValues){return dfgSolve({re:number(v,"reynolds",0,true),resolution:integer(v,"cells_per_diameter",4,80),uLattice:number(v,"lattice_mean_velocity",0,true),duration_s:number(v,"duration_s",0,true),sample_interval_s:number(v,"sample_interval_s",0,true),sample_start_s:number(v,"sample_start_s",0),rho:number(v,"density_kg_m3",0,true),nu:number(v,"kinematic_viscosity_m2_s",0,true),diameter:number(v,"diameter_m",0,true),trt_magic:number(v,"trt_magic",0,true)});}
+export function readDfgInputs(v:FieldValues):DfgInput{return {re:number(v,"reynolds",0,true),resolution:integer(v,"cells_per_diameter",4,80),uLattice:number(v,"lattice_mean_velocity",0,true),duration_s:number(v,"duration_s",0,true),sample_interval_s:number(v,"sample_interval_s",0,true),sample_start_s:number(v,"sample_start_s",0),rho:number(v,"density_kg_m3",0,true),nu:number(v,"kinematic_viscosity_m2_s",0,true),diameter:number(v,"diameter_m",0,true),trt_magic:number(v,"trt_magic",0,true)};}
+export function dfgFlow(v:FieldValues,onProgress?:DfgProgress){return dfgSolve(readDfgInputs(v),onProgress);}

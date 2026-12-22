@@ -1,3 +1,4 @@
+import { OfflineDelivery, useOnlineStatus } from "./components/OfflineDelivery";
 import { StlPreview } from "./components/StlPreview";
 import { StlSpoolControls, type StlInfo, type SpoolInput } from "./components/StlSpoolControls";
 import { SolverReportDetails } from "./components/SolverReportDetails";
@@ -6,11 +7,12 @@ import { SAMPLE_LINES } from "./sampleLines";
 import { ScreeningTable, canTransfer, type ScreeningResult } from "./components/ScreeningTable";
 import { useEffect, useRef, useState } from "react";
 import { InteractiveChart } from "./components/InteractiveChart";
-import { Pipe3DPreview } from "./components/Pipe3DPreview";
+import { MeshQaReceipt, NativeMeshPreflight } from "./components/NativeMeshPreflight";
+import { nativePreflight } from "./engineering/nativePreflight";
 import { useJobTelemetry } from "./hooks/useJobTelemetry";
 import { downloadArtifact, loadApiBase, request } from "./apiClient";
 import { type LocalDraft } from "./engineering/project";
-import { LocalEngineeringWorkbench } from "./components/LocalEngineeringWorkbench";
+import { MechanismWorkbench } from "./components/MechanismWorkbench";
 import { ApiConnection } from "./components/ApiConnection";
 import type {NativeBenchmark} from "./engineering/nativeBenchmarks";
 import {NativeBenchmarkPicker} from "./components/NativeBenchmarkPicker";
@@ -20,16 +22,17 @@ import {benchmarkInputs} from "./engineering/benchmarks";
 type TabId = "screen" | "builder" | "monitor" | "exports" | "local";
 type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "stl_spool_des";
 export default function App() {
+  const online=useOnlineStatus();
   const [apiBase]=useState(loadApiBase);
   const [apiStatus,setApiStatus]=useState("Checking API");
   const [error,setError]=useState<string|null>(null);
   const [stl,setStl]=useState<StlInfo|null>(null),[spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
   const [stlFile,setStlFile]=useState<File|null>(null);
-  const [tab, setTab] = useState<TabId>(apiBase?"screen":"local");
+  const [tab, setTab] = useState<TabId>(apiBase&&online?"screen":"local");
   const [localDraft,setLocalDraft]=useState<LocalDraft|null>(null),[localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
-  const backendReady=!!apiBase&&["Authenticated API","Sign in required","Isolated demo API"].includes(apiStatus)&&(!authRequired||!!token);
+  const backendReady=online&&!!apiBase&&["Authenticated API","Sign in required","Isolated demo API"].includes(apiStatus)&&(!authRequired||!!token);
   const [username,setUsername]=useState(""),[password,setPassword]=useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [screenResults, setScreenResults] = useState<ScreeningResult[]>([]);
@@ -74,11 +77,12 @@ export default function App() {
   const [twTipThickness,setTwTipThickness]=useState(.003);
   const [twSectors,setTwSectors]=useState("");const [twAxial,setTwAxial]=useState("");
   const [twMaterial,setTwMaterial]=useState({bore_id_m:.0066,fillet_radius_m:0,youngs_modulus_pa:1.93e11,solid_density_kg_m3:8000,poisson_ratio:.30,structural_damping_ratio:.0005,sensor_density_kg_m3:2707.1,endurance_limit_mpa:165});
+  const [submittedMesh,setSubmittedMesh]=useState<{jobId:string;requestJson:string}|null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const [reportState, setReportState] = useState<{jobId:string; data:any}|null>(null);
   const reportData=reportState?.jobId===jobId?reportState.data:null;
   const activeJobRef=useRef(jobId);activeJobRef.current=jobId;
-  const { latest, history, connected, error: telemetryError } = useJobTelemetry(jobId, token, apiBase);
+  const { latest, history, connected, error: telemetryError } = useJobTelemetry(jobId, token, online?apiBase:"");
   const epoch=useRef(0);
   const call = async (route:string, options:RequestInit={}) => {
     const current=epoch.current;
@@ -93,7 +97,7 @@ export default function App() {
     window.location.reload();
   };
   const refreshHistory = () => {
-    if(!apiBase)return;
+    if(!apiBase||!online)return;
     const handle=(e:unknown)=>setError(String(e));
     void call("/screening/batches").then(r=>r.json()).then(setBatches).catch(handle);
     void call("/jobs").then(r=>r.json()).then(setJobsList).catch(handle);
@@ -101,6 +105,7 @@ export default function App() {
   useEffect(()=>{
     let active=true;
     if(!apiBase){setApiStatus("Disconnected");return;}
+    if(!online){setApiStatus("Offline");return;}
     const controller=new AbortController();
     void request(apiBase,"/health",null,{signal:controller.signal}).then(r=>r.json()).then(h=>{
       if(!active)return;
@@ -108,16 +113,16 @@ export default function App() {
       if(!h.auth_enabled||token)refreshHistory();
     }).catch(e=>{if(active){setApiStatus("API unavailable");setError(String(e));}});
     return()=>{active=false;controller.abort();};
-  },[apiBase,token]);
+  },[apiBase,token,online]);
   useEffect(()=>{
     setReportState(null);
-    if(!jobId||latest?.stage!=="COMPLETED"||latest.job_id!==jobId)return;
+    if(!online||!jobId||latest?.stage!=="COMPLETED"||latest.job_id!==jobId)return;
     let active=true;
     const controller=new AbortController();
     refreshHistory();
     void call(`/jobs/${jobId}/report`,{signal:controller.signal}).then(r=>r.json()).then(d=>{if(active)setReportState({jobId,data:d});}).catch(e=>{if(active)setError(String(e));});
     return()=>{active=false;controller.abort();};
-  },[jobId,latest?.stage,token,apiBase]);
+  },[jobId,latest?.stage,token,apiBase,online]);
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setAuthError(null);
@@ -288,6 +293,9 @@ export default function App() {
         bends: [{ bend_id: "ELB_01", patch_name: caseType==="stl_spool_des"&&spoolInput?spoolInput.force_patch:"elbow_01_wall", node_id: nodeId, cof_r: cofR },
           ...(caseType==="stl_spool_des"&&spoolInput?spoolInput.additional_walls.map(b=>({...b,bend_id:"STL_"+b.patch_name.toUpperCase()})):[])],
       };}
+  const currentRequest=nativeRequest();
+  const requestJson=JSON.stringify(currentRequest);
+  const preflight=tab==="builder"?nativePreflight(currentRequest):null;
   async function launchJob() {
     setReportState(null);setError(null);
     if(caseType==="stl_spool_des"&&(!stl||!spoolInput)){setError("Define inlet, outlet, interior fluid point and any selected region mappings before launching STL.");return;}
@@ -295,11 +303,12 @@ export default function App() {
       const nodes=[nodeId,...spoolInput.additional_walls.map(b=>b.node_id)];
       if(new Set(nodes).size!==nodes.length){setError("Assign distinct FEA nodes to the selected wall regions.");return;}
     }
-    if(!backendReady)return;
+    if(!backendReady||preflight?.issues.length)return;
     try {
-    const res = await call(`/jobs/des`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(nativeRequest())});
+    const res = await call(`/jobs/des`, {method:"POST",headers:{"Content-Type":"application/json"},body:requestJson});
     const data = await res.json();
     setJobId(data.job_id);
+    setSubmittedMesh({jobId:data.job_id,requestJson});
     refreshHistory();
     setTab("monitor");
     }catch(e){setError(String(e));}
@@ -381,12 +390,13 @@ export default function App() {
         </div>
       </header>
       <ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection}/>
+      <OfflineDelivery reloadBlocked={tab!=="local"}/>
       {authRequired&&!token&&<button onClick={()=>setTab("monitor")}>Sign in to native backend</button>}
       {(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       <nav style={{ display: "flex", gap: 8, marginTop: 20, flexWrap: "wrap" }}>
         {([["screen","1. EI Screening Register"],["builder","2. CFD / FSI Case Builder"],["monitor","3. Live Compute Monitor"],["exports","4. Results & FEA Exports"],["local","Local engineering workbench"]] as const).map(([id,label])=>tabBtn(id,label))}
       </nav>
-      {tab === "local" && <LocalEngineeringWorkbench draft={localDraft}/>}
+      {tab === "local" && <MechanismWorkbench draft={localDraft} openNative={()=>setTab("builder")}/>}
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
@@ -425,6 +435,7 @@ export default function App() {
           </div>
           <p style={{fontSize:12,color:"#cbd5e1"}}>Supply composition JSON and EOS, or entered fluid properties. FIT can calculate with the applicable density, flow and gas viscosity; other missing properties leave only the affected mechanisms unassessed. Save or open an editable local draft.</p>
           {!backendReady&&<p>Server batch and file import require a connected backend. The local reference batch below is fully available.</p>}
+          <MechanismWorkbench screening/>
           <LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>{setLocalDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id});setTab("local");}}/>
           {screenResults.length > 0 && <ScreeningTable rows={screenResults} onTransfer={escalateToBuilder} onLocal={openLocalDraft}/>}
         </section>
@@ -434,7 +445,7 @@ export default function App() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>Parameterized OpenFOAM / preCICE Case Builder</h2>
             <div className="case-controls" style={{ display: "flex", flexWrap:"wrap", gap: 8, minWidth:0, maxWidth:"100%" }}>
-              <select value={caseType} onChange={(e) => {setCaseType(e.target.value as CaseType);setNativeBenchmarkLoaded("");}} style={{ padding: 7, borderRadius: 6, fontWeight: 600 }}>
+              <select aria-label="Native case family" value={caseType} onChange={(e) => {setCaseType(e.target.value as CaseType);setNativeBenchmarkLoaded("");}} style={{ padding: 7, borderRadius: 6, fontWeight: 600 }}>
                 <option value="elbow_fit_des">Elbow FIT (OpenFOAM kOmegaSSTIDDES)</option>
                 <option value="deadleg_fip_les">Dead-Leg FIP (Compressible LES rhoPimpleFoam)</option>
                 <option value="thermowell_viv_fsi">Thermowell VIV (OpenFOAM + preCICE + CalculiX FSI)</option>
@@ -514,11 +525,15 @@ export default function App() {
               <span>Synthetic regression mode — generated signals; no solver or mesh QA performed</span>
             </label>
           </div>
-          {caseType==="stl_spool_des" ? (stl&&stlFile?<StlPreview file={stlFile} info={stl}/>:<p>Upload a fluid-volume STL to preview its actual geometry.</p>) : <Pipe3DPreview caseType={caseType} pipeIdM={pipeIdM} bendRadiusD={bendRadiusD} branchLenM={dlBranchLen} twLenM={twLen} />}
+          {caseType==="stl_spool_des"
+            ?(stl&&stlFile?<StlPreview file={stlFile} info={stl}/>:<p>Upload a fluid-volume STL to preview its actual geometry.</p>)
+            :preflight&&<NativeMeshPreflight preflight={preflight}
+              submitted={latest?.job_id===submittedMesh?.jobId?latest:null}
+              stale={!!submittedMesh&&submittedMesh.requestJson!==requestJson}/>}
           {!backendReady&&<p>Native OpenFOAM / preCICE execution requires a running backend. Export this editable request or use the browser workbench.</p>}
-          <div className="local-actions"><button onClick={()=>saveJson("cfdei-native-case.json",nativeRequest())}>Export native case JSON</button>
+          <div className="local-actions"><button onClick={()=>saveJson("cfdei-native-case.json",currentRequest)}>Export native case JSON</button>
           <button
-            disabled={!backendReady}
+            disabled={!backendReady||Boolean(preflight?.issues.length)}
             onClick={launchJob}
             style={{ marginTop: 16, padding: "0.7rem 1.4rem", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 700 }}
           >
@@ -541,7 +556,8 @@ export default function App() {
                   ))}
                 </select>
               )}
-              {jobId && latest && !["COMPLETED","FAILED","CANCELLED","CANCEL_REQUESTED","REPROCESSING"].includes(latest.stage) && (
+              {latest?.job_id===jobId&&<MeshQaReceipt frame={latest}/>}
+          {jobId && latest && !["COMPLETED","FAILED","CANCELLED","CANCEL_REQUESTED","REPROCESSING"].includes(latest.stage) && (
                 <button
                   onClick={() => void call(`/jobs/${jobId}/cancel`, {method:"POST"}).catch(e=>setError(String(e)))}
                   style={{ padding: "6px 12px", background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}

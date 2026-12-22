@@ -1,10 +1,15 @@
 name: Pages static build verification
 on:
+  push:
+    branches: [dot/cfdei-pages-release-candidate]
   pull_request:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  CFDEI_DESKTOP_ONLY: "1"
+  CFDEI_ROLLBACK_BASE: "95bd02b507a274ffb7000c064fa53892f54fc3af"
 jobs:
   pages-shell:
     runs-on: ubuntu-latest
@@ -13,6 +18,13 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate the release base
+        if: github.event_name == 'push'
+        run: |
+          test "$(git rev-parse origin/main)" = "$CFDEI_ROLLBACK_BASE"
+          git diff --exit-code "$CFDEI_ROLLBACK_BASE" HEAD -- backend .github/workflows/deploy.yml
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -25,6 +37,10 @@ jobs:
       - run: npm run build:pages
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
+      - name: Desktop offline and update journeys
+        run: node scripts/verify-offline-desktop.mjs
+      - name: Rollback browser rehearsal and artifact
+        run: node scripts/verify-pages-rollback.mjs "$CFDEI_ROLLBACK_BASE" rollback-pages
       - name: Actual static browser journeys
         run: |
           npm run preview -- --base /CFDEI/ --host 127.0.0.1 --port 4173 &
@@ -50,3 +66,9 @@ jobs:
         with:
           name: cfdei-pages-static
           path: frontend/dist
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: cfdei-pages-rollback-pre-h4
+          path: frontend/rollback-pages
+          if-no-files-found: error

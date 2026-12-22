@@ -1,0 +1,31 @@
+import type {Method} from "./runner.ts";
+
+export const methodBasis: Record<Method,string> = {
+  FIT:"EI 2008 correlation", FIT_SUPPORT:"EI 2008 support boundaries",
+  FIP_EI:"EI 2008 correlation", FIP:"1D acoustic network", BRANCH_ACOUSTIC:"Acoustic FEM",
+  TW_EI:"Historical EI screening", TW:"Beam FEM", AIV:"EI 2008 source correlation",
+  TRANS:"Pressure transient model", CAV_FLASH:"EI pressure recovery screen",
+  SBC:"EI score / beam model", FLOW2D:"2D numerical flow", ACOUSTIC2D:"2D acoustic FEM", DFG2D:"2D lattice Boltzmann",
+};
+export const primaryResult: Record<Method,string[]> = {
+  FIT:["band","governing_lof","rho_v2_pa"], FIT_SUPPORT:["support"],
+  FIP_EI:["lof","acoustic_hz"], FIP:["fundamental_hz"], BRANCH_ACOUSTIC:["fundamental_hz"],
+  TW_EI:["lof","mounted_frequency_hz"], TW:["tip_deflection_m","fundamental_hz"],
+  AIV:["source_pwl_db"], TRANS:["joukowsky_dp_pa"], CAV_FLASH:["state","lof"], SBC:["lof","fundamental_hz"],
+  FLOW2D:["mean_axial_velocity_m_s"], ACOUSTIC2D:["fundamental_hz"], DFG2D:["time_s","drag_mean"],
+};
+const geometry=/^(geometry|shape|[^ ]*(length|diameter|bore|radius|span|thickness|location)_m|(?:od|wall|id|[a-z]+_(?:id|od)|l[xy]|center_[xy])_m|od_mm)$/;
+const operating=/^(phase|pressure_basis|flow_basis|[^ ]*(?:density|viscosity|velocity|temperature|mass_flow|_pa|_kg_s|sound_m_s|molar_mass|wave_speed)[^ ]*)$/;
+export function inputGroup(key:string){
+  if(geometry.test(key))return "Geometry";
+  if(operating.test(key)&&key!=="young_pa")return "Fluid and operating conditions";
+  return "Method options";
+}
+const names:Record<string,string>={support:"Support classification",band:"Screening band",lof:"Likelihood-of-failure score",
+  governing_lof:"Governing likelihood-of-failure score",rho_v2_pa:"Momentum flux",fundamental_hz:"Fundamental frequency",
+  tip_deflection_m:"Tip deflection",source_pwl_db:"Sound power level",joukowsky_dp_pa:"Joukowsky pressure change"};
+const units:[string,string][]=[["_kg_m_s","kg/(m·s)"],["_kg_s","kg/s"],["_m_s","m/s"],["_m2","m²"],["_pa","Pa"],["_hz","Hz"],["_db","dB"],["_nm","N·m"],["_m","m"],["_s","s"]];
+export function resultLabel(key:string){
+  const unit=units.find(([suffix])=>key.endsWith(suffix));
+  return (names[key]??(unit?key.slice(0,-unit[0].length):key).replace(/_/g," "))+(unit?" ("+unit[1]+")":"");
+}

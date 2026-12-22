@@ -1,16 +1,18 @@
 import {useEffect,useRef,useState,type Dispatch,type SetStateAction} from "react";
+import {beginBrowserRun} from "../engineering/browserRuns";
 import {screeningBenchmarks,screeningReceipt,saveJson,type ScreeningReceipt} from "../engineering/localScreeningBatch";
 import {benchmarkInputs,describeExpected,referenceDifference,type Benchmark} from "../engineering/benchmarks";
 export function LocalScreeningBatch({open,rows,setRows}:{open:(b:Benchmark)=>void;rows:ScreeningReceipt[];setRows:Dispatch<SetStateAction<ScreeningReceipt[]>>}){
  const [busy,setBusy]=useState(false),[status,setStatus]=useState(rows.length===screeningBenchmarks.length?"Reference batch complete":rows.length?"Partial receipts retained; rerun to complete":"Reference cases ready");
  const worker=useRef<Worker|null>(null),generation=useRef(0);
- const stop=()=>{generation.current++;worker.current?.terminate();worker.current=null;setBusy(false);};
- useEffect(()=>()=>{generation.current++;worker.current?.terminate();},[]);
+ const releaseRun=useRef<(()=>void)|null>(null);
+ const stop=()=>{generation.current++;worker.current?.terminate();worker.current=null;releaseRun.current?.();releaseRun.current=null;setBusy(false);};
+ useEffect(()=>()=>{generation.current++;worker.current?.terminate();releaseRun.current?.();releaseRun.current=null;},[]);
  function run(){
   stop();setRows([]);setBusy(true);setStatus("Calculating local reference cases");
   const current=generation.current;let i=0;
   try{
-   const w=new Worker(new URL("../engineering/worker.ts",import.meta.url),{type:"module"});worker.current=w;
+   const w=new Worker(new URL("../engineering/worker.ts",import.meta.url),{type:"module"});worker.current=w;releaseRun.current=beginBrowserRun();
    const next=()=>{if(i===screeningBenchmarks.length){stop();setStatus("Reference batch complete");return;}
      const b=screeningBenchmarks[i];w.postMessage({id:i,method:b.method,values:benchmarkInputs(b)});};
    w.onmessage=e=>{if(current!==generation.current||e.data.id!==i)return;
