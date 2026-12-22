@@ -1,4 +1,4 @@
-import {useEffect,useId,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useId,useRef,useState} from "react";
 import type {KeyboardEvent,MouseEvent,PointerEvent} from "react";
 import {ATTACHMENT_KINDS,NETWORK_LIMITS,NODE_KINDS,commitGraphPreview,emptyNetworkDocument,networkEngineeringKey,nextNetworkId,parseNetworkJson,pointAtStation,previewGraphEdit,projectedStation,redoGraph,selectedEntity,startGraphHistory,syntheticGraph,undoGraph} from "../workspace/networkDocument";
 import type {AttachmentKind,GraphEdit,GraphPreview,NetworkAttachment,NetworkDocument,NetworkEdge,NetworkNode,NodeKind,Point,Selection} from "../workspace/networkDocument";
@@ -19,7 +19,7 @@ export default function NetworkFoundationPanel(){
  const [kind,setKind]=useState<NodeKind>("junction"),[attachKind,setAttachKind]=useState<AttachmentKind>("assessment-point"),[origin,setOrigin]=useState<string|null>(null),[view,setView]=useState(DEFAULT_CANVAS_VIEW);
  const [snap,setSnap]=useState("0.1"),[message,setMessage]=useState(""),[problem,setProblem]=useState(""),[draftLabel,setDraftLabel]=useState(""),[draftLength,setDraftLength]=useState(""),[draftStation,setDraftStation]=useState(""),[draftX,setDraftX]=useState(""),[draftY,setDraftY]=useState(""),[splitStation,setSplitStation]=useState("");
  const [replacement,setReplacement]=useState<{doc:NetworkDocument;description:string;saved:boolean}|null>(null);
- const rootRef=useRef<HTMLElement|null>(null),cancelRef=useRef<HTMLButtonElement|null>(null),priorFocus=useRef<HTMLElement|null>(null);
+ const rootRef=useRef<HTMLElement|null>(null),cancelRef=useRef<HTMLButtonElement|null>(null),priorFocus=useRef<HTMLElement|null>(null),restoreRequested=useRef(false);
  const labelId=useId(),markerId=useId().replace(/:/g,""),drag=useRef<{id:string;start:Point}|null>(null),skipClick=useRef(false);
  const selected=displaySelection(d,selection),selectedNode=selection?.kind==="node"?selected as NetworkNode:undefined,selectedEdge=selection?.kind==="edge"?selected as NetworkEdge:undefined,selectedAttachment=selection?.kind==="attachment"?selected as NetworkAttachment:undefined;
  const currentJson=JSON.stringify(d),stored=currentJson===savedKey;
@@ -27,12 +27,15 @@ export default function NetworkFoundationPanel(){
  function select(s:Selection|null,doc=d){setSelection(s);const e=displaySelection(doc,s);setDraftLabel(e?.label??"");setDraftLength(s?.kind==="edge"&&e?numberText((e as NetworkEdge).lengthM):"");setDraftStation(s?.kind==="attachment"&&e?String((e as NetworkAttachment).stationM):"");setDraftX(s?.kind==="node"&&e?String((e as NetworkNode).position.x):"");setDraftY(s?.kind==="node"&&e?String((e as NetworkNode).position.y):"");setSplitStation("");}
  function fail(e:unknown){setProblem(e instanceof Error?e.message:String(e));}
  function rememberFocus(){priorFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;}
- function restoreFocus(){const target=priorFocus.current;priorFocus.current=null;requestAnimationFrame(()=>{if(target?.isConnected&&!target.matches(":disabled"))target.focus();else rootRef.current?.querySelector<HTMLElement>('select[aria-label="Select graph object"]')?.focus()});}
+ function restoreFocus(){restoreRequested.current=true;}
+ // Restore during the committed layout, not a later animation frame that can steal
+ // focus from the operator's next command (e.g. exporting immediately after Apply).
+ useLayoutEffect(()=>{if(pending||replacement){cancelRef.current?.focus();return;}if(!restoreRequested.current)return;restoreRequested.current=false;const target=priorFocus.current;priorFocus.current=null;if(target?.isConnected&&!target.matches(":disabled"))target.focus();else rootRef.current?.querySelector<HTMLElement>('select[aria-label="Select graph object"]')?.focus();},[pending,replacement]);
  function prepare(edit:GraphEdit){setProblem("");setMessage("");try{const p=previewGraphEdit(d,edit);rememberFocus();setPending(p);}catch(e){fail(e);}}
  function tryPrepare(fn:()=>GraphEdit){try{prepare(fn());}catch(e){fail(e);}}
  function apply(){if(!pending)return;try{const h=commitGraphPreview(history,pending);setHistory(h);const edit=pending.edit;let s=selection;if(edit.kind==="add-node")s={kind:"node",id:edit.node.id};else if(edit.kind==="add-edge")s={kind:"edge",id:edit.edge.id};else if(edit.kind==="add-attachment")s={kind:"attachment",id:edit.attachment.id};else if(edit.kind==="split-edge")s={kind:"node",id:edit.nodeId};if(s&&!selectedEntity(h.document,s))s=null;select(s,h.document);setMessage(pending.scope==="presentation"?"Drawing changed; engineering key unchanged.":"Engineering draft changed; no solver run or legacy case was modified.");setPending(null);setProblem("");resetTools();restoreFocus();}catch(e){fail(e);}}
  function cancel(){setPending(null);setReplacement(null);setProblem("");setMessage("Edit cancelled; previous draft retained.");resetTools();restoreFocus();}
- useEffect(()=>{if(!pending&&!replacement)return;cancelRef.current?.focus();const handle=(e:globalThis.KeyboardEvent)=>{if(e.key==="Escape"&&rootRef.current?.getClientRects().length){e.preventDefault();e.stopPropagation();cancel();}};window.addEventListener("keydown",handle,true);return()=>window.removeEventListener("keydown",handle,true);},[pending,replacement]);
+ useEffect(()=>{if(!pending&&!replacement)return;const handle=(e:globalThis.KeyboardEvent)=>{if(e.key==="Escape"&&rootRef.current?.getClientRects().length){e.preventDefault();e.stopPropagation();cancel();}};window.addEventListener("keydown",handle,true);return()=>window.removeEventListener("keydown",handle,true);},[pending,replacement]);
  function chooseTool(t:Tool){if(pending||replacement)return;setTool(t);setOrigin(null);setProblem("");setMessage("");}
  function clickNode(n:NetworkNode){
   if(skipClick.current){skipClick.current=false;return;}if(pending||replacement)return;
