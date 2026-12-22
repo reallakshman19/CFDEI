@@ -1,4 +1,5 @@
-import {useEffect,useRef,useState} from "react";
+import {lazy,Suspense,useEffect,useRef,useState} from "react";
+const FitRestraintCanvas=lazy(()=>import("./FitRestraintCanvas").then(m=>({default:m.FitRestraintCanvas})));
 import {DisplayNumberInput} from "./DisplayNumberInput";
 import {beginBrowserRun} from "../engineering/browserRuns";
 import {PIPE_MODAL_REVISION,RESIDUAL_LIMIT,type ModalReceipt,type ModalScenario} from "../engineering/modal/pipeModes";
@@ -11,6 +12,7 @@ const fmt=(n:number)=>Number(n.toPrecision(7)).toString();
 const vec=(n:{x:number;y:number;z:number})=>[n.x,n.y,n.z].map(fmt).join(", ");
 function download(receipt:ModalReceipt){const url=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="cfdei-fit-modal-receipt.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario,scenarioError,receipt,current,applied,onReceipt,onBusy,fitRunning,onApply,onRemove}:Props){
+ const [canvasOpened,setCanvasOpened]=useState(false),[graphicPreview,setGraphicPreview]=useState(false);
  const [state,setState]=useState<"idle"|"queued"|"running"|"cancelled"|"completed"|"unassessed">("idle"),[progress,setProgress]=useState<{completed:number;total:number}|null>(null),[applyConfirmed,setApplyConfirmed]=useState(false);
  const active=useRef<{worker:Worker;release:()=>void;request:ModalWorkerRequest}|null>(null),seq=useRef(0);
  const key=scenario?modalScenarioKey(scenario):"",latest=useRef(key);latest.current=key;
@@ -59,12 +61,13 @@ export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario
  function vectorFields(field:"tangent"|"plane",label:string){
   return <div className="uxml-vector">{["X","Y","Z"].map((axis,i)=><label key={axis}>{label} {axis}<input aria-label={label+" "+axis} inputMode="decimal" value={form[field][i]} onChange={e=>change({[field]:form[field].map((v,j)=>j===i?e.target.value:v)})}/></label>)}</div>;
  }
- return <details className="connected-section fit-modal" aria-label="FIT pipe-span modal solver">
+ return <details className="connected-section fit-modal" aria-label="FIT pipe-span modal solver" onToggle={e=>{if(e.currentTarget.open)setCanvasOpened(true);}}>
   <summary>Pipe-span modal solver (local FIT)</summary>
   <h3>First natural frequency · one bending plane</h3>
   <p>A separate browser numerical model, not an EI screening or coupled CFD/FSI result. Use a uniform straight circular span and explicit equivalent bilateral operating restraints. Source graphics never supply boundary conditions automatically.</p>
   <p data-modal-basis>{basis?<>Span {fmt(basis.span.lengthM)} m · OD {fmt(basis.sectionSI.odM)} m · wall {fmt(basis.sectionSI.wallM)} m · {basis.selected?"UXML "+basis.span.segmentId+" · revision "+basis.geometryRevision:"manual FIT scalar geometry"} · tangent ({vec(basis.span.tangent)})</>:"Enter FIT scalar geometry or apply a qualified UXML span, then select an explicit basis."}</p>
   {basis&&basis.span.lengthM/basis.sectionSI.odM<10&&<p data-modal-short-span className="modal-warning"><strong>Short span: L/OD = {fmt(basis.span.lengthM/basis.sectionSI.odM)} (&lt;10).</strong> Euler–Bernoulli omits shear deformation and rotary inertia and may overpredict frequency. Adjacent spans, bends and restraint compliance are not modelled. This is a bounded isolated-span estimate, not a plant modal result.</p>}
+  {canvasOpened&&<Suspense fallback={<p>Preparing graphical restraint editor…</p>}><FitRestraintCanvas form={form} basis={basis} receipt={receipt} current={current} onRows={rows=>change({rows})} onPreviewChange={setGraphicPreview}/></Suspense>}
   {!basis?.selected&&<>{vectorFields("tangent","Manual tangent")}<div className="local-actions">{["X","Y","Z"].map((a,i)=><button key={a} onClick={()=>change({tangent:[0,1,2].map(j=>i===j?"1":"0")})}>Manual pipe tangent +{a}</button>)}</div></>}
   <p>Selected plane means the transverse displacement direction; explicitly choose a nonzero vector perpendicular to the pipe tangent.</p>
   {vectorFields("plane","Modal transverse")}
@@ -76,7 +79,7 @@ export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario
    {form.mass==="filled"&&<label>Filled fluid density (kg/m³)<input aria-label="Modal fluid density kg/m3" inputMode="decimal" value={form.fluidDensity} onChange={e=>change({fluidDensity:e.target.value})}/></label>}
    <label>Mesh convergence<select aria-label="Modal mesh levels" value={form.maxElements} onChange={e=>change({maxElements:Number(e.target.value) as 32|64})}><option value="32">8 → 16 → 32 elements</option><option value="64">8 → 16 → 32 → 64 elements</option></select></label>
   </div>
-  <h4>Explicit operating restraints</h4>
+  <h4>Exact operating scenario register</h4>
   {!scenario&&<p className="modal-review-blocked" data-modal-validation>Unassessed: {scenarioError}</p>}
   {scenario&&<p className="modal-review-ready">Declared scenario accepted for a bounded modal calculation; physical engagement is not independently verified.</p>}
   {rows.length>0&&<div className="restraint-row-summary"><table aria-label="Modal source row review"><thead><tr><th>Source row / axis</th><th>Gap</th><th>Stiffness</th><th>Declared scenario status</th></tr></thead><tbody>
@@ -87,7 +90,7 @@ export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario
 <p>Station is measured from the selected span start. Source review uses the current accepted host, axis, physical fields and revision. A free end needs no row; a zero spring stays free. Manual restraints are independent declared assumptions, not interpretations of a glyph.</p>
   {basis?.selected&&<p>{rows.length} accepted source rows on this span; unresolved/other-host records are not selectable. Out-of-plane or unqualified rows fail review.</p>}
   <div className="local-actions"><button disabled={form.rows.length>=9} onClick={()=>change({rows:[...form.rows,blankModalRow("r"+(form.revision+1))]})}>Add modal restraint</button><button disabled={!basis} onClick={()=>preset("pins")}>Draft pinned–pinned endpoints</button><button disabled={!basis} onClick={()=>preset("cantilever")}>Draft clamped–free endpoints</button></div>
-  {form.rows.map((row,i)=><fieldset key={row.id} className="modal-restraint" aria-label={"Modal restraint "+(i+1)}><legend>Restraint {i+1}</legend>
+  {form.rows.map((row,i)=><fieldset key={row.id} className="modal-restraint v1-restraint-register" aria-label={"Modal restraint "+(i+1)}><legend>Restraint {i+1}</legend>
    <div className="local-fields">
    <label>Source<select aria-label={"Modal restraint "+(i+1)+" source"} value={row.source} onChange={e=>rowChange(i,{source:e.target.value,condition:"",stiffness:"",basis:""})}><option value="manual">Manual independent support</option>{rows.map(r=><option key={r.rowId} value={r.rowId}>{r.supportId} row {r.rowIndex+1} · {r.sourceKind} · {fmt(r.host!.stationMm/1000-basis!.span.startStationM)} m · {r.rawAxis??"no axis"}</option>)}{row.source!=="manual"&&!rows.some(r=>r.rowId===row.source)&&<option value={row.source}>Stale source: {row.source}</option>}</select></label>
    {row.source==="manual"?<label>Station (m from span start)<input aria-label={"Modal restraint "+(i+1)+" station m"} value={row.station} inputMode="decimal" onChange={e=>rowChange(i,{station:e.target.value})}/></label>:<p>{rows.find(r=>r.rowId===row.source)?.sourceDirectionReason??"Unresolved source row"}</p>}
@@ -99,7 +102,7 @@ export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario
    <button onClick={()=>change({rows:form.rows.filter((_,j)=>i!==j)})}>Remove restraint {i+1}</button>
   </fieldset>)}
   <label><input type="checkbox" checked={form.engaged} onChange={e=>change({engaged:e.target.checked})}/> I explicitly adopt these linear equivalent bilateral operating conditions; unmodelled gap, unilateral contact, friction, preload and thermal effects are excluded.</label>
-  <div className="local-actions"><button disabled={!scenario||running||fitRunning} onClick={start}>Run pipe modal solver</button><button disabled={!running} onClick={()=>stop("Cancelled by operator; modal inputs retained",true)}>Cancel pipe modal worker</button></div>
+  <div className="local-actions"><button disabled={!scenario||running||fitRunning||graphicPreview} onClick={start}>Run pipe modal solver</button><button disabled={!running} onClick={()=>stop("Cancelled by operator; modal inputs retained",true)}>Cancel pipe modal worker</button></div>
   <p role="status" data-modal-status={shownState}>Modal state: {shownState}{running?" · local worker":""}{receipt?.solveMs!==undefined?" · solve "+fmt(receipt.solveMs)+" ms":""}</p>
   {progress&&<p><progress aria-label="Completed modal mesh levels" max={progress.total} value={progress.completed}/> {progress.completed} / {progress.total} mesh levels</p>}
   {receipt?.reason&&<p data-modal-reason>{receipt.reason}</p>}
@@ -113,8 +116,8 @@ export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario
    <p>Displacement scaled by maximum absolute value; not physical vibration amplitude.</p>
    <ul>{sol.warnings.map(w=><li key={w}>{w}</li>)}</ul>
    <p>FIT correlation keeps its existing eligibility/band rules. Measured/manual frequency stays separate. {applied?"The model frequency is currently adopted for FIT.":"The model frequency is not applied."}</p>
-   <label><input type="checkbox" disabled={!current||applied||fitRunning} checked={applyConfirmed} onChange={e=>setApplyConfirmed(e.target.checked)}/> Adopt {fmt(sol.modeHz)} Hz from this current verified span/plane for FIT in place of, but without deleting, manual/measured frequency.</label>
-   <div className="local-actions"><button disabled={!current||!applyConfirmed||applied||fitRunning||running} onClick={()=>{onApply();setApplyConfirmed(false);}}>Apply frequency to FIT</button><button disabled={!applied} onClick={onRemove}>Remove model frequency from FIT</button><button onClick={()=>download(receipt)}>Export modal receipt JSON</button></div>
+   <label><input type="checkbox" disabled={!current||applied||fitRunning||graphicPreview} checked={applyConfirmed} onChange={e=>setApplyConfirmed(e.target.checked)}/> Adopt {fmt(sol.modeHz)} Hz from this current verified span/plane for FIT in place of, but without deleting, manual/measured frequency.</label>
+   <div className="local-actions"><button disabled={!current||!applyConfirmed||applied||fitRunning||running||graphicPreview} onClick={()=>{onApply();setApplyConfirmed(false);}}>Apply frequency to FIT</button><button disabled={!applied} onClick={onRemove}>Remove model frequency from FIT</button><button onClick={()=>download(receipt)}>Export modal receipt JSON</button></div>
   </section>}
   {receipt&&receipt.status!=="completed"&&<button onClick={()=>download(receipt)}>Export modal receipt JSON</button>}
  </details>;

@@ -15,8 +15,8 @@ export function svgLocalPoint(svg:SVGSVGElement,clientX:number,clientY:number):P
  const ctm=svg.getScreenCTM();if(!ctm)throw Error("Canvas is not visible");
  const p=svg.createSVGPoint();p.x=clientX;p.y=clientY;const q=p.matrixTransform(ctm.inverse());if(!Number.isFinite(q.x)||!Number.isFinite(q.y))throw Error("Invalid canvas coordinate");return {x:q.x,y:q.y};
 }
-export function SvgEngineeringCanvas({view,label,children,onPoint,onPointerRelease,onPointerCancel,onKeyDown}:{view:CanvasView;label:string;children:ReactNode;onPoint?:(p:Point,event:MouseEvent<SVGSVGElement>)=>void;onPointerRelease?:(p:Point,event:PointerEvent<SVGSVGElement>)=>void;onPointerCancel?:()=>void;onKeyDown?:(event:KeyboardEvent<SVGSVGElement>)=>void}){
- return <svg className="v0-svg-canvas" data-svg-workspace="true" viewBox={[view.x,view.y,view.width,view.height].join(" ")} role="group" aria-label={label} tabIndex={0}
+export function SvgEngineeringCanvas({view,label,children,onPoint,onPointerRelease,onPointerCancel,onKeyDown,workspace="network"}:{view:CanvasView;label:string;children:ReactNode;workspace?:"network"|"fit-modal";onPoint?:(p:Point,event:MouseEvent<SVGSVGElement>)=>void;onPointerRelease?:(p:Point,event:PointerEvent<SVGSVGElement>)=>void;onPointerCancel?:()=>void;onKeyDown?:(event:KeyboardEvent<SVGSVGElement>)=>void}){
+ return <svg className="v0-svg-canvas" data-svg-workspace={workspace==="network"?"true":undefined} data-fit-modal-canvas={workspace==="fit-modal"?"true":undefined} viewBox={[view.x,view.y,view.width,view.height].join(" ")} role="group" aria-label={label} tabIndex={0}
   onClick={e=>onPoint?.(svgLocalPoint(e.currentTarget,e.clientX,e.clientY),e)} onPointerUp={e=>onPointerRelease?.(svgLocalPoint(e.currentTarget,e.clientX,e.clientY),e)} onPointerCancel={onPointerCancel} onKeyDown={onKeyDown}>
   {children}
  </svg>;

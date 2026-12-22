@@ -481,3 +481,26 @@ input[type="file"] { width: 100%; }
 .v0-help,.v0-message,.v0-legend{font-size:12px;margin:4px 0}
 .v0-svg-canvas{height:clamp(260px,35vh,350px);min-height:260px;aspect-ratio:auto}
 .v0-viewport-tools{gap:4px}
+
+/* V1: physical station-based FIT scenario authoring; the original exact rows remain accessible. */
+.v1-fit-editor{border:1px solid #4a7494;border-radius:8px;padding:10px;background:#111d2f;margin:10px 0;min-width:0;overflow-wrap:anywhere}
+.v1-fit-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.v1-fit-heading h4,.v1-fit-editor h4{margin:4px 0}
+.v1-fit-editor>p{font-size:13px;color:#cbd5e1;margin:5px 0}
+.v1-fit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,315px);gap:10px;margin-top:8px}
+.v1-fit-grid .v0-svg-canvas{height:clamp(260px,31vh,315px);min-height:240px}
+.v1-fit-tools button{font-size:12px}
+.v1-fit-grid .v0-inspector{font-size:12px;display:grid;gap:6px;align-content:start}
+.v1-fit-grid .v0-inspector button{font-size:12px;padding:5px 8px}
+.v1-fit-grid .v0-inspector p{margin:4px 0;overflow-wrap:anywhere}
+.v1-restraint-glyph{stroke:#7dd3fc;stroke-width:2;fill:#18304b;cursor:pointer}
+.v1-source-glyph{stroke:#94a3b8;stroke-width:1.5;fill:#24334a;cursor:pointer}
+.v1-draft-glyph{stroke:#fbbf24;stroke-width:2.5;stroke-dasharray:4 3;fill:#422d18}
+.v1-selected{stroke:#fde68a;stroke-width:3}
+.v1-fit-editor svg [role=button]:focus-visible{outline:none;filter:drop-shadow(0 0 5px #fde68a)}
+.v1-draft-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;align-items:start;margin-top:8px}
+.v1-draft-fields textarea{min-height:44px}
+.v1-restraint-register .local-fields{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px}
+.v1-restraint-register{padding:8px;margin:6px 0}
+.v1-restraint-register textarea{min-height:38px}
+@media(max-width:950px){.v1-fit-grid{grid-template-columns:minmax(0,1fr)}}
