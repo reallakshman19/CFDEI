@@ -105,6 +105,8 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    }catch{/* An open panel still works when the browser disallows persistence. */}
  },[scope,method,values,result,selectedBenchmark,loadedBenchmark,status,running,mode,temporary,history,historySource,elapsed,inputOrigin,geometryBinding,fitFrequencyManual,modalForm,activeModal,modalApplied,modalCurrent,fluidAdoption,caseContext]);
  const benchmarkControl=useRef<HTMLSelectElement>(null),methodControl=useRef<HTMLSelectElement>(null);
+ const fieldId=useId();
+ const calculateControl=useRef<HTMLButtonElement>(null),restoreCalculateFocus=useRef(false);
  useEffect(()=>{
    if(entryFocus==="benchmark")benchmarkControl.current?.focus();
    if(entryFocus==="inputs")methodControl.current?.focus();
@@ -160,7 +162,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    setMode("preview");setStatus("Short preview inputs loaded; explicitly run to calculate");
  }
  function solve(){
-   if(!method||geometryBinding?.stale||modalBusy)return;if(busy.current)terminate();else generation.current++;
+   if(!method||geometryBinding?.stale||modalBusy)return;restoreCalculateFocus.current=document.activeElement===calculateControl.current;if(busy.current)terminate();else generation.current++;
    setResult(null);setError("");setTiming({});setElapsed(undefined);setRenderStarted(null);setProgress(null);setRunning(true);
    setStatus("Starting local worker");started.current=performance.now();
    const id=generation.current;
@@ -215,13 +217,14 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  const visibleResult=modalApplied&&!modalCurrent?null:result;
  const p=useMemo(()=>method?{...project(method,values,visibleResult,status,error,elapsed,loadedBenchmark??undefined,method==="DFG2D"?mode:undefined),input_origin:inputOrigin,case_context:caseContext,geometry_binding:method==="FIT"?geometryBinding:undefined,
    ...(method==="FIT"&&hasEntryImport?{modal_form:modalForm,...(modalReceipt?{modal_evidence:{receipt:modalReceipt,application:activeModal?"active" as const:modalCurrent?"not-applied" as const:"stale" as const}}:{}),}:{}),...(fluidAdoption?{fluid_evidence:fluidAdoption}:{}),...((activeModal||fluidAdoption)?{effective_inputs:effectiveValues}:{})}:null,[method,values,visibleResult,status,error,elapsed,loadedBenchmark,mode,inputOrigin,geometryBinding,hasEntryImport,modalForm,modalReceipt,activeModal,modalCurrent,fluidAdoption,caseContext]);
- const fieldId=useId();
+
  const scrollToReview=(id:string)=>{const target=document.getElementById(id);if(target){target.scrollIntoView({block:"start"});target.focus({preventScroll:true});}};
  const openModalReview=()=>{const node=document.getElementById(fieldId+"-modal")?.querySelector("details");if(node)node.open=true;scrollToReview(fieldId+"-modal");};
  const modalAdoptionLabel=activeModal?"Model frequency adopted":modalReceipt?.status==="completed"?(modalCurrent?"Modal evidence not adopted":"Modal evidence stale / not applied"):"No adopted model frequency";
 
  useEffect(()=>{onCaseChange?.(p);},[onCaseChange,p]);
  useEffect(()=>{if(errorField)document.getElementById(fieldId+"-"+errorField)?.focus();},[errorField,error,fieldId]);
+ useEffect(()=>{if(!running&&restoreCalculateFocus.current){restoreCalculateFocus.current=false;if(!errorField&&document.activeElement===document.body)calculateControl.current?.focus();}},[running,errorField]);
  function saveCase(replace=false){
    try{
      if(!p)return;
@@ -239,9 +242,9 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
       <label className="case-name-field">Case name<input aria-label="Case name" maxLength={120} placeholder="Optional engineer name" value={caseContext.name} onChange={e=>setCaseContext(c=>({...c,name:e.target.value.replace(/[\u0000-\u001f\u007f]/g,"")}))}/></label>
       <span className="case-lineage-brief" data-workbench-reference>{caseContext.reference?"Reference lineage: "+caseContext.reference.id:"No reference lineage"} · {loadedBenchmark?"comparison active":"no active comparison"}</span>
     </div>
-    <div className="local-actions case-action-buttons"><button disabled={running||modalBusy||Boolean(geometryBinding?.stale)} onClick={solve}>{method==="DFG2D"?(mode==="preview"?"Run DFG preview":"Run DFG reference"):"Calculate locally"}</button>
+    <div className="local-actions case-action-buttons"><button ref={calculateControl} disabled={running||modalBusy||Boolean(geometryBinding?.stale)} onClick={solve}>{method==="DFG2D"?(mode==="preview"?"Run DFG preview":"Run DFG reference"):"Calculate locally"}</button>
       <button disabled={!running} onClick={()=>{terminate();setStatus("Cancelled; inputs retained");}}>Cancel worker</button>
-      <button onClick={()=>saveCase()}>Save case</button>{openResults&&<button onClick={openResults}>View local result</button>}{method==="FIT"&&hasEntryImport&&<><button onClick={()=>document.getElementById("uxml-import")?.focus()}>Open UXML geometry</button><button onClick={openModalReview}>Review modal model</button></>}
+      <button onClick={()=>saveCase()}>Save case</button><button className="case-jump" onClick={()=>{const first=document.getElementById(fieldId+"-inputs")?.querySelector<HTMLElement>("[data-field]");first?.focus();}}>Jump to inputs</button>{visibleResult&&<button className="case-jump" onClick={()=>scrollToReview(fieldId+"-result")}>Jump to current result</button>}{openResults&&<button onClick={openResults}>View local result</button>}{method==="FIT"&&hasEntryImport&&<><button onClick={()=>document.getElementById("uxml-import")?.focus()}>Open UXML geometry</button><button onClick={openModalReview}>Review modal model</button></>}
       {confirmReplace&&<div role="group" aria-label="Replace previous case">
         <p>A previous draft or saved case exists for this workbench. Replace it with this case?</p>
         <button onClick={()=>saveCase(true)}>Replace previous case</button>
@@ -263,6 +266,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
     <button onClick={()=>{try{const raw=localStorage.getItem(savedKey);if(raw)restore(raw,"Saved");else restorePreviousDraft();}catch(e){setError(String(e));}}}>Restore saved case</button>{temporary&&<button onClick={restorePreviousDraft}>Restore previous draft</button>}{method&&<><button onClick={()=>{edit({...profiles[method].reference});setCaseContext({...newCaseContext(),reference:{kind:"preset",id:method}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference preset");setMode("reference");setStatus("Reference inputs loaded explicitly");}} title="Editable method example, separate from the selected frozen benchmark">Load reference case</button><button onClick={()=>{edit({});setCaseContext(newCaseContext());resetModal();setGeometryBinding(undefined);}}>Clear inputs</button><label className="engineering-unit-toggle"><input type="checkbox" checked={engineeringUnits} onChange={e=>setEngineeringUnits(e.target.checked)}/> Engineering display units (where supported)</label></>}</div>
   {method&&<>
     {temporary&&<p>Temporary case. Leaving before Save case keeps the previous draft. Save case replaces the saved case and current method draft.</p>}
+    <div id={fieldId+"-inputs"}>
     {(["Geometry","Fluid and operating conditions","Method options"] as const).map(group=>{
       const fields=inputFields.filter(f=>inputGroup(f.key)===group);
       return fields.length>0&&<fieldset key={group} className="case-fields">
@@ -286,7 +290,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
           </label>;
         })}</div>
       </fieldset>;
-    })}
+    })}</div>
     <p className="case-basis"><strong>{evidenceCategory[method]} · {methodBasis[method]}</strong> · {profiles[method].description} <span className="input-origin">Inputs: {inputOrigin}</span></p>
     <p className="method-note">{methodLimit[method]} Field badges explain the selected basis; existing worker validation determines assessed, unassessed or invalid results.</p>
     {p&&<details className="case-provenance-details"><summary>Case identity, input source and reference lineage</summary><CaseProvenance p={p} showInputBasis={false}/></details>}

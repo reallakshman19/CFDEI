@@ -33,7 +33,7 @@ export function SupportInspector({draft,support,rowId,onSelectRow,onEditQuantiti
  }
  return <section className="support-inspector" aria-label="Selected support source and engineering review">
   <h4>Support source / graphic mapping</h4>
-  <p className="uxml-break"><strong>{support.kind} · {support.id}</strong> · {rows.length} source restraint row{rows.length===1?"":"s"}</p>
+  <p className="uxml-break"><strong>{support.kind} · {support.id.length<=28?support.id:`Support ${draft.supports.indexOf(support)+1}`}</strong> · {rows.length} source restraint row{rows.length===1?"":"s"}</p>
   <div className="restraint-row-summary">
    <table aria-label="All source restraint rows"><thead><tr><th>Source row / axis</th><th>Gap</th><th>Stiffness / rate</th><th>Review basis</th></tr></thead><tbody>
     {rows.map(r=><tr key={r.rowId} data-source-restraint-row={r.rowId} data-selected-row={r.rowId===row.rowId?"yes":"no"}>
@@ -48,7 +48,7 @@ export function SupportInspector({draft,support,rowId,onSelectRow,onEditQuantiti
   <label>Source restraint row<select aria-label="Source restraint row" value={row.rowId} onChange={e=>onSelectRow(e.target.value)}>{rows.map(r=><option key={r.rowId} value={r.rowId}>{r.rowIndex===0?"Primary":`Additional ${r.rowIndex}`} · {r.sourceKind} · {r.rawAxis??"no axis"}</option>)}</select></label>
   <dl className="support-data">
    <dt>Graphic family</dt><dd>{row.family}</dd>
-   <dt>Host / station</dt><dd data-support-host-state={row.host?"accepted":"unresolved"}>{row.host?<>{row.host.segmentId}<br/>{fmt(row.host.stationMm)} mm from EP1 ({row.host.evidence}) · OD {fmt(row.host.odMm)} mm<br/>Source centerline point {vector(row.host.pointMm)} mm</>:row.hostReason}</dd>
+   <dt>Host / station</dt><dd data-support-host-state={row.host?"accepted":"unresolved"}>{row.host?<>{draft.segments.some(s=>s.id===row.host!.segmentId)?`Host segment ${draft.segments.findIndex(s=>s.id===row.host!.segmentId)+1}`:"Host identifier in provenance"}<br/>{fmt(row.host.stationMm)} mm from EP1 ({row.host.evidence}) · OD {fmt(row.host.odMm)} mm<br/>Source centerline point {vector(row.host.pointMm)} mm</>:row.hostReason}</dd>
    <dt>Raw source axis</dt><dd>{row.frame||"unstated"} · {row.rawAxis??"not stated"} · {row.unilateral===undefined?"engagement not declared":row.unilateral?"one-way":"two-way source"}</dd>
    <dt>Reaction direction</dt><dd data-reaction-direction>{row.reactionDirections.length?row.reactionDirections.map(vector).join(" / "):"No resolved reaction direction"}</dd>
    <dt>Blocked motion direction</dt><dd data-blocked-direction>{row.blockedMotionDirections.length?row.blockedMotionDirections.map(vector).join(" / "):"No one-way motion inferred"}</dd>
@@ -56,7 +56,7 @@ export function SupportInspector({draft,support,rowId,onSelectRow,onEditQuantiti
    <dt>Stiffness (current row only)</dt><dd data-stiffness-state={row.stiffness.state}>{quantityLabel(row.stiffness,"stiffness")}</dd>
    {(row.family==="SPRING_CAN"||row.family==="SPRING_HANGER"||!["absent","null"].includes(row.springRate.state))&&<><dt>Spring rate (separate field)</dt><dd data-spring-rate-state={row.springRate.state}>{quantityLabel(row.springRate,"stiffness")}</dd></>}
    <dt>Source direction basis</dt><dd>{row.sourceDirectionReason}</dd>
-   <dt>Provenance</dt><dd>{draft.source.fileName} · geometry revision {draft.revision}; original bytes and raw restraint retained.</dd>
+   <dt>Provenance</dt><dd>{draft.source.fileName} · geometry revision {draft.revision}; original bytes and raw restraint retained.<details className="inspector-provenance"><summary>Full support, source row and host identifiers</summary><p>Support: {support.id}</p><p>Source row: {row.rowId}</p>{row.host&&<p>Host: {row.host.segmentId}</p>}<p>Source SHA-256: {draft.source.sha256}</p></details></dd>
   </dl>
   {!!row.warnings.length&&<ul className="support-warnings">{row.warnings.map((w,i)=><li key={i}>{w}</li>)}</ul>}
   {onEditQuantities&&<details><summary>Override physical gap / stiffness in this draft</summary><p>Canonical units only. Blank = absent, null = explicit source null, 0 = actual zero. This does not establish engagement.</p>

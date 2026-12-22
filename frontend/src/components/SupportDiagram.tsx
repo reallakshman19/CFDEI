@@ -1,7 +1,7 @@
 import {useMemo} from "react";
 import type {GeometryDraft,PointMm} from "../engineering/uxml/model";
 import {plus,scale} from "../engineering/uxml/model";
-import {compileDraftSupportGraphics,projectArrow,projectPoint,SUPPORT_COLORS,type SupportGraphic,type Primitive,type ViewMode,type ScreenPoint} from "../engineering/geometry/supportGraphics";
+import {compileDraftSupportGraphics,projectArrow,projectPoint,viewToward,SUPPORT_COLORS,type SupportGraphic,type Primitive,type ViewMode,type ScreenPoint} from "../engineering/geometry/supportGraphics";
 function Arrow({base,tip,color,marker}:{base:ScreenPoint;tip:ScreenPoint;color:string;marker?:boolean}){
  const dx=tip.x-base.x,dy=tip.y-base.y,L=Math.max(.001,Math.hypot(dx,dy)),ux=dx/L,uy=dy/L,h=Math.min(8,L*.48),w=h*.48;
  const center={x:tip.x-ux*h,y:tip.y-uy*h};
@@ -38,26 +38,43 @@ function DrawPrimitive({p,graphic,mode,xy,pxPerMm,index}:{p:Primitive;graphic:Su
  const x=anchor.x+9+index*5,y=anchor.y-12-graphic.row.rowIndex*10;
  return <g data-graphic-role="WARNING" stroke={color}><path d={`M${x},${y-8}L${x+8},${y+6}L${x-8},${y+6}Z`} fill="#0f172a" strokeWidth="1.8"/><text x={x} y={y+3} textAnchor="middle" stroke="none" fill={color} fontSize="11" fontWeight="bold">!</text><title>{p.reason}</title></g>;
 }
+const viewText:Record<ViewMode,string>={
+ Plan:"Looking from +Z: +X right, +Y up, +Z toward viewer.",
+ Elevation:"Looking from −Y: +X right, +Z up, +Y away from viewer.",
+ Isometric:"Looking from +X/+Y/+Z: +X down-right, +Y down-left, +Z up."
+};
+const axisDefs=[{name:"+X",v:{x:1,y:0,z:0},color:"#fca5a5"},{name:"+Y",v:{x:0,y:1,z:0},color:"#86efac"},{name:"+Z",v:{x:0,y:0,z:1},color:"#93c5fd"}];
+function OrientationCue({mode}:{mode:ViewMode}){
+ const view=viewToward(mode);
+ return <div className="uxml-view-cue" data-view-orientation={mode}><svg viewBox="0 0 98 82" aria-hidden="true">
+  {axisDefs.map(({name,v,color})=>{const [dx,dy]=projectPoint(v,mode),n=Math.hypot(dx,dy),depth=v.x*view.x+v.y*view.y+v.z*view.z;
+   if(n<1e-8)return <g key={name} data-axis={name} data-axis-depth={depth>0?"toward":"away"}><circle cx="48" cy="42" r="5" fill="#0f172a" stroke={color} strokeWidth="2"/>{depth>0?<circle cx="48" cy="42" r="2" fill={color}/>:<path d="M45 39L51 45M51 39L45 45" stroke={color} strokeWidth="1.5"/>}<text x="60" y="55" fill={color} fontSize="11">{name}</text></g>;
+   const tip={x:48+dx/n*26,y:42+dy/n*26};return <g key={name} data-axis={name} data-axis-direction={JSON.stringify([dx,dy])}><Arrow base={{x:48,y:42}} tip={tip} color={color}/><text x={tip.x+dx/n*9} y={tip.y+dy/n*9+4} fill={color} fontSize="11" textAnchor="middle">{name}</text></g>;
+  })}
+ </svg><div><strong>{mode} · X / Y / Z</strong><p>{viewText[mode]}</p><p>Canonical right-handed Z-up · mm · dot toward / cross away</p></div></div>;
+}
 export function SupportDiagram({draft,selected,onSelect,selectedRow,onSelectRow,mode,showLabels=true,zoom=1}:{draft:GeometryDraft;selected:string;onSelect:(id:string)=>void;selectedRow?:string;onSelectRow?:(id:string)=>void;mode:ViewMode;showLabels?:boolean;zoom?:number}){
  const graphics=useMemo(()=>compileDraftSupportGraphics(draft),[draft]);
  const points=draft.anchors.map(a=>projectPoint(a.pointMm,mode));const [minX,maxX,minY,maxY]=points.reduce((a,p)=>[Math.min(a[0],p[0]),Math.max(a[1],p[0]),Math.min(a[2],p[1]),Math.max(a[3],p[1])],[0,1,0,1]);
- const factor=Math.min(620/Math.max(1,maxX-minX),300/Math.max(1,maxY-minY))*zoom,offX=(740-(maxX-minX)*factor)/2,offY=(430-(maxY-minY)*factor)/2;
+ const canvasScale=Math.max(1,zoom),width=740*canvasScale,height=430*canvasScale;
+ const factor=Math.min(620/Math.max(1,maxX-minX),300/Math.max(1,maxY-minY))*zoom,offX=(width-(maxX-minX)*factor)/2,offY=(height-(maxY-minY)*factor)/2;
  const xy=(v:PointMm):ScreenPoint=>{const [a,b]=projectPoint(v,mode);return {x:(a-minX)*factor+offX,y:(b-minY)*factor+offY};};
+ const selectedRowExists=graphics.some(x=>x.row.rowId===selectedRow);
  const groups=new Map<string,SupportGraphic[]>();for(const g of graphics){const arr=groups.get(g.row.supportId);if(arr)arr.push(g);else groups.set(g.row.supportId,[g]);}
+ const prefixes=new Map<string,number>();for(const id of groups.keys()){const prefix=id.split(":")[0];prefixes.set(prefix,(prefixes.get(prefix)??0)+1);}
  const select=(g:SupportGraphic)=>{onSelect(g.row.componentId);onSelectRow?.(g.row.rowId);};
- return <svg viewBox="0 0 740 430" role="img" aria-label={mode+" normalized UXML piping geometry"} className="uxml-diagram">
+ return <><OrientationCue mode={mode}/><div className="uxml-viewport" role="region" aria-label="Scrollable piping geometry viewport" tabIndex={0}><svg viewBox={`0 0 ${width} ${height}`} style={{width:`${canvasScale*100}%`}} role="img" aria-label={mode+" normalized UXML piping geometry"} className="uxml-diagram">
   {draft.components.slice(0,5000).flatMap(c=>c.pathsMm.map((path,i)=><polyline key={c.id+":"+i} data-component-id={c.id} data-geometry-status={c.geometryStatus} points={path.map(v=>{const p=xy(v);return p.x+","+p.y;}).join(" ")} fill="none" stroke={c.id===selected?"#38bdf8":c.geometryStatus==="visual-corner-only"?"#fbbf24":c.geometryStatus==="display-only"?"#94a3b8":"#e2e8f0"} strokeDasharray={c.geometryStatus==="visual-corner-only"||c.geometryStatus==="display-only"?"6 4":undefined} strokeWidth={c.id===selected?5:3} strokeLinecap="round" onClick={()=>onSelect(c.id)}><title>{c.kind} {c.id} · {c.geometryStatus}</title></polyline>))}
-  {[...groups].map(([id,group])=>{const first=group[0],anchor=xy(first.pointMm),active=first.row.componentId===selected;return <g key={id} data-support-id={id}>
+  {[...groups].map(([id,group],groupIndex)=>{const first=group[0],anchor=xy(first.pointMm),active=first.row.componentId===selected;const raw=id.split(":")[0],short=raw.length<=14&&prefixes.get(raw)===1?raw:`S${groupIndex+1}`;return <g key={id} data-support-id={id}>
     <circle cx={anchor.x} cy={anchor.y} r={active?5:2.7} stroke="#cbd5e1" fill={first.row.host?"#0f172a":"#fb7185"} onClick={()=>select(first)} />
     {group.map((g,j)=><g key={g.row.rowId} data-support-row-id={g.row.rowId} data-family={g.family} data-mapping-state={g.row.host&&g.row.sourceDirectionQualified?"source-direction":"unresolved"} data-selected={String(selectedRow===g.row.rowId)}
-     onClick={()=>select(g)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(g);}}} role="button" tabIndex={selectedRow===g.row.rowId||(!selectedRow&&j===0)?0:-1} aria-label={g.label+" support row"}>
+     onClick={()=>select(g)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(g);}else if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key)){e.preventDefault();const i=graphics.findIndex(x=>x.row.rowId===g.row.rowId),next=e.key==="Home"?0:e.key==="End"?graphics.length-1:(i+(e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:1)+graphics.length)%graphics.length;select(graphics[next]);const nodes=e.currentTarget.closest("svg")?.querySelectorAll<SVGGElement>("[data-support-row-id]");Array.from(nodes??[]).find(el=>el.getAttribute("data-support-row-id")===graphics[next].row.rowId)?.focus();}}} role="button" tabIndex={selectedRow===g.row.rowId||(!selectedRowExists&&groupIndex===0&&j===0)?0:-1} aria-label={g.label+" support row"}>
       <title>{g.label} · {g.warning?"review source warnings":"source direction only; not a solver restraint"}</title>
       {g.primitives.map((p,i)=><DrawPrimitive key={i} p={p} graphic={g} mode={mode} xy={xy} pxPerMm={factor} index={i}/>)}
       {selectedRow===g.row.rowId&&<circle cx={anchor.x} cy={anchor.y} r="10" fill="none" stroke="#7dd3fc" strokeDasharray="3 3"/>}
     </g>)}
-    {showLabels&&<text x={anchor.x+10} y={anchor.y+15} fill="#e2e8f0" fontSize="10" stroke="#0f172a" strokeWidth="2.5" paintOrder="stroke" onClick={()=>select(first)}>{id.split(":")[0]}{group.length>1?" +"+(group.length-1):""}</text>}
+    {showLabels&&<text x={anchor.x+10} y={anchor.y+15} fill="#e2e8f0" fontSize="10" stroke="#0f172a" strokeWidth="2.5" paintOrder="stroke" onClick={()=>select(first)}>{short}{group.length>1?" +"+(group.length-1):""}<title>{id}</title></text>}
   </g>;})}
   <text x="14" y="22" fill="#cbd5e1" fontSize="13">{mode} · canonical Z-up mm · {graphics.length} source restraint rows</text>
-  <text x="14" y="414" fill="#cbd5e1" fontSize="11">Arrows = reaction cues · circles = end-on · ! = unresolved / warning · display offsets ≠ restraints</text>
- </svg>;
+ </svg></div><p className="uxml-legend">Arrows = reaction cues · circles = end-on · ! = unresolved / warning · display offsets ≠ restraints</p></>;
 }

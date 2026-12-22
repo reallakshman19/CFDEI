@@ -16,7 +16,7 @@ function initialSelection(draft?:LocalDraft|null){
 
 export function MechanismWorkbench({draft,screening=false,openNative,onCaseChange,openResults}:{draft?:LocalDraft|null;screening?:boolean;openNative?:()=>void;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void}){
   const [selected,setSelected]=useState(()=>screening?"FIT":initialSelection(draft));
-  const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,draft:draft??undefined});
+  const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
   const [importError,setImportError]=useState("");
   const [sharedGeometry,setSharedGeometry]=useState<ImportedGeometry|null>(null);
   const [fitObservation,setFitObservation]=useState<LocalProject["modal_evidence"]>();

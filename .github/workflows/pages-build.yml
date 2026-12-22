@@ -113,6 +113,7 @@ jobs:
           node --experimental-strip-types scripts/test-raw-history-browser.mjs
           node --experimental-strip-types scripts/test-r12-p0-browser.mjs
           node --experimental-strip-types scripts/test-r12-p1-browser.mjs
+          node --experimental-strip-types scripts/test-r12-p2-desktop.mjs
       - name: Seal exact desktop pilot candidate and rollback manifest
         if: github.event_name == 'push' && github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot'
         run: node scripts/create-pilot-release-receipt.mjs

@@ -372,7 +372,8 @@ export default function App() {
     setNativeMode(false);setConnectionOpen(false);setError(null);setAuthError(null);setPassword("");setJobId(null);setReportState(null);setSubmittedMesh(null);setCancelPending(null);setBatches([]);setJobsList([]);setScreenResults([]);setScreenBusy(false);
     if(tab==="builder"||tab==="monitor")setTab("local");
   }
-  function connectionSettings(){enableNative();setConnectionOpen(true);requestAnimationFrame(()=>document.getElementById("connection-settings")?.scrollIntoView({block:"nearest"}));}
+  function connectionSettings(){enableNative();setConnectionOpen(true);requestAnimationFrame(()=>{const target=document.getElementById("connection-settings");target?.scrollIntoView({block:"nearest"});target?.querySelector<HTMLInputElement>('input[type="text"]')?.focus({preventScroll:true});});}
+  function routeWithFocus(next:TabId){setTab(next);requestAnimationFrame(()=>{const target=document.getElementById("current-workspace");target?.focus({preventScroll:true});target?.scrollIntoView({block:"start"});});}
   function openNativeBuilder(){setExternalBuilder(false);enableNative();setTab("builder");if(!backendReady)setConnectionOpen(true);}
   function openLocalFit(){focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
   function downloadLocal(filename:string,content:string,type:string){
@@ -409,8 +410,20 @@ export default function App() {
       {label}
     </button>
   );
+  const nativeLaunchControls=<div className="native-launch-card"><p id="native-launch-reason" data-launch-reason role="status">{!backendReady?`Not ready to launch: ${apiStatus}. Export the editable request or open connection settings.`:preflight?.issues.length?"Not ready to launch: resolve geometry/mesh preflight issues.":caseType==="stl_spool_des"&&(!stl||!spoolInput)?"Not ready to launch: define STL and region mappings.":dryRun?"Ready: Synthetic fixture (no solver/mesh QA).":"Ready: Native worker (connected solver execution)."}</p><p className="native-run-intent" data-native-run-intent>{dryRun?"Selected intent: Synthetic regression; no solver or mesh QA.":"Selected intent: connected native solver; requires backend and preflight."}</p>
+          {caseType==="stl_spool_des"&&(!stl||!spoolInput)&&<p data-stl-draft-state="incomplete">STL request export is an incomplete native draft (no qualified fluid volume or region mappings). A connected native upload and explicit mapping are required before launch.</p>}
+          {!backendReady&&<button onClick={connectionSettings}>Open connection settings</button>}
+          <div className="local-actions"><button onClick={()=>saveJson("cfdei-native-case.json",currentRequest)}>Export native case JSON</button>
+          <button
+            aria-describedby="native-launch-reason" disabled={!backendReady||Boolean(preflight?.issues.length)||(caseType==="stl_spool_des"&&(!stl||!spoolInput))}
+            onClick={launchJob}
+            className="native-launch-button"
+          >
+            Launch Solver Job
+          </button></div></div>;
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1380, margin: "0 auto", padding: "1rem" }}>
+    <main className="desktop-shell" style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1380, margin: "0 auto", padding: "1rem" }}>
+      <a className="workspace-skip" href="#current-workspace" onClick={e=>{e.preventDefault();const target=document.getElementById("current-workspace");target?.focus();target?.scrollIntoView({block:"start"});}}>Skip to current workspace</a>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 24 }}>CFDEI Piping Vibration Workbench</h1>
@@ -418,11 +431,11 @@ export default function App() {
             CFDEI desktop engineering · Local screening and models
           </div>
         </div>
-        <div style={{ display: "flex", gap: 12, alignItems: "center", fontSize: 13 }}>
+        <div className="workspace-header-controls">
           <span data-workspace-mode={nativeMode?"native":"static"}>{nativeMode?"Native mode enabled · remote jobs continue if monitoring stops":"Static workspace · no API or login"}</span>
           <button className="workspace-mode-toggle" type="button" onClick={nativeMode?disableNative:enableNative}>{nativeMode?"Disable Native 3D Mode":"Enable Native 3D Mode"}</button>
           {nativeMode&&<span style={{ color: connected ? "#4ade80" : "#94a3b8" }}>
-            WS Telemetry: <strong>{connected ? "LIVE" : "IDLE"}</strong>
+            Job monitoring: <strong>{connected ? "LIVE" : "IDLE"}</strong>
           </span>}
           {nativeMode&&token && (
             <button
@@ -450,8 +463,9 @@ export default function App() {
         <OfflineDelivery reloadBlocked={tab!=="local"}/>
       </div>
       {nativeMode&&(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
+      <div id="current-workspace" role="region" tabIndex={-1} aria-label="Current workspace" className="workspace-focus-target">
       {(tab==="local"||tab==="exports")&&<div hidden={tab!=="local"}><MechanismWorkbench key={localEntry} draft={localDraft} onCaseChange={setLocalCase}
-        openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>setTab("exports")}/></div>}
+        openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>routeWithFocus("exports")}/></div>}
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
@@ -500,7 +514,7 @@ export default function App() {
         </section>
       )}
       {(nativeMode||externalBuilder)&&tab === "builder" && (
-        <section style={cardStyle} className={externalBuilder?"external-builder":undefined}>
+        <section style={cardStyle} className={externalBuilder?"external-builder native-workspace":"native-workspace"} aria-label={externalBuilder?"External native job preparation":"Connected native case builder"}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>{externalBuilder?"External native job preparation · no server":"Native case builder · OpenFOAM / preCICE"}</h2>
             <div className="case-controls" style={{ display: "flex", flexWrap:"wrap", gap: 8, minWidth:0, maxWidth:"100%" }}>
@@ -513,13 +527,14 @@ export default function App() {
               {caseType==="stl_spool_des" && externalBuilder&&<label>Local fluid-volume STL<input aria-label="Select local fluid-volume STL" type="file" accept=".stl" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void readExternalStl(f);}}/>{externalStl&&<span>{externalStl.file.name}: {externalStl.info.triangles} triangles</span>}</label>}
               {caseType==="stl_spool_des" && !externalBuilder&&<label>Upload STL <input type="file" accept=".stl" disabled={!backendReady} onChange={handleStlUpload}/>{stl && <span>{stl.original_name}: {stl.triangles} triangles</span>}</label>}
               {caseType === "elbow_fit_des" && !externalBuilder&& (
-                <label style={{ padding: "0.45rem 0.85rem", background: "#4f46e5", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
+                <label className="native-upload-label">
                   Connected legacy piping XML
                   <input type="file" accept=".xml" disabled={!backendReady} onChange={handleXmlUpload} />
                 </label>
               )}
             </div>
           </div>
+          {!externalBuilder&&!backendReady&&nativeLaunchControls}
           {caseType==="elbow_fit_des"&&<p><button onClick={openLocalFit}>Open browser FIT geometry &amp; supports</button> · {externalBuilder?"Browser UXML import is local to FIT. Native request is an explicit separate geometry assumption.":"Browser UXML import is local to FIT; legacy XML upload uses the connected backend."}</p>}
           {externalBuilder&&<p className="method-note">Review the line identifier, fluid inputs and geometry after switching families. Shared fields are retained, not automatically inferred from a different case.</p>}
           <NativeBenchmarkPicker key={externalBuilder?caseType:"connected"} loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark} external={externalBuilder}/>
@@ -600,22 +615,12 @@ export default function App() {
             :preflight&&<NativeMeshPreflight preflight={preflight}
               submitted={!externalBuilder&&latest?.job_id===submittedMesh?.jobId?latest:null}
               stale={!externalBuilder&&!!submittedMesh&&submittedMesh.requestJson!==requestJson}/>}
-          {externalBuilder?<Suspense fallback={<p>Loading external bundle tools…</p>}><NativeBundleExport request={currentRequest} stl={caseType==="stl_spool_des"?externalStl?.buffer:undefined} parsed={caseType==="stl_spool_des"?externalStl?.parsed:undefined} onExport={setExternalExpected} onResults={()=>setTab("exports")}/></Suspense>:<>
-          <p data-launch-reason>{!backendReady?`Not ready to launch: ${apiStatus}. Export the editable request or open connection settings.`:preflight?.issues.length?"Not ready to launch: resolve geometry/mesh preflight issues.":caseType==="stl_spool_des"&&(!stl||!spoolInput)?"Not ready to launch: define STL and region mappings.":dryRun?"Ready: Synthetic fixture (no solver/mesh QA).":"Ready: Native worker (connected solver execution)."}</p>
-          {caseType==="stl_spool_des"&&(!stl||!spoolInput)&&<p data-stl-draft-state="incomplete">STL request export is an incomplete native draft (no qualified fluid volume or region mappings). A connected native upload and explicit mapping are required before launch.</p>}
-          {!backendReady&&<button onClick={connectionSettings}>Open connection settings</button>}
-          <div className="local-actions"><button onClick={()=>saveJson("cfdei-native-case.json",currentRequest)}>Export native case JSON</button>
-          <button
-            disabled={!backendReady||Boolean(preflight?.issues.length)||(caseType==="stl_spool_des"&&(!stl||!spoolInput))}
-            onClick={launchJob}
-            style={{ marginTop: 16, padding: "0.7rem 1.4rem", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 700 }}
-          >
-            Launch Solver Job
-          </button></div></>}
+          {!externalBuilder&&backendReady&&nativeLaunchControls}
+          {externalBuilder?<Suspense fallback={<p>Loading external bundle tools…</p>}><NativeBundleExport request={currentRequest} stl={caseType==="stl_spool_des"?externalStl?.buffer:undefined} parsed={caseType==="stl_spool_des"?externalStl?.parsed:undefined} onExport={setExternalExpected} onResults={()=>setTab("exports")}/></Suspense>:null}
         </section>
       )}
       {nativeMode&&tab === "monitor" && (
-        <section style={cardStyle}>
+        <section style={cardStyle} className="native-workspace" aria-label="Native compute monitor">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>Native compute monitor {jobId ? `— ${jobId}` : ""}</h2>
             <div style={{ display: "flex", gap: 8 }}>
@@ -682,7 +687,7 @@ export default function App() {
               {localCase.fluid_evidence&&<p data-results-fluid-basis>Explicit pure-fluid adoption · {localCase.fluid_evidence.receipt.input.fluid} · {localCase.fluid_evidence.receipt.input.T_K} K · {localCase.fluid_evidence.receipt.input.P_MPa_abs} MPa absolute · CoolProp {localCase.fluid_evidence.receipt.provenance.version}. Retained manual fields not used for the overlay; sample-qualified only, not plant-qualified.</p>}
               <p>{localCase.result?"Current calculation":"Inputs need calculation"} · {localCase.status} · {localCase.revision}</p>
               {localCase.result&&<LocalResult method={localCase.method} result={localCase.result}/>}
-              <div className="local-actions"><button onClick={()=>setTab("local")}>Return to inputs</button><button onClick={async()=>downloadLocal("cfdei-local-case.json",JSON.stringify(await withDigest(localCase),null,2),"application/json")}>Export local case JSON</button>
+              <div className="local-actions"><button onClick={()=>routeWithFocus("local")}>Return to inputs</button><button onClick={async()=>downloadLocal("cfdei-local-case.json",JSON.stringify(await withDigest(localCase),null,2),"application/json")}>Export local case JSON</button>
                 <button disabled={!localCase.result} onClick={()=>downloadLocal("cfdei-local-result.csv",resultCsv(localCase),"text/csv")}>Export local result CSV</button>
                 {localCase.result?.mesh&&<button onClick={()=>downloadLocal("cfdei-local-mesh.csv",meshCsv(localCase.result!),"text/csv")}>Export local mesh CSV</button>}</div>
             </>:<p>No active local case. <button onClick={()=>setTab("local")}>Start or resume a case</button></p>}
@@ -703,6 +708,7 @@ export default function App() {
           </section>}
         </section>
       )}
+      </div>
     </main>
   );
 }
