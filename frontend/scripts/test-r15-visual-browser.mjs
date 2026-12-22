@@ -12,7 +12,25 @@ p.on('pageerror',e=>errors.push(e.message));
 await c.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===new URL(base).origin&&u.pathname.startsWith('/CFDEI/')&&!u.pathname.includes('/api/'))return r.continue();blocked.push(u.href);return r.abort();});
 const btn=n=>p.getByRole('button',{name:n,exact:true}),label=n=>p.getByLabel(n,{exact:true}),chip=k=>p.locator('[data-visual-field="'+k+'"]'),field=k=>p.locator('[data-field="'+k+'"]'),status=()=>p.locator('[data-local-status]'),visual=()=>p.locator('[data-method-visual]'),menu=()=>p.getByRole('menu');
 const calc=async()=>{await btn('Calculate locally').click();await status().filter({hasText:'Calculated'}).waitFor();};
-const json=async()=>{const event=p.waitForEvent('download');await btn('Export JSON').click();return JSON.parse(await readFile(await(await event).path()));};
+// Export is far below the visual editor. Focus it and scroll it into view before
+// arming a real pointer/keyboard activation; require a stable, unobstructed target
+// across animation frames after scrolling (not just before Playwright scrolls).
+// Capture trusted control and synthetic anchor click diagnostics if Chromium
+// misses a download. No click retry, synthetic control activation or JSON bypass.
+let exportsCompleted=0;
+const json=async(activation='pointer')=>{
+ const control=btn('Export JSON');await control.waitFor({state:'visible'});
+ await p.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(e=>e.textContent==='Export JSON'&&!e.disabled));
+ await control.focus();await control.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+ await control.evaluate(e=>new Promise((resolve,reject)=>{let previous='',steady=0,frames=0;
+   const frame=()=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y),key=[r.x,r.y,r.width,r.height,scrollY].join(',');
+     steady=key===previous&&e.isConnected&&!e.disabled&&e===document.activeElement&&!!hit&&e.contains(hit)?steady+1:0;previous=key;
+     if(steady>=3)resolve();else if(++frames>=180)reject(Error('Export target never settled unobstructed and enabled'));else requestAnimationFrame(frame);};requestAnimationFrame(frame); }));
+ await p.evaluate(()=>{window.__exportEvents=[];const capture=e=>{const t=e.target;if(t instanceof Element&&((t.closest('button')?.textContent==='Export JSON')||(t instanceof HTMLAnchorElement&&t.download))){window.__exportEvents.push({type:e.type,tag:t.tagName,trusted:e.isTrusted,active:navigator.userActivation.isActive,disabled:t.disabled??null,download:t.download??null});}};document.addEventListener('click',capture,{capture:true,once:false,signal:(window.__exportController=new AbortController()).signal});});
+ try{const [file]=await Promise.all([p.waitForEvent('download'),activation==='keyboard'?control.press('Enter'):control.click()]);assert.equal(file.suggestedFilename(),'cfdei-local-case.json');const actual=JSON.parse(await readFile(await file.path()));const events=await p.evaluate(()=>window.__exportEvents);assert.ok(events.some(e=>e.tag==='BUTTON'&&e.trusted&&e.active&&!e.disabled),'Missing trusted export activation');assert.ok(events.some(e=>e.tag==='A'&&e.download==='cfdei-local-case.json'),'Missing actual download anchor activation');exportsCompleted++;return actual;}
+ catch(e){console.error('Export failure',JSON.stringify({number:exportsCompleted+1,activation,events:await p.evaluate(()=>window.__exportEvents).catch(()=>[])}));throw e;}
+ finally{await p.evaluate(()=>window.__exportController?.abort()).catch(()=>{});}
+};
 const shot=async n=>{await p.screenshot({path:join(out,n+'.png'),fullPage:false});};
 const methodFamily={FIP_EI:'FIP',FIP:'FIP',BRANCH_ACOUSTIC:'FIP',TW_EI:'TW',TW:'TW',SBC:'SBC'};
 async function choose(method){const tab=p.getByRole('tab',{name:methodFamily[method],exact:true});if(await tab.getAttribute('aria-selected')!=='true')await tab.click();await label('Local method').selectOption(method);await p.locator('[data-method-visual="'+method+'"]').waitFor();}
@@ -25,11 +43,11 @@ try{
   await p.evaluate(()=>scrollTo(0,0));const layout=await p.evaluate(()=>{const v=document.querySelector('[data-method-visual]').getBoundingClientRect(),i=document.querySelector('.fit-input-inspector').getBoundingClientRect();return {canvasY:v.y,inspectorY:i.y,canvasX:v.x,inspectorX:i.x,overflow:document.documentElement.scrollWidth>innerWidth+1};});assert.ok(layout.canvasY<850&&layout.canvasX<layout.inspectorX&&Math.abs(layout.canvasY-layout.inspectorY)<5&&!layout.overflow);await shot(method.toLowerCase()+'-reference');await p.locator('[data-method-visual] .r15-diagram').first().screenshot({path:join(out,method.toLowerCase()+'-schematic.png')});
   await chip(k).click({button:'right'});await menu().waitFor();await p.keyboard.press('Escape');assert.equal(await chip(k).evaluate(e=>e===document.activeElement),true);
   await chip(k).press('Shift+F10');await menu().getByRole('menuitem',{name:'Edit exact value…'}).click();const proposed=label('Proposed visual value');assert.equal(await proposed.evaluate(e=>e===document.activeElement),true);await proposed.fill(newValue);
-  await btn('Cancel visual change').click();assert.equal((await json()).input_sha256,baseline.input_sha256);assert.deepEqual((await json()).result,baseline.result);
+  await btn('Cancel visual change').click();const cancelled=await json();assert.equal(cancelled.input_sha256,baseline.input_sha256);assert.deepEqual(cancelled.result,baseline.result);
   await chip(k).press('Enter');await btn('Apply visual change').click();assert.equal((await json()).input_sha256,baseline.input_sha256);
   await chip(k).click();await proposed.fill('NaN');assert.ok(await btn('Apply visual change').isDisabled());await proposed.press('Escape');
   await chip(k).click();await proposed.fill(newValue);await btn('Apply visual change').click();const changed=await json();assert.equal(changed.result,null);assert.notEqual(changed.input_sha256,baseline.input_sha256);assert.equal(Number(changed.inputs[k]),method==='TW_EI'?.25:Number(newValue));
-  await btn('Undo visual edit').click();assert.equal((await json()).input_sha256,baseline.input_sha256);assert.equal((await json()).result,null);await btn('Redo visual edit').click();assert.equal((await json()).input_sha256,changed.input_sha256);
+  await btn('Undo visual edit').click();const undone=await json();assert.equal(undone.input_sha256,baseline.input_sha256);assert.equal(undone.result,null);await btn('Redo visual edit').click();assert.equal((await json()).input_sha256,changed.input_sha256);
   await calc();const edited=await json();await sameCalculation(edited,method);
   if(method==='TW')await p.getByRole('region',{name:'Current normalized thermowell mode'}).waitFor();
   await chip(k).press('Shift+F10');await menu().getByRole('menuitem',{name:'Inspect input field'}).click();assert.equal(await field(k).evaluate(e=>e===document.activeElement),true);
@@ -55,7 +73,7 @@ try{
  await btn('Undo visual edit').click();assert.equal((await json()).input_sha256,line.input_sha256);await btn('Redo visual edit').click();assert.equal((await json()).input_sha256,seg.input_sha256);checks.push('FIP ordered segment draft, explicit preview/cancel/reorder/apply/no-op/undo/redo, worker parity');
  // Graph: preserve unchanged JSON, reject topology invalids, explicit edit and addition.
  const graph=await configured('BRANCH_ACOUSTIC');const node=p.locator('[data-visual-row="nodes-0"]');await node.press('Shift+F10');await menu().getByRole('menuitem',{name:'Edit selected table row…'}).click();await label('nodes 1 Node ID').waitFor();
- await btn('Preview acoustic input').click();await btn('Apply acoustic input').click();assert.equal((await json()).inputs.graph_json,graph.inputs.graph_json);assert.deepEqual((await json()).result,graph.result);
+ await btn('Preview acoustic input').click();await btn('Apply acoustic input').click();const noop=await json();assert.equal(noop.inputs.graph_json,graph.inputs.graph_json);assert.deepEqual(noop.result,graph.result);
  await btn('Edit acoustic graph').click();await label('nodes 2 Node ID').fill('J');assert.ok(await btn('Preview acoustic input').isDisabled());await label('nodes 2 Node ID').fill('A');await label('edges 1 From node').fill('missing');assert.ok(await btn('Preview acoustic input').isDisabled());await label('edges 1 From node').fill('J');
  await btn('Add acoustic node').click();await label('nodes 5 Node ID').fill('D');await label('nodes 5 Boundary condition').selectOption('open');assert.ok(await btn('Preview acoustic input').isDisabled());await btn('Add acoustic edge').click();
  for(const [name,val] of Object.entries({'From node':'J','To node':'D','Length (m)':'0.75','Area (m²)':'0.01','Density (kg/m³)':'1.2','Sound speed (m/s)':'340','Elements':'12'}))await label('edges 4 '+name).fill(val);
@@ -66,5 +84,5 @@ try{
  // Case transition discards local previews/history without touching new case.
  await choose('TW');await btn('Use editable example').click();await chip('tip_force_n').click();await label('Proposed visual value').fill('99');await btn('Use editable example').click();assert.equal(await p.locator('[data-visual-editor]').count(),0);assert.ok(await btn('Undo visual edit').isDisabled());assert.equal((await json()).inputs.tip_force_n,10);checks.push('raw JSON fallback and case-scoped preview/history isolation');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
- const report={checks,passed:checks.length,methods:rows,methodCount:rows.length,unexpectedNetwork:blocked.length,pageErrors:errors.length,humanTrial:false,engineering_qualified:false};await writeFile(join(out,'r15-visual-browser.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+ const report={checks,passed:checks.length,exportsCompleted,methods:rows,methodCount:rows.length,unexpectedNetwork:blocked.length,pageErrors:errors.length,humanTrial:false,engineering_qualified:false};await writeFile(join(out,'r15-visual-browser.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }catch(e){console.error('Browser diagnostics',JSON.stringify({blocked,errors,body:(await p.locator('body').innerText().catch(()=>'' )).slice(0,1700)}));await p.screenshot({path:join(out,'failed.png')}).catch(()=>{});throw e;}finally{await c.close();await browser.close();}

@@ -60,7 +60,7 @@ if(["refs/heads/dot/cfdei-r14-catalog-project","refs/heads/dot/cfdei-r15-visual-
 }
 if(["refs/heads/dot/cfdei-r15-visual-adapters","refs/heads/dot/cfdei-r152-process-visual","refs/heads/dot/cfdei-r153-advanced-visual","refs/heads/dot/cfdei-r161-unified-register"].includes(process.env.GITHUB_REF)){
  const folder=path.join(path.dirname(evidence),"r15-visual"),data=await readJson(path.join(folder,"numerics.json")),browser=await readJson(path.join(folder,"r15-visual-browser.json")),zoom=await readJson(path.join(folder,"r15-visual-zoom.json"));
- assert.equal(data.passed,8);assert.equal(data.engineering_qualified,false);assert.equal(browser.passed,12);assert.equal(browser.methodCount,6);assert.equal(browser.unexpectedNetwork,0);assert.equal(browser.pageErrors,0);assert.equal(browser.humanTrial,false);
+ assert.equal(data.passed,8);assert.equal(data.engineering_qualified,false);assert.equal(browser.passed,12);assert.equal(browser.methodCount,6);if(process.env.GITHUB_REF==="refs/heads/dot/cfdei-r161-unified-register")assert.equal(browser.exportsCompleted,68);assert.equal(browser.unexpectedNetwork,0);assert.equal(browser.pageErrors,0);assert.equal(browser.humanTrial,false);
  assert.equal(zoom.checks.length,18);assert.equal(zoom.mode,"Chromium actual browser zoom");assert.ok(zoom.checks.every(c=>c.nativeBrowserZoom&&c.contextMenuKeyboard&&!c.documentOverflow));assert.equal(zoom.unexpectedNetwork,0);assert.equal(zoom.pageErrors,0);
  receipt.checks.r15={data,browser,zoom};receipt.limitations.push("R15.1 six FIP, TW and SBC visual adapters verified separately. Input schematics not dimensional CAD; no new physical model, plant qualification or human test.");
 }
