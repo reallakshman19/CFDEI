@@ -1,3 +1,4 @@
+import {frequencyBasis} from "./workbenchPresentation.ts";
 import {assessmentPresentation,geometryLineage,newCaseContext,readCaseContext,referenceMatchLabel,type CaseContext} from "./casePresentation.ts";
 import type {FluidAdoption} from "./fluidAdoption.ts";
 import {parseModalForm,type ModalForm} from "./modal/scenario.ts";
@@ -11,9 +12,10 @@ export const methodRevision="IR02-static-r1";
 export type RecordedRun={revision:string;mode:"preview"|"reference"|"unlabelled";completedSeconds:number;elapsedMs?:number};
 export type GeometryBinding={span:FitSpanSelection;stale:boolean};
 export type LocalDraft={method:Method;inputs:FieldValues;inputOrigin?:string;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun;geometryBinding?:GeometryBinding;modalForm?:ModalForm;caseContext?:CaseContext};
-export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;fluid_evidence?:FluidAdoption;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>;case_context?:CaseContext;assessment?:ReturnType<typeof assessmentPresentation>};
+export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;fluid_evidence?:FluidAdoption;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>;case_context?:CaseContext;assessment?:ReturnType<typeof assessmentPresentation>;quantity_basis?:Record<string,string>};
 export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark,run_mode?:"preview"|"reference"):LocalProject{
- return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,assessment:assessmentPresentation(method,result),benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
+ const quantity_basis=Object.fromEntries(Object.keys(result?.values??{}).flatMap(k=>{const basis=frequencyBasis(method,k);return basis?[[k,basis+" (Hz)"]]:[];}));
+ return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,...(Object.keys(quantity_basis).length?{quantity_basis}:{}),assessment:assessmentPresentation(method,result),benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
 }
 function benchmarkEvidence(b:Benchmark,result:EngineeringResult|null) {
  return {id:b.id,source:b.source,edition:b.edition,locator:b.locator,originId:b.originId,
@@ -61,6 +63,7 @@ export function resultCsv(p:LocalProject){
     ["case","screening_assessment",JSON.stringify(assessmentPresentation(p.method,p.result))],
     ...(p.case_context?[["case","case_id",p.case_context.id],["case","case_context",JSON.stringify(p.case_context)]]:[]),
     ...(p.run_mode?[["case","run_mode",p.run_mode]]:[]),
+    ...Object.entries(p.quantity_basis??{}).map(([k,x])=>["quantity_basis",k,x]),
     ...(p.input_origin?[["case","input_origin",p.input_origin]]:[]),
     ...(p.geometry_binding?[["case","geometry_binding",JSON.stringify(p.geometry_binding)]]:[]),
     ...(p.modal_evidence?[["case","pipe_modal_evidence",JSON.stringify(p.modal_evidence)]]:[]),

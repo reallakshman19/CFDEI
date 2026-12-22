@@ -40,8 +40,9 @@ export function MechanismWorkbench({draft,screening=false,openNative,onCaseChang
     setImportError("");
     try{
       const imported=readProject(await file.text());
-      // An explicit Advanced Diagnostics visit retains its full method picker.
-      choose(selected==="all"?"all":familyFor(imported.method));
+      // Ordinary cases always reopen in their actual engineering family;
+      // only diagnostic methods without a family belong in Advanced.
+      choose(familyFor(imported.method));
       setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:imported}));
     }catch(error){setImportError(error instanceof Error?error.message:String(error));}
   };

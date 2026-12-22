@@ -108,8 +108,8 @@ export function planBatch(source:BatchSource,table:TableRow[]):BatchPlan{
  if(cases.length>BATCH_LIMITS.cases)throw Error('Expanded screening case limit exceeded');const counts=new Map<string,number>();for(const c of cases)counts.set(c.id,(counts.get(c.id)??0)+1);for(const c of cases)if(counts.get(c.id)!>1)c.error='Duplicate case identifier: '+c.id;
  return {source,schema,rows:table.length-1,cases,notes};
 }
-export function exampleTemplate(){
+export function exampleTemplate(only?:BatchMethod){
  const rows:FieldValues[]=[]; // values are demonstrative, never populated into imported cases automatically
- for(const method of BATCH_METHODS){const phase=method==='FIT'||method==='TRANS'||method==='CAV_FLASH'?'liquid':method==='SBC'?'':'gas';const values:FieldValues={...profiles[method].reference};if(method==='AIV')Object.assign(values,{mass_kg_s:5,temperature_k:300,molar_mass_kg_kmol:28.97,sonic_factor:'nonsonic'});if(method==='SBC')Object.assign(values,{geometry_score:.66,location_score:.9,main_lof:.7});rows.push({case_id:`EXAMPLE-${method}`,line_id:`DEMO-${method}`,method,phase,fluid_property_source:'Synthetic example; replace with actual verified inputs',...values});}
+ for(const method of BATCH_METHODS.filter(m=>!only||m===only)){const phase=method==='FIT'||method==='TRANS'||method==='CAV_FLASH'?'liquid':method==='SBC'?'':'gas';const values:FieldValues={...profiles[method].reference};if(method==='AIV')Object.assign(values,{mass_kg_s:5,temperature_k:300,molar_mass_kg_kmol:28.97,sonic_factor:'nonsonic'});if(method==='SBC')Object.assign(values,{geometry_score:.66,location_score:.9,main_lof:.7});rows.push({case_id:`EXAMPLE-${method}`,line_id:`DEMO-${method}`,method,phase,fluid_property_source:'Synthetic example; replace with actual verified inputs',...values});}
  return [batchHeaders,...rows.map(r=>batchHeaders.map(k=>r[k]??''))].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
 }

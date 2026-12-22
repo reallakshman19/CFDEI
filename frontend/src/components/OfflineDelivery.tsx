@@ -36,6 +36,7 @@ export function OfflineDelivery({reloadBlocked=false}:{reloadBlocked?:boolean}){
   const [install,setInstall]=useState<InstallEvent|null>(null);
   const [working,setWorking]=useState(false);
   const [note,setNote]=useState("");
+  const [originCheck,setOriginCheck]=useState<{state:"unchecked"|"checking"|"responded"|"unreachable";version?:string;at?:string}>({state:"unchecked"});
   useEffect(()=>{
     if(!build||!supported)return;
     const sw=navigator.serviceWorker;
@@ -116,6 +117,22 @@ export function OfflineDelivery({reloadBlocked=false}:{reloadBlocked?:boolean}){
     }catch{setNote("Could not check the offline build. The current tab has not been reloaded.");}
     finally{setWorking(false);}
   }
+  // Explicit same-origin probe, not a background request. The scoped service
+  // worker deliberately bypasses URL queries, so this cannot be a cached shell.
+  async function checkOrigin(){
+    if(!online||originCheck.state==="checking")return;
+    setOriginCheck({state:"checking"});const controller=new AbortController();
+    const timer=window.setTimeout(()=>controller.abort(),5000);
+    try{
+      const url=new URL(import.meta.env.BASE_URL+"cfdei-offline-build.json",location.origin);
+      url.searchParams.set("cfdei-origin-check",String(Date.now()));
+      const response=await fetch(url,{cache:"no-store",credentials:"omit",redirect:"error",signal:controller.signal});
+      const m=await response.json();
+      if(!response.ok||m.base!==import.meta.env.BASE_URL||typeof m.version!=="string"||!/^([a-f0-9]{20})$/.test(m.version))throw Error("Expected Pages manifest not reachable");
+      setOriginCheck({state:"responded",version:m.version,at:new Date().toLocaleTimeString()});
+    }catch{setOriginCheck({state:"unreachable",at:new Date().toLocaleTimeString()});}
+    finally{window.clearTimeout(timer);}
+  }
   async function activate(){
     const worker=registration.current?.waiting;
     if(!worker||anyBrowserRun()||reloadBlocked||working)return;
@@ -141,7 +158,11 @@ export function OfflineDelivery({reloadBlocked=false}:{reloadBlocked?:boolean}){
   return <section className="offline-delivery" aria-label="Desktop offline access">
     <div>
       <p data-offline-status data-offline-ready={ready?"yes":"no"} data-offline-build={current?.version??""} role="status">{status}</p>
-      <details><summary>Offline access details</summary><p>Local calculators work offline after setup. Native jobs and authenticated exports still require a connection.</p></details>
+      <p className="offline-origin-summary" data-origin-state={originCheck.state}>Pages origin: {originCheck.state==="responded"?"responded at "+originCheck.at:originCheck.state==="unreachable"?"no valid response at "+originCheck.at:originCheck.state==="checking"?"checking…":"not checked"} · Browser reports {online?"online":"offline"} (not an origin test).</p>
+      <details><summary>Offline access details</summary><p>Local calculators work offline after setup. Native jobs and authenticated exports still require a connection.</p>
+      <p data-cache-readiness>Verified cache: {ready?"ready for the current build":otherBuild?"another build is cached":"not verified"}.{originCheck.version?" Origin response build: "+originCheck.version+".":""} An existing verified cache can still work if the origin is unreachable. A past check is not a continuing connection guarantee.</p>
+      <button disabled={!online||originCheck.state==="checking"} onClick={()=>void checkOrigin()}>Check origin reachability</button>
+      </details>
       {note&&!otherBuild&&<p data-offline-note>{note}</p>}
       {waiting&&!otherBuild&&<p data-offline-update>Update downloaded. Your current calculation and case stay open.</p>}
       {otherBuild&&<p>Export any cases you want to keep outside this browser before reloading.</p>}

@@ -1,15 +1,16 @@
 import {useEffect,useRef,useState} from "react";
+import {DisplayNumberInput} from "./DisplayNumberInput";
 import {beginBrowserRun} from "../engineering/browserRuns";
 import {PIPE_MODAL_REVISION,RESIDUAL_LIMIT,type ModalReceipt,type ModalScenario} from "../engineering/modal/pipeModes";
 import {blankModalRow,eligibleModalRows,modalScenarioKey,type ModalForm,type ModalRowForm,type ModalSpanBasis} from "../engineering/modal/scenario";
 import {quantityLabel} from "../engineering/geometry/supportMapping";
 import type {ModalWorkerReply,ModalWorkerRequest} from "../engineering/modal/modalWorkerProtocol";
-type Props={form:ModalForm;onForm:(form:ModalForm)=>void;basis:ModalSpanBasis|null;scenario:ModalScenario|null;scenarioError:string;
+type Props={form:ModalForm;engineeringUnits?:boolean;onForm:(form:ModalForm)=>void;basis:ModalSpanBasis|null;scenario:ModalScenario|null;scenarioError:string;
  receipt:ModalReceipt|null;current:boolean;applied:boolean;onReceipt:(receipt:ModalReceipt|null)=>void;onBusy:(busy:boolean)=>void;fitRunning:boolean;onApply:()=>void;onRemove:()=>void};
 const fmt=(n:number)=>Number(n.toPrecision(7)).toString();
 const vec=(n:{x:number;y:number;z:number})=>[n.x,n.y,n.z].map(fmt).join(", ");
 function download(receipt:ModalReceipt){const url=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="cfdei-fit-modal-receipt.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-export function FitModalPanel({form,onForm,basis,scenario,scenarioError,receipt,current,applied,onReceipt,onBusy,fitRunning,onApply,onRemove}:Props){
+export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario,scenarioError,receipt,current,applied,onReceipt,onBusy,fitRunning,onApply,onRemove}:Props){
  const [state,setState]=useState<"idle"|"queued"|"running"|"cancelled"|"completed"|"unassessed">("idle"),[progress,setProgress]=useState<{completed:number;total:number}|null>(null),[applyConfirmed,setApplyConfirmed]=useState(false);
  const active=useRef<{worker:Worker;release:()=>void;request:ModalWorkerRequest}|null>(null),seq=useRef(0);
  const key=scenario?modalScenarioKey(scenario):"",latest=useRef(key);latest.current=key;
@@ -69,7 +70,7 @@ export function FitModalPanel({form,onForm,basis,scenario,scenarioError,receipt,
   {vectorFields("plane","Modal transverse")}
   <div className="local-actions">{["X","Y","Z"].map((a,i)=><button key={a} onClick={()=>change({plane:[0,1,2].map(j=>i===j?"1":"0")})}>Modal transverse +{a}</button>)}</div>
   <div className="local-fields">
-   <label>Young modulus (Pa)<input aria-label="Modal Young modulus Pa" inputMode="decimal" value={form.young} onChange={e=>change({young:e.target.value})}/></label>
+   <label>{engineeringUnits?"Young modulus (GPa)":"Young modulus (Pa)"}{engineeringUnits?<DisplayNumberInput aria-label="Modal Young modulus GPa" value={form.young} unit={{symbol:"GPa",canonical:"Pa",factor:1e9}} onEdit={young=>change({young})}/>:<input aria-label="Modal Young modulus Pa" inputMode="decimal" value={form.young} onChange={e=>change({young:e.target.value})}/>} {engineeringUnits&&<small className="field-hint">Stored: {form.young||"—"} Pa</small>}</label>
    <label>Metal density (kg/m³)<input aria-label="Modal metal density kg/m3" inputMode="decimal" value={form.metalDensity} onChange={e=>change({metalDensity:e.target.value})}/></label>
    <label>Distributed mass basis<select aria-label="Modal mass basis" value={form.mass} onChange={e=>change({mass:e.target.value as ModalForm["mass"]})}><option value="">Choose explicitly</option><option value="dry">Dry metal only</option><option value="filled">Filled bore + metal</option></select></label>
    {form.mass==="filled"&&<label>Filled fluid density (kg/m³)<input aria-label="Modal fluid density kg/m3" inputMode="decimal" value={form.fluidDensity} onChange={e=>change({fluidDensity:e.target.value})}/></label>}

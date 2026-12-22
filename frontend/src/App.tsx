@@ -671,6 +671,7 @@ export default function App() {
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>Results &amp; exports</h2>
+            <button onClick={()=>{const section=document.getElementById("external-job-evidence");section?.scrollIntoView({block:"start"});section?.focus({preventScroll:true});}}>Review external job &amp; evidence</button>
           </div>
           <section className="result-section" aria-label="Local result">
             <h3>Local result</h3>
@@ -686,7 +687,7 @@ export default function App() {
                 {localCase.result?.mesh&&<button onClick={()=>downloadLocal("cfdei-local-mesh.csv",meshCsv(localCase.result!),"text/csv")}>Export local mesh CSV</button>}</div>
             </>:<p>No active local case. <button onClick={()=>setTab("local")}>Start or resume a case</button></p>}
           </section>
-          <Suspense fallback={<p>Loading external job tools…</p>}><NativeBundleResults expected={externalExpected} onExpected={setExternalExpected} onPrepare={()=>{setExternalBuilder(true);setTab("builder");}}/></Suspense>
+          <div id="external-job-evidence" tabIndex={-1}><Suspense fallback={<p>Loading external job tools…</p>}><NativeBundleResults expected={externalExpected} onExpected={setExternalExpected} onPrepare={()=>{setExternalBuilder(true);setTab("builder");}}/></Suspense></div>
           {nativeMode&&<section className="result-section" aria-label="Native packages"><h3>Native packages</h3>
           <p>{jobId?`Selected job: ${jobId} · ${latest?.stage??"Waiting for status"}`:"No connected job selected"} · {apiStatus}</p>
             {backendReady&&jobId&&latest?.stage==="COMPLETED"&&reportData && (

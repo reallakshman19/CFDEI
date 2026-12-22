@@ -56,7 +56,7 @@ try{
  const run32Ms=await p.run(),receipt=JSON.parse(await p.download("Export modal receipt JSON"));
  near(receipt.solution.modeHz,1.791194);assert.equal(receipt.solution.mesh.length,3);assert.equal(receipt.scenario.restraintsSI[0].source,"UXML-review");assert.equal(receipt.scenario.restraintsSI[1].stationM,14);assert.ok(receipt.solution.residual<1e-6);
  assert.equal(await page.locator("[data-fit-model-frequency]").count(),0);assert.ok(await btn("Apply frequency to FIT").isDisabled());
- await p.adopt();assert.equal(await field("fn_hz").inputValue(),"4.2");await p.calc();near(await page.locator('[data-result="governing_lof"]').textContent(),.912227);assert.equal(await page.locator('[data-result="band"]').textContent(),"HIGH");
+ await p.adopt();assert.equal(await field("fn_hz").inputValue(),"4.2");assert.match(await page.locator('[data-effective-field="fn_hz"]').textContent(),/1\.791194/);await p.calc();near(await page.locator('[data-result="governing_lof"]').textContent(),.912227);assert.equal(await page.locator('[data-result="band"]').textContent(),"HIGH");
  const activeBytes=await p.download("Export JSON"),active=JSON.parse(activeBytes);assert.equal(active.inputs.fn_hz,"4.2");near(active.effective_inputs.fn_hz,1.791194);assert.equal(active.modal_evidence.application,"active");assert.equal(active.modal_evidence.receipt.runId,receipt.runId);assert.equal(active.result.values.governing_basis,"advanced");assert.ok(active.canonical_input.includes("modal_scenario"));
  const csv=(await p.download("Export CSV")).toString();assert.match(csv,/"effective_input","fn_hz"/);assert.match(csv,/"case","pipe_modal_evidence"/);
  await page.screenshot({path:evidence+"/p4-modal-fit-applied.png",fullPage:true});

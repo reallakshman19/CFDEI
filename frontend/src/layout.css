@@ -210,3 +210,30 @@ input[type="file"] { width: 100%; }
  .restraint-row-summary{overflow:visible}
  .case-decision,.case-provenance{break-inside:avoid}
 }
+
+/* R12-P1: predictable field names, explicit display conversions, focused search. */
+.benchmark-search{display:flex;align-items:end;flex-wrap:wrap;gap:6px}
+.benchmark-search>label:first-child{flex:1 1 135px;min-width:125px;max-width:210px}
+.benchmark-search>label:nth-child(2){flex:2 1 170px;min-width:160px}
+.benchmark-search p{flex-basis:100%;margin:0;font-size:12px}
+.field-requirement{font-size:10px;color:#b9d7df;background:#223747;border-radius:3px;padding:2px 4px;white-space:nowrap;font-weight:500}
+.field-requirement[data-requirement="Required"]{color:#f9de86;background:#3a3020}
+.field-requirement[data-requirement="Conditional"]{color:#c6e1ff}
+.field-hint{font-size:11px;color:#bdcbd9;line-height:1.35}
+.effective-field{padding:5px 7px;border-left:3px solid #67e8f9;background:#19384a;color:#e1f8fd;font-size:11px;font-weight:600;overflow-wrap:anywhere}
+.engineering-unit-toggle{display:flex!important;flex-direction:row!important;align-items:center;font-size:12px!important;max-width:310px}
+.engineering-unit-toggle input{width:auto}
+.engineering-result-value{font-size:17px;color:#b2eaff}
+.canonical-result-value{font-size:12px;font-weight:500;color:#d1dce9}
+
+.plant-triage{align-items:end;gap:8px}
+.plant-triage>label{flex:1 1 125px;min-width:110px}
+.plant-triage>label:first-child{flex:1.5 1 180px}
+.plant-row-error{display:block;max-width:240px;max-height:3.5em;overflow:hidden;color:#fda4af;margin-top:5px;line-height:1.3}
+.evidence-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;padding:0}
+.evidence-steps li{background:#16283b;border:1px solid #405b72;border-radius:6px;padding:9px;display:grid;gap:4px}
+.evidence-steps span{font-size:12px;color:#c9d7e4}
+#external-job-evidence{scroll-margin-top:12px}
+
+.offline-origin-summary{font-size:11px;color:#b8cbdc}
+.benchmark-search [data-selected-benchmark-source]{font-size:11px;line-height:1.3}

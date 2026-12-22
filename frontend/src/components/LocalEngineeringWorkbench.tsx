@@ -21,6 +21,8 @@ import {FluidPropertyPanel} from "./FluidPropertyPanel";
 import {FLUID_METHODS,type FluidAdoption} from "../engineering/fluidAdoption";
 import {BenchmarkComparison} from "./BenchmarkComparison";
 import {CaseDecision,CaseProvenance} from "./CaseReviewSummary";
+import {fieldRequirement,namedErrorField,inputDisplayUnit,displayUnitLabel,displayValue} from "../engineering/workbenchPresentation";
+import {DisplayNumberInput} from "./DisplayNumberInput";
 import {geometryLineage,newCaseContext,readCaseContext,type CaseContext} from "../engineering/casePresentation";
 const storage="cfdei-local-project-v1";
 function download(filename:string,content:string,type:string){
@@ -84,6 +86,8 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  const [historySource,setHistorySource]=useState<"Imported"|"Recorded"|"Saved">(draft?"Imported":initial?.historySource??"Recorded");
  const [inputOrigin,setInputOrigin]=useState(initial?.inputOrigin??draft?.inputOrigin??(draft?.benchmarkId?"Reference benchmark":draft?"Imported evidence":"Manual entry"));
  const [error,setError]=useState(""),[elapsed,setElapsed]=useState<number|undefined>();
+ const [benchmarkSearch,setBenchmarkSearch]=useState("");
+ const [engineeringUnits,setEngineeringUnits]=useState(false);
  const [selectedBenchmark,setSelectedBenchmark]=useState(initial?.selectedBenchmark??draft?.benchmarkId??"");
  const [loadedBenchmark,setLoadedBenchmark]=useState<Benchmark|null>(()=>cases.find(b=>b.id===(initial?.loadedId??draft?.benchmarkId))??null);
  useEffect(()=>{
@@ -131,12 +135,16 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  function choose(m:Method|null){
    const previous=temporary?null:readDraft(scope,m);
    setMethod(m);edit(previous?.inputs??{});setCaseContext(contextFromDraft(previous?.caseContext,previous?.loadedId,previous?.geometryBinding));resetModal(previous?.modalForm);setGeometryBinding(previous?.geometryBinding);setFitFrequencyManual(previous?.fitFrequencyManual??false);setInputOrigin(previous?.inputOrigin??"Manual entry");
-   setSelectedBenchmark(previous?.selectedBenchmark??"");
+   setSelectedBenchmark(previous?.selectedBenchmark??"");setBenchmarkSearch("");
    setLoadedBenchmark(cases.find(b=>b.id===previous?.loadedId)??null);
    setResult(previous?.geometryBinding?.stale||previous?.modalApplied||previous?.fluidApplied?null:previous?.result??null);setMode(previous?.mode??"reference");setHistory(previous?.recordedRun);setHistorySource(previous?.historySource??"Recorded");
    setStatus(previous?.fluidApplied?"Saved fluid adoption needs fresh calculation and explicit apply":previous?.modalApplied?"Saved modal application needs fresh run and adoption":previous?.status??(m?"Enter inputs":"Choose a method"));
  }
- function loadBenchmark(){const b=cases.find(x=>x.id===selectedBenchmark);if(!b)return;setMethod(b.method);edit(benchmarkInputs(b));setCaseContext({...newCaseContext(),reference:{kind:"benchmark",id:b.id}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference benchmark");setMode("reference");setLoadedBenchmark(b);setStatus("Benchmark inputs loaded; calculate to compare");}
+ const benchmarkTerm=benchmarkSearch.trim().toLowerCase();
+ const visibleCases=cases.filter(b=>allowed.includes(b.method));
+ const exactBenchmark=visibleCases.find(b=>b.id.toLowerCase()===benchmarkTerm);
+ const matchingCases=exactBenchmark?[exactBenchmark]:visibleCases.filter(b=>!benchmarkTerm||[b.id,b.label,b.method,b.source,b.edition,b.locator].join(" ").toLowerCase().includes(benchmarkTerm));
+ function loadBenchmark(){const b=matchingCases.find(x=>x.id===selectedBenchmark);if(!b)return;setMethod(b.method);edit(benchmarkInputs(b));setCaseContext({...newCaseContext(),reference:{kind:"benchmark",id:b.id}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference benchmark");setMode("reference");setLoadedBenchmark(b);setStatus("Benchmark inputs loaded; calculate to compare");}
  const plan=(()=>{
    if(method!=="DFG2D")return null;
    try{return dfgPlan(readDfgInputs(values));}catch{return null;}
@@ -198,12 +206,12 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
    if(method==="AIV"&&key==="reference_pa")return values.pressure_basis==="gauge";
    if(key==="reduced_length_m")return values.geometry==="stepped"||values.shape==="stepped";
    if(method==="FIP"&&["source_pressure_pa","attenuation_np_m","forced_termination"].includes(key))return values.forcing_hz!==undefined&&values.forcing_hz!=="";
-   if(method==="FIP"&&["termination_r","termination_x"].includes(key))return values.forced_termination==="impedance";
+   if(method==="FIP"&&["termination_r","termination_x"].includes(key))return values.forcing_hz!==undefined&&values.forcing_hz!==""&&values.forced_termination==="impedance";
    return true;
  };
  const inputFields=method?profiles[method].fields.filter(f=>visible(f.key)):[];
  // Structured messages from the existing validators name known, visible fields only.
- const errorField=inputFields.find(f=>error.startsWith(f.key+" ")||error.startsWith("Select "+f.key+" ")||error==="Select "+f.key)?.key;
+ const errorField=namedErrorField(error,inputFields);
  const visibleResult=modalApplied&&!modalCurrent?null:result;
  const p=useMemo(()=>method?{...project(method,values,visibleResult,status,error,elapsed,loadedBenchmark??undefined,method==="DFG2D"?mode:undefined),input_origin:inputOrigin,case_context:caseContext,geometry_binding:method==="FIT"?geometryBinding:undefined,
    ...(method==="FIT"&&hasEntryImport?{modal_form:modalForm,...(modalReceipt?{modal_evidence:{receipt:modalReceipt,application:activeModal?"active" as const:modalCurrent?"not-applied" as const:"stale" as const}}:{}),}:{}),...(fluidAdoption?{fluid_evidence:fluidAdoption}:{}),...((activeModal||fluidAdoption)?{effective_inputs:effectiveValues}:{})}:null,[method,values,visibleResult,status,error,elapsed,loadedBenchmark,mode,inputOrigin,geometryBinding,hasEntryImport,modalForm,modalReceipt,activeModal,modalCurrent,fluidAdoption,caseContext]);
@@ -224,7 +232,7 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
  return <section className="local-workbench">
   <h2>{scope?.title??"Advanced Diagnostics · all methods"}</h2>
   <div className="case-selectors"><label>Method<select ref={methodControl} aria-label="Local method" value={method??""} onChange={e=>choose(e.target.value as Method||null)}>{!scope&&<option value="">Choose method</option>}{allowed.map(m=><option key={m} value={m}>{profiles[m].title}</option>)}</select></label>
-  <div className="benchmark-controls"><label>Benchmark<select ref={benchmarkControl} aria-label="Local benchmark" value={selectedBenchmark} onChange={e=>setSelectedBenchmark(e.target.value)}><option value="">Choose a benchmark</option>{allowed.filter(m=>cases.some(b=>b.method===m)).map(m=><optgroup key={m} label={profiles[m].title}>{cases.filter(b=>b.method===m).map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</optgroup>)}</select></label><button onClick={loadBenchmark} disabled={!selectedBenchmark}>Load benchmark</button></div></div>
+  <div className="benchmark-controls benchmark-search"><label>Find reference benchmark<input aria-label="Search reference benchmarks" value={benchmarkSearch} placeholder="Name, ID or source" onChange={e=>{setBenchmarkSearch(e.target.value);setSelectedBenchmark("");}}/></label><label>Benchmark<select ref={benchmarkControl} aria-label="Local benchmark" value={selectedBenchmark} onChange={e=>setSelectedBenchmark(e.target.value)}><option value="">Choose a benchmark</option>{allowed.filter(m=>matchingCases.some(b=>b.method===m)).map(m=><optgroup key={m} label={profiles[m].title}>{matchingCases.filter(b=>b.method===m).map(b=><option key={b.id} value={b.id} title={b.source}>{b.label} · {b.id}</option>)}</optgroup>)}</select></label><button onClick={loadBenchmark} disabled={!matchingCases.some(b=>b.id===selectedBenchmark)}>Load benchmark</button>{benchmarkSearch&&<p data-benchmark-search-count>{matchingCases.length} matching reference cases</p>}{matchingCases.some(b=>b.id===selectedBenchmark)&&<p className="field-hint" data-selected-benchmark-source>Selected source: {matchingCases.find(b=>b.id===selectedBenchmark)?.source}. Load explicitly to reproduce the reference.</p>}</div></div>
 
   {method&&p&&<div className="case-action-row" aria-label="Current case controls">
     <div className="case-identity-row"><div><strong data-workbench-case-id>{caseContext.id}</strong><span className="case-tag">{profiles[method].title}</span></div>
@@ -252,26 +260,35 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
       {error&&<p className="validation-summary">{errorField?<a href={"#"+fieldId+"-"+errorField} onClick={e=>{e.preventDefault();document.getElementById(fieldId+"-"+errorField)?.focus();}}>Review {inputFields.find(f=>f.key===errorField)?.label}: {error}</a>:<span role="alert">{error}. Edit or save/export as entered.</span>}</p>}
     </div>}
   <div className="local-actions">{!hasEntryImport&&<label className="local-file">Import case JSON<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];if(file)restore(await file.text());e.target.value="";}}/></label>}
-    <button onClick={()=>{try{const raw=localStorage.getItem(savedKey);if(raw)restore(raw,"Saved");else restorePreviousDraft();}catch(e){setError(String(e));}}}>Restore saved case</button>{temporary&&<button onClick={restorePreviousDraft}>Restore previous draft</button>}{method&&<><button onClick={()=>{edit({...profiles[method].reference});setCaseContext({...newCaseContext(),reference:{kind:"preset",id:method}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference preset");setMode("reference");setStatus("Reference inputs loaded explicitly");}}>Load reference case</button><button onClick={()=>{edit({});setCaseContext(newCaseContext());resetModal();setGeometryBinding(undefined);}}>Clear inputs</button></>}</div>
+    <button onClick={()=>{try{const raw=localStorage.getItem(savedKey);if(raw)restore(raw,"Saved");else restorePreviousDraft();}catch(e){setError(String(e));}}}>Restore saved case</button>{temporary&&<button onClick={restorePreviousDraft}>Restore previous draft</button>}{method&&<><button onClick={()=>{edit({...profiles[method].reference});setCaseContext({...newCaseContext(),reference:{kind:"preset",id:method}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference preset");setMode("reference");setStatus("Reference inputs loaded explicitly");}} title="Editable method example, separate from the selected frozen benchmark">Load reference case</button><button onClick={()=>{edit({});setCaseContext(newCaseContext());resetModal();setGeometryBinding(undefined);}}>Clear inputs</button><label className="engineering-unit-toggle"><input type="checkbox" checked={engineeringUnits} onChange={e=>setEngineeringUnits(e.target.checked)}/> Engineering display units (where supported)</label></>}</div>
   {method&&<>
     {temporary&&<p>Temporary case. Leaving before Save case keeps the previous draft. Save case replaces the saved case and current method draft.</p>}
     {(["Geometry","Fluid and operating conditions","Method options"] as const).map(group=>{
       const fields=inputFields.filter(f=>inputGroup(f.key)===group);
       return fields.length>0&&<fieldset key={group} className="case-fields">
         <legend>{group}</legend><div className="local-fields">{fields.map(f=>{
-          const invalid=errorField===f.key;
-          const a11y={id:fieldId+"-"+f.key,"aria-invalid":invalid||undefined,"aria-describedby":invalid?fieldId+"-error":undefined};
-          return <label key={f.key} className={f.wide?"local-wide":""}>{fieldLabel(f.label)}{f.optional?" (optional)":""}
-            {f.options?<select {...a11y} aria-label={fieldLabel(f.label)} data-field={f.key} value={values[f.key]??""} onChange={e=>method==="FIT"&&f.key==="units"?switchUnits(e.target.value):edit({...values,[f.key]:e.target.value})}><option value="">Choose</option>{f.options.map(x=><option key={x}>{x}</option>)}</select>:
-            f.wide?<textarea {...a11y} data-field={f.key} value={values[f.key]??""} onChange={e=>edit({...values,[f.key]:e.target.value})}/>:
-            <input {...a11y} data-field={f.key} inputMode={f.key==="source"?"text":"decimal"} value={values[f.key]??""} onChange={e=>edit({...values,[f.key]:e.target.value})}/>}
-            {invalid&&<span id={fieldId+"-error"} role="alert">{error.replace(f.key,fieldLabel(f.label))}</span>}
+          const invalid=errorField===f.key,req=fieldRequirement(method,f,values),displayUnit=engineeringUnits?inputDisplayUnit(method,f.key,values):undefined;
+          const text=displayUnit?displayUnitLabel(fieldLabel(f.label),displayUnit):fieldLabel(f.label);
+          const helpId=fieldId+"-help-"+f.key,errorId=fieldId+"-error-"+f.key;
+          const a11y={id:fieldId+"-"+f.key,"aria-label":text,"aria-invalid":invalid||undefined,"aria-describedby":[req.hint?helpId:"",invalid?errorId:""].filter(Boolean).join(" ")||undefined};
+          const adopted=fluidAdoption&&Object.prototype.hasOwnProperty.call(fluidAdoption.applied,f.key),modelApplied=activeModal&&["fn_hz","fn_rpm"].includes(f.key);
+          const effective=effectiveValues[f.key],shown=displayUnit?displayValue(effective,displayUnit):String(effective??"not used");
+          const editField=(v:string)=>edit({...values,[f.key]:v});
+          return <label key={f.key} className={f.wide?"local-wide":""}><span>{text} <small className="field-requirement" data-requirement={req.kind}>{req.kind}</small></span>
+            {f.options?<select {...a11y} data-field={f.key} value={values[f.key]??""} onChange={e=>method==="FIT"&&f.key==="units"?switchUnits(e.target.value):editField(e.target.value)}><option value="">Choose</option>{f.options.map(x=><option key={x}>{x}</option>)}</select>:
+            f.wide?<textarea {...a11y} data-field={f.key} value={values[f.key]??""} onChange={e=>editField(e.target.value)}/>:
+            displayUnit?<DisplayNumberInput key={f.key+displayUnit.symbol} {...a11y} data-field={f.key} value={values[f.key]} unit={displayUnit} onEdit={editField}/>:
+            <input {...a11y} data-field={f.key} inputMode={f.key==="source"?"text":"decimal"} value={values[f.key]??""} onChange={e=>editField(e.target.value)}/>}
+            {req.hint&&<small className="field-hint" id={helpId}>{req.hint}</small>}
+            {displayUnit&&<small className="field-hint">Stored: {values[f.key]??"—"} {displayUnit.canonical}</small>}
+            {(adopted||modelApplied)&&<small className="effective-field" data-effective-field={f.key}>Effective: {shown}{displayUnit?" "+displayUnit.symbol:""} · {adopted?"reviewed pure-fluid property":"adopted FIT structural mode"}. Editable field retains manual value; editing removes adoption.</small>}
+            {invalid&&<span id={errorId} role="alert">{error.replace(f.key,text)}</span>}
           </label>;
         })}</div>
       </fieldset>;
     })}
     <p className="case-basis"><strong>{evidenceCategory[method]} · {methodBasis[method]}</strong> · {profiles[method].description} <span className="input-origin">Inputs: {inputOrigin}</span></p>
-    <p className="method-note">{methodLimit[method]} Fields marked optional may be left blank where the method allows; other inputs depend on the selected model.</p>
+    <p className="method-note">{methodLimit[method]} Field badges explain the selected basis; existing worker validation determines assessed, unassessed or invalid results.</p>
     {p&&<details className="case-provenance-details"><summary>Case identity, input source and reference lineage</summary><CaseProvenance p={p} showInputBasis={false}/></details>}
     {method==="FIT"&&hasEntryImport&&<>
       {geometryBinding&&<div className="geometry-binding" data-geometry-binding={geometryBinding.stale?"stale":"current"}>
@@ -289,17 +306,17 @@ export function LocalEngineeringWorkbench({draft,scope,entryFocus,openNative,has
         if(clearReferenceFrequency)setFitFrequencyManual(false);
         setGeometryBinding({span,stale:false});setCaseContext(c=>({...c,geometry:geometryLineage(span,sharedGeometry?.draft.source.sha256===span.sourceSha256?sharedGeometry.draft.source.fileName:undefined)}));setInputOrigin("Imported UXML · explicitly applied scalar span");setStatus(clearReferenceFrequency?"Geometry applied; unrelated reference frequency cleared; enter justified Hz if available":"Geometry applied; calculate to verify");
       }}/>
-      <div id={fieldId+"-modal"} className="case-review-target" tabIndex={-1}><FitModalPanel key={modalSession} form={modalForm} basis={modalBasis} scenario={modalBuild.scenario} scenarioError={modalBuild.error} receipt={modalReceipt} current={modalCurrent} applied={activeModal} fitRunning={running}
+      <div id={fieldId+"-modal"} className="case-review-target" tabIndex={-1}><FitModalPanel key={modalSession} form={modalForm} engineeringUnits={engineeringUnits} basis={modalBasis} scenario={modalBuild.scenario} scenarioError={modalBuild.error} receipt={modalReceipt} current={modalCurrent} applied={activeModal} fitRunning={running}
         onForm={next=>{invalidateAppliedModal("Modal scenario edited; model frequency removed. Recalculate FIT or rerun modes");setModalForm(next);}}
         onReceipt={next=>{invalidateAppliedModal("Modal rerun supersedes earlier evidence; model frequency removed");setModalReceipt(next);}}
         onBusy={setModalBusy}
         onApply={()=>{if(!modalCurrent||running||modalBusy)return;setModalApplied(true);setLoadedBenchmark(null);setResult(null);setElapsed(undefined);setTiming({});setRenderStarted(null);setStatus("Model frequency explicitly applied; calculate FIT to verify eligibility");}}
         onRemove={()=>invalidateAppliedModal("Model frequency removed; calculate with retained manual/measured input")}/></div>
-      {activeModal&&<p className="engineering-receipt" data-fit-model-frequency={modalReceipt!.solution!.modeHz}>Effective FIT frequency: {modalReceipt!.solution!.modeHz.toPrecision(7)} Hz · verified pipe modal run. Manual Hz/rpm below are retained but not used while model adoption is active.</p>}
+      {activeModal&&<p className="engineering-receipt" data-fit-model-frequency={modalReceipt!.solution!.modeHz}>Effective FIT frequency: {modalReceipt!.solution!.modeHz.toPrecision(7)} Hz · verified pipe modal run. Manual Hz/rpm fields are retained but not used while model adoption is active.</p>}
     </>}
     {hasEntryImport&&method!=="FIT"&&["FIT_SUPPORT","FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC","AIV","TRANS","CAV_FLASH"].includes(method)&&<SupportReferencePanel geometry={sharedGeometry??null} onChange={onSharedGeometryChange} modalEvidence={sharedFitObservation} method={method}/>}
     {FLUID_METHODS.includes(method)&&<FluidPropertyPanel key={fluidEpoch} method={method} values={values} active={fluidAdoption} disabled={running||modalBusy} onApply={a=>{if(busy.current||modalBusy)return;setFluidAdoption(a);setLoadedBenchmark(null);setResult(null);setElapsed(undefined);setTiming({});setRenderStarted(null);setHistory(undefined);setStatus("Reviewed pure-fluid properties applied; calculate locally to use them");}} onRemove={removeFluid}/>}
-    {fluidAdoption&&<p className="engineering-receipt" data-fluid-active>Active pure-fluid property overlay: {fluidAdoption.receipt.input.fluid} · {fluidAdoption.receipt.input.T_K} K · {fluidAdoption.receipt.input.P_MPa_abs} MPa abs. Manual inputs below are retained; effective fields: {Object.entries(fluidAdoption.applied).map(([k,v])=>k+" = "+(typeof v==="number"?v.toPrecision(8):v)).join("; ")}. Editing any case input removes this overlay.</p>}
+    {fluidAdoption&&<p className="engineering-receipt" data-fluid-active>Active pure-fluid property overlay: {fluidAdoption.receipt.input.fluid} · {fluidAdoption.receipt.input.T_K} K · {fluidAdoption.receipt.input.P_MPa_abs} MPa abs. Manual input fields are retained; effective fields: {Object.entries(fluidAdoption.applied).map(([k,v])=>k+" = "+(typeof v==="number"?v.toPrecision(8):v)).join("; ")}. Editing any case input removes this overlay.</p>}
     {method==="DFG2D"&&<section aria-label="DFG run plan">
       <h3>DFG run plan</h3>
       {plan?<p data-dfg-plan>Grid {plan.nx} × {plan.ny} · time step {plan.dt.toPrecision(6)} s · {plan.steps.toLocaleString("en-US")} steps · {plan.cellSteps.toLocaleString("en-US")} cell-steps</p>:

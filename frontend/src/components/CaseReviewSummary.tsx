@@ -1,6 +1,7 @@
 import type {LocalProject} from "../engineering/project";
 import {assessmentPresentation} from "../engineering/casePresentation";
 import {primaryResult,resultLabel} from "../engineering/guidedCase";
+import {frequencyBasis} from "../engineering/workbenchPresentation";
 
 const fmt=(v:unknown)=>typeof v==="number"?Number(v.toPrecision(7)).toString():v===undefined||v===null||v==="UNASSESSED"?"Not assessed":String(v);
 
@@ -28,7 +29,7 @@ export function CaseDecision({p,compact=false}:{p:LocalProject;compact?:boolean}
  return <div className="case-decision" data-case-decision={a.current_result?"current":"no-current"}>
   <strong>{a.current_result?"Current result":"No current result"}</strong>
   <span data-case-lof>{a.lof===null?"LOF not assessed":(band?band.replace(/_/g," ")+" · ":"")+"LOF "+fmt(a.lof)}</span>
-  {a.current_result&&metrics.map(k=><span key={k}>{resultLabel(k)}: {fmt(values[k])}</span>)}
+  {a.current_result&&metrics.map(k=><span key={k}>{frequencyBasis(p.method,k)?frequencyBasis(p.method,k)+" (Hz)":resultLabel(k)}: {fmt(values[k])}</span>)}
   {a.current_result&&p.method==="FIT"&&<span>Standard LOF {fmt(values.standard_lof)} · Advanced LOF {fmt(values.advanced_lof)}</span>}
   <span className="case-limitation">Screening / bounded diagnostic only</span>
  </div>;

@@ -36,6 +36,7 @@ jobs:
       - run: node --experimental-strip-types scripts/test-ir-numerics.mjs > ir-numeric-results.json
       - run: node --experimental-strip-types scripts/test-followon-numerics.mjs > followon-numeric-results.json
       - run: node --experimental-strip-types scripts/test-benchmark-catalogue.mjs > benchmark-catalogue-results.json
+      - run: node --experimental-strip-types scripts/test-r12-p1-presentation.mjs
       - run: npm run build:pages
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
@@ -111,6 +112,7 @@ jobs:
           node scripts/test-native-bundle-browser.mjs
           node --experimental-strip-types scripts/test-raw-history-browser.mjs
           node --experimental-strip-types scripts/test-r12-p0-browser.mjs
+          node --experimental-strip-types scripts/test-r12-p1-browser.mjs
       - name: Seal exact desktop pilot candidate and rollback manifest
         if: github.event_name == 'push' && github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot'
         run: node scripts/create-pilot-release-receipt.mjs

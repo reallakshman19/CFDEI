@@ -1,4 +1,5 @@
 import {useEffect,useRef} from "react";
+import {engineeringResultValue,frequencyBasis} from "../engineering/workbenchPresentation";
 import type {EngineeringResult} from "../engineering/values";
 import type {Method} from "../engineering/runner";
 import {methodBasis,primaryResult,resultLabel,evidenceCategory,methodLimit} from "../engineering/guidedCase";
@@ -19,7 +20,7 @@ export function LocalResult({result,method}:{result:EngineeringResult;method:Met
  return <>
   <h3>Calculated result</h3>
   <p><strong>{evidenceCategory[method]} · {methodBasis[method]}</strong>. {methodLimit[method]}</p>
-  <div className="local-results">{ordered.map(k=>[k,result.values[k]] as const).map(([k,x])=><div key={k} className={primary.includes(k)?"case-primary":undefined}><span>{resultLabel(k)}</span><strong data-result={k}>{typeof x==="number"?x.toPrecision(8):(x===null||x==="UNASSESSED"?"Not assessed":x)}</strong></div>)}</div>
+  <div className="local-results">{ordered.map(k=>[k,result.values[k]] as const).map(([k,x])=><div key={k} className={primary.includes(k)?"case-primary":undefined}><span>{frequencyBasis(method,k)?frequencyBasis(method,k)+" (Hz)":resultLabel(k)}</span>{engineeringResultValue(k,x)&&<strong className="engineering-result-value" data-engineering-result={k}>{engineeringResultValue(k,x)}</strong>}<strong data-result={k} className={engineeringResultValue(k,x)?"canonical-result-value":undefined}>{typeof x==="number"?x.toPrecision(8):(x===null||x==="UNASSESSED"?"Not assessed":x)}</strong></div>)}</div>
   {result.mesh&&<div><h4>Computed cell field · {result.mesh.nx} × {result.mesh.ny}</h4><canvas ref={canvas} width={720} height={300} aria-label="Computed numerical mesh field" style={{width:"100%",maxHeight:300}}/><p>Dark cells are solid; color intensity represents field magnitude. Numerical values and sample coordinates are available in the mesh CSV.</p></div>}
   {result.series?.map(s=><ResultPlot key={s.label} s={s}/>)}
   <ul className="local-warnings">{result.warnings.map((w,i)=><li key={i}>{w}</li>)}</ul>

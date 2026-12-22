@@ -52,9 +52,10 @@ for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
   await page.locator('[data-field="velocity_m_s"]').fill("0");assert.equal(await page.locator("[data-result=standard_lof]").count(),0);
   await calculate(page,"standard_lof",0,1e-8);
   await page.getByLabel("Import any local case JSON",{exact:true}).setInputFiles(target);
+  await page.getByRole("tab",{name:"FIT",exact:true,selected:true}).waitFor();
   await calculate(page,"standard_lof",1.05,1e-7);
   await page.getByRole("button",{name:"Save case",exact:true}).click();
-  await page.reload({waitUntil:"networkidle"});await page.getByRole("button",{name:"Work on a case",exact:true}).click();await page.getByRole("tab",{name:"Advanced Diagnostics",exact:true}).click();
+  await page.reload({waitUntil:"networkidle"});await page.getByRole("button",{name:"Work on a case",exact:true}).click();await page.getByRole("tab",{name:"FIT",exact:true,selected:true}).waitFor();
   await page.getByRole("button",{name:"Restore saved case",exact:true}).click();
   await calculate(page,"standard_lof",1.05,1e-7);
   await context.setOffline(true);await page.locator('[data-field="velocity_m_s"]').fill("0");await calculate(page,"standard_lof",0,1e-8);
@@ -64,6 +65,7 @@ for(const width of (process.env.CFDEI_DESKTOP_ONLY==="1"?[1440]:[1440,390])){
   assert.ok(await page.getByRole("button",{name:"Export CSV",exact:true}).isDisabled());
   const fail=page.waitForEvent("download");await page.getByRole("button",{name:"Export draft/error CSV",exact:true}).click();const invalidPath=path.join(out,`${width}-invalid.csv`);await (await fail).saveAs(invalidPath);
   const invalidCsv=await fs.readFile(invalidPath,"utf8");assert.match(invalidCsv,/"error",""/);assert.doesNotMatch(invalidCsv,/^"result",/m);assert.match(invalidCsv,/SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY/);
+  await page.getByRole("tab",{name:"Advanced Diagnostics",exact:true}).click();
   await select.selectOption("FLOW2D");await page.getByRole("button",{name:"Load reference case",exact:true}).click();
   await page.locator('[data-field="steps"]').fill("20000");
   await page.getByRole("button",{name:"Calculate locally",exact:true}).click();await page.getByRole("button",{name:"Cancel worker",exact:true}).click();
