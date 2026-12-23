@@ -1,0 +1,397 @@
+{
+  "schema": "CFDEI-cavitation-graph-validation/1",
+  "benchmark_id": "CV07-HAND_VALVE_RATIO_EXACTLY_ONE",
+  "case_id": "CAV-4718D881-B752-41BD-8BFD-FE9ED6A18102",
+  "run_id": "RUN-ddf18e18-05aa-4e45-a660-499a3dae0ad0",
+  "method_class": "Empirical EI T2.9 candidate arithmetic with separate analytical pressure diagnostic",
+  "source": {
+    "id": "HAND_VALVE_RATIO_EXACTLY_ONE",
+    "sourceSha256": "4163b69b577f43e942346569f2e37c92a17bf908a9723ff21a23de9fca29fa11",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "35b8796719da115c8263ac683331351b4b059d04c1825ad6a1c524c9bd10c749",
+    "disposition": "EXPLICIT_SOURCE_FIXTURE_INPUTS"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-cavitation-network/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "CAV-4718D881-B752-41BD-8BFD-FE9ED6A18102",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "boundary",
+        "basis": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "CV07-HAND_VALVE_RATIO_EXACTLY_ONE",
+        "datum": "absolute",
+        "p1": "1000000",
+        "p2": "267760",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "entered",
+        "pv": "100000",
+        "pvSource": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "fluid": "TEST DECLARED LIQUID",
+        "temperature": "300",
+        "valveType": "GLOBE",
+        "fl": "0.9",
+        "flSource": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "confirmed": false
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "basis": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      },
+      {
+        "id": "D1",
+        "basis": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      }
+    ],
+    "supports": [],
+    "sourceNote": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-cavitation-network/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "CAV-4718D881-B752-41BD-8BFD-FE9ED6A18102",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "boundary",
+        "basis": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "CV07-HAND_VALVE_RATIO_EXACTLY_ONE",
+        "datum": "absolute",
+        "p1": "1000000",
+        "p2": "267760",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "entered",
+        "pv": "100000",
+        "pvSource": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "fluid": "TEST DECLARED LIQUID",
+        "temperature": "300",
+        "valveType": "GLOBE",
+        "fl": "0.9",
+        "flSource": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "confirmed": true
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "basis": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      },
+      {
+        "id": "D1",
+        "basis": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      }
+    ],
+    "supports": [],
+    "sourceNote": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+  },
+  "receipt": {
+    "schema": "CFDEI-cavitation-device-receipt/1",
+    "inputSha256": "004e3a3b6405dabface538aaca9f48fe49a3501f9a32963100c3577653f1c523",
+    "canonicalInput": "{\"draft\":\"{\\\"schema\\\":\\\"CFDEI-cavitation-network/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"CAV-4718D881-B752-41BD-8BFD-FE9ED6A18102\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared downstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared upstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"connection\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"valve\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"D1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Downstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"U1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Upstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"caseId\\\":\\\"\\\",\\\"datum\\\":\\\"\\\",\\\"p1\\\":\\\"\\\",\\\"p2\\\":\\\"\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"\\\",\\\"pv\\\":\\\"\\\",\\\"pvSource\\\":\\\"\\\",\\\"fluid\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"valveType\\\":\\\"\\\",\\\"fl\\\":\\\"\\\",\\\"flSource\\\":\\\"\\\",\\\"confirmed\\\":false},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"caseId\\\":\\\"\\\",\\\"datum\\\":\\\"\\\",\\\"p1\\\":\\\"\\\",\\\"p2\\\":\\\"\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"\\\",\\\"pv\\\":\\\"\\\",\\\"pvSource\\\":\\\"\\\",\\\"fluid\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"valveType\\\":\\\"\\\",\\\"fl\\\":\\\"\\\",\\\"flSource\\\":\\\"\\\",\\\"confirmed\\\":false},{\\\"id\\\":\\\"V\\\",\\\"role\\\":\\\"valve\\\",\\\"basis\\\":\\\"Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"caseId\\\":\\\"CV07-HAND_VALVE_RATIO_EXACTLY_ONE\\\",\\\"datum\\\":\\\"absolute\\\",\\\"p1\\\":\\\"1000000\\\",\\\"p2\\\":\\\"267760\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"entered\\\",\\\"pv\\\":\\\"100000\\\",\\\"pvSource\\\":\\\"Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"fluid\\\":\\\"TEST DECLARED LIQUID\\\",\\\"temperature\\\":\\\"300\\\",\\\"valveType\\\":\\\"GLOBE\\\",\\\"fl\\\":\\\"0.9\\\",\\\"flSource\\\":\\\"Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"confirmed\\\":true}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"basis\\\":\\\"Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\"},{\\\"id\\\":\\\"U1\\\",\\\"basis\\\":\\\"Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\"}],\\\"supports\\\":[],\\\"sourceNote\\\":\\\"Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\"}\",\"request\":{\"deviceId\":\"V\",\"caseId\":\"CV07-HAND_VALVE_RATIO_EXACTLY_ONE\",\"input\":{\"kind\":\"valve\",\"datum\":\"absolute\",\"pvBasis\":\"entered\",\"fluid\":\"TEST DECLARED LIQUID\",\"p1\":1000000,\"p2\":267760,\"pv\":100000,\"valveType\":\"GLOBE\",\"fl\":0.9},\"extent\":{\"upstream\":{\"edges\":[\"U1\"],\"supports\":[],\"distanceM\":1,\"status\":\"DECLARED_BOUNDARY_REACHED\"},\"downstream\":{\"edges\":[\"D1\"],\"supports\":[],\"distanceM\":1,\"status\":\"DECLARED_BOUNDARY_REACHED\"}},\"workerValues\":{\"p_up_abs_pa\":1000000,\"p_down_abs_pa\":267760,\"p_vapor_pa\":100000,\"valve_fl\":0.9},\"property\":null,\"sourceBasis\":{\"device\":\"Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\",\"pv\":\"Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\",\"fl\":\"Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\",\"local\":\"\",\"temperatureK\":300}}}",
+    "request": {
+      "deviceId": "V",
+      "caseId": "CV07-HAND_VALVE_RATIO_EXACTLY_ONE",
+      "input": {
+        "kind": "valve",
+        "datum": "absolute",
+        "pvBasis": "entered",
+        "fluid": "TEST DECLARED LIQUID",
+        "p1": 1000000,
+        "p2": 267760,
+        "pv": 100000,
+        "valveType": "GLOBE",
+        "fl": 0.9
+      },
+      "extent": {
+        "upstream": {
+          "edges": [
+            "U1"
+          ],
+          "supports": [],
+          "distanceM": 1,
+          "status": "DECLARED_BOUNDARY_REACHED"
+        },
+        "downstream": {
+          "edges": [
+            "D1"
+          ],
+          "supports": [],
+          "distanceM": 1,
+          "status": "DECLARED_BOUNDARY_REACHED"
+        }
+      },
+      "workerValues": {
+        "p_up_abs_pa": 1000000,
+        "p_down_abs_pa": 267760,
+        "p_vapor_pa": 100000,
+        "valve_fl": 0.9
+      },
+      "property": null,
+      "sourceBasis": {
+        "device": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "pv": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "fl": "Pinned HAND_VALVE_RATIO_EXACTLY_ONE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "local": "",
+        "temperatureK": 300
+      }
+    },
+    "candidate": {
+      "regime": "CAVITATION",
+      "deltaPa": 732240,
+      "pressureDropPa": 732240,
+      "ratio": 1,
+      "candidateLof": 0.7,
+      "engineeringLof": null,
+      "fl": 0.9,
+      "pv": 100000,
+      "sbcReviewIndicated": true,
+      "warning": null,
+      "authority": "BENCHMARK_CANDIDATE_ONLY"
+    },
+    "worker": {
+      "values": {
+        "state": null,
+        "down_minus_vapor_pa": 167760,
+        "local_minus_vapor_pa": null,
+        "delta_pa": 732240,
+        "pressure_drop_over_delta": 1,
+        "lof": 0.7,
+        "fatigue_life": null
+      },
+      "warnings": [
+        "Common absolute datum and vapor pressure at operating temperature are required. Use valve-specific recovery data for EI LOF."
+      ]
+    },
+    "sourceReference": {
+      "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+      "manifestSha256": "35b8796719da115c8263ac683331351b4b059d04c1825ad6a1c524c9bd10c749",
+      "sourceCases": 22,
+      "sourceChecks": 58,
+      "aggregate": "B1_CONTROLLED_FAMILY_MISSING",
+      "authority": "BENCHMARK_CANDIDATE_ONLY"
+    },
+    "engineeringLof": null,
+    "aggregateLof": null,
+    "engineeringQualified": false,
+    "designAuthority": false
+  },
+  "input_sha256": "004e3a3b6405dabface538aaca9f48fe49a3501f9a32963100c3577653f1c523",
+  "status": "REFERENCE_MATCH",
+  "eligibilityError": "",
+  "comparisons": [
+    {
+      "quantity": "deltaPa",
+      "expected": 732240,
+      "actual": 732240,
+      "signedError": 0,
+      "tolerance": 0.0000073223999999999996,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "ratio",
+      "expected": 1,
+      "actual": 1,
+      "signedError": 0,
+      "tolerance": 1e-11,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "candidateLof",
+      "expected": 0.7,
+      "actual": 0.7,
+      "signedError": 0,
+      "tolerance": 1e-12,
+      "status": "MATCH"
+    }
+  ],
+  "engineeringQualified": false,
+  "engineeringLof": null,
+  "aggregateLof": null
+}

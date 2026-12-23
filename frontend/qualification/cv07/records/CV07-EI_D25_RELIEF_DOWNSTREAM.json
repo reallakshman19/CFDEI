@@ -1,0 +1,352 @@
+{
+  "schema": "CFDEI-transient-graph-validation/1",
+  "benchmark_id": "CV07-EI_D25_RELIEF_DOWNSTREAM",
+  "case_id": "TRANS-C1AFFCE7-14A1-499F-BE0A-E6CADA2F2863",
+  "run_id": "RUN-deb32a62-dff3-4286-bd05-ae1ec5fe9d12",
+  "method_class": "Empirical EI source arithmetic / analytical transient correlation (no engineering LOF)",
+  "source": {
+    "case": "EI_D25_RELIEF_DOWNSTREAM",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "9fbeb1a6f681a6021665ab5306f837c1c35aca73c3fdcd616914d4c118f433f1",
+    "sourceSha256": "188f248ae17b389539ef932888d24e9ad616955f935c12d0c0567fbaff5e804d",
+    "basis": "PUBLISHED"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-transient-reach/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "TRANS-C1AFFCE7-14A1-499F-BE0A-E6CADA2F2863",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "Event valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "reservoir",
+        "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "idM": "0.154051",
+        "odM": "0.168275",
+        "wallM": "0.007112",
+        "sch40M": "0.007112",
+        "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "D1",
+        "idM": "0.154051",
+        "odM": "0.168275",
+        "wallM": "0.007112",
+        "sch40M": "0.007112",
+        "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "supports": [],
+    "settings": {
+      "phiTime": "",
+      "operation": "DRY_GAS_OPENING",
+      "valve": "V",
+      "reservoir": "R",
+      "caseName": "CV07-EI_D25_RELIEF_DOWNSTREAM",
+      "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.",
+      "confirmed": false,
+      "rho": "",
+      "wave": "",
+      "delta": "",
+      "ramp": "",
+      "duration": "",
+      "initialP": "",
+      "mass": "14.856111111111112",
+      "temperature": "409.84999999999997",
+      "gamma": "1.33",
+      "molecular": "21.75",
+      "gasConstant": "8314",
+      "drop": "",
+      "bulk": "",
+      "young": "",
+      "velocity": "",
+      "phi": "",
+      "valveCharacteristic": "",
+      "theta": "2",
+      "supportClass": "MEDIUM_STIFF",
+      "designP": "",
+      "pump": "",
+      "candidateSide": "downstream",
+      "candidateBasis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+    },
+    "sourceNote": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-transient-reach/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "TRANS-C1AFFCE7-14A1-499F-BE0A-E6CADA2F2863",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "Event valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "reservoir",
+        "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "idM": "0.154051",
+        "odM": "0.168275",
+        "wallM": "0.007112",
+        "sch40M": "0.007112",
+        "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "D1",
+        "idM": "0.154051",
+        "odM": "0.168275",
+        "wallM": "0.007112",
+        "sch40M": "0.007112",
+        "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "supports": [],
+    "settings": {
+      "phiTime": "",
+      "operation": "DRY_GAS_OPENING",
+      "valve": "V",
+      "reservoir": "R",
+      "caseName": "CV07-EI_D25_RELIEF_DOWNSTREAM",
+      "basis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.",
+      "confirmed": true,
+      "rho": "",
+      "wave": "",
+      "delta": "",
+      "ramp": "",
+      "duration": "",
+      "initialP": "",
+      "mass": "14.856111111111112",
+      "temperature": "409.84999999999997",
+      "gamma": "1.33",
+      "molecular": "21.75",
+      "gasConstant": "8314",
+      "drop": "",
+      "bulk": "",
+      "young": "",
+      "velocity": "",
+      "phi": "",
+      "valveCharacteristic": "",
+      "theta": "2",
+      "supportClass": "MEDIUM_STIFF",
+      "designP": "",
+      "pump": "",
+      "candidateSide": "downstream",
+      "candidateBasis": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+    },
+    "sourceNote": "Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+  },
+  "receipt": {
+    "schema": "CFDEI-transient-source-reference/1",
+    "caseId": "TRANS-C1AFFCE7-14A1-499F-BE0A-E6CADA2F2863",
+    "benchmarkId": "CV07-EI_D25_RELIEF_DOWNSTREAM",
+    "runId": "RUN-deb32a62-dff3-4286-bd05-ae1ec5fe9d12",
+    "canonicalInput": "{\"draftKey\":\"{\\\"schema\\\":\\\"CFDEI-transient-reach/1\\\",\\\"graph\\\":{\\\"schema\\\":\\\"CFDEI-network-document/1\\\",\\\"documentId\\\":\\\"TRANS-C1AFFCE7-14A1-499F-BE0A-E6CADA2F2863\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"kind\\\":\\\"boundary\\\",\\\"label\\\":\\\"Declared downstream boundary\\\"},{\\\"id\\\":\\\"R\\\",\\\"kind\\\":\\\"boundary\\\",\\\"label\\\":\\\"Declared upstream boundary\\\"},{\\\"id\\\":\\\"V\\\",\\\"kind\\\":\\\"connection\\\",\\\"label\\\":\\\"Event valve\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"from\\\":\\\"V\\\",\\\"to\\\":\\\"B\\\",\\\"label\\\":\\\"Downstream reach\\\",\\\"lengthM\\\":1},{\\\"id\\\":\\\"U1\\\",\\\"from\\\":\\\"R\\\",\\\"to\\\":\\\"V\\\",\\\"label\\\":\\\"Upstream reach\\\",\\\"lengthM\\\":1}],\\\"attachments\\\":[]},\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"reservoir\\\",\\\"basis\\\":\\\"Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"V\\\",\\\"role\\\":\\\"valve\\\",\\\"basis\\\":\\\"Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"idM\\\":\\\"0.154051\\\",\\\"odM\\\":\\\"0.168275\\\",\\\"wallM\\\":\\\"0.007112\\\",\\\"sch40M\\\":\\\"0.007112\\\",\\\"basis\\\":\\\"Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"U1\\\",\\\"idM\\\":\\\"0.154051\\\",\\\"odM\\\":\\\"0.168275\\\",\\\"wallM\\\":\\\"0.007112\\\",\\\"sch40M\\\":\\\"0.007112\\\",\\\"basis\\\":\\\"Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}],\\\"supports\\\":[],\\\"settings\\\":{\\\"phiTime\\\":\\\"\\\",\\\"operation\\\":\\\"DRY_GAS_OPENING\\\",\\\"valve\\\":\\\"V\\\",\\\"reservoir\\\":\\\"R\\\",\\\"caseName\\\":\\\"CV07-EI_D25_RELIEF_DOWNSTREAM\\\",\\\"basis\\\":\\\"Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\",\\\"confirmed\\\":false,\\\"rho\\\":\\\"\\\",\\\"wave\\\":\\\"\\\",\\\"delta\\\":\\\"\\\",\\\"ramp\\\":\\\"\\\",\\\"duration\\\":\\\"\\\",\\\"initialP\\\":\\\"\\\",\\\"mass\\\":\\\"14.856111111111112\\\",\\\"temperature\\\":\\\"409.84999999999997\\\",\\\"gamma\\\":\\\"1.33\\\",\\\"molecular\\\":\\\"21.75\\\",\\\"gasConstant\\\":\\\"8314\\\",\\\"drop\\\":\\\"\\\",\\\"bulk\\\":\\\"\\\",\\\"young\\\":\\\"\\\",\\\"velocity\\\":\\\"\\\",\\\"phi\\\":\\\"\\\",\\\"valveCharacteristic\\\":\\\"\\\",\\\"theta\\\":\\\"2\\\",\\\"supportClass\\\":\\\"MEDIUM_STIFF\\\",\\\"designP\\\":\\\"\\\",\\\"pump\\\":\\\"\\\",\\\"candidateSide\\\":\\\"downstream\\\",\\\"candidateBasis\\\":\\\"Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},\\\"sourceNote\\\":\\\"Pinned EI_D25_RELIEF_DOWNSTREAM reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}\",\"sourceCanonical\":{\"op\":\"DRY_GAS_OPENING\",\"scope\":\"BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS\",\"mass\":14.856111111111112,\"temperature\":409.84999999999997,\"gamma\":1.33,\"molecular\":21.75,\"od\":0.168275,\"wall\":0.007112,\"sch40\":0.007112,\"id\":0.154051,\"class\":\"MEDIUM_STIFF\",\"theta\":2,\"gasConstant\":8314}}",
+    "inputSha256": "c1c0c4e84e5ff09a5ebb304eddd07dae76db1bc8add738ddff0e9f54468c1f22",
+    "input": {
+      "op": "DRY_GAS_OPENING",
+      "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS",
+      "mass": 14.856111111111112,
+      "temperature": 409.84999999999997,
+      "gamma": 1.33,
+      "molecular": 21.75,
+      "od": 0.168275,
+      "wall": 0.007112,
+      "sch40": 0.007112,
+      "id": 0.154051,
+      "class": "MEDIUM_STIFF",
+      "theta": 2,
+      "gasConstant": 8314
+    },
+    "result": {
+      "branch": "DRY_GAS_OPENING_CANDIDATE",
+      "values": {
+        "c": null,
+        "jP": null,
+        "jFkn": null,
+        "phi": null,
+        "omega": null,
+        "limitKn": 3.546008911929466,
+        "forceKn": 6.282837769529026,
+        "adjustedPa": null,
+        "lof": 1.7718054087208674,
+        "psi": 1,
+        "theta": 2
+      },
+      "warnings": [
+        "Qualification candidate only; not engineering LOF or hydraulic network solver."
+      ],
+      "candidateLof": 1.7718054087208674,
+      "engineeringLof": null,
+      "authority": "BENCHMARK_CANDIDATE_ONLY_NOT_ENGINEERING_SCREENING"
+    },
+    "engineeringQualified": false
+  },
+  "input_sha256": "c1c0c4e84e5ff09a5ebb304eddd07dae76db1bc8add738ddff0e9f54468c1f22",
+  "status": "REFERENCE_MATCH",
+  "comparisons": [
+    {
+      "key": "forceKn",
+      "value": 6.28,
+      "tolerance": 0.005,
+      "quantity": "Peak force Fmax",
+      "actual": 6.282837769529026,
+      "signedError": 0.002837769529025813,
+      "status": "MATCH"
+    },
+    {
+      "key": "limitKn",
+      "value": 3.55,
+      "tolerance": 0.005,
+      "quantity": "Limit force Flim",
+      "actual": 3.546008911929466,
+      "signedError": -0.0039910880705336105,
+      "status": "MATCH"
+    },
+    {
+      "key": "lof",
+      "value": 1.77,
+      "tolerance": 0.005,
+      "quantity": "LOF = Fmax / Flim",
+      "actual": 1.7718054087208674,
+      "signedError": 0.0018054087208674297,
+      "status": "MATCH"
+    }
+  ],
+  "disputedD42": {
+    "publishedPressurePa": 54084,
+    "methodPressurePa": 4500,
+    "publishedForceKn": 2.75,
+    "methodForceKn": 0.23,
+    "publishedLof": 0.7,
+    "methodLof": 0.06,
+    "status": "SOURCE_PUBLISHED_CONFLICT_NOT_COMPARED"
+  },
+  "engineeringQualified": false,
+  "engineeringLof": null
+}

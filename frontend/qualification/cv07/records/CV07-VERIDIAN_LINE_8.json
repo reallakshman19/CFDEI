@@ -1,0 +1,334 @@
+{
+  "schema": "CFDEI-transient-graph-validation/1",
+  "benchmark_id": "CV07-VERIDIAN_LINE_8",
+  "case_id": "TRANS-26E339EA-9E7C-43AE-B9AF-958658726F03",
+  "run_id": "RUN-03c61160-8949-45ee-bd19-ecc7ccf1ab88",
+  "method_class": "Empirical EI source arithmetic / analytical transient correlation (no engineering LOF)",
+  "source": {
+    "case": "VERIDIAN_LINE_8",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "9fbeb1a6f681a6021665ab5306f837c1c35aca73c3fdcd616914d4c118f433f1",
+    "sourceSha256": "998325af34b43d0c08bc506c3bc83dd6db55e2dec8884dbfaf16f617b76ece5c",
+    "basis": "ORACLE"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-transient-reach/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "TRANS-26E339EA-9E7C-43AE-B9AF-958658726F03",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "Event valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "reservoir",
+        "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "idM": "0.154051",
+        "odM": "0.168275",
+        "wallM": "0.007112",
+        "sch40M": "0.007112",
+        "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "D1",
+        "idM": "0.154051",
+        "odM": "0.168275",
+        "wallM": "0.007112",
+        "sch40M": "0.007112",
+        "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "supports": [],
+    "settings": {
+      "phiTime": "",
+      "operation": "DRY_GAS_OPENING",
+      "valve": "V",
+      "reservoir": "R",
+      "caseName": "CV07-VERIDIAN_LINE_8",
+      "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.",
+      "confirmed": false,
+      "rho": "",
+      "wave": "",
+      "delta": "",
+      "ramp": "",
+      "duration": "",
+      "initialP": "",
+      "mass": "14.856111111111112",
+      "temperature": "410.84999999999997",
+      "gamma": "1.33",
+      "molecular": "21.75",
+      "gasConstant": "8314",
+      "drop": "",
+      "bulk": "",
+      "young": "",
+      "velocity": "",
+      "phi": "",
+      "valveCharacteristic": "",
+      "theta": "2",
+      "supportClass": "MEDIUM_STIFF",
+      "designP": "",
+      "pump": "",
+      "candidateSide": "downstream",
+      "candidateBasis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+    },
+    "sourceNote": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-transient-reach/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "TRANS-26E339EA-9E7C-43AE-B9AF-958658726F03",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "Event valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "reservoir",
+        "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "idM": "0.154051",
+        "odM": "0.168275",
+        "wallM": "0.007112",
+        "sch40M": "0.007112",
+        "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "D1",
+        "idM": "0.154051",
+        "odM": "0.168275",
+        "wallM": "0.007112",
+        "sch40M": "0.007112",
+        "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "supports": [],
+    "settings": {
+      "phiTime": "",
+      "operation": "DRY_GAS_OPENING",
+      "valve": "V",
+      "reservoir": "R",
+      "caseName": "CV07-VERIDIAN_LINE_8",
+      "basis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.",
+      "confirmed": true,
+      "rho": "",
+      "wave": "",
+      "delta": "",
+      "ramp": "",
+      "duration": "",
+      "initialP": "",
+      "mass": "14.856111111111112",
+      "temperature": "410.84999999999997",
+      "gamma": "1.33",
+      "molecular": "21.75",
+      "gasConstant": "8314",
+      "drop": "",
+      "bulk": "",
+      "young": "",
+      "velocity": "",
+      "phi": "",
+      "valveCharacteristic": "",
+      "theta": "2",
+      "supportClass": "MEDIUM_STIFF",
+      "designP": "",
+      "pump": "",
+      "candidateSide": "downstream",
+      "candidateBasis": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+    },
+    "sourceNote": "Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+  },
+  "receipt": {
+    "schema": "CFDEI-transient-source-reference/1",
+    "caseId": "TRANS-26E339EA-9E7C-43AE-B9AF-958658726F03",
+    "benchmarkId": "CV07-VERIDIAN_LINE_8",
+    "runId": "RUN-03c61160-8949-45ee-bd19-ecc7ccf1ab88",
+    "canonicalInput": "{\"draftKey\":\"{\\\"schema\\\":\\\"CFDEI-transient-reach/1\\\",\\\"graph\\\":{\\\"schema\\\":\\\"CFDEI-network-document/1\\\",\\\"documentId\\\":\\\"TRANS-26E339EA-9E7C-43AE-B9AF-958658726F03\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"kind\\\":\\\"boundary\\\",\\\"label\\\":\\\"Declared downstream boundary\\\"},{\\\"id\\\":\\\"R\\\",\\\"kind\\\":\\\"boundary\\\",\\\"label\\\":\\\"Declared upstream boundary\\\"},{\\\"id\\\":\\\"V\\\",\\\"kind\\\":\\\"connection\\\",\\\"label\\\":\\\"Event valve\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"from\\\":\\\"V\\\",\\\"to\\\":\\\"B\\\",\\\"label\\\":\\\"Downstream reach\\\",\\\"lengthM\\\":1},{\\\"id\\\":\\\"U1\\\",\\\"from\\\":\\\"R\\\",\\\"to\\\":\\\"V\\\",\\\"label\\\":\\\"Upstream reach\\\",\\\"lengthM\\\":1}],\\\"attachments\\\":[]},\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"reservoir\\\",\\\"basis\\\":\\\"Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"V\\\",\\\"role\\\":\\\"valve\\\",\\\"basis\\\":\\\"Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"idM\\\":\\\"0.154051\\\",\\\"odM\\\":\\\"0.168275\\\",\\\"wallM\\\":\\\"0.007112\\\",\\\"sch40M\\\":\\\"0.007112\\\",\\\"basis\\\":\\\"Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"U1\\\",\\\"idM\\\":\\\"0.154051\\\",\\\"odM\\\":\\\"0.168275\\\",\\\"wallM\\\":\\\"0.007112\\\",\\\"sch40M\\\":\\\"0.007112\\\",\\\"basis\\\":\\\"Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}],\\\"supports\\\":[],\\\"settings\\\":{\\\"phiTime\\\":\\\"\\\",\\\"operation\\\":\\\"DRY_GAS_OPENING\\\",\\\"valve\\\":\\\"V\\\",\\\"reservoir\\\":\\\"R\\\",\\\"caseName\\\":\\\"CV07-VERIDIAN_LINE_8\\\",\\\"basis\\\":\\\"Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\",\\\"confirmed\\\":false,\\\"rho\\\":\\\"\\\",\\\"wave\\\":\\\"\\\",\\\"delta\\\":\\\"\\\",\\\"ramp\\\":\\\"\\\",\\\"duration\\\":\\\"\\\",\\\"initialP\\\":\\\"\\\",\\\"mass\\\":\\\"14.856111111111112\\\",\\\"temperature\\\":\\\"410.84999999999997\\\",\\\"gamma\\\":\\\"1.33\\\",\\\"molecular\\\":\\\"21.75\\\",\\\"gasConstant\\\":\\\"8314\\\",\\\"drop\\\":\\\"\\\",\\\"bulk\\\":\\\"\\\",\\\"young\\\":\\\"\\\",\\\"velocity\\\":\\\"\\\",\\\"phi\\\":\\\"\\\",\\\"valveCharacteristic\\\":\\\"\\\",\\\"theta\\\":\\\"2\\\",\\\"supportClass\\\":\\\"MEDIUM_STIFF\\\",\\\"designP\\\":\\\"\\\",\\\"pump\\\":\\\"\\\",\\\"candidateSide\\\":\\\"downstream\\\",\\\"candidateBasis\\\":\\\"Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},\\\"sourceNote\\\":\\\"Pinned VERIDIAN_LINE_8 reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}\",\"sourceCanonical\":{\"op\":\"DRY_GAS_OPENING\",\"scope\":\"BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS\",\"mass\":14.856111111111112,\"temperature\":410.84999999999997,\"gamma\":1.33,\"molecular\":21.75,\"od\":0.168275,\"wall\":0.007112,\"sch40\":0.007112,\"id\":0.154051,\"class\":\"MEDIUM_STIFF\",\"theta\":2,\"gasConstant\":8314}}",
+    "inputSha256": "1d6fa770a43ff229b3426a8851906c989795bfd120382f3e5a686ae5465924ba",
+    "input": {
+      "op": "DRY_GAS_OPENING",
+      "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS",
+      "mass": 14.856111111111112,
+      "temperature": 410.84999999999997,
+      "gamma": 1.33,
+      "molecular": 21.75,
+      "od": 0.168275,
+      "wall": 0.007112,
+      "sch40": 0.007112,
+      "id": 0.154051,
+      "class": "MEDIUM_STIFF",
+      "theta": 2,
+      "gasConstant": 8314
+    },
+    "result": {
+      "branch": "DRY_GAS_OPENING_CANDIDATE",
+      "values": {
+        "c": null,
+        "jP": null,
+        "jFkn": null,
+        "phi": null,
+        "omega": null,
+        "limitKn": 3.546008911929466,
+        "forceKn": 6.290497901329739,
+        "adjustedPa": null,
+        "lof": 1.773965620945643,
+        "psi": 1,
+        "theta": 2
+      },
+      "warnings": [
+        "Qualification candidate only; not engineering LOF or hydraulic network solver."
+      ],
+      "candidateLof": 1.773965620945643,
+      "engineeringLof": null,
+      "authority": "BENCHMARK_CANDIDATE_ONLY_NOT_ENGINEERING_SCREENING"
+    },
+    "engineeringQualified": false
+  },
+  "input_sha256": "1d6fa770a43ff229b3426a8851906c989795bfd120382f3e5a686ae5465924ba",
+  "status": "REFERENCE_MATCH",
+  "comparisons": [
+    {
+      "key": "lof",
+      "value": 1.7739656209456427,
+      "tolerance": 1.7739656209456428e-9,
+      "quantity": "Surge / momentum LOF",
+      "actual": 1.773965620945643,
+      "signedError": 2.220446049250313e-16,
+      "status": "MATCH"
+    }
+  ],
+  "disputedD42": {
+    "publishedPressurePa": 54084,
+    "methodPressurePa": 4500,
+    "publishedForceKn": 2.75,
+    "methodForceKn": 0.23,
+    "publishedLof": 0.7,
+    "methodLof": 0.06,
+    "status": "SOURCE_PUBLISHED_CONFLICT_NOT_COMPARED"
+  },
+  "engineeringQualified": false,
+  "engineeringLof": null
+}

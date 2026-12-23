@@ -1,0 +1,346 @@
+{
+  "schema": "CFDEI-transient-graph-validation/1",
+  "benchmark_id": "CV07-FAST-CLOSURE",
+  "case_id": "TRANS-157233CD-6FAE-447E-8DD1-66D024419327",
+  "run_id": "RUN-6da225e2-b8f0-4947-b4f3-519ca2f7853e",
+  "method_class": "Analytical Joukowsky one-phase bound",
+  "source": {
+    "formula": "Δp = −ρcΔv; F = Δp π ID²/4"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-transient-reach/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "TRANS-157233CD-6FAE-447E-8DD1-66D024419327",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "Event valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 50
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "reservoir",
+        "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "idM": "0.1",
+        "odM": "0.12",
+        "wallM": "0.01",
+        "sch40M": "0.01",
+        "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+      },
+      {
+        "id": "D1",
+        "idM": "0.1",
+        "odM": "0.12",
+        "wallM": "0.01",
+        "sch40M": "0.01",
+        "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+      }
+    ],
+    "supports": [],
+    "settings": {
+      "phiTime": "",
+      "operation": "LIQUID_CLOSURE",
+      "valve": "V",
+      "reservoir": "R",
+      "caseName": "CV07-FAST-CLOSURE",
+      "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification.",
+      "confirmed": false,
+      "rho": "1000",
+      "wave": "1000",
+      "delta": "-1",
+      "ramp": "",
+      "duration": "",
+      "initialP": "",
+      "mass": "",
+      "temperature": "",
+      "gamma": "",
+      "molecular": "",
+      "gasConstant": "",
+      "drop": "",
+      "bulk": "",
+      "young": "",
+      "velocity": "",
+      "phi": "",
+      "valveCharacteristic": "",
+      "theta": "",
+      "supportClass": "",
+      "designP": "",
+      "pump": "",
+      "candidateSide": "upstream",
+      "candidateBasis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+    },
+    "sourceNote": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-transient-reach/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "TRANS-157233CD-6FAE-447E-8DD1-66D024419327",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "Event valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 50
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "reservoir",
+        "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "idM": "0.1",
+        "odM": "0.12",
+        "wallM": "0.01",
+        "sch40M": "0.01",
+        "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+      },
+      {
+        "id": "D1",
+        "idM": "0.1",
+        "odM": "0.12",
+        "wallM": "0.01",
+        "sch40M": "0.01",
+        "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+      }
+    ],
+    "supports": [],
+    "settings": {
+      "phiTime": "",
+      "operation": "LIQUID_CLOSURE",
+      "valve": "V",
+      "reservoir": "R",
+      "caseName": "CV07-FAST-CLOSURE",
+      "basis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification.",
+      "confirmed": true,
+      "rho": "1000",
+      "wave": "1000",
+      "delta": "-1",
+      "ramp": "",
+      "duration": "",
+      "initialP": "",
+      "mass": "",
+      "temperature": "",
+      "gamma": "",
+      "molecular": "",
+      "gasConstant": "",
+      "drop": "",
+      "bulk": "",
+      "young": "",
+      "velocity": "",
+      "phi": "",
+      "valveCharacteristic": "",
+      "theta": "",
+      "supportClass": "",
+      "designP": "",
+      "pump": "",
+      "candidateSide": "upstream",
+      "candidateBasis": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+    },
+    "sourceNote": "Independent uniform one-phase Joukowsky signed analytical control; no design qualification."
+  },
+  "receipt": {
+    "schema": "CFDEI-transient-reach-receipt/1",
+    "inputSha256": "96664694a3f74138d623bd3d0f1abab11f824f981d45c487b0d921aa63f874fa",
+    "canonicalInput": "{\"draft\":\"{\\\"schema\\\":\\\"CFDEI-transient-reach/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"TRANS-157233CD-6FAE-447E-8DD1-66D024419327\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared downstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared upstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"connection\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Event valve\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"D1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Downstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"U1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Upstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":50}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Independent uniform one-phase Joukowsky signed analytical control; no design qualification.\\\"},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"reservoir\\\",\\\"basis\\\":\\\"Independent uniform one-phase Joukowsky signed analytical control; no design qualification.\\\"},{\\\"id\\\":\\\"V\\\",\\\"role\\\":\\\"valve\\\",\\\"basis\\\":\\\"Independent uniform one-phase Joukowsky signed analytical control; no design qualification.\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"idM\\\":\\\"0.1\\\",\\\"odM\\\":\\\"0.12\\\",\\\"wallM\\\":\\\"0.01\\\",\\\"sch40M\\\":\\\"0.01\\\",\\\"basis\\\":\\\"Independent uniform one-phase Joukowsky signed analytical control; no design qualification.\\\"},{\\\"id\\\":\\\"U1\\\",\\\"idM\\\":\\\"0.1\\\",\\\"odM\\\":\\\"0.12\\\",\\\"wallM\\\":\\\"0.01\\\",\\\"sch40M\\\":\\\"0.01\\\",\\\"basis\\\":\\\"Independent uniform one-phase Joukowsky signed analytical control; no design qualification.\\\"}],\\\"supports\\\":[],\\\"settings\\\":{\\\"phiTime\\\":\\\"\\\",\\\"operation\\\":\\\"LIQUID_CLOSURE\\\",\\\"valve\\\":\\\"V\\\",\\\"reservoir\\\":\\\"R\\\",\\\"caseName\\\":\\\"CV07-FAST-CLOSURE\\\",\\\"basis\\\":\\\"Independent uniform one-phase Joukowsky signed analytical control; no design qualification.\\\",\\\"confirmed\\\":true,\\\"rho\\\":\\\"1000\\\",\\\"wave\\\":\\\"1000\\\",\\\"delta\\\":\\\"-1\\\",\\\"ramp\\\":\\\"\\\",\\\"duration\\\":\\\"\\\",\\\"initialP\\\":\\\"\\\",\\\"mass\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"gamma\\\":\\\"\\\",\\\"molecular\\\":\\\"\\\",\\\"gasConstant\\\":\\\"\\\",\\\"drop\\\":\\\"\\\",\\\"bulk\\\":\\\"\\\",\\\"young\\\":\\\"\\\",\\\"velocity\\\":\\\"\\\",\\\"phi\\\":\\\"\\\",\\\"valveCharacteristic\\\":\\\"\\\",\\\"theta\\\":\\\"\\\",\\\"supportClass\\\":\\\"\\\",\\\"designP\\\":\\\"\\\",\\\"pump\\\":\\\"\\\",\\\"candidateSide\\\":\\\"upstream\\\",\\\"candidateBasis\\\":\\\"Independent uniform one-phase Joukowsky signed analytical control; no design qualification.\\\"},\\\"sourceNote\\\":\\\"Independent uniform one-phase Joukowsky signed analytical control; no design qualification.\\\"}\",\"request\":{\"method\":\"TRANS\",\"kind\":\"fast_bound\",\"values\":{\"event\":\"fast_bound\",\"density_kg_m3\":1000,\"wave_speed_m_s\":1000,\"delta_velocity_m_s\":-1,\"pipe_id_m\":0.1},\"path\":[\"U1\"],\"lengthM\":50,\"scope\":\"Signed instantaneous one-phase Joukowsky bound, not closure-adjusted LOF\",\"extent\":{\"upstream\":{\"edges\":[\"U1\"],\"supports\":[],\"distanceM\":50,\"status\":\"DECLARED_BOUNDARY_REACHED\"},\"downstream\":{\"edges\":[\"D1\"],\"supports\":[],\"distanceM\":1,\"status\":\"DECLARED_BOUNDARY_REACHED\"}}}}",
+    "request": {
+      "method": "TRANS",
+      "kind": "fast_bound",
+      "values": {
+        "event": "fast_bound",
+        "density_kg_m3": 1000,
+        "wave_speed_m_s": 1000,
+        "delta_velocity_m_s": -1,
+        "pipe_id_m": 0.1
+      },
+      "path": [
+        "U1"
+      ],
+      "lengthM": 50,
+      "scope": "Signed instantaneous one-phase Joukowsky bound, not closure-adjusted LOF",
+      "extent": {
+        "upstream": {
+          "edges": [
+            "U1"
+          ],
+          "supports": [],
+          "distanceM": 50,
+          "status": "DECLARED_BOUNDARY_REACHED"
+        },
+        "downstream": {
+          "edges": [
+            "D1"
+          ],
+          "supports": [],
+          "distanceM": 1,
+          "status": "DECLARED_BOUNDARY_REACHED"
+        }
+      }
+    },
+    "result": {
+      "values": {
+        "wave_speed_m_s": 1000,
+        "joukowsky_dp_pa": 1000000,
+        "fast_force_n": 7853.981633974484,
+        "adjusted_lof": null
+      },
+      "warnings": [
+        "Joukowsky pressure is the signed instantaneous change for a one-phase model. It does not determine closure-adjusted LOF."
+      ]
+    },
+    "engineeringLof": null,
+    "engineeringQualified": false,
+    "designAuthority": false
+  },
+  "input_sha256": "96664694a3f74138d623bd3d0f1abab11f824f981d45c487b0d921aa63f874fa",
+  "status": "REFERENCE_MATCH",
+  "comparisons": [
+    {
+      "key": "joukowsky_dp_pa",
+      "quantity": "Signed pressure change",
+      "value": 1000000,
+      "tolerance": 1e-7,
+      "actual": 1000000,
+      "signedError": 0,
+      "status": "MATCH"
+    },
+    {
+      "key": "fast_force_n",
+      "quantity": "Signed force",
+      "value": 7853.981633974484,
+      "tolerance": 1e-7,
+      "actual": 7853.981633974484,
+      "signedError": 0,
+      "status": "MATCH"
+    }
+  ],
+  "disputedD42": {
+    "publishedPressurePa": 54084,
+    "methodPressurePa": 4500,
+    "publishedForceKn": 2.75,
+    "methodForceKn": 0.23,
+    "publishedLof": 0.7,
+    "methodLof": 0.06,
+    "status": "SOURCE_PUBLISHED_CONFLICT_NOT_COMPARED"
+  },
+  "engineeringQualified": false,
+  "engineeringLof": null
+}

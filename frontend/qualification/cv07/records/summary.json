@@ -1,0 +1,211 @@
+{
+  "refs": [
+    {
+      "id": "CV07-EI_D25_RELIEF_UPSTREAM",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV07-EI_D25_RELIEF_DOWNSTREAM",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV07-EI_D42_FCV1002_CLOSURE",
+      "status": "REFERENCE_MATCH",
+      "metrics": 6
+    },
+    {
+      "id": "CV07-VERIDIAN_LINE_7",
+      "status": "REFERENCE_MATCH",
+      "metrics": 1
+    },
+    {
+      "id": "CV07-VERIDIAN_LINE_8",
+      "status": "REFERENCE_MATCH",
+      "metrics": 1
+    },
+    {
+      "id": "CV07-VERIDIAN_LINE_12",
+      "status": "REFERENCE_MATCH",
+      "metrics": 1
+    },
+    {
+      "id": "CV07-HAND_LIQUID_OPENING",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV07-HAND_DRY_GAS_CLOSURE",
+      "status": "REFERENCE_MATCH",
+      "metrics": 1
+    },
+    {
+      "id": "CV07-FAST-CLOSURE",
+      "status": "REFERENCE_MATCH",
+      "metrics": 2
+    },
+    {
+      "id": "CV07-FAST-OPENING",
+      "status": "REFERENCE_MATCH",
+      "metrics": 2
+    },
+    {
+      "id": "CV07-FAST-CLOSURE-2",
+      "status": "REFERENCE_MATCH",
+      "metrics": 2
+    },
+    {
+      "id": "CV07-HAND_GLOBE_NO_CAVITATION",
+      "status": "REFERENCE_MATCH",
+      "metrics": 4
+    },
+    {
+      "id": "CV07-HAND_GLOBE_CAVITATION",
+      "status": "REFERENCE_MATCH",
+      "metrics": 4
+    },
+    {
+      "id": "CV07-HAND_BALL_FLASHING",
+      "status": "REFERENCE_MATCH",
+      "metrics": 4
+    },
+    {
+      "id": "CV07-HAND_BUTTERFLY_CAVITATION",
+      "status": "REFERENCE_MATCH",
+      "metrics": 4
+    },
+    {
+      "id": "CV07-HAND_GATE_NO_CAVITATION",
+      "status": "REFERENCE_MATCH",
+      "metrics": 4
+    },
+    {
+      "id": "CV07-HAND_DATASHEET_FL",
+      "status": "REFERENCE_MATCH",
+      "metrics": 4
+    },
+    {
+      "id": "CV07-HAND_VALVE_RATIO_EXACTLY_ONE",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV07-HAND_RESTRICTION_FLASHING",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV07-HAND_RESTRICTION_NO_CAVITATION",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV07-HAND_RESTRICTION_P2_EQUALS_PV",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV07-HAND_VERIDIAN_LINE_12",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV07-DB_WATER_80C_GLOBE",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV07-DB_WATER_80_5C_INTERPOLATED",
+      "status": "REFERENCE_MATCH",
+      "metrics": 2
+    },
+    {
+      "id": "CV07-DB_HEXANE_40C_ORIFICE",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV07-EI_B5_PV_NOT_KNOWN",
+      "status": "REFERENCE_MATCH",
+      "metrics": 1
+    },
+    {
+      "id": "CV07-REFUSE_NO_VALVE_TYPE",
+      "status": "SOURCE_REFUSAL_REPRODUCED",
+      "metrics": 0
+    },
+    {
+      "id": "CV07-REFUSE_OTHER_VALVE_NO_FL",
+      "status": "SOURCE_REFUSAL_REPRODUCED",
+      "metrics": 0
+    },
+    {
+      "id": "CV07-REFUSE_NO_PV",
+      "status": "SOURCE_REFUSAL_REPRODUCED",
+      "metrics": 0
+    },
+    {
+      "id": "CV07-REFUSE_NO_P2",
+      "status": "SOURCE_REFUSAL_REPRODUCED",
+      "metrics": 0
+    },
+    {
+      "id": "CV07-REFUSE_P1_BELOW_PV",
+      "status": "SOURCE_REFUSAL_REPRODUCED",
+      "metrics": 0
+    },
+    {
+      "id": "CV07-REFUSE_GAUGE_PRESSURE",
+      "status": "SOURCE_REFUSAL_REPRODUCED",
+      "metrics": 0
+    }
+  ],
+  "quick": [
+    {
+      "tab": "TRANS",
+      "name": "Closure",
+      "actions": 20,
+      "typed": 9,
+      "pressure": 1000000
+    },
+    {
+      "tab": "TRANS",
+      "name": "Opening",
+      "actions": 19,
+      "typed": 9,
+      "pressure": -2000000
+    },
+    {
+      "tab": "TRANS",
+      "name": "Ramp",
+      "actions": 22,
+      "typed": 12,
+      "pressure": 1000000
+    },
+    {
+      "tab": "CAV",
+      "name": "No cavitation",
+      "actions": 23,
+      "typed": 12,
+      "candidateLof": 0
+    },
+    {
+      "tab": "CAV",
+      "name": "Cavitation",
+      "actions": 22,
+      "typed": 12,
+      "candidateLof": 0.7
+    },
+    {
+      "tab": "CAV",
+      "name": "Flashing",
+      "actions": 19,
+      "typed": 10,
+      "candidateLof": 1
+    }
+  ],
+  "downloads": 38,
+  "errors": [],
+  "blocked": []
+}

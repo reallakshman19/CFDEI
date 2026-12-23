@@ -1,0 +1,394 @@
+{
+  "schema": "CFDEI-cavitation-graph-validation/1",
+  "benchmark_id": "CV07-DB_HEXANE_40C_ORIFICE",
+  "case_id": "CAV-A412901E-FFA4-4D67-8D06-CA3ED910B856",
+  "run_id": "RUN-3c84ef48-4ddf-4667-ab34-97df59b46cf4",
+  "method_class": "Empirical EI T2.9 candidate arithmetic with separate analytical pressure diagnostic",
+  "source": {
+    "id": "DB_HEXANE_40C_ORIFICE",
+    "sourceSha256": "74ae61ec589afca4c9f5b07b872591d9318f32d153ffc177f8123b01547c07f8",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "35b8796719da115c8263ac683331351b4b059d04c1825ad6a1c524c9bd10c749",
+    "disposition": "SOURCE_PV_SUPPLIED_ARITHMETIC_ONLY_OUTSIDE_CFDEI_FLUID_ENVELOPE"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-cavitation-network/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "CAV-A412901E-FFA4-4D67-8D06-CA3ED910B856",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "restriction",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "boundary",
+        "basis": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      },
+      {
+        "id": "V",
+        "role": "restriction",
+        "basis": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "CV07-DB_HEXANE_40C_ORIFICE",
+        "datum": "absolute",
+        "p1": "200000",
+        "p2": "30000",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "entered",
+        "pv": "37268.37765142257",
+        "pvSource": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "fluid": "N_HEXANE",
+        "temperature": "313.15",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "basis": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      },
+      {
+        "id": "D1",
+        "basis": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      }
+    ],
+    "supports": [],
+    "sourceNote": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-cavitation-network/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "CAV-A412901E-FFA4-4D67-8D06-CA3ED910B856",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "restriction",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "boundary",
+        "basis": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      },
+      {
+        "id": "V",
+        "role": "restriction",
+        "basis": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "CV07-DB_HEXANE_40C_ORIFICE",
+        "datum": "absolute",
+        "p1": "200000",
+        "p2": "30000",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "entered",
+        "pv": "37268.37765142257",
+        "pvSource": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "fluid": "N_HEXANE",
+        "temperature": "313.15",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": true
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "basis": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      },
+      {
+        "id": "D1",
+        "basis": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      }
+    ],
+    "supports": [],
+    "sourceNote": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+  },
+  "receipt": {
+    "schema": "CFDEI-cavitation-device-receipt/1",
+    "inputSha256": "a8edae3f1754afb152dab2ab6ce691f22318ee882cbe6cf8bd3abf3592bed230",
+    "canonicalInput": "{\"draft\":\"{\\\"schema\\\":\\\"CFDEI-cavitation-network/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"CAV-A412901E-FFA4-4D67-8D06-CA3ED910B856\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared downstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared upstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"connection\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"restriction\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"D1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Downstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"U1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Upstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"caseId\\\":\\\"\\\",\\\"datum\\\":\\\"\\\",\\\"p1\\\":\\\"\\\",\\\"p2\\\":\\\"\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"\\\",\\\"pv\\\":\\\"\\\",\\\"pvSource\\\":\\\"\\\",\\\"fluid\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"valveType\\\":\\\"\\\",\\\"fl\\\":\\\"\\\",\\\"flSource\\\":\\\"\\\",\\\"confirmed\\\":false},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"caseId\\\":\\\"\\\",\\\"datum\\\":\\\"\\\",\\\"p1\\\":\\\"\\\",\\\"p2\\\":\\\"\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"\\\",\\\"pv\\\":\\\"\\\",\\\"pvSource\\\":\\\"\\\",\\\"fluid\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"valveType\\\":\\\"\\\",\\\"fl\\\":\\\"\\\",\\\"flSource\\\":\\\"\\\",\\\"confirmed\\\":false},{\\\"id\\\":\\\"V\\\",\\\"role\\\":\\\"restriction\\\",\\\"basis\\\":\\\"Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"caseId\\\":\\\"CV07-DB_HEXANE_40C_ORIFICE\\\",\\\"datum\\\":\\\"absolute\\\",\\\"p1\\\":\\\"200000\\\",\\\"p2\\\":\\\"30000\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"entered\\\",\\\"pv\\\":\\\"37268.37765142257\\\",\\\"pvSource\\\":\\\"Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"fluid\\\":\\\"N_HEXANE\\\",\\\"temperature\\\":\\\"313.15\\\",\\\"valveType\\\":\\\"\\\",\\\"fl\\\":\\\"\\\",\\\"flSource\\\":\\\"\\\",\\\"confirmed\\\":true}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"basis\\\":\\\"Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\"},{\\\"id\\\":\\\"U1\\\",\\\"basis\\\":\\\"Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\"}],\\\"supports\\\":[],\\\"sourceNote\\\":\\\"Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\"}\",\"request\":{\"deviceId\":\"V\",\"caseId\":\"CV07-DB_HEXANE_40C_ORIFICE\",\"input\":{\"kind\":\"restriction\",\"datum\":\"absolute\",\"pvBasis\":\"entered\",\"fluid\":\"N_HEXANE\",\"p1\":200000,\"p2\":30000,\"pv\":37268.37765142257},\"extent\":{\"upstream\":{\"edges\":[\"U1\"],\"supports\":[],\"distanceM\":1,\"status\":\"DECLARED_BOUNDARY_REACHED\"},\"downstream\":{\"edges\":[\"D1\"],\"supports\":[],\"distanceM\":1,\"status\":\"DECLARED_BOUNDARY_REACHED\"}},\"workerValues\":{\"p_up_abs_pa\":200000,\"p_down_abs_pa\":30000,\"p_vapor_pa\":37268.37765142257},\"property\":null,\"sourceBasis\":{\"device\":\"Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\",\"pv\":\"Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\",\"fl\":\"\",\"local\":\"\",\"temperatureK\":313.15}}}",
+    "request": {
+      "deviceId": "V",
+      "caseId": "CV07-DB_HEXANE_40C_ORIFICE",
+      "input": {
+        "kind": "restriction",
+        "datum": "absolute",
+        "pvBasis": "entered",
+        "fluid": "N_HEXANE",
+        "p1": 200000,
+        "p2": 30000,
+        "pv": 37268.37765142257
+      },
+      "extent": {
+        "upstream": {
+          "edges": [
+            "U1"
+          ],
+          "supports": [],
+          "distanceM": 1,
+          "status": "DECLARED_BOUNDARY_REACHED"
+        },
+        "downstream": {
+          "edges": [
+            "D1"
+          ],
+          "supports": [],
+          "distanceM": 1,
+          "status": "DECLARED_BOUNDARY_REACHED"
+        }
+      },
+      "workerValues": {
+        "p_up_abs_pa": 200000,
+        "p_down_abs_pa": 30000,
+        "p_vapor_pa": 37268.37765142257
+      },
+      "property": null,
+      "sourceBasis": {
+        "device": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "pv": "Pinned DB_HEXANE_40C_ORIFICE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "fl": "",
+        "local": "",
+        "temperatureK": 313.15
+      }
+    },
+    "candidate": {
+      "regime": "FLASHING",
+      "deltaPa": 162731.62234857742,
+      "pressureDropPa": 170000,
+      "ratio": 1.0446648140448906,
+      "candidateLof": 1,
+      "engineeringLof": null,
+      "fl": null,
+      "pv": 37268.37765142257,
+      "sbcReviewIndicated": true,
+      "warning": null,
+      "authority": "BENCHMARK_CANDIDATE_ONLY"
+    },
+    "worker": {
+      "values": {
+        "state": "FLASHING_POSSIBLE",
+        "down_minus_vapor_pa": -7268.377651422568,
+        "local_minus_vapor_pa": null,
+        "delta_pa": null,
+        "pressure_drop_over_delta": null,
+        "lof": null,
+        "fatigue_life": null
+      },
+      "warnings": [
+        "Common absolute datum and vapor pressure at operating temperature are required. Use valve-specific recovery data for EI LOF."
+      ]
+    },
+    "sourceReference": {
+      "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+      "manifestSha256": "35b8796719da115c8263ac683331351b4b059d04c1825ad6a1c524c9bd10c749",
+      "sourceCases": 22,
+      "sourceChecks": 58,
+      "aggregate": "B1_CONTROLLED_FAMILY_MISSING",
+      "authority": "BENCHMARK_CANDIDATE_ONLY"
+    },
+    "engineeringLof": null,
+    "aggregateLof": null,
+    "engineeringQualified": false,
+    "designAuthority": false
+  },
+  "input_sha256": "a8edae3f1754afb152dab2ab6ce691f22318ee882cbe6cf8bd3abf3592bed230",
+  "status": "REFERENCE_MATCH",
+  "eligibilityError": "",
+  "comparisons": [
+    {
+      "quantity": "deltaPa",
+      "expected": 162731.62234857742,
+      "actual": 162731.62234857742,
+      "signedError": 0,
+      "tolerance": 1.6273162234857743,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "ratio",
+      "expected": 1.0446648140448906,
+      "actual": 1.0446648140448906,
+      "signedError": 0,
+      "tolerance": 0.000010446648140448907,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "candidateLof",
+      "expected": 1,
+      "actual": 1,
+      "signedError": 0,
+      "tolerance": 1e-12,
+      "status": "MATCH"
+    }
+  ],
+  "engineeringQualified": false,
+  "engineeringLof": null,
+  "aggregateLof": null
+}

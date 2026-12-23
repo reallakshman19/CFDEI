@@ -1,0 +1,98 @@
+{
+  "schema": "CFDEI-transient-reach-receipt/1",
+  "inputSha256": "5f6dd0f608cd46405a1f3843042db660a9405a5aef0dd651ed047a866cb2c2e2",
+  "canonicalInput": "{\"draft\":\"{\\\"schema\\\":\\\"CFDEI-transient-reach/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"TRANS-291343e6-9f14-4492-9644-9f2c423e92a1\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Downstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Upstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"connection\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Event valve\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"D1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Downstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":5},{\\\\\\\"id\\\\\\\":\\\\\\\"U1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Upstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":50}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Independent declared one-phase\\\"},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"reservoir\\\",\\\"basis\\\":\\\"Independent declared one-phase\\\"},{\\\"id\\\":\\\"V\\\",\\\"role\\\":\\\"valve\\\",\\\"basis\\\":\\\"Independent declared one-phase\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"idM\\\":\\\"0.09999999999999999\\\",\\\"odM\\\":\\\"0.12\\\",\\\"wallM\\\":\\\"0.01\\\",\\\"sch40M\\\":\\\"\\\",\\\"basis\\\":\\\"Independent declared one-phase\\\"},{\\\"id\\\":\\\"U1\\\",\\\"idM\\\":\\\"0.09999999999999999\\\",\\\"odM\\\":\\\"0.12\\\",\\\"wallM\\\":\\\"0.01\\\",\\\"sch40M\\\":\\\"\\\",\\\"basis\\\":\\\"Independent declared one-phase\\\"}],\\\"supports\\\":[],\\\"settings\\\":{\\\"phiTime\\\":\\\"\\\",\\\"operation\\\":\\\"LIQUID_CLOSURE\\\",\\\"valve\\\":\\\"V\\\",\\\"reservoir\\\":\\\"R\\\",\\\"caseName\\\":\\\"Ramp\\\",\\\"basis\\\":\\\"Independent declared one-phase\\\",\\\"confirmed\\\":true,\\\"rho\\\":\\\"1000\\\",\\\"wave\\\":\\\"1000\\\",\\\"delta\\\":\\\"-1\\\",\\\"ramp\\\":\\\"0.05\\\",\\\"duration\\\":\\\"0.6\\\",\\\"initialP\\\":\\\"2500000\\\",\\\"mass\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"gamma\\\":\\\"\\\",\\\"molecular\\\":\\\"\\\",\\\"gasConstant\\\":\\\"\\\",\\\"drop\\\":\\\"\\\",\\\"bulk\\\":\\\"\\\",\\\"young\\\":\\\"\\\",\\\"velocity\\\":\\\"\\\",\\\"phi\\\":\\\"\\\",\\\"valveCharacteristic\\\":\\\"\\\",\\\"theta\\\":\\\"\\\",\\\"supportClass\\\":\\\"\\\",\\\"designP\\\":\\\"\\\",\\\"pump\\\":\\\"\\\",\\\"candidateSide\\\":\\\"\\\",\\\"candidateBasis\\\":\\\"\\\"},\\\"sourceNote\\\":\\\"Explicit uniform fixed-reservoir one-phase diagnostic. No support extent or design pressure inferred; OD minus twice wall gives ID.\\\"}\",\"request\":{\"method\":\"TRANS\",\"kind\":\"reservoir_ramp\",\"values\":{\"event\":\"reservoir_ramp\",\"density_kg_m3\":1000,\"wave_speed_m_s\":1000,\"delta_velocity_m_s\":-1,\"pipe_id_m\":0.09999999999999999,\"reach_m\":50,\"ramp_s\":0.05,\"duration_s\":0.6,\"initial_p_abs_pa\":2500000},\"path\":[\"U1\"],\"lengthM\":50,\"scope\":\"Lossless uniform fixed-reservoir prescribed velocity ramp; valve trace only, no network propagation\",\"extent\":{\"upstream\":{\"edges\":[\"U1\"],\"supports\":[],\"distanceM\":50,\"status\":\"DECLARED_BOUNDARY_REACHED\"},\"downstream\":{\"edges\":[\"D1\"],\"supports\":[],\"distanceM\":5,\"status\":\"DECLARED_BOUNDARY_REACHED\"}}}}",
+  "request": {
+    "method": "TRANS",
+    "kind": "reservoir_ramp",
+    "values": {
+      "event": "reservoir_ramp",
+      "density_kg_m3": 1000,
+      "wave_speed_m_s": 1000,
+      "delta_velocity_m_s": -1,
+      "pipe_id_m": 0.09999999999999999,
+      "reach_m": 50,
+      "ramp_s": 0.05,
+      "duration_s": 0.6,
+      "initial_p_abs_pa": 2500000
+    },
+    "path": [
+      "U1"
+    ],
+    "lengthM": 50,
+    "scope": "Lossless uniform fixed-reservoir prescribed velocity ramp; valve trace only, no network propagation",
+    "extent": {
+      "upstream": {
+        "edges": [
+          "U1"
+        ],
+        "supports": [],
+        "distanceM": 50,
+        "status": "DECLARED_BOUNDARY_REACHED"
+      },
+      "downstream": {
+        "edges": [
+          "D1"
+        ],
+        "supports": [],
+        "distanceM": 5,
+        "status": "DECLARED_BOUNDARY_REACHED"
+      }
+    }
+  },
+  "result": {
+    "values": {
+      "wave_speed_m_s": 1000,
+      "joukowsky_dp_pa": 1000000,
+      "fast_force_n": 7853.981633974481,
+      "adjusted_lof": null,
+      "round_trip_s": 0.1,
+      "fast_wave_dp_pa": 1000000,
+      "dp_valve_min_pa": -1000000,
+      "dp_valve_max_pa": 1000000,
+      "min_abs_pa": 1500000
+    },
+    "warnings": [
+      "Joukowsky pressure is the signed instantaneous change for a one-phase model. It does not determine closure-adjusted LOF.",
+      "Lossless fixed reservoir and prescribed downstream velocity ramp."
+    ],
+    "series": [
+      {
+        "label": "Valve pressure change (Pa) vs time (s)",
+        "x": [
+          0,
+          0.05,
+          0.1,
+          0.15000000000000002,
+          0.2,
+          0.25,
+          0.30000000000000004,
+          0.35000000000000003,
+          0.4,
+          0.45,
+          0.5,
+          0.55,
+          0.6
+        ],
+        "y": [
+          0,
+          1000000,
+          1000000,
+          -1000000,
+          -1000000,
+          999999.9999999995,
+          1000000,
+          -999999.9999999995,
+          -1000000,
+          999999.9999999995,
+          1000000,
+          -1000000,
+          -1000000
+        ]
+      }
+    ]
+  },
+  "engineeringLof": null,
+  "engineeringQualified": false,
+  "designAuthority": false
+}

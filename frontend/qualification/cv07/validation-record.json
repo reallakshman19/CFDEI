@@ -1,0 +1,1859 @@
+{
+  "schema": "CFDEI-cv07-validation/1",
+  "phase": "CV07",
+  "method_classes": [
+    "Empirical EI T2.8 candidate and analytical signed Joukowsky/reflected wave",
+    "Empirical EI T2.9 candidate / analytical pressure diagnostic"
+  ],
+  "numerical": {
+    "T": [
+      {
+        "id": "CV07-EI_D25_RELIEF_UPSTREAM",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "key": "forceKn",
+            "value": 6.28,
+            "tolerance": 0.005,
+            "quantity": "Peak force Fmax",
+            "actual": 6.282837769529026,
+            "signedError": 0.002837769529025813,
+            "status": "MATCH"
+          },
+          {
+            "key": "limitKn",
+            "value": 1.67,
+            "tolerance": 0.005,
+            "quantity": "Limit force Flim",
+            "actual": 1.666415847017778,
+            "signedError": -0.003584152982222033,
+            "status": "MATCH"
+          },
+          {
+            "key": "lof",
+            "value": 3.77,
+            "tolerance": 0.005,
+            "quantity": "LOF = Fmax / Flim",
+            "actual": 3.7702700564044735,
+            "signedError": 0.00027005640447352874,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-EI_D25_RELIEF_DOWNSTREAM",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "key": "forceKn",
+            "value": 6.28,
+            "tolerance": 0.005,
+            "quantity": "Peak force Fmax",
+            "actual": 6.282837769529026,
+            "signedError": 0.002837769529025813,
+            "status": "MATCH"
+          },
+          {
+            "key": "limitKn",
+            "value": 3.55,
+            "tolerance": 0.005,
+            "quantity": "Limit force Flim",
+            "actual": 3.546008911929466,
+            "signedError": -0.0039910880705336105,
+            "status": "MATCH"
+          },
+          {
+            "key": "lof",
+            "value": 1.77,
+            "tolerance": 0.005,
+            "quantity": "LOF = Fmax / Flim",
+            "actual": 1.7718054087208674,
+            "signedError": 0.0018054087208674297,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-EI_D42_FCV1002_CLOSURE",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "key": "c",
+            "value": 1293,
+            "tolerance": 1.293,
+            "quantity": "Speed of sound c (wall elasticity included)",
+            "actual": 1292.2060198773881,
+            "signedError": -0.7939801226118561,
+            "status": "MATCH"
+          },
+          {
+            "key": "jP",
+            "value": 3749589,
+            "tolerance": 3749.589,
+            "quantity": "Joukowsky pressure Pmax = rho c v",
+            "actual": 3747397.4576444253,
+            "signedError": -2191.5423555746675,
+            "status": "MATCH"
+          },
+          {
+            "key": "jFkn",
+            "value": 190.7,
+            "tolerance": 0.19069999999999998,
+            "quantity": "Initial force Fmax (before closure time)",
+            "actual": 190.5688257420745,
+            "signedError": -0.13117425792549398,
+            "status": "MATCH"
+          },
+          {
+            "key": "phi",
+            "value": -0.7732,
+            "tolerance": 5e-05,
+            "quantity": "Globe valve factor phi = -2.266 / Tclose - 0.32",
+            "actual": -0.7732,
+            "signedError": 0,
+            "status": "MATCH"
+          },
+          {
+            "key": "omega",
+            "value": -0.0069,
+            "tolerance": 5e-05,
+            "quantity": "Omega = rho v Lup phi / P1",
+            "actual": -0.006899323076923078,
+            "signedError": 6.769230769219925e-07,
+            "status": "MATCH"
+          },
+          {
+            "key": "limitKn",
+            "value": 3.92,
+            "tolerance": 0.005,
+            "quantity": "Limit force Flim (flexible, theta 0.5)",
+            "actual": 3.9239733965938464,
+            "signedError": 0.003973396593846434,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-VERIDIAN_LINE_7",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "key": "lof",
+            "value": 3.7702700564044735,
+            "tolerance": 3.770270056404474e-09,
+            "quantity": "Surge / momentum LOF",
+            "actual": 3.7702700564044735,
+            "signedError": 0,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-VERIDIAN_LINE_8",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "key": "lof",
+            "value": 1.7739656209456427,
+            "tolerance": 1.7739656209456428e-09,
+            "quantity": "Surge / momentum LOF",
+            "actual": 1.773965620945643,
+            "signedError": 2.220446049250313e-16,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-VERIDIAN_LINE_12",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "key": "lof",
+            "value": 0.057702457517102096,
+            "tolerance": 1e-09,
+            "quantity": "Surge / momentum LOF",
+            "actual": 0.05770245751710208,
+            "signedError": -1.3877787807814457e-17,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_LIQUID_OPENING",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "key": "forceKn",
+            "value": 0.40028831141371884,
+            "tolerance": 1e-12,
+            "quantity": "Fmax = W sqrt(dP/rho) / 1.58",
+            "actual": 0.40028831141371884,
+            "signedError": 0,
+            "status": "MATCH"
+          },
+          {
+            "key": "limitKn",
+            "value": 0.5306673756996148,
+            "tolerance": 1e-12,
+            "quantity": "Flim (psi 1, theta 1)",
+            "actual": 0.5306673756996148,
+            "signedError": 0,
+            "status": "MATCH"
+          },
+          {
+            "key": "lof",
+            "value": 0.754311136775634,
+            "tolerance": 1e-12,
+            "quantity": "LOF",
+            "actual": 0.754311136775634,
+            "signedError": 0,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_DRY_GAS_CLOSURE",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "key": "lof",
+            "value": 0,
+            "tolerance": 0,
+            "quantity": "LOF",
+            "actual": 0,
+            "signedError": 0,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-FAST-CLOSURE",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "key": "joukowsky_dp_pa",
+            "quantity": "Signed pressure change",
+            "value": 1000000,
+            "tolerance": 1e-07,
+            "actual": 1000000,
+            "signedError": 0,
+            "status": "MATCH"
+          },
+          {
+            "key": "fast_force_n",
+            "quantity": "Signed force",
+            "value": 7853.981633974484,
+            "tolerance": 1e-07,
+            "actual": 7853.981633974484,
+            "signedError": 0,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-FAST-OPENING",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "key": "joukowsky_dp_pa",
+            "quantity": "Signed pressure change",
+            "value": -1000000,
+            "tolerance": 1e-07,
+            "actual": -1000000,
+            "signedError": 0,
+            "status": "MATCH"
+          },
+          {
+            "key": "fast_force_n",
+            "quantity": "Signed force",
+            "value": -7853.981633974484,
+            "tolerance": 1e-07,
+            "actual": -7853.981633974484,
+            "signedError": 0,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-FAST-CLOSURE-2",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "key": "joukowsky_dp_pa",
+            "quantity": "Signed pressure change",
+            "value": 2000000,
+            "tolerance": 1e-07,
+            "actual": 2000000,
+            "signedError": 0,
+            "status": "MATCH"
+          },
+          {
+            "key": "fast_force_n",
+            "quantity": "Signed force",
+            "value": 15707.963267948968,
+            "tolerance": 1e-07,
+            "actual": 15707.963267948968,
+            "signedError": 0,
+            "status": "MATCH"
+          }
+        ]
+      }
+    ],
+    "C": [
+      {
+        "id": "CV07-HAND_GLOBE_NO_CAVITATION",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "fl",
+            "expected": 0.9,
+            "actual": 0.9,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "deltaPa",
+            "expected": 771120,
+            "actual": 771120,
+            "signedError": 0,
+            "tolerance": 7.7112e-06,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 0.518726008922,
+            "actual": 0.5187260089220873,
+            "signedError": 8.72635297355373e-14,
+            "tolerance": 1e-11,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 0,
+            "actual": 0,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_GLOBE_CAVITATION",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "fl",
+            "expected": 0.9,
+            "actual": 0.9,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "deltaPa",
+            "expected": 771120,
+            "actual": 771120,
+            "signedError": 0,
+            "tolerance": 7.7112e-06,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 1.10229276896,
+            "actual": 1.1022927689594357,
+            "signedError": -5.642153411145046e-13,
+            "tolerance": 1.1022927689599998e-11,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 0.7,
+            "actual": 0.7,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_BALL_FLASHING",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "fl",
+            "expected": 0.6,
+            "actual": 0.6,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "deltaPa",
+            "expected": 145440,
+            "actual": 145440,
+            "signedError": 0,
+            "tolerance": 1.4544e-06,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 2.88778877888,
+            "actual": 2.887788778877888,
+            "signedError": -2.112088282046898e-12,
+            "tolerance": 2.88778877888e-11,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 1,
+            "actual": 1,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_BUTTERFLY_CAVITATION",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "fl",
+            "expected": 0.62,
+            "actual": 0.62,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "deltaPa",
+            "expected": 223259.52,
+            "actual": 223259.52000000002,
+            "signedError": 2.9103830456733704e-11,
+            "tolerance": 2.2325951999999995e-06,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 1.34372769412,
+            "actual": 1.3437276941202776,
+            "signedError": 2.7755575615628914e-13,
+            "tolerance": 1.34372769412e-11,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 0.7,
+            "actual": 0.7,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_GATE_NO_CAVITATION",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "fl",
+            "expected": 0.6,
+            "actual": 0.6,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "deltaPa",
+            "expected": 716544,
+            "actual": 716544,
+            "signedError": 0,
+            "tolerance": 7.1654399999999994e-06,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 0.697793854948,
+            "actual": 0.6977938549481958,
+            "signedError": 1.9584334154387761e-13,
+            "tolerance": 1e-11,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 0,
+            "actual": 0,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_DATASHEET_FL",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "fl",
+            "expected": 0.75,
+            "actual": 0.75,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "deltaPa",
+            "expected": 658800,
+            "actual": 658800,
+            "signedError": 0,
+            "tolerance": 6.5879999999999994e-06,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 1.21432908318,
+            "actual": 1.214329083181542,
+            "signedError": 1.5420997812043424e-12,
+            "tolerance": 1.21432908318e-11,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 0.7,
+            "actual": 0.7,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_VALVE_RATIO_EXACTLY_ONE",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "deltaPa",
+            "expected": 732240,
+            "actual": 732240,
+            "signedError": 0,
+            "tolerance": 7.3223999999999996e-06,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 1,
+            "actual": 1,
+            "signedError": 0,
+            "tolerance": 1e-11,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 0.7,
+            "actual": 0.7,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_RESTRICTION_FLASHING",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "deltaPa",
+            "expected": 600000,
+            "actual": 600000,
+            "signedError": 0,
+            "tolerance": 5.999999999999999e-06,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 1.01666666667,
+            "actual": 1.0166666666666666,
+            "signedError": -3.33333360913457e-12,
+            "tolerance": 1.0166666666699998e-11,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 1,
+            "actual": 1,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_RESTRICTION_NO_CAVITATION",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "deltaPa",
+            "expected": 600000,
+            "actual": 600000,
+            "signedError": 0,
+            "tolerance": 5.999999999999999e-06,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 0.833333333333,
+            "actual": 0.8333333333333334,
+            "signedError": 3.333999742949345e-13,
+            "tolerance": 1e-11,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 0,
+            "actual": 0,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_RESTRICTION_P2_EQUALS_PV",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "deltaPa",
+            "expected": 600000,
+            "actual": 600000,
+            "signedError": 0,
+            "tolerance": 5.999999999999999e-06,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 1,
+            "actual": 1,
+            "signedError": 0,
+            "tolerance": 1e-11,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 0.7,
+            "actual": 0.7,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-HAND_VERIDIAN_LINE_12",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "deltaPa",
+            "expected": 370980,
+            "actual": 370980,
+            "signedError": 0,
+            "tolerance": 3.7097999999999996e-06,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 0,
+            "actual": 0,
+            "signedError": 0,
+            "tolerance": 1e-11,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 0,
+            "actual": 0,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-DB_WATER_80C_GLOBE",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "deltaPa",
+            "expected": 287130.5049940903,
+            "actual": 287130.5049940903,
+            "signedError": 0,
+            "tolerance": 2.8713050499409034,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 1.044821064923682,
+            "actual": 1.044821064923682,
+            "signedError": 0,
+            "tolerance": 1.044821064923682e-05,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 0.7,
+            "actual": 0.7,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-DB_WATER_80_5C_INTERPOLATED",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "ratio",
+            "expected": 0.2214263681517335,
+            "actual": 0.2214263681517335,
+            "signedError": 0,
+            "tolerance": 0.0001,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 0,
+            "actual": 0,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-DB_HEXANE_40C_ORIFICE",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "deltaPa",
+            "expected": 162731.62234857742,
+            "actual": 162731.62234857742,
+            "signedError": 0,
+            "tolerance": 1.6273162234857743,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "ratio",
+            "expected": 1.0446648140448906,
+            "actual": 1.0446648140448906,
+            "signedError": 0,
+            "tolerance": 1.0446648140448907e-05,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "candidateLof",
+            "expected": 1,
+            "actual": 1,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-EI_B5_PV_NOT_KNOWN",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "candidateLof",
+            "expected": 1,
+            "actual": 1,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV07-REFUSE_NO_VALVE_TYPE",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "comparisons": []
+      },
+      {
+        "id": "CV07-REFUSE_OTHER_VALVE_NO_FL",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "comparisons": []
+      },
+      {
+        "id": "CV07-REFUSE_NO_PV",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "comparisons": []
+      },
+      {
+        "id": "CV07-REFUSE_NO_P2",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "comparisons": []
+      },
+      {
+        "id": "CV07-REFUSE_P1_BELOW_PV",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "comparisons": []
+      },
+      {
+        "id": "CV07-REFUSE_GAUGE_PRESSURE",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "comparisons": []
+      }
+    ],
+    "held": [
+      "REFUSE_TEMPERATURE_OUT_OF_TABLE"
+    ]
+  },
+  "browser": {
+    "refs": [
+      {
+        "id": "CV07-EI_D25_RELIEF_UPSTREAM",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV07-EI_D25_RELIEF_DOWNSTREAM",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV07-EI_D42_FCV1002_CLOSURE",
+        "status": "REFERENCE_MATCH",
+        "metrics": 6
+      },
+      {
+        "id": "CV07-VERIDIAN_LINE_7",
+        "status": "REFERENCE_MATCH",
+        "metrics": 1
+      },
+      {
+        "id": "CV07-VERIDIAN_LINE_8",
+        "status": "REFERENCE_MATCH",
+        "metrics": 1
+      },
+      {
+        "id": "CV07-VERIDIAN_LINE_12",
+        "status": "REFERENCE_MATCH",
+        "metrics": 1
+      },
+      {
+        "id": "CV07-HAND_LIQUID_OPENING",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV07-HAND_DRY_GAS_CLOSURE",
+        "status": "REFERENCE_MATCH",
+        "metrics": 1
+      },
+      {
+        "id": "CV07-FAST-CLOSURE",
+        "status": "REFERENCE_MATCH",
+        "metrics": 2
+      },
+      {
+        "id": "CV07-FAST-OPENING",
+        "status": "REFERENCE_MATCH",
+        "metrics": 2
+      },
+      {
+        "id": "CV07-FAST-CLOSURE-2",
+        "status": "REFERENCE_MATCH",
+        "metrics": 2
+      },
+      {
+        "id": "CV07-HAND_GLOBE_NO_CAVITATION",
+        "status": "REFERENCE_MATCH",
+        "metrics": 4
+      },
+      {
+        "id": "CV07-HAND_GLOBE_CAVITATION",
+        "status": "REFERENCE_MATCH",
+        "metrics": 4
+      },
+      {
+        "id": "CV07-HAND_BALL_FLASHING",
+        "status": "REFERENCE_MATCH",
+        "metrics": 4
+      },
+      {
+        "id": "CV07-HAND_BUTTERFLY_CAVITATION",
+        "status": "REFERENCE_MATCH",
+        "metrics": 4
+      },
+      {
+        "id": "CV07-HAND_GATE_NO_CAVITATION",
+        "status": "REFERENCE_MATCH",
+        "metrics": 4
+      },
+      {
+        "id": "CV07-HAND_DATASHEET_FL",
+        "status": "REFERENCE_MATCH",
+        "metrics": 4
+      },
+      {
+        "id": "CV07-HAND_VALVE_RATIO_EXACTLY_ONE",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV07-HAND_RESTRICTION_FLASHING",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV07-HAND_RESTRICTION_NO_CAVITATION",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV07-HAND_RESTRICTION_P2_EQUALS_PV",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV07-HAND_VERIDIAN_LINE_12",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV07-DB_WATER_80C_GLOBE",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV07-DB_WATER_80_5C_INTERPOLATED",
+        "status": "REFERENCE_MATCH",
+        "metrics": 2
+      },
+      {
+        "id": "CV07-DB_HEXANE_40C_ORIFICE",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV07-EI_B5_PV_NOT_KNOWN",
+        "status": "REFERENCE_MATCH",
+        "metrics": 1
+      },
+      {
+        "id": "CV07-REFUSE_NO_VALVE_TYPE",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "metrics": 0
+      },
+      {
+        "id": "CV07-REFUSE_OTHER_VALVE_NO_FL",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "metrics": 0
+      },
+      {
+        "id": "CV07-REFUSE_NO_PV",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "metrics": 0
+      },
+      {
+        "id": "CV07-REFUSE_NO_P2",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "metrics": 0
+      },
+      {
+        "id": "CV07-REFUSE_P1_BELOW_PV",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "metrics": 0
+      },
+      {
+        "id": "CV07-REFUSE_GAUGE_PRESSURE",
+        "status": "SOURCE_REFUSAL_REPRODUCED",
+        "metrics": 0
+      }
+    ],
+    "quick": [
+      {
+        "tab": "TRANS",
+        "name": "Closure",
+        "actions": 20,
+        "typed": 9,
+        "pressure": 1000000
+      },
+      {
+        "tab": "TRANS",
+        "name": "Opening",
+        "actions": 19,
+        "typed": 9,
+        "pressure": -2000000
+      },
+      {
+        "tab": "TRANS",
+        "name": "Ramp",
+        "actions": 22,
+        "typed": 12,
+        "pressure": 1000000
+      },
+      {
+        "tab": "CAV",
+        "name": "No cavitation",
+        "actions": 23,
+        "typed": 12,
+        "candidateLof": 0
+      },
+      {
+        "tab": "CAV",
+        "name": "Cavitation",
+        "actions": 22,
+        "typed": 12,
+        "candidateLof": 0.7
+      },
+      {
+        "tab": "CAV",
+        "name": "Flashing",
+        "actions": 19,
+        "typed": 10,
+        "candidateLof": 1
+      }
+    ],
+    "downloads": 38,
+    "errors": [],
+    "blocked": []
+  },
+  "legacy_browser": {
+    "TRANS": {
+      "passed": 19,
+      "checks": [
+        "Separate blank graph and explicit fixture never auto-confirm",
+        "Actual SVG event valve and reservoir selection; signed fast bound and actual support extent excludes spring",
+        "Layout-only move preserves exact actual receipt",
+        "Actual preview cancel exports same receipt, committed wrong reservoir refused",
+        "Actual reflected valve series and exact returned time probe, signed CSV, no spatial field inferred",
+        "Nonphysical absolute pressure warning and sign contradiction; opening trace actual signed result",
+        "Actual declared physical reach edit changes travel time and stales old receipt",
+        "Unequal ID/branch model mismatch refused; no silent geometry conversion",
+        "Actual SVG click-to-place support station and review affect two-support extent; constant load and spring excluded",
+        "Complex connected network authoring allowed; selected branched reach numerical refusal",
+        "Separate explicit liquid closure candidate actual arithmetic; no engineering LOF and disputed rows visible",
+        "Missing phi, inconsistent declared factor, pump refusal and pressure design gate without false LOF",
+        "Long upstream reach outside candidate length gate, no LOF",
+        "All three other explicit operation candidates, historical dry closure rule only, no generated pressure field",
+        "Strict native draft save restore/import resets review, injected receipt refused and re-run exact",
+        "Actual local Worker cancellation refuses late result",
+        "Actual SVG add/connect authoring: no implicit length or reservoir/valve role",
+        "Actual original UXML preserved; source-linked draft no inferred valve/reservoir/support",
+        "Legacy transient calculator independently accessible"
+      ],
+      "actualDownloads": 21,
+      "actualReceipts": 14,
+      "fastPa": 1000000,
+      "rampRoundTrip": 0.1,
+      "candidateValues": [
+        20.550194086916722,
+        7.939400957579745,
+        0.7513295644524793,
+        0
+      ],
+      "d42Disputed": {
+        "publishedPressurePa": 54084,
+        "methodPressurePa": 4500,
+        "publishedForceKn": 2.75,
+        "methodForceKn": 0.23,
+        "publishedLof": 0.7,
+        "methodLof": 0.06,
+        "status": "SOURCE_PUBLISHED_CONFLICT_NOT_COMPARED"
+      },
+      "sourceSha256": "1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70b1088d95c",
+      "unexpectedNetwork": 0,
+      "pageErrors": 0,
+      "solverChanged": false,
+      "engineeringQualified": false
+    },
+    "CAV": {
+      "passed": 17,
+      "checks": [
+        "Blank draft and loaded fixture are never auto-confirmed",
+        "SVG selection and clickable keyboard pressure stations; two independent device receipts, no aggregate",
+        "Signed CSV and local minimum source preserved",
+        "Layout-only move preserves exact actual receipt",
+        "Evidence preview cancel retains exact receipt",
+        "Exact ratio threshold and conflict warning when local pressure below Pv despite candidate zero",
+        "Restriction P2=Pv and one Pa either side actual candidate outcomes",
+        "Gauge, unknown Pv/FL, upstream flashing and missing local source all refuse without fallback",
+        "Actual SVG support click and precise distance; spring/constant-load excluded",
+        "Branched affected extent unresolved while local device calculation remains separate",
+        "B.5 eligible explicit oil only; not unknown generic Pv and no pressure diagnosis",
+        "Real pinned property Worker out-of-envelope refusal and reviewed Water Pv, state edit stales adoption",
+        "Strict draft save, review reset, injected result rejected, exact recomputation",
+        "Actual local Worker cancellation refuses late result",
+        "Actual SVG add/connect, no inferred length/device data",
+        "Imported source UXML bytes unchanged; no inferred pressure data",
+        "Legacy calculator independently accessible"
+      ],
+      "actualDownloads": 23,
+      "actualReceipts": 15,
+      "deviceCount": 2,
+      "sourceSha256": "1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70b1088d95c",
+      "localPv": 10545.976230602937,
+      "unexpectedNetwork": 0,
+      "pageErrors": 0,
+      "solverChanged": false,
+      "engineeringQualified": false
+    }
+  },
+  "legacy_numerical": {
+    "TRANS": {
+      "passed": 13,
+      "checks": [
+        "Explicit isolated uniform reach and signed fast closure/opening independent bound",
+        "Fixed reservoir round-trip, reflected valve trace and actual nonphysical warning",
+        "Slow ramp retains actual bounded trace and no adjusted LOF, duration guard",
+        "Missing review, contradictory sign, missing pressure and phase operation refuse",
+        "Complex branch, cycle, unknown length and unequal ID refusal; topology alone",
+        "Extent two eligible supports each direction, spring excluded, closure entire upstream boundary",
+        "Unknown/ambiguous support extent remains unresolved; constant-load excluded",
+        "Candidate four operation branches are separate from existing Worker and manually declared support factor",
+        "Candidate liquid closure design/length/time gates and no silent phi or section derivation",
+        "Phi is bound to its closure time; a changed time, blank time or older draft cannot reuse it",
+        "Layout-only stable, engineering change stale confirmation, real request/receipt digest and signed CSV",
+        "Strict draft import resets case, rejects injected receipt, original graph source refs independent",
+        "Source 8 cases / 19 computed quantities pass original tolerance rule and explicit conversion, D4.2 disputed rows separately retained"
+      ],
+      "source": {
+        "cases": 8,
+        "checks": 19,
+        "mappedPass": 19,
+        "comparisons": [
+          {
+            "id": "EI_D25_RELIEF_UPSTREAM",
+            "key": "forceKn",
+            "actual": 6.282837769529026,
+            "expected": 6.28,
+            "tolerance": 0.0007961783439490445,
+            "absoluteDeviation": 0.002837769529025813,
+            "limit": 0.005,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_D25_RELIEF_UPSTREAM",
+            "key": "limitKn",
+            "actual": 1.666415847017778,
+            "expected": 1.67,
+            "tolerance": 0.0029940119760479044,
+            "absoluteDeviation": 0.003584152982222033,
+            "limit": 0.005,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_D25_RELIEF_UPSTREAM",
+            "key": "lof",
+            "actual": 3.7702700564044735,
+            "expected": 3.77,
+            "tolerance": 0.001326259946949602,
+            "absoluteDeviation": 0.00027005640447352874,
+            "limit": 0.005,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_D25_RELIEF_DOWNSTREAM",
+            "key": "forceKn",
+            "actual": 6.282837769529026,
+            "expected": 6.28,
+            "tolerance": 0.0007961783439490445,
+            "absoluteDeviation": 0.002837769529025813,
+            "limit": 0.005,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_D25_RELIEF_DOWNSTREAM",
+            "key": "limitKn",
+            "actual": 3.546008911929466,
+            "expected": 3.55,
+            "tolerance": 0.0014084507042253522,
+            "absoluteDeviation": 0.0039910880705336105,
+            "limit": 0.005,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_D25_RELIEF_DOWNSTREAM",
+            "key": "lof",
+            "actual": 1.7718054087208674,
+            "expected": 1.77,
+            "tolerance": 0.002824858757062147,
+            "absoluteDeviation": 0.0018054087208674297,
+            "limit": 0.005,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_D42_FCV1002_CLOSURE",
+            "key": "c",
+            "actual": 1292.2060198773881,
+            "expected": 1293,
+            "tolerance": 0.001,
+            "absoluteDeviation": 0.7939801226118561,
+            "limit": 1.293,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_D42_FCV1002_CLOSURE",
+            "key": "jP",
+            "actual": 3747397.4576444253,
+            "expected": 3749589,
+            "tolerance": 0.001,
+            "absoluteDeviation": 2191.5423555746675,
+            "limit": 3749.589,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_D42_FCV1002_CLOSURE",
+            "key": "jFkn",
+            "actual": 190.5688257420745,
+            "expected": 190.7,
+            "tolerance": 0.001,
+            "absoluteDeviation": 0.13117425792549398,
+            "limit": 0.19069999999999998,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_D42_FCV1002_CLOSURE",
+            "key": "phi",
+            "actual": -0.7732,
+            "expected": -0.7732,
+            "tolerance": 5e-05,
+            "absoluteDeviation": 0,
+            "limit": 5e-05,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_D42_FCV1002_CLOSURE",
+            "key": "omega",
+            "actual": -0.006899323076923078,
+            "expected": -0.0069,
+            "tolerance": 5e-05,
+            "absoluteDeviation": 6.769230769219925e-07,
+            "limit": 5e-05,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_D42_FCV1002_CLOSURE",
+            "key": "limitKn",
+            "actual": 3.9239733965938464,
+            "expected": 3.92,
+            "tolerance": 0.0012755102040816328,
+            "absoluteDeviation": 0.003973396593846434,
+            "limit": 0.005,
+            "status": "PASS"
+          },
+          {
+            "id": "VERIDIAN_LINE_7",
+            "key": "lof",
+            "actual": 3.7702700564044735,
+            "expected": 3.7702700564044735,
+            "tolerance": 1e-09,
+            "absoluteDeviation": 0,
+            "limit": 3.770270056404474e-09,
+            "status": "PASS"
+          },
+          {
+            "id": "VERIDIAN_LINE_8",
+            "key": "lof",
+            "actual": 1.773965620945643,
+            "expected": 1.7739656209456427,
+            "tolerance": 1e-09,
+            "absoluteDeviation": 2.220446049250313e-16,
+            "limit": 1.7739656209456428e-09,
+            "status": "PASS"
+          },
+          {
+            "id": "VERIDIAN_LINE_12",
+            "key": "lof",
+            "actual": 0.05770245751710208,
+            "expected": 0.057702457517102096,
+            "tolerance": 1e-09,
+            "absoluteDeviation": 1.3877787807814457e-17,
+            "limit": 1e-09,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_LIQUID_OPENING",
+            "key": "forceKn",
+            "actual": 0.40028831141371884,
+            "expected": 0.40028831141371884,
+            "tolerance": 1e-12,
+            "absoluteDeviation": 0,
+            "limit": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_LIQUID_OPENING",
+            "key": "limitKn",
+            "actual": 0.5306673756996148,
+            "expected": 0.5306673756996148,
+            "tolerance": 1e-12,
+            "absoluteDeviation": 0,
+            "limit": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_LIQUID_OPENING",
+            "key": "lof",
+            "actual": 0.754311136775634,
+            "expected": 0.754311136775634,
+            "tolerance": 1e-12,
+            "absoluteDeviation": 0,
+            "limit": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_DRY_GAS_CLOSURE",
+            "key": "lof",
+            "actual": 0,
+            "expected": 0,
+            "tolerance": 0,
+            "absoluteDeviation": 0,
+            "limit": 0,
+            "status": "PASS"
+          }
+        ],
+        "disputedD42": {
+          "publishedPressurePa": 54084,
+          "methodPressurePa": 4500,
+          "publishedForceKn": 2.75,
+          "methodForceKn": 0.23,
+          "publishedLof": 0.7,
+          "methodLof": 0.06,
+          "status": "SOURCE_PUBLISHED_CONFLICT_NOT_COMPARED"
+        },
+        "tolerancePolicy": "Source validation suites/vibration-surge.js: absolute difference <= tolerance * max(1, abs(expected)); no tolerance altered. D4 closure adjusted pressure/force/LOF excluded by source remains separate."
+      },
+      "fast": {
+        "wave_speed_m_s": 1000,
+        "joukowsky_dp_pa": 1000000,
+        "fast_force_n": 7853.981633974484,
+        "adjusted_lof": null
+      },
+      "ramp": {
+        "wave_speed_m_s": 1000,
+        "joukowsky_dp_pa": 1000000,
+        "fast_force_n": 7853.981633974484,
+        "adjusted_lof": null,
+        "round_trip_s": 0.1,
+        "fast_wave_dp_pa": 1000000,
+        "dp_valve_min_pa": -1000000,
+        "dp_valve_max_pa": 1000000,
+        "min_abs_pa": 1500000
+      },
+      "candidate": {
+        "engineeringLof": null,
+        "authority": "BENCHMARK_CANDIDATE_ONLY_NOT_ENGINEERING_SCREENING"
+      },
+      "solverChanged": false,
+      "engineeringQualified": false
+    },
+    "CAV": {
+      "passed": 10,
+      "checks": [
+        "Blank graph, explicit selected reviewed device, exact source and case required",
+        "Valve vs restriction candidate and actual existing Worker parity, source no aggregate",
+        "Threshold exactly 1 and one Pa each side; restriction P2=Pv; no silent numerical margin",
+        "Pressure stations remain separate and unknown minimum not inferred, physical refusal",
+        "No FL default, unknown type refusal, restriction cannot carry FL",
+        "B5 only explicit eligible unknown liquid, no diagnostic pressure or automatic missing-Pv score",
+        "Reviewed upstream/downstream extent exact two and spring excluded; branch unresolved",
+        "Unknown attached support and missing direction evidence held; selected junction ambiguity refused",
+        "Canonical graph currentness; independent two device receipts; signed CSV; strict import reset",
+        "Source 22/58 reported: 48 mapped source arithmetic checks, 6 source negative requests and one domain refusal; three Pv oracle checks held"
+      ],
+      "source": {
+        "reportedCases": 22,
+        "reportedChecks": 58,
+        "mappedPass": 48,
+        "comparisons": [
+          {
+            "id": "HAND_GLOBE_NO_CAVITATION",
+            "key": "fl",
+            "actual": 0.9,
+            "expected": 0.9,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_GLOBE_NO_CAVITATION",
+            "key": "deltaPa",
+            "actual": 771120,
+            "expected": 771120,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_GLOBE_NO_CAVITATION",
+            "key": "ratio",
+            "actual": 0.5187260089220873,
+            "expected": 0.518726008922,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_GLOBE_NO_CAVITATION",
+            "key": "candidateLof",
+            "actual": 0,
+            "expected": 0,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_GLOBE_CAVITATION",
+            "key": "fl",
+            "actual": 0.9,
+            "expected": 0.9,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_GLOBE_CAVITATION",
+            "key": "deltaPa",
+            "actual": 771120,
+            "expected": 771120,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_GLOBE_CAVITATION",
+            "key": "ratio",
+            "actual": 1.1022927689594357,
+            "expected": 1.10229276896,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_GLOBE_CAVITATION",
+            "key": "candidateLof",
+            "actual": 0.7,
+            "expected": 0.7,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_BALL_FLASHING",
+            "key": "fl",
+            "actual": 0.6,
+            "expected": 0.6,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_BALL_FLASHING",
+            "key": "deltaPa",
+            "actual": 145440,
+            "expected": 145440,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_BALL_FLASHING",
+            "key": "ratio",
+            "actual": 2.887788778877888,
+            "expected": 2.88778877888,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_BALL_FLASHING",
+            "key": "candidateLof",
+            "actual": 1,
+            "expected": 1,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_BUTTERFLY_CAVITATION",
+            "key": "fl",
+            "actual": 0.62,
+            "expected": 0.62,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_BUTTERFLY_CAVITATION",
+            "key": "deltaPa",
+            "actual": 223259.52000000002,
+            "expected": 223259.52,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_BUTTERFLY_CAVITATION",
+            "key": "ratio",
+            "actual": 1.3437276941202776,
+            "expected": 1.34372769412,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_BUTTERFLY_CAVITATION",
+            "key": "candidateLof",
+            "actual": 0.7,
+            "expected": 0.7,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_GATE_NO_CAVITATION",
+            "key": "fl",
+            "actual": 0.6,
+            "expected": 0.6,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_GATE_NO_CAVITATION",
+            "key": "deltaPa",
+            "actual": 716544,
+            "expected": 716544,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_GATE_NO_CAVITATION",
+            "key": "ratio",
+            "actual": 0.6977938549481958,
+            "expected": 0.697793854948,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_GATE_NO_CAVITATION",
+            "key": "candidateLof",
+            "actual": 0,
+            "expected": 0,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_DATASHEET_FL",
+            "key": "fl",
+            "actual": 0.75,
+            "expected": 0.75,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_DATASHEET_FL",
+            "key": "deltaPa",
+            "actual": 658800,
+            "expected": 658800,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_DATASHEET_FL",
+            "key": "ratio",
+            "actual": 1.214329083181542,
+            "expected": 1.21432908318,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_DATASHEET_FL",
+            "key": "candidateLof",
+            "actual": 0.7,
+            "expected": 0.7,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_VALVE_RATIO_EXACTLY_ONE",
+            "key": "deltaPa",
+            "actual": 732240,
+            "expected": 732240,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_VALVE_RATIO_EXACTLY_ONE",
+            "key": "ratio",
+            "actual": 1,
+            "expected": 1,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_VALVE_RATIO_EXACTLY_ONE",
+            "key": "candidateLof",
+            "actual": 0.7,
+            "expected": 0.7,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_RESTRICTION_FLASHING",
+            "key": "deltaPa",
+            "actual": 600000,
+            "expected": 600000,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_RESTRICTION_FLASHING",
+            "key": "ratio",
+            "actual": 1.0166666666666666,
+            "expected": 1.01666666667,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_RESTRICTION_FLASHING",
+            "key": "candidateLof",
+            "actual": 1,
+            "expected": 1,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_RESTRICTION_NO_CAVITATION",
+            "key": "deltaPa",
+            "actual": 600000,
+            "expected": 600000,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_RESTRICTION_NO_CAVITATION",
+            "key": "ratio",
+            "actual": 0.8333333333333334,
+            "expected": 0.833333333333,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_RESTRICTION_NO_CAVITATION",
+            "key": "candidateLof",
+            "actual": 0,
+            "expected": 0,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_RESTRICTION_P2_EQUALS_PV",
+            "key": "deltaPa",
+            "actual": 600000,
+            "expected": 600000,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_RESTRICTION_P2_EQUALS_PV",
+            "key": "ratio",
+            "actual": 1,
+            "expected": 1,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_RESTRICTION_P2_EQUALS_PV",
+            "key": "candidateLof",
+            "actual": 0.7,
+            "expected": 0.7,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_VERIDIAN_LINE_12",
+            "key": "deltaPa",
+            "actual": 370980,
+            "expected": 370980,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_VERIDIAN_LINE_12",
+            "key": "ratio",
+            "actual": 0,
+            "expected": 0,
+            "tolerance": 1e-11,
+            "status": "PASS"
+          },
+          {
+            "id": "HAND_VERIDIAN_LINE_12",
+            "key": "candidateLof",
+            "actual": 0,
+            "expected": 0,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "DB_WATER_80C_GLOBE",
+            "key": "deltaPa",
+            "actual": 287130.5049940903,
+            "expected": 287130.5049940903,
+            "tolerance": 1e-05,
+            "status": "PASS"
+          },
+          {
+            "id": "DB_WATER_80C_GLOBE",
+            "key": "ratio",
+            "actual": 1.044821064923682,
+            "expected": 1.044821064923682,
+            "tolerance": 1e-05,
+            "status": "PASS"
+          },
+          {
+            "id": "DB_WATER_80C_GLOBE",
+            "key": "candidateLof",
+            "actual": 0.7,
+            "expected": 0.7,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "DB_WATER_80_5C_INTERPOLATED",
+            "key": "ratio",
+            "actual": 0.2214263681517335,
+            "expected": 0.2214263681517335,
+            "tolerance": 0.0001,
+            "status": "PASS"
+          },
+          {
+            "id": "DB_WATER_80_5C_INTERPOLATED",
+            "key": "candidateLof",
+            "actual": 0,
+            "expected": 0,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "DB_HEXANE_40C_ORIFICE",
+            "key": "deltaPa",
+            "actual": 162731.62234857742,
+            "expected": 162731.62234857742,
+            "tolerance": 1e-05,
+            "status": "PASS"
+          },
+          {
+            "id": "DB_HEXANE_40C_ORIFICE",
+            "key": "ratio",
+            "actual": 1.0446648140448906,
+            "expected": 1.0446648140448906,
+            "tolerance": 1e-05,
+            "status": "PASS"
+          },
+          {
+            "id": "DB_HEXANE_40C_ORIFICE",
+            "key": "candidateLof",
+            "actual": 1,
+            "expected": 1,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          },
+          {
+            "id": "EI_B5_PV_NOT_KNOWN",
+            "key": "candidateLof",
+            "actual": 1,
+            "expected": 1,
+            "tolerance": 1e-12,
+            "status": "PASS"
+          }
+        ],
+        "refusals": [
+          {
+            "id": "REFUSE_NO_VALVE_TYPE",
+            "status": "REFUSED"
+          },
+          {
+            "id": "REFUSE_OTHER_VALVE_NO_FL",
+            "status": "REFUSED"
+          },
+          {
+            "id": "REFUSE_NO_PV",
+            "status": "REFUSED"
+          },
+          {
+            "id": "REFUSE_NO_P2",
+            "status": "REFUSED"
+          },
+          {
+            "id": "REFUSE_TEMPERATURE_OUT_OF_TABLE",
+            "status": "REFUSED_EXISTING_DOMAIN",
+            "sourceState": {
+              "fluid": "Water",
+              "T_K": 593.15,
+              "P_MPa_abs": 1,
+              "phase": "liquid"
+            }
+          },
+          {
+            "id": "REFUSE_P1_BELOW_PV",
+            "status": "REFUSED"
+          },
+          {
+            "id": "REFUSE_GAUGE_PRESSURE",
+            "status": "REFUSED"
+          }
+        ],
+        "held": [
+          {
+            "id": "DB_WATER_80C_GLOBE",
+            "key": "pv",
+            "reason": "OUTSIDE_EXISTING_CFDEI_FLUID_ENVELOPE_SOURCE_VALUE_SUPPLIED"
+          },
+          {
+            "id": "DB_WATER_80_5C_INTERPOLATED",
+            "key": "pv",
+            "reason": "OUTSIDE_EXISTING_CFDEI_FLUID_ENVELOPE_SOURCE_VALUE_SUPPLIED"
+          },
+          {
+            "id": "DB_HEXANE_40C_ORIFICE",
+            "key": "pv",
+            "reason": "OUTSIDE_EXISTING_CFDEI_FLUID_ENVELOPE_SOURCE_VALUE_SUPPLIED"
+          }
+        ],
+        "aggregate": "B1_CONTROLLED_FAMILY_MISSING"
+      },
+      "engineeringQualified": false,
+      "solverChanged": false
+    }
+  },
+  "records": {
+    "CV07-DB_HEXANE_40C_ORIFICE.json": "0635a4c3d249aef497bcab99d55d63bbd7b3cfd58754b848c79df0e46dabd7e1",
+    "CV07-DB_WATER_80C_GLOBE.json": "d11bfef8afef91b43d4f51a4e00f8bf5a4fab7f12a6824560aadc18be855abbd",
+    "CV07-DB_WATER_80_5C_INTERPOLATED.json": "7e3c5dda0778c0fae8b72b005e5129f5cb5f022366bdd4ded0b5d7b8e75268f8",
+    "CV07-EI_B5_PV_NOT_KNOWN.json": "d597bd47324b031e461ae0bd9c7842f3d36c090cfa4bf8035306308fc2baa8a9",
+    "CV07-EI_D25_RELIEF_DOWNSTREAM.json": "f23e2eedef464b8675cea17b9a53816fa853467bcd40d6185e37832efa108f5d",
+    "CV07-EI_D25_RELIEF_UPSTREAM.json": "f362a916c667f4762458e2e116360d54c44c9c670ca231e9e08dcf1411fa73fc",
+    "CV07-EI_D42_FCV1002_CLOSURE.json": "f9c55a0c337bef21d0910ae403b0451bd87febf541c5129c6a04cf4cf1cea3ea",
+    "CV07-FAST-CLOSURE-2.json": "86933a1c2cc6f233a07201400da6b21cc8f133c8c787d1206fe4906f9b477fbd",
+    "CV07-FAST-CLOSURE.json": "4cd91434c70c72b5f92460279de66d75607527c1e521a95bc8d1380cdb2ce463",
+    "CV07-FAST-OPENING.json": "f9c60bc175ab505d64975f53e130902c3d858efd5c775e3978af70a6c19da499",
+    "CV07-HAND_BALL_FLASHING.json": "d806a202e881218f240b6cb583dc77c53cdf54440a7eee1daa6214235934d9b4",
+    "CV07-HAND_BUTTERFLY_CAVITATION.json": "31e496b1060fb6ad76462a3f10e0a0a88dd85be504f97c1ae3e24c6f7902dbb1",
+    "CV07-HAND_DATASHEET_FL.json": "5e745c8b33084f95e92a30c0f9d09e9b45d858598ca443bdd08c382161293133",
+    "CV07-HAND_DRY_GAS_CLOSURE.json": "1ad20bb749b044329fc087d3f67c3eb4280a647e750c9f1e100d5102484739bb",
+    "CV07-HAND_GATE_NO_CAVITATION.json": "2db60395b9d2afea4d3bd3b8e0e86d74977458b033ac1690a9ab67db867d5129",
+    "CV07-HAND_GLOBE_CAVITATION.json": "c703b3d57cd85070c5d40003a869664c8bab78d8ea6cbce11e1c0ff481e36a79",
+    "CV07-HAND_GLOBE_NO_CAVITATION.json": "270a431527e22fc5426960cf0cc388672be92b8a876f504b01040474cea8dcd5",
+    "CV07-HAND_LIQUID_OPENING.json": "860bd84fe37d90f08671e827451773879fd17892914d14f1263b8684e13608d3",
+    "CV07-HAND_RESTRICTION_FLASHING.json": "13a3c240617032bfb8937e22acba2eeb4138ab723b70178daa8e789236846339",
+    "CV07-HAND_RESTRICTION_NO_CAVITATION.json": "4942b20f541dd3fd97c92459435443a94c7f2527bb57ca02c5b91b27b818b6e8",
+    "CV07-HAND_RESTRICTION_P2_EQUALS_PV.json": "7deeada3f890fa637611283928b81cbde196b640796010167c0cb172645246d5",
+    "CV07-HAND_VALVE_RATIO_EXACTLY_ONE.json": "7c5ec9e5cef0418abbf38063df96250e1b5277357f212c609496089b961231d0",
+    "CV07-HAND_VERIDIAN_LINE_12.json": "975c50e3cf097fabd3a446805302700702b74e7f4e87cfb0b966ad0fe156b0c4",
+    "CV07-REFUSE_GAUGE_PRESSURE.json": "24e139c95b4968c9c84bc140de78485fd7b4c7a4a1bb024764bcbe092abd9908",
+    "CV07-REFUSE_NO_P2.json": "7ebd454bc71056dda953da677f89c0cd69e9cb2d657e56fe505f6adfc05b6057",
+    "CV07-REFUSE_NO_PV.json": "82074e28d98f60fa3526fda2b500df089d9595e6cfe5dce4144d08aa4d81a74b",
+    "CV07-REFUSE_NO_VALVE_TYPE.json": "0f24e3bb16bce04350cf5ac197e12fdd2bd63062cbf5a72402f31d922733eaed",
+    "CV07-REFUSE_OTHER_VALVE_NO_FL.json": "d44cd04d8b891528a97a747ac21ad5b8225c9bd743a8f751ea63269f2d0a500f",
+    "CV07-REFUSE_P1_BELOW_PV.json": "de6147e2dbaec0bc010650604694ac97810f00435b5d6c6b8f544ea5afc7e220",
+    "CV07-VERIDIAN_LINE_12.json": "dfd71533299cc779217803e00f963431e42b8d66348c665f30f44f889aa0cb9d",
+    "CV07-VERIDIAN_LINE_7.json": "a79dc7d33e8cf99f0327d971f09263cfe29c7e483287d3bea910eaef20e4426b",
+    "CV07-VERIDIAN_LINE_8.json": "54bb243efae97ecffb68ecbc084b7f5cfcdda3feddde3fd611a968e40911ba8e",
+    "blank-cav-Cavitation.json": "adc96af87a440890422779a32eab65f938c5fb88b1456a3da8841c90bdc82253",
+    "blank-cav-Flashing.json": "44a5796842b63dca83961b15f9cacbcb5a2cabf9a972e43bf766fb6c4c60b5f5",
+    "blank-cav-No cavitation.json": "7bbf12e68276b74086763183d42c64ab8d5e8340f9a9870d71bcea457f279021",
+    "blank-trans-Closure.json": "8dda3e1d624f65150ecfecd338606ee2543b0c388874d4377c94e555ae090ff7",
+    "blank-trans-Opening.json": "b397bc66ae3ef5ab263c6f3dcc994089f8a23aa7f33c469c679cefc2c1b87704",
+    "blank-trans-Ramp.json": "60c287a4e9c4aae708af00a9550c984e56f366730fdccb95e37b4d2e159b8626",
+    "summary.json": "11a2b19098e6a01ceecc80b457103bea4117142538512e83296522f0e7091e90"
+  },
+  "engineeringQualified": false,
+  "solverChanged": false
+}
