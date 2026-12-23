@@ -3,7 +3,7 @@
 - Reviewed: `dot/cfdei-v8-transient-reach` at `fa11cd6eed6c2297fdd6ed9929801a18134c7388`
 - V0–V8 diff base: `edf10f2` (R16.1 audit). 57 files, +3911/−21.
 - Main at review time: `95bd02b`. It is an ancestor of the reviewed commit, so the branch can fast-forward.
-- Not reviewed: V9 (`7ed0ce1`), whose hosted CI was still running.
+- V9 (`7ed0ce1`) and V10 (`a1a787c`) were read at source level only, not independently probed. Hosted CI is green on both.
 - Nothing was pushed, merged or deployed, and no native solver was run.
 
 ## Decision
@@ -13,6 +13,18 @@
 | Static desktop workbench (R1–V8) to main | **CONDITIONAL**: clear M1 first; fix F1 and F2 before anyone relies on the V3 or V8 candidate figures |
 | V3 AIV point power, V8 T2.8 transient candidate, V7 supplied scores | Qualification or arithmetic aids only. No engineering use |
 | Connected native mode, real OpenFOAM/preCICE/CalculiX runs | **NOT VERIFIED** in this review |
+
+## Follow-up: fixes applied on top of V10
+
+Based on V10 (`a1a787c`). The findings below describe the code as reviewed.
+
+| Item | Status |
+|---|---|
+| F1 hidden second route | Fixed, with a regression test. Agrees with brute-force route enumeration on 6,000 random networks; the reviewed code disagreed on 49 |
+| F2 closure time and `phi` | Fixed: unit shown, and the closure candidate is refused unless `phi` was entered for the current closure time. Older drafts open but need the new value. No equation changed |
+| M1 competing Pages deployment | `jekyll-gh-pages.yml` removed |
+| M3 CI base pin | Open: update `pages-build.yml` and `create-pilot-release-receipt.mjs` on the next development branch, after the merge. Doing it on main would move main again |
+| V10 bundle limit | Resolved by the V10 work: 498,325 bytes with these fixes, against a 500,000 limit. About 1.7 kB is left |
 
 ## What each phase delivers
 
@@ -93,10 +105,9 @@ Independent checks on the earlier `df9256d`:
 
 Not verified: native solver runs, the bundle's container recipe, connected login on `fa11cd6`, the live site, and use on the owner's Windows PC.
 
-## Merge order
+## Release steps
 
-1. Let V9 finish and confirm its CI is green.
-2. Fix F1 and F2, or accept them in writing as candidate-only limits.
-3. Remove `jekyll-gh-pages.yml` (M1) and update the CI base (M3).
-4. Rebase this review onto the final tip. It adds one file and should not conflict.
-5. With owner approval, fast-forward main, then check that the live page is the workbench.
+1. Confirm "Pages static build verification" is green on the final commit.
+2. With owner approval, fast-forward main to that commit. This deploys the live page.
+3. Check that the live page is the workbench.
+4. Update the pinned main commit (M3) on the next development branch.
