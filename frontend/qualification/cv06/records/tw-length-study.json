@@ -1,0 +1,398 @@
+{
+  "schema": "CFDEI-tw-sensitivity/1",
+  "method": "TW",
+  "method_class": "FEA · Euler–Bernoulli beam",
+  "axis": "length_m",
+  "baseKey": "[[\"added_mass_kg_m\",0],[\"bore_m\",0.006],[\"elements\",16],[\"geometry\",\"tapered\"],[\"iterations\",100],[\"length_m\",0.2],[\"mounting\",\"fixed\"],[\"root_od_m\",0.02],[\"sensor_mass_kg_m\",0],[\"solid_density\",7800],[\"tip_force_n\",10],[\"tip_od_m\",0.02],[\"tolerance\",1e-7],[\"young_pa\",200000000000]]",
+  "base": {
+    "geometry": "tapered",
+    "mounting": "fixed",
+    "length_m": 0.2,
+    "root_od_m": 0.02,
+    "tip_od_m": 0.02,
+    "bore_m": 0.006,
+    "young_pa": 200000000000,
+    "solid_density": 7800,
+    "sensor_mass_kg_m": 0,
+    "added_mass_kg_m": 0,
+    "elements": 16,
+    "tolerance": 1e-7,
+    "iterations": 100,
+    "tip_force_n": 10
+  },
+  "rows": [
+    {
+      "value": 0.2,
+      "input": {
+        "geometry": "tapered",
+        "mounting": "fixed",
+        "length_m": 0.2,
+        "root_od_m": 0.02,
+        "tip_od_m": 0.02,
+        "bore_m": 0.006,
+        "young_pa": 200000000000,
+        "solid_density": 7800,
+        "sensor_mass_kg_m": 0,
+        "added_mass_kg_m": 0,
+        "elements": 16,
+        "tolerance": 1e-7,
+        "iterations": 100,
+        "tip_force_n": 10
+      },
+      "canonicalInput": "{\"method\":\"TW\",\"input\":{\"geometry\":\"tapered\",\"mounting\":\"fixed\",\"length_m\":0.2,\"root_od_m\":0.02,\"tip_od_m\":0.02,\"bore_m\":0.006,\"young_pa\":200000000000,\"solid_density\":7800,\"sensor_mass_kg_m\":0,\"added_mass_kg_m\":0,\"elements\":16,\"tolerance\":1e-7,\"iterations\":100,\"tip_force_n\":10}}",
+      "inputSha256": "2c0f4611ab2ae5ca622dc2c2fa3a989e98916d8b33fee71eefe5971da4203b4b",
+      "result": {
+        "values": {
+          "fundamental_hz": 369.79573610886575,
+          "dry_frequency_hz": 369.79573610886575,
+          "wet_reduced_frequency_hz": null,
+          "eigen_residual": 5.753391091871481e-9,
+          "dry_eigen_residual": 5.753391091871481e-9,
+          "iterations": 6,
+          "tip_deflection_m": 0.000017115160059752505,
+          "root_moment_nm": 2,
+          "nominal_root_bending_pa": 2567274.0089427615,
+          "max_nominal_span_bending_pa": 2567274.0089427615,
+          "shedding_hz": null,
+          "frequency_ratio": null
+        },
+        "warnings": [
+          "Euler–Bernoulli beam with explicit distributed/sensor/added mass and selected root constraint; excludes local fillet stress concentration, pressure and fatigue-code assessment."
+        ],
+        "series": [
+          {
+            "label": "Normalized fundamental mode",
+            "x": [
+              0,
+              0.0125,
+              0.025,
+              0.037500000000000006,
+              0.05,
+              0.0625,
+              0.07500000000000001,
+              0.08750000000000001,
+              0.1,
+              0.1125,
+              0.125,
+              0.1375,
+              0.15000000000000002,
+              0.1625,
+              0.17500000000000002,
+              0.1875,
+              0.2
+            ],
+            "y": [
+              0,
+              0.0066702883333585915,
+              0.025893633554319978,
+              0.05649030360254041,
+              0.09728580842151824,
+              0.147116634625811,
+              0.2048379043669426,
+              0.2693327391598291,
+              0.33952311300046734,
+              0.4143819844341042,
+              0.49294650460224226,
+              0.5743321079481299,
+              0.6577473043970774,
+              0.7425090066169485,
+              0.8280582435382655,
+              0.9139761317740159,
+              1
+            ]
+          },
+          {
+            "label": "Nominal bending stress (Pa)",
+            "x": [
+              0,
+              0.0125,
+              0.025,
+              0.037500000000000006,
+              0.05,
+              0.0625,
+              0.07500000000000001,
+              0.08750000000000001,
+              0.1,
+              0.1125,
+              0.125,
+              0.1375,
+              0.15000000000000002,
+              0.1625,
+              0.17500000000000002,
+              0.1875,
+              0.2
+            ],
+            "y": [
+              2567274.0089427615,
+              2406819.3833838385,
+              2246364.7578249164,
+              2085910.1322659936,
+              1925455.5067070713,
+              1765000.8811481483,
+              1604546.255589226,
+              1444091.6300303033,
+              1283637.0044713807,
+              1123182.3789124582,
+              962727.7533535357,
+              802273.127794613,
+              641818.5022356902,
+              481363.87667676783,
+              320909.2511178451,
+              160454.62555892274,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": 0.3,
+      "input": {
+        "geometry": "tapered",
+        "mounting": "fixed",
+        "length_m": 0.3,
+        "root_od_m": 0.02,
+        "tip_od_m": 0.02,
+        "bore_m": 0.006,
+        "young_pa": 200000000000,
+        "solid_density": 7800,
+        "sensor_mass_kg_m": 0,
+        "added_mass_kg_m": 0,
+        "elements": 16,
+        "tolerance": 1e-7,
+        "iterations": 100,
+        "tip_force_n": 10
+      },
+      "canonicalInput": "{\"method\":\"TW\",\"input\":{\"geometry\":\"tapered\",\"mounting\":\"fixed\",\"length_m\":0.3,\"root_od_m\":0.02,\"tip_od_m\":0.02,\"bore_m\":0.006,\"young_pa\":200000000000,\"solid_density\":7800,\"sensor_mass_kg_m\":0,\"added_mass_kg_m\":0,\"elements\":16,\"tolerance\":1e-7,\"iterations\":100,\"tip_force_n\":10}}",
+      "inputSha256": "859af50535de0ef2eb276999f0efac49aadbb5203b3bf14ccd101df0b32b4de9",
+      "result": {
+        "values": {
+          "fundamental_hz": 164.35366049331193,
+          "dry_frequency_hz": 164.35366049331193,
+          "wet_reduced_frequency_hz": null,
+          "eigen_residual": 5.759938940090715e-9,
+          "dry_eigen_residual": 5.759938940090715e-9,
+          "iterations": 6,
+          "tip_deflection_m": 0.000057763665200757395,
+          "root_moment_nm": 3,
+          "nominal_root_bending_pa": 3850911.0134141417,
+          "max_nominal_span_bending_pa": 3850911.0134141417,
+          "shedding_hz": null,
+          "frequency_ratio": null
+        },
+        "warnings": [
+          "Euler–Bernoulli beam with explicit distributed/sensor/added mass and selected root constraint; excludes local fillet stress concentration, pressure and fatigue-code assessment."
+        ],
+        "series": [
+          {
+            "label": "Normalized fundamental mode",
+            "x": [
+              0,
+              0.01875,
+              0.0375,
+              0.056249999999999994,
+              0.075,
+              0.09375,
+              0.11249999999999999,
+              0.13125,
+              0.15,
+              0.16874999999999998,
+              0.1875,
+              0.20625,
+              0.22499999999999998,
+              0.24375,
+              0.2625,
+              0.28125,
+              0.3
+            ],
+            "y": [
+              0,
+              0.006670288333364924,
+              0.02589363355434292,
+              0.05649030360258664,
+              0.09728580842159093,
+              0.14711663462591,
+              0.20483790436706464,
+              0.2693327391599691,
+              0.33952311300061816,
+              0.41438198443425706,
+              0.49294650460238865,
+              0.5743321079482625,
+              0.6577473043971892,
+              0.7425090066170346,
+              0.8280582435383229,
+              0.9139761317740445,
+              1
+            ]
+          },
+          {
+            "label": "Nominal bending stress (Pa)",
+            "x": [
+              0,
+              0.01875,
+              0.0375,
+              0.056249999999999994,
+              0.075,
+              0.09375,
+              0.11249999999999999,
+              0.13125,
+              0.15,
+              0.16874999999999998,
+              0.1875,
+              0.20625,
+              0.22499999999999998,
+              0.24375,
+              0.2625,
+              0.28125,
+              0.3
+            ],
+            "y": [
+              3850911.0134141417,
+              3610229.075075758,
+              3369547.136737374,
+              3128865.1983989906,
+              2888183.2600606065,
+              2647501.321722223,
+              2406819.3833838385,
+              2166137.4450454544,
+              1925455.5067070709,
+              1684773.568368687,
+              1444091.6300303033,
+              1203409.6916919192,
+              962727.7533535357,
+              722045.8150151516,
+              481363.8766767675,
+              240681.93833838374,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": 0.4,
+      "input": {
+        "geometry": "tapered",
+        "mounting": "fixed",
+        "length_m": 0.4,
+        "root_od_m": 0.02,
+        "tip_od_m": 0.02,
+        "bore_m": 0.006,
+        "young_pa": 200000000000,
+        "solid_density": 7800,
+        "sensor_mass_kg_m": 0,
+        "added_mass_kg_m": 0,
+        "elements": 16,
+        "tolerance": 1e-7,
+        "iterations": 100,
+        "tip_force_n": 10
+      },
+      "canonicalInput": "{\"method\":\"TW\",\"input\":{\"geometry\":\"tapered\",\"mounting\":\"fixed\",\"length_m\":0.4,\"root_od_m\":0.02,\"tip_od_m\":0.02,\"bore_m\":0.006,\"young_pa\":200000000000,\"solid_density\":7800,\"sensor_mass_kg_m\":0,\"added_mass_kg_m\":0,\"elements\":16,\"tolerance\":1e-7,\"iterations\":100,\"tip_force_n\":10}}",
+      "inputSha256": "843490396902228abdf5b437d6902b507bfbcaac121a47a6ed299a2c4b8f7718",
+      "result": {
+        "values": {
+          "fundamental_hz": 92.44893402721732,
+          "dry_frequency_hz": 92.44893402721732,
+          "wet_reduced_frequency_hz": null,
+          "eigen_residual": 5.76225323568752e-9,
+          "dry_eigen_residual": 5.76225323568752e-9,
+          "iterations": 6,
+          "tip_deflection_m": 0.00013692128047676066,
+          "root_moment_nm": 4,
+          "nominal_root_bending_pa": 5134548.017885523,
+          "max_nominal_span_bending_pa": 5134548.017885523,
+          "shedding_hz": null,
+          "frequency_ratio": null
+        },
+        "warnings": [
+          "Euler–Bernoulli beam with explicit distributed/sensor/added mass and selected root constraint; excludes local fillet stress concentration, pressure and fatigue-code assessment."
+        ],
+        "series": [
+          {
+            "label": "Normalized fundamental mode",
+            "x": [
+              0,
+              0.025,
+              0.05,
+              0.07500000000000001,
+              0.1,
+              0.125,
+              0.15000000000000002,
+              0.17500000000000002,
+              0.2,
+              0.225,
+              0.25,
+              0.275,
+              0.30000000000000004,
+              0.325,
+              0.35000000000000003,
+              0.375,
+              0.4
+            ],
+            "y": [
+              0,
+              0.006670288333365038,
+              0.02589363355434333,
+              0.056490303602587506,
+              0.09728580842159221,
+              0.14711663462591154,
+              0.2048379043670665,
+              0.26933273915997114,
+              0.3395231130006205,
+              0.4143819844342598,
+              0.49294650460239153,
+              0.5743321079482646,
+              0.6577473043971911,
+              0.7425090066170363,
+              0.8280582435383245,
+              0.913976131774045,
+              1
+            ]
+          },
+          {
+            "label": "Nominal bending stress (Pa)",
+            "x": [
+              0,
+              0.025,
+              0.05,
+              0.07500000000000001,
+              0.1,
+              0.125,
+              0.15000000000000002,
+              0.17500000000000002,
+              0.2,
+              0.225,
+              0.25,
+              0.275,
+              0.30000000000000004,
+              0.325,
+              0.35000000000000003,
+              0.375,
+              0.4
+            ],
+            "y": [
+              5134548.017885523,
+              4813638.766767677,
+              4492729.515649833,
+              4171820.2645319873,
+              3850911.0134141427,
+              3530001.7622962967,
+              3209092.511178452,
+              2888183.2600606065,
+              2567274.0089427615,
+              2246364.7578249164,
+              1925455.5067070713,
+              1604546.255589226,
+              1283637.0044713805,
+              962727.7533535357,
+              641818.5022356902,
+              320909.2511178455,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "engineeringQualified": false
+}

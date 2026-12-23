@@ -39,7 +39,13 @@ const analyticalSeeds:Omit<Benchmark,"inputs">[]=[
  {id:"BRANCH-STAR",method:"BRANCH_ACOUSTIC",label:"Three equal open arms · star junction",source:"Analytical symmetric and antisymmetric modes",expected:{fundamental_hz:85,mode_2_hz:170,mode_3_hz:170}},
 ];
 const analytical:Benchmark[]=analyticalSeeds.map(c=>({...c,defaultTolerance:{absolute:1e-12,relative:.02},inputs:{...profiles[c.method].reference}}));
-export const benchmarks:readonly Benchmark[]=[...original,...dfg,...analytical];
+const twBeamControls:Benchmark[]=[{id:"TW-CV06-REVERSE",L:.2,F:-10,added:0},{id:"TW-CV06-LONG",L:.4,F:10,added:0},{id:"TW-CV06-WET",L:.2,F:10,added:.2},{id:"TW-CV06-ZERO",L:.3,F:0,added:0}].map(({id,L,F,added})=>({
+ id,method:"TW",label:id+" · exact hollow cantilever",source:"Independent Euler–Bernoulli analytical fixed uniform beam; explicit distributed added mass",
+ inputs:{...profiles.TW.reference,length_m:L,tip_force_n:F,added_mass_kg_m:added,elements:32},
+ expected:{fundamental_hz:1.875104068711961**2/(2*Math.PI*L**2)*Math.sqrt(2e11*I/(7800*A+added)),dry_frequency_hz:1.875104068711961**2/(2*Math.PI*L**2)*Math.sqrt(2e11*I/(7800*A)),tip_deflection_m:F*L**3/(3*2e11*I),root_moment_nm:F*L,nominal_root_bending_pa:F*L*.02/(2*I)},
+ defaultTolerance:{absolute:1e-10,relative:2e-5},note:"No pressure, fillet fatigue, ASME or EI design sign-off."
+}));
+export const benchmarks:readonly Benchmark[]=[...original,...dfg,...analytical,...twBeamControls];
 
 export function benchmarkInputs(b:Benchmark):FieldValues{return {...b.inputs};}
 export function describeExpected(v:BenchmarkValue):string{

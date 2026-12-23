@@ -1,0 +1,65 @@
+{
+  "schema": "CFDEI-sbc-topology-receipt/1",
+  "inputSha256": "1e373bcd141dad7ff3d0362f4ec9227f6e804636ada504c121f5821678418054",
+  "canonicalInput": "{\"draft\":\"{\\\"schema\\\":\\\"CFDEI-sbc-topology/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"SBC-c7ea298e-783f-4b52-a76a-3d1ba15a65e4\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Parent A upstream\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"P1\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"connection\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Parent A connection\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Parent A downstream\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"T\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"junction\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Free tip\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"E1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"P1\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"T\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Branch reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":0.2},{\\\\\\\"id\\\\\\\":\\\\\\\"M1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"P1\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Main reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"M2\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"P1\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Main reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"L\\\",\\\"role\\\":\\\"main-end\\\",\\\"lineId\\\":\\\"PARENT-1\\\",\\\"parentSchedule\\\":\\\"\\\",\\\"fitting\\\":\\\"\\\",\\\"endLocation\\\":\\\"\\\",\\\"mount\\\":\\\"\\\",\\\"basis\\\":\\\"Independent beam witness\\\",\\\"assessmentId\\\":\\\"\\\",\\\"assessmentScenario\\\":\\\"\\\",\\\"sourceContract\\\":\\\"\\\",\\\"sourceSha\\\":\\\"\\\",\\\"parentLof\\\":\\\"\\\",\\\"assessmentBasis\\\":\\\"\\\"},{\\\"id\\\":\\\"P1\\\",\\\"role\\\":\\\"parent\\\",\\\"lineId\\\":\\\"PARENT-1\\\",\\\"parentSchedule\\\":\\\"Declared test\\\",\\\"fitting\\\":\\\"Declared test\\\",\\\"endLocation\\\":\\\"Midspan\\\",\\\"mount\\\":\\\"fixed\\\",\\\"basis\\\":\\\"Independent beam witness\\\",\\\"assessmentId\\\":\\\"\\\",\\\"assessmentScenario\\\":\\\"\\\",\\\"sourceContract\\\":\\\"\\\",\\\"sourceSha\\\":\\\"\\\",\\\"parentLof\\\":\\\"\\\",\\\"assessmentBasis\\\":\\\"\\\"},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"main-end\\\",\\\"lineId\\\":\\\"PARENT-1\\\",\\\"parentSchedule\\\":\\\"\\\",\\\"fitting\\\":\\\"\\\",\\\"endLocation\\\":\\\"\\\",\\\"mount\\\":\\\"\\\",\\\"basis\\\":\\\"Independent beam witness\\\",\\\"assessmentId\\\":\\\"\\\",\\\"assessmentScenario\\\":\\\"\\\",\\\"sourceContract\\\":\\\"\\\",\\\"sourceSha\\\":\\\"\\\",\\\"parentLof\\\":\\\"\\\",\\\"assessmentBasis\\\":\\\"\\\"},{\\\"id\\\":\\\"T\\\",\\\"role\\\":\\\"branch\\\",\\\"lineId\\\":\\\"\\\",\\\"parentSchedule\\\":\\\"\\\",\\\"fitting\\\":\\\"\\\",\\\"endLocation\\\":\\\"\\\",\\\"mount\\\":\\\"\\\",\\\"basis\\\":\\\"Independent beam witness\\\",\\\"assessmentId\\\":\\\"\\\",\\\"assessmentScenario\\\":\\\"\\\",\\\"sourceContract\\\":\\\"\\\",\\\"sourceSha\\\":\\\"\\\",\\\"parentLof\\\":\\\"\\\",\\\"assessmentBasis\\\":\\\"\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"E1\\\",\\\"role\\\":\\\"branch\\\",\\\"od\\\":\\\"0.02\\\",\\\"bore\\\":\\\"0.014\\\",\\\"nominal\\\":\\\"15\\\",\\\"basis\\\":\\\"Independent beam witness\\\"},{\\\"id\\\":\\\"M1\\\",\\\"role\\\":\\\"main\\\",\\\"od\\\":\\\"\\\",\\\"bore\\\":\\\"\\\",\\\"nominal\\\":\\\"\\\",\\\"basis\\\":\\\"Independent beam witness\\\"},{\\\"id\\\":\\\"M2\\\",\\\"role\\\":\\\"main\\\",\\\"od\\\":\\\"\\\",\\\"bore\\\":\\\"\\\",\\\"nominal\\\":\\\"\\\",\\\"basis\\\":\\\"Independent beam witness\\\"}],\\\"attachments\\\":[],\\\"settings\\\":{\\\"type\\\":\\\"TYPE_1\\\",\\\"root\\\":\\\"P1\\\",\\\"scenario\\\":\\\"Blank SBC 2\\\",\\\"operatingBasis\\\":\\\"Independent beam witness\\\",\\\"location\\\":\\\"Midspan\\\",\\\"inventory\\\":\\\"All mass at tip, branch otherwise free\\\",\\\"confirmed\\\":true,\\\"geometryScore\\\":\\\"\\\",\\\"locationScore\\\":\\\"\\\",\\\"scoreBasis\\\":\\\"\\\",\\\"young\\\":\\\"200000000000\\\",\\\"density\\\":\\\"7800\\\",\\\"tipMass\\\":\\\"1\\\",\\\"force\\\":\\\"-10\\\",\\\"beamBasis\\\":\\\"Independent beam witness\\\"},\\\"sourceNote\\\":\\\"Explicit nominal Type 1 fixed-root beam quick draft. No parent LOF or empirical component scores inferred.\\\"}\",\"request\":{\"method\":\"SBC\",\"kind\":\"beam\",\"values\":{\"od_m\":0.02,\"id_m\":0.014,\"length_m\":0.2,\"young_pa\":200000000000,\"density_kg_m3\":7800,\"tip_mass_kg\":1,\"tip_force_n\":-10},\"path\":[\"E1\"],\"lengthM\":0.2,\"scope\":\"Uniform nominal cantilever stress, signed displacement and Rayleigh frequency; no weld hotspot, fatigue or LOF\",\"spansM\":[0.2],\"parentLineIds\":[\"PARENT-1\"]}}",
+  "request": {
+    "method": "SBC",
+    "kind": "beam",
+    "values": {
+      "od_m": 0.02,
+      "id_m": 0.014,
+      "length_m": 0.2,
+      "young_pa": 200000000000,
+      "density_kg_m3": 7800,
+      "tip_mass_kg": 1,
+      "tip_force_n": -10
+    },
+    "path": [
+      "E1"
+    ],
+    "lengthM": 0.2,
+    "scope": "Uniform nominal cantilever stress, signed displacement and Rayleigh frequency; no weld hotspot, fatigue or LOF",
+    "spansM": [
+      0.2
+    ],
+    "parentLineIds": [
+      "PARENT-1"
+    ]
+  },
+  "result": {
+    "values": {
+      "modifier": null,
+      "lof": null,
+      "root_moment_nm": -2,
+      "nominal_stress_pa": -3351071.3113177065,
+      "tip_displacement_m": -0.000022340475408784713,
+      "first_rayleigh_hz": 103.47686110062828,
+      "weld_hotspot_stress": null
+    },
+    "warnings": [
+      "Enter geometry and location scores from their applicable EI source. Cantilever stress is nominal section stress."
+    ]
+  },
+  "manualArithmeticLof": null,
+  "engineeringLof": null,
+  "engineeringQualified": false,
+  "designAuthority": false,
+  "authority": "NOMINAL_CANTILEVER_ONLY",
+  "sourceReference": {
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifest": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/index.json",
+    "manifestSha256": "e70a12acc4811c10369277f727fb3547f012e0d0e85e7cace203f8a73b4e4725",
+    "sourceCases": 11,
+    "sourceChecks": 44,
+    "controlledSourceReceiptSha256": "74911135c65c8e3ad318746447cfa220ab2089930e6f0d351c3566fec97f9e2f",
+    "sourceReconciliation": "CONTROLLED_PDF_RECONCILED_SCREENING_QUALIFIED",
+    "masterAuthority": "NOT_ADOPTED_OR_QUALIFIED",
+    "d7": {
+      "published": 0.2,
+      "figureLowest": 0.3,
+      "final": 0.7,
+      "status": "SOURCE_DISCREPANCY_NOT_RECONCILED_IN_CFDEI"
+    },
+    "scope": "Source qualification does not transfer to CFDEI; manual arithmetic is not EI assessment"
+  }
+}

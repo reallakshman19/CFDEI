@@ -1,0 +1,722 @@
+{
+  "schema": "CFDEI-cv06-validation/1",
+  "phase": "CV06",
+  "method_classes": [
+    "Historical empirical EI T4",
+    "FEA Euler-Bernoulli thermowell beam FEM",
+    "Supplied-score arithmetic (not EI engineering assessment)",
+    "Analytical Rayleigh nominal SBC beam (not FEA)"
+  ],
+  "numerical": {
+    "twRows": [
+      {
+        "id": "TW-CV06-REVERSE",
+        "rows": [
+          {
+            "k": "fundamental_hz",
+            "expected": 369.7956877418719,
+            "actual": 369.7956907652414,
+            "signedError": 3.0233694587877835e-06,
+            "absoluteError": 3.0233694587877835e-06,
+            "relativeError": 8.17578343665863e-09,
+            "limit": 0.007395913754837439,
+            "verdict": "Pass"
+          },
+          {
+            "k": "dry_frequency_hz",
+            "expected": 369.7956877418719,
+            "actual": 369.7956907652414,
+            "signedError": 3.0233694587877835e-06,
+            "absoluteError": 3.0233694587877835e-06,
+            "relativeError": 8.17578343665863e-09,
+            "limit": 0.007395913754837439,
+            "verdict": "Pass"
+          },
+          {
+            "k": "tip_deflection_m",
+            "expected": -1.7115160059618413e-05,
+            "actual": -1.711516005959529e-05,
+            "signedError": 2.31239994600424e-17,
+            "absoluteError": 2.31239994600424e-17,
+            "relativeError": 1.3510828633499765e-12,
+            "limit": 3.4230320119236827e-10,
+            "verdict": "Pass"
+          },
+          {
+            "k": "root_moment_nm",
+            "expected": -2,
+            "actual": -2,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 4e-05,
+            "verdict": "Pass"
+          },
+          {
+            "k": "nominal_root_bending_pa",
+            "expected": -2567274.0089427615,
+            "actual": -2567274.0089427615,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 51.34548017885523,
+            "verdict": "Pass"
+          }
+        ]
+      },
+      {
+        "id": "TW-CV06-LONG",
+        "rows": [
+          {
+            "k": "fundamental_hz",
+            "expected": 92.44892193546798,
+            "actual": 92.44892269256154,
+            "signedError": 7.570935594003458e-07,
+            "absoluteError": 7.570935594003458e-07,
+            "relativeError": 8.189317339241868e-09,
+            "limit": 0.0018489784387093597,
+            "verdict": "Pass"
+          },
+          {
+            "k": "dry_frequency_hz",
+            "expected": 92.44892193546798,
+            "actual": 92.44892269256154,
+            "signedError": 7.570935594003458e-07,
+            "absoluteError": 7.570935594003458e-07,
+            "relativeError": 8.189317339241868e-09,
+            "limit": 0.0018489784387093597,
+            "verdict": "Pass"
+          },
+          {
+            "k": "tip_deflection_m",
+            "expected": 0.0001369212804769473,
+            "actual": 0.00013692128047445125,
+            "signedError": -2.4960502414961283e-15,
+            "absoluteError": 2.4960502414961283e-15,
+            "relativeError": -1.8229819592699288e-11,
+            "limit": 2.738425609538946e-09,
+            "verdict": "Pass"
+          },
+          {
+            "k": "root_moment_nm",
+            "expected": 4,
+            "actual": 4,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 8e-05,
+            "verdict": "Pass"
+          },
+          {
+            "k": "nominal_root_bending_pa",
+            "expected": 5134548.017885523,
+            "actual": 5134548.017885523,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 102.69096035771047,
+            "verdict": "Pass"
+          }
+        ]
+      },
+      {
+        "id": "TW-CV06-WET",
+        "rows": [
+          {
+            "k": "fundamental_hz",
+            "expected": 354.2504050316476,
+            "actual": 354.25040792479933,
+            "signedError": 2.8931517590535805e-06,
+            "absoluteError": 2.8931517590535805e-06,
+            "relativeError": 8.166968104934463e-09,
+            "limit": 0.007085008100632952,
+            "verdict": "Pass"
+          },
+          {
+            "k": "dry_frequency_hz",
+            "expected": 369.7956877418719,
+            "actual": 369.7956907652414,
+            "signedError": 3.0233694587877835e-06,
+            "absoluteError": 3.0233694587877835e-06,
+            "relativeError": 8.17578343665863e-09,
+            "limit": 0.007395913754837439,
+            "verdict": "Pass"
+          },
+          {
+            "k": "tip_deflection_m",
+            "expected": 1.7115160059618413e-05,
+            "actual": 1.711516005959529e-05,
+            "signedError": -2.31239994600424e-17,
+            "absoluteError": 2.31239994600424e-17,
+            "relativeError": -1.3510828633499765e-12,
+            "limit": 3.4230320119236827e-10,
+            "verdict": "Pass"
+          },
+          {
+            "k": "root_moment_nm",
+            "expected": 2,
+            "actual": 2,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 4e-05,
+            "verdict": "Pass"
+          },
+          {
+            "k": "nominal_root_bending_pa",
+            "expected": 2567274.0089427615,
+            "actual": 2567274.0089427615,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 51.34548017885523,
+            "verdict": "Pass"
+          }
+        ]
+      },
+      {
+        "id": "TW-CV06-ZERO",
+        "rows": [
+          {
+            "k": "fundamental_hz",
+            "expected": 164.3536389963875,
+            "actual": 164.35364035150567,
+            "signedError": 1.355118172341463e-06,
+            "absoluteError": 1.355118172341463e-06,
+            "relativeError": 8.245136405962076e-09,
+            "limit": 0.0032870727799277502,
+            "verdict": "Pass"
+          },
+          {
+            "k": "dry_frequency_hz",
+            "expected": 164.3536389963875,
+            "actual": 164.35364035150567,
+            "signedError": 1.355118172341463e-06,
+            "absoluteError": 1.355118172341463e-06,
+            "relativeError": 8.245136405962076e-09,
+            "limit": 0.0032870727799277502,
+            "verdict": "Pass"
+          },
+          {
+            "k": "tip_deflection_m",
+            "expected": 0,
+            "actual": 0,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": null,
+            "limit": 1e-10,
+            "verdict": "Pass"
+          },
+          {
+            "k": "root_moment_nm",
+            "expected": 0,
+            "actual": 0,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": null,
+            "limit": 1e-10,
+            "verdict": "Pass"
+          },
+          {
+            "k": "nominal_root_bending_pa",
+            "expected": 0,
+            "actual": 0,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": null,
+            "limit": 1e-10,
+            "verdict": "Pass"
+          }
+        ]
+      }
+    ],
+    "sbc": [
+      {
+        "id": "CV06-EI_D5_TYPE1",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "modifier",
+            "expected": 0.66,
+            "actual": 0.66,
+            "signedError": 0,
+            "tolerance": 1e-09,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "lof",
+            "expected": 0.66,
+            "actual": 0.66,
+            "signedError": 0,
+            "tolerance": 1e-09,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV06-EI_D6_TYPE2",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "modifier",
+            "expected": 0.7,
+            "actual": 0.7,
+            "signedError": 0,
+            "tolerance": 1e-09,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "lof",
+            "expected": 0.696,
+            "actual": 0.6958,
+            "signedError": -0.00019999999999997797,
+            "tolerance": 0.0005,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV06-EI_D7_TYPE3",
+        "status": "SOURCE_DISCREPANCY_HELD",
+        "comparisons": []
+      },
+      {
+        "id": "CV06-EI_D8_TYPE4",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "modifier",
+            "expected": 0.2,
+            "actual": 0.2,
+            "signedError": 0,
+            "tolerance": 1e-09,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "lof",
+            "expected": 0.2,
+            "actual": 0.2,
+            "signedError": 0,
+            "tolerance": 1e-09,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV06-HAND_T1_CLASS_1500",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "lof",
+            "expected": 0.568,
+            "actual": 0.568,
+            "signedError": 0,
+            "tolerance": 1e-09,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV06-SBC-BEAM-POS",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "nominal_stress_pa",
+            "expected": 3351071.3113177065,
+            "actual": 3351071.3113177065,
+            "signedError": 0,
+            "tolerance": 1e-07,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "tip_displacement_m",
+            "expected": 2.2340475408784713e-05,
+            "actual": 2.2340475408784713e-05,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "first_rayleigh_hz",
+            "expected": 103.47686110062828,
+            "actual": 103.47686110062828,
+            "signedError": 0,
+            "tolerance": 1e-07,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV06-SBC-BEAM-NEG",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "nominal_stress_pa",
+            "expected": -3351071.3113177065,
+            "actual": -3351071.3113177065,
+            "signedError": 0,
+            "tolerance": 1e-07,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "tip_displacement_m",
+            "expected": -2.2340475408784713e-05,
+            "actual": -2.2340475408784713e-05,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "first_rayleigh_hz",
+            "expected": 103.47686110062828,
+            "actual": 103.47686110062828,
+            "signedError": 0,
+            "tolerance": 1e-07,
+            "status": "MATCH"
+          }
+        ]
+      },
+      {
+        "id": "CV06-SBC-BEAM-LONG",
+        "status": "REFERENCE_MATCH",
+        "comparisons": [
+          {
+            "quantity": "nominal_stress_pa",
+            "expected": 6702142.622635413,
+            "actual": 6702142.622635413,
+            "signedError": 0,
+            "tolerance": 1e-07,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "tip_displacement_m",
+            "expected": 0.0001787238032702777,
+            "actual": 0.0001787238032702777,
+            "signedError": 0,
+            "tolerance": 1e-12,
+            "status": "MATCH"
+          },
+          {
+            "quantity": "first_rayleigh_hz",
+            "expected": 109.67273128983535,
+            "actual": 109.67273128983535,
+            "signedError": 0,
+            "tolerance": 1e-07,
+            "status": "MATCH"
+          }
+        ]
+      }
+    ],
+    "frequencies": [
+      369.79573610886575,
+      164.35366049331193,
+      92.44893402721732
+    ]
+  },
+  "browser": {
+    "bench": [
+      {
+        "id": "CV06-EI_D5_TYPE1",
+        "status": "REFERENCE_MATCH",
+        "metrics": 2
+      },
+      {
+        "id": "CV06-EI_D6_TYPE2",
+        "status": "REFERENCE_MATCH",
+        "metrics": 2
+      },
+      {
+        "id": "CV06-EI_D7_TYPE3",
+        "status": "SOURCE_DISCREPANCY_HELD",
+        "metrics": 0
+      },
+      {
+        "id": "CV06-EI_D8_TYPE4",
+        "status": "REFERENCE_MATCH",
+        "metrics": 2
+      },
+      {
+        "id": "CV06-HAND_T1_CLASS_1500",
+        "status": "REFERENCE_MATCH",
+        "metrics": 1
+      },
+      {
+        "id": "CV06-SBC-BEAM-POS",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV06-SBC-BEAM-NEG",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV06-SBC-BEAM-LONG",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "TW-TT-001",
+        "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "method": "Empirical / analytical screening"
+      },
+      {
+        "id": "TW-UNIFORM-BEAM",
+        "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "method": "FEA \u00b7 Euler\u2013Bernoulli beam FEM"
+      },
+      {
+        "id": "TW-CV06-REVERSE",
+        "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "method": "FEA \u00b7 Euler\u2013Bernoulli beam FEM"
+      },
+      {
+        "id": "TW-CV06-LONG",
+        "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "method": "FEA \u00b7 Euler\u2013Bernoulli beam FEM"
+      },
+      {
+        "id": "TW-CV06-WET",
+        "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "method": "FEA \u00b7 Euler\u2013Bernoulli beam FEM"
+      },
+      {
+        "id": "TW-CV06-ZERO",
+        "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "method": "FEA \u00b7 Euler\u2013Bernoulli beam FEM"
+      }
+    ],
+    "quick": [
+      {
+        "tab": "SBC",
+        "i": 1,
+        "actions": 26,
+        "typed": 17,
+        "stress": 3351071.3113177065
+      },
+      {
+        "tab": "SBC",
+        "i": 2,
+        "actions": 25,
+        "typed": 17,
+        "stress": -3351071.3113177065
+      },
+      {
+        "tab": "SBC",
+        "i": 3,
+        "actions": 25,
+        "typed": 17,
+        "stress": 6702142.622635413
+      },
+      {
+        "tab": "TW",
+        "i": 1,
+        "actions": 16,
+        "typed": 12,
+        "actual": 369.7956907652414,
+        "expected": 369.7956877418719
+      },
+      {
+        "tab": "TW",
+        "i": 2,
+        "actions": 16,
+        "typed": 12,
+        "actual": 92.44892269256154,
+        "expected": 92.44892193546798
+      },
+      {
+        "tab": "TW",
+        "i": 3,
+        "actions": 16,
+        "typed": 12,
+        "actual": 354.25040792479933,
+        "expected": 354.2504050316476
+      }
+    ],
+    "downloads": 21,
+    "errors": [],
+    "blocked": []
+  },
+  "legacy_browser": {
+    "TW": {
+      "passed": 15,
+      "checks": [
+        "Historical EI baseline exact worker/digest; no beam result",
+        "SVG parent schedule and gusset edits feed existing historical worker only",
+        "Invalid parent bore refused; cancel retains actual historical receipt",
+        "Parent evidence exact committed case digest, stale former result, same actual EI computation; no schedule inference",
+        "Controlled-source and ASME partial authority visible",
+        "Actual length handle drag opens exact preview; cancel leaves result/digest",
+        "Actual drag apply, undo/redo invalidate; uniform length frequency scaling",
+        "Keyboard dimension opens inspector, contradictory taper refused, Escape exact",
+        "Step graphical station and diameter; exact stepped mesh node; out-of-span rejected",
+        "Actual root SVG spring selection, dragged sensor station, wet/dry mass, signed load and exact unchanged Worker parity",
+        "Current actual normalized mode probe exact solver tip node",
+        "Parent metadata edit stale mode probe, no inferred mounting/stiffness or mass",
+        "Units presentation exact, no change to current canonical receipt",
+        "Native JSON import preserves explicit parent evidence, no historical result adoption, recalculation exact",
+        "Actual exact current CSV contains declared parent context and bounded assessment"
+      ],
+      "actualDownloads": 20,
+      "actualReceipts": 12,
+      "historyLof": 0.29,
+      "uniformHz": 369.79573610886575,
+      "uniformDeflectionM": 1.7115160059752505e-05,
+      "stepHz": 396.8808102167626,
+      "springHz": 340.04459397841333,
+      "unexpectedNetwork": 0,
+      "pageErrors": 0,
+      "engineeringQualified": false,
+      "humanTrial": false,
+      "solverChanged": false
+    },
+    "SBC": {
+      "passed": 19,
+      "checks": [
+        "Separate blank authoring; type fixture never auto-confirms",
+        "Actual SVG parent root selected, Type 1 supplied-score arithmetic only",
+        "Actual layout edit retains exact current worker receipt",
+        "Actual parent FIT-only edit preview cancel preserves receipt; apply refuses arithmetic",
+        "Actual parent scenario mismatch and malformed SHA both refuse supplied scoring",
+        "Actual independent nominal Type 1 signed beam result, no LOF; exact signed CSV",
+        "Explicit root mounting required: unsupported boundary cannot silently become fixed",
+        "Actual graphic tip valve and declared mass, mismatch refused, explicit consistent mass diagnostic",
+        "Type 2 connected return; actual Type 4 contradiction refused, no auto-classification",
+        "Actual physical branch length edit stale receipt and confirmation; exact re-run",
+        "Type 3 actual declared support engagement; first/later spans explicit, both solvers refused",
+        "Actual click-to-place extra support on physical reach, explicit reviewed station and engagement",
+        "Type 4 distinct parent bridge; unequal end LOFs refused, equal ends manual arithmetic only",
+        "Strict native save/restore and injected result import rejection; exact parent evidence remains draft",
+        "Actual import resets confirmation, explicit re-review and recalculation",
+        "Actual Worker cancellation refuses late result",
+        "Actual SVG author/add/connect unassigned physical length; no inferred roles or type",
+        "Actual original UXML source bytes retained; unreviewed topology only",
+        "Legacy SBC calculator independently accessible; new topology not applied"
+      ],
+      "actualDownloads": 19,
+      "actualReceipts": 10,
+      "manualValues": [
+        0.66,
+        0.6958,
+        0.2
+      ],
+      "beamHz": 103.47686110062828,
+      "beamStressPa": -3351071.3113177065,
+      "beamDeflectionM": -2.2340475408784713e-05,
+      "sourceSha256": "1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70b1088d95c",
+      "unexpectedNetwork": 0,
+      "pageErrors": 0,
+      "solverChanged": false,
+      "engineeringQualified": false
+    }
+  },
+  "legacy_numerical": {
+    "TW": {
+      "passed": 12,
+      "checks": [
+        "Independent uniform hollow cantilever frequency and signed force/deflection",
+        "Existing historical TW-TT-001 LOF .29 and unchanged source reference",
+        "Taper and stepped mesh-convergence, exact physical step node",
+        "Explicit springs approach fixed root; low stiffness lowers frequency",
+        "Sensor and added mass are distinct; tip station lowers more than root",
+        "Normalized actual mode endpoints and no absolute amplitude or stress qualification",
+        "Profile, step and point station invalid geometry refusal",
+        "Historical schedule/gusset categorical branches distinct from physical springs",
+        "Section geometry context validates bore, provenance, no inferred schedule or root",
+        "Drag uses fixed committed physical scale, valid preview not implicit apply",
+        "Context canonical digest and exact read/export; historical results never adopted",
+        "Pinned T4 secondary-source record and ASME partial authority kept separate"
+      ],
+      "analyticalHz": 369.7956877418719,
+      "analyticalDeflectionM": 1.7115160059618413e-05,
+      "actualHz": 369.7956907652414,
+      "actualDeflectionM": 1.711516005959529e-05,
+      "historyLof": 0.29,
+      "source": {
+        "source": "EI T4 historical correlation",
+        "controlledMaster": "NOT_QUALIFIED",
+        "asme": "NOT_IMPLEMENTED",
+        "parentGeometry": "CONTEXT_ONLY",
+        "autoSchedule": false,
+        "autoSpring": false,
+        "engineeringQualified": false
+      },
+      "solverChanged": false,
+      "engineeringQualified": false
+    },
+    "SBC": {
+      "passed": 13,
+      "checks": [
+        "All four explicit type topologies and real branch path/support spans",
+        "No inferred type or root; confirmation is separate",
+        "Type/parent contradiction, same/different parent identities and main return path",
+        "Unknown role/physical length/diameter, disconnected or divided branches refuse",
+        "Type 3 support engagement and subsequent span required, free Type 1 contradicts restraint",
+        "Explicit complete geometry/location/source basis and declared assessment mandatory",
+        "Supplied scalar scores Type 1/2/4 equal parent evidence only; no Type 3 scalar or unequal ends",
+        "Independent nominal cantilever Rayleigh frequency, signed nominal stress and displacement only",
+        "Beam refuses Type 2/3/4, uncertain mounting, unequal or out-of-station mass",
+        "Physical geometry edits reset confirmation; drawing-only edit preserves canonical key",
+        "Strict imported draft resets confirmation, rejects extra injected receipt and mismatched rows",
+        "Exact method-specific canonical request and CSV signed numeric receipt",
+        "Pinned source 11/44 separate; seven mapped computed arithmetic quantities, D7 held"
+      ],
+      "source": {
+        "reportedCases": 11,
+        "reportedChecks": 44,
+        "mappedComputed": 7,
+        "sourceOnlyOrSupplied": 37,
+        "masterAuthority": "NOT_ADOPTED_OR_QUALIFIED",
+        "d7": {
+          "published": 0.2,
+          "figureLowest": 0.3,
+          "retainedFinal": 0.7,
+          "status": "SOURCE_DISCREPANCY_NOT_RECONCILED_IN_CFDEI",
+          "sourceDisposition": "Source R3.2 governs with figure lowest 0.3; published example 0.2 not compared, final 0.7 unchanged. CFDEI does not adopt curve or numerical authority."
+        }
+      },
+      "uniform": {
+        "modifier": null,
+        "lof": null,
+        "root_moment_nm": 2,
+        "nominal_stress_pa": 3351071.3113177065,
+        "tip_displacement_m": 2.2340475408784713e-05,
+        "first_rayleigh_hz": 103.47686110062828,
+        "weld_hotspot_stress": null
+      },
+      "manual": [
+        0.66,
+        0.6958,
+        0.2
+      ],
+      "solverChanged": false,
+      "engineeringQualified": false
+    }
+  },
+  "records": {
+    "CV06-EI_D5_TYPE1.json": "8c2ae4003b99eb3006f2c69610198fea393a282779a516d663482f15d684f235",
+    "CV06-EI_D6_TYPE2.json": "219cb8be164c773ae7c4e0181522543bce15ed4261090d33828c58631376bb3b",
+    "CV06-EI_D7_TYPE3.json": "22bd334830b7170de07d1d3fbc7ffbed13917da8f5ce59827380629f09cf8296",
+    "CV06-EI_D8_TYPE4.json": "4be93b86b94d9aaeea88db30e8aadb854e6ca7007b21e044a190f9ebd3c683a4",
+    "CV06-HAND_T1_CLASS_1500.json": "4bec6ba17692f88c9e0e6c5968947b879b2a03713f6d2daf202ec006b5c86306",
+    "CV06-SBC-BEAM-LONG.json": "f6ac3292eb341f2818fca5f54fc7b436278cc56650be5d3ae2d104f26be4ad11",
+    "CV06-SBC-BEAM-NEG.json": "7315ba61822e48be4aeff157da0b5b1ddc7015c2f2dab1acda5a42baf0ef6eaa",
+    "CV06-SBC-BEAM-POS.json": "7e380c6bb0b044671f88a90290db8cb253a14d50dbfca835f50bd18fe368620e",
+    "TW-CV06-LONG.json": "60f190d31306d76de810d9f587f52eef3b62dbcf30c13b18b935c891cc7d2763",
+    "TW-CV06-REVERSE.json": "f7e3c45b51ab7834e8204a1f0686446015259a3efb28d2c3ea40daefdac5e072",
+    "TW-CV06-WET.json": "0beacf2f2ec7589547a24d4cf1b39d6ed87201e70f3e660ca7d2f8a73d8e3225",
+    "TW-CV06-ZERO.json": "fa5ee67e61ae9862c6887b7c98d87619dedded0d650d9439851ce85db5fd6e7c",
+    "TW-TT-001.json": "6ce3fd5cb032ab1426509ffb7874f0febd587a1757930e3571936f319b51eb10",
+    "TW-UNIFORM-BEAM.json": "fdaad7b98b223bed570b2c3fea235fbf2a63dd9d2c2225c4ef3dd3fb32621962",
+    "blank-sbc-1.json": "63bcf7300cd62eac551b7c3b624b732262e6ddb899ad6d206e7e40c834bfa65e",
+    "blank-sbc-2.json": "59db1966a14dad05c5c3fe13c83c5aee05897b06ba2e2a2ee6c06dd98159e635",
+    "blank-sbc-3.json": "4b9a2a16cefadf99d720ac2563adf2b99e6098419f47699b8db53c494241bbf3",
+    "blank-tw-1.json": "80c8beb777820b3ad2578e858dff55d7c38eefbdf0cc1340926fe49f52ad60c6",
+    "blank-tw-2.json": "9842173354c736519c9036b862d893de1c03920df167c006b27839bc9b3d915f",
+    "blank-tw-3.json": "f1e7ef820bf7352f4df635bdb35c061b1fbdcaa5ccc7c623a7225a642a3835a5",
+    "summary.json": "432484e6b6aeb2221c844a37861de3c21549ae6c512a5e18d9c2193c8a714a73",
+    "tw-length-study.json": "c72e9f18e611de7b4139f22edf4e14a3f896f15e5e950b652b1d7bb662689b61"
+  },
+  "engineeringQualified": false,
+  "solverChanged": false
+}

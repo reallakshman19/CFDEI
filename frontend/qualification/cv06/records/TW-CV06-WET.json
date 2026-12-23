@@ -1,0 +1,118 @@
+{
+  "schema": "CFDEI-benchmark-validation/1",
+  "case_id": "CASE-EA5BE0C0A2B240B3",
+  "run_id": "RUN-00013979C5824481",
+  "run_state": "CURRENT",
+  "input_sha256": "e9589ad37b759c4007ee56326f6dbe93386715bd2aab7e77241769137f2b6cdd",
+  "method": "TW",
+  "method_class": "FEA · Euler–Bernoulli beam FEM",
+  "method_revision": "IR02-static-r1",
+  "method_limit": "Mounted beam response with declared mass and mounting; not coupled native FSI.",
+  "reference": {
+    "id": "TW-CV06-WET",
+    "source": "Independent Euler–Bernoulli analytical fixed uniform beam; explicit distributed added mass",
+    "reference_inputs": {
+      "geometry": "tapered",
+      "mounting": "fixed",
+      "length_m": 0.2,
+      "root_od_m": 0.02,
+      "tip_od_m": 0.02,
+      "bore_m": 0.006,
+      "young_pa": 200000000000,
+      "solid_density": 7800,
+      "sensor_mass_kg_m": 0,
+      "added_mass_kg_m": 0.2,
+      "elements": 32,
+      "tolerance": 1e-7,
+      "iterations": 100,
+      "tip_force_n": 10
+    },
+    "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+    "comparisons": [
+      {
+        "key": "fundamental_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": 354.2504050316476,
+        "actual": 354.25040792479933,
+        "signedError": 0.0000028931517590535805,
+        "absoluteError": 0.0000028931517590535805,
+        "relativeError": 8.166968104934463e-9,
+        "limit": 0.007085008100632952,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "dry_frequency_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": 369.7956877418719,
+        "actual": 369.7956907652414,
+        "signedError": 0.0000030233694587877835,
+        "absoluteError": 0.0000030233694587877835,
+        "relativeError": 8.17578343665863e-9,
+        "limit": 0.007395913754837439,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "tip_deflection_m",
+        "unit": "m",
+        "basis": "Fixture",
+        "reference": 0.000017115160059618413,
+        "actual": 0.00001711516005959529,
+        "signedError": -2.31239994600424e-17,
+        "absoluteError": 2.31239994600424e-17,
+        "relativeError": -1.3510828633499765e-12,
+        "limit": 3.4230320119236827e-10,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "root_moment_nm",
+        "unit": "N m",
+        "basis": "Fixture",
+        "reference": 2,
+        "actual": 2,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 0.00004,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "nominal_root_bending_pa",
+        "unit": "Pa",
+        "basis": "Fixture",
+        "reference": 2567274.0089427615,
+        "actual": 2567274.0089427615,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 51.34548017885523,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      }
+    ]
+  },
+  "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+  "actual": {
+    "fundamental_hz": 354.25040792479933,
+    "dry_frequency_hz": 369.7956907652414,
+    "wet_reduced_frequency_hz": 354.25040792479933,
+    "eigen_residual": 5.794602171949839e-9,
+    "dry_eigen_residual": 5.758841661342757e-9,
+    "iterations": 6,
+    "tip_deflection_m": 0.00001711516005959529,
+    "root_moment_nm": 2,
+    "nominal_root_bending_pa": 2567274.0089427615,
+    "max_nominal_span_bending_pa": 2567274.0089427615,
+    "shedding_hz": null,
+    "frequency_ratio": null
+  },
+  "warnings": [
+    "Euler–Bernoulli beam with explicit distributed/sensor/added mass and selected root constraint; excludes local fillet stress concentration, pressure and fatigue-code assessment."
+  ],
+  "engineering_qualified": false
+}

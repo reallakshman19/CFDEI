@@ -1,0 +1,9 @@
+import {exampleSbc,blankNode,blankEdge,blankSettings,readSbc,prepareSbc,type SbcDraft} from "./sbcTopology.ts";
+export type QuickSbc={scenario:string;basis:string;line:string;schedule:string;fitting:string;location:string;inventory:string;left:string;right:string;length:string;od:string;bore:string;nominal:string;young:string;density:string;mass:string;force:string;fixed:boolean};
+export const blankQuickSbc=():QuickSbc=>({scenario:"",basis:"",line:"",schedule:"",fitting:"",location:"",inventory:"",left:"",right:"",length:"",od:"",bore:"",nominal:"",young:"",density:"",mass:"",force:"",fixed:false});
+export function sbcQuickBeam(v:QuickSbc,id:string):SbcDraft{
+ const d=exampleSbc(id,"TYPE_1");if(!v.fixed)throw Error("Explicit fixed root and otherwise free uniform Type 1 branch required");
+ for(const k of ["left","right","length","od","bore","nominal","young","density","mass","force"] as const)if(!v[k].trim()||!Number.isFinite(Number(v[k])))throw Error(k+" requires explicit numerical input");
+ const draft=readSbc({...d,graph:{...d.graph,edges:d.graph.edges.map(e=>({...e,lengthM:Number(e.id==="M1"?v.left:e.id==="M2"?v.right:v.length)}))},nodes:d.nodes.map(n=>({...blankNode(n.id),role:n.role,lineId:n.role==="branch"?"":v.line,basis:v.basis,...(n.role==="parent"?{mount:"fixed",parentSchedule:v.schedule,fitting:v.fitting,endLocation:v.location}:{})})),edges:d.edges.map(e=>({...blankEdge(e.id),role:e.role,basis:v.basis,...(e.role==="branch"?{od:v.od,bore:v.bore,nominal:v.nominal}:{})})),settings:{...blankSettings(),type:"TYPE_1",root:"P1",scenario:v.scenario,operatingBasis:v.basis,location:v.location,inventory:v.inventory,young:v.young,density:v.density,tipMass:v.mass,force:v.force,beamBasis:v.basis,confirmed:false},sourceNote:"Explicit nominal Type 1 fixed-root beam quick draft. No parent LOF or empirical component scores inferred."});
+ prepareSbc({...draft,settings:{...draft.settings,confirmed:true}},"beam");return draft;
+}

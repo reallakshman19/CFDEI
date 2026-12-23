@@ -1,3 +1,4 @@
+import TwStudyPanel from "./TwStudyPanel";
 import {EngineeringCanvasViewport} from "./SvgEngineeringCanvas";
 import {useEffect,useMemo,useRef,useState,type KeyboardEvent,type ReactNode,type RefObject} from 'react';
 import type {Field} from '../engineering/profiles';
@@ -120,6 +121,7 @@ export default function MethodVisualCanvas({method,fields,values,engineeringUnit
   {isDiagnosticMethod(method)&&<DiagnosticPreview method={method} values={values}/>}
   {isProcessMethod(method)&&<ProcessReadouts method={method} values={values} result={result} engineeringUnits={engineeringUnits}/>}
   {isTw(method)&&<TwParentContext values={values} method={method} onApply={apply} editSignal={twParentSeq}/>}
+  {(method==="TW"||method==="TW_EI")&&<TwStudyPanel method={method} values={values} locked={!!editor||hasAdoption}/>}
   {isGraph&&<p className="r15-visual-sub">Open = pressure release; rigid = zero volume flow; junction = shared pressure. Layout is not physical geometry.</p>}
   <div className="r15-field-chips" aria-label="Diagram precision fields">{available.map(f=><button key={f.key} data-visual-field={f.key} type="button" onClick={e=>open(f,e.currentTarget)} onContextMenu={e=>setMenu({field:f,anchor:menuFromPointer(e)})} onKeyDown={e=>{if(menuKey(e)){e.preventDefault();setMenu({field:f,anchor:menuFromControl(e.currentTarget)});}}}><span>{fieldName(f)}</span><strong>{displayText(method,f,values,engineeringUnits)||'Not entered'}</strong></button>)}</div>
   <div className="local-actions canvas-history"><button disabled={!canUndo} onClick={undo}>Undo visual edit</button><button disabled={!canRedo} onClick={redo}>Redo visual edit</button>{available[0]&&<button onClick={e=>setMenu({field:editor?.field??available[0],anchor:menuFromControl(e.currentTarget)})}>Visual actions ⋮</button>}</div>
