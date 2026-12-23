@@ -1,14 +1,11 @@
 import {ResultHubProvider} from './components/ResultHubContext';
 import { OfflineDelivery, useOnlineStatus } from "./components/OfflineDelivery";
-import { StlPreview } from "./components/StlPreview";
-import { StlSpoolControls, type StlInfo, type SpoolInput } from "./components/StlSpoolControls";
-import { SolverReportDetails } from "./components/SolverReportDetails";
-import { ForceResults, type ReprocessInput } from "./components/ForceResults";
+import type { StlInfo, SpoolInput } from "./components/StlSpoolControls";
+import type { ReprocessInput } from "./components/ForceResults";
 import { SAMPLE_LINES } from "./sampleLines";
 import { ScreeningTable, canTransfer, type ScreeningResult } from "./components/ScreeningTable";
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { InteractiveChart } from "./components/InteractiveChart";
-import { MeshQaReceipt, NativeMeshPreflight } from "./components/NativeMeshPreflight";
 import { nativePreflight } from "./engineering/nativePreflight";
 import {usePreparedCaseExport} from "./hooks/usePreparedCaseExport";
 import { useJobTelemetry } from "./hooks/useJobTelemetry";
@@ -31,9 +28,18 @@ import type {LocalStl} from "./engineering/nativeLocalStl";
 import {NativeBenchmarkPicker} from "./components/NativeBenchmarkPicker";
 const LocalScreeningBatch=lazy(()=>import("./components/LocalScreeningBatch").then(m=>({default:m.LocalScreeningBatch})));
 const ScreeningMethodDirectory=lazy(()=>import("./components/ScreeningMethodDirectory").then(m=>({default:m.ScreeningMethodDirectory})));
+// Native-case views render only after an STL, preflight or connected job exists;
+// keeping them out of the first load protects the initial JavaScript budget.
+const StlPreview=lazy(()=>import("./components/StlPreview").then(m=>({default:m.StlPreview})));
+const StlSpoolControls=lazy(()=>import("./components/StlSpoolControls").then(m=>({default:m.StlSpoolControls})));
+const SolverReportDetails=lazy(()=>import("./components/SolverReportDetails").then(m=>({default:m.SolverReportDetails})));
+const ForceResults=lazy(()=>import("./components/ForceResults").then(m=>({default:m.ForceResults})));
+const NativeMeshPreflight=lazy(()=>import("./components/NativeMeshPreflight").then(m=>({default:m.NativeMeshPreflight})));
+const MeshQaReceipt=lazy(()=>import("./components/NativeMeshPreflight").then(m=>({default:m.MeshQaReceipt})));
 const NativeBundleExport=lazy(()=>import("./components/NativeBundleExport"));
 const NativeBundleResults=lazy(()=>import("./components/NativeBundleResults"));
 const PlantBatchPanel=lazy(()=>import("./components/PlantBatchPanel"));
+const deferred=(node:ReactNode)=><Suspense fallback={<p>Loading native case view…</p>}>{node}</Suspense>;
 type TabId = "screen" | "builder" | "monitor" | "exports" | "local";
 type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "stl_spool_des";
 const ResultInventoryPanel=lazy(()=>import("./components/ResultInventoryPanel"));
@@ -552,8 +558,8 @@ function MainApp() {
           <NativeBenchmarkPicker key={externalBuilder?caseType:"connected"} loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark} external={externalBuilder}/>
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlReading&&<p role="status">Checking local STL surface…</p>}
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlError&&<p role="alert" data-external-stl-error>{externalStlError}</p>}
-          {externalBuilder&&caseType==="stl_spool_des"&&externalStl&&<><p data-external-stl-ready>Closed outward-oriented surface · {externalStl.parsed.volume_m3.toPrecision(8)} m³. Select physical caps and interior point; no mesh QA yet.</p><StlSpoolControls key={externalStlGeneration.current} info={externalStl.info} onChange={setExternalSpool}/></>}
-          {!externalBuilder&&caseType==="stl_spool_des"&&stl&&<StlSpoolControls key={stl.filename} info={stl} onChange={setSpoolInput}/>}
+          {externalBuilder&&caseType==="stl_spool_des"&&externalStl&&<><p data-external-stl-ready>Closed outward-oriented surface · {externalStl.parsed.volume_m3.toPrecision(8)} m³. Select physical caps and interior point; no mesh QA yet.</p>{deferred(<StlSpoolControls key={externalStlGeneration.current} info={externalStl.info} onChange={setExternalSpool}/>)}</>}
+          {!externalBuilder&&caseType==="stl_spool_des"&&stl&&deferred(<StlSpoolControls key={stl.filename} info={stl} onChange={setSpoolInput}/>)}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: 12, marginTop: 14 }}>
             <label>Line ID<input value={lineId} onChange={(e) => {setLineId(e.target.value);}} style={{ width: "100%", padding: 6 }} /></label>
             <label>Pipe ID (m)<input type="number" step="0.001" value={pipeIdM} onChange={(e) => setPipeIdM(+e.target.value)} style={{ width: "100%", padding: 6 }} /></label>
@@ -623,10 +629,10 @@ function MainApp() {
             </label>
           </div>
           {caseType==="stl_spool_des"
-            ?(externalBuilder?(externalStl?<StlPreview file={externalStl.file} info={externalStl.info}/>:<p>Select a local closed fluid-volume STL.</p>):(stl&&stlFile?<StlPreview file={stlFile} info={stl}/>:<p>Upload a fluid-volume STL to preview its actual geometry.</p>))
-            :preflight&&<NativeMeshPreflight preflight={preflight}
+            ?(externalBuilder?(externalStl?deferred(<StlPreview file={externalStl.file} info={externalStl.info}/>):<p>Select a local closed fluid-volume STL.</p>):(stl&&stlFile?deferred(<StlPreview file={stlFile} info={stl}/>):<p>Upload a fluid-volume STL to preview its actual geometry.</p>))
+            :preflight&&deferred(<NativeMeshPreflight preflight={preflight}
               submitted={!externalBuilder&&latest?.job_id===submittedMesh?.jobId?latest:null}
-              stale={!externalBuilder&&!!submittedMesh&&submittedMesh.requestJson!==requestJson}/>}
+              stale={!externalBuilder&&!!submittedMesh&&submittedMesh.requestJson!==requestJson}/>)}
           {!externalBuilder&&backendReady&&nativeLaunchControls}
           {externalBuilder?<Suspense fallback={<p>Loading external bundle tools…</p>}><NativeBundleExport request={currentRequest} stl={caseType==="stl_spool_des"?externalStl?.buffer:undefined} parsed={caseType==="stl_spool_des"?externalStl?.parsed:undefined} onExport={setExternalExpected} onResults={()=>setTab("exports")}/></Suspense>:null}
         </section>
@@ -646,7 +652,7 @@ function MainApp() {
                   ))}
                 </select>
               )}
-              {latest?.job_id===jobId&&<MeshQaReceipt frame={latest}/>}
+              {latest?.job_id===jobId&&deferred(<MeshQaReceipt frame={latest}/>)}
           {backendReady && jobId && latest && !["COMPLETED","FAILED","CANCELLED","CANCEL_REQUESTED","REPROCESSING"].includes(latest.stage) && (
                 <button
                   disabled={cancelPending===jobId} onClick={()=>void cancelNative()}
@@ -715,8 +721,8 @@ function MainApp() {
             )}
           {backendReady&&reportData?.run_kind && <p>Source: {reportData.run_kind==="SYNTHETIC_REGRESSION"?"Synthetic fixture":reportData.run_kind==="LIVE_SOLVER"?"Native worker":"Source not reported"} · <strong>{reportData.run_kind}</strong> — {reportData.run_kind==="SYNTHETIC_REGRESSION"?"Not a live solver result or plant qualification.":"Engineering qualification remains pending."}</p>}
           {backendReady&&latest?.stage==="COMPLETED"&&jobId && reportData?.bends && Object.keys(reportData.bends).length>0 &&
-            <ForceResults key={jobId+":"+(reportData.export_revision??"original")} report={reportData} reprocess={reprocessLoads} download={download}/>}
-          {backendReady&&latest?.stage==="COMPLETED"&&<SolverReportDetails jobId={jobId} reportData={reportData} download={download}/>}
+            deferred(<ForceResults key={jobId+":"+(reportData.export_revision??"original")} report={reportData} reprocess={reprocessLoads} download={download}/>)}
+          {backendReady&&latest?.stage==="COMPLETED"&&deferred(<SolverReportDetails jobId={jobId} reportData={reportData} download={download}/>)}
           {(!reportData||!backendReady||latest?.stage!=="COMPLETED")&&<p>Native report packages require a completed connected job and current report. <button onClick={()=>setTab("monitor")}>Open compute monitor</button></p>}
           </section>}
         </section>
