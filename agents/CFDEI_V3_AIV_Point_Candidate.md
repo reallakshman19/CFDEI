@@ -1,4 +1,12 @@
-# V3 — AIV-B explicit qualification-only point contributions
+# V3 — AIV-B point sound power
+
+> **Update 2026-12-23.** The repository owner accepted this step for screening use. The panel,
+> receipt, CSV and result list now say "screening only, not design approval". The receipt schema
+> is `CFDEI-aiv-point-candidate-receipt/2`, with a new authority string and an `acceptance` field.
+> Arithmetic, refusals, defaults and plan schema are unchanged, so saved plans still open. Still
+> not claimed: design approval, plant qualification, or independent engineer review of the source
+> traces. The fixture reduction remains for tests; any point or LOF that relies on it carries a
+> caution. Where the original record below says screening is not authorized, this note replaces it.
 
 Accepted V2 parent 7b8424a7cf5308d11188ac826fa9131b6077e775, tree b6210138bbba9ae055f98a0ef5c0e9ae2112bec9, hosted run 51159043842. Owner authorized reversible scheduled V3 UI/candidate work. **No production screening or design authority, no plant qualification, no new default, no LOF.** Separate opt-in qualification panel, not mixed into existing scalar AIV or V2 raw source-only receipt. No worker/backend/deployment/native/mobile change.
 
