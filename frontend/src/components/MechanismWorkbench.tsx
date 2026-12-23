@@ -11,6 +11,7 @@ const NetworkFoundationPanel=lazy(()=>import("./NetworkFoundationPanel"));
 const CavitationNetworkPanel=lazy(()=>import("./CavitationNetworkPanel"));
 const TransientReachPanel=lazy(()=>import("./TransientReachPanel"));
 const SlugCandidatePanel=lazy(()=>import("./SlugCandidatePanel"));
+const FitNetworkModalPanel=lazy(()=>import("./FitNetworkModalPanel"));
 const SbcTopologyPanel=lazy(()=>import("./SbcTopologyPanel"));
 const FipNetworkPanel=lazy(()=>import("./FipNetworkPanel"));
 const FlareNetworkPanel=lazy(()=>import("./FlareNetworkPanel"));
@@ -30,6 +31,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   const [importError,setImportError]=useState("");
   const [libraryOpen,setLibraryOpen]=useState(false),[libraryMounted,setLibraryMounted]=useState(false);
   const [cavOpen,setCavOpen]=useState(false),[cavMounted,setCavMounted]=useState(false);
+  const [fitNetworkOpen,setFitNetworkOpen]=useState(false),[fitNetworkMounted,setFitNetworkMounted]=useState(false);
   const [transOpen,setTransOpen]=useState(false),[transMounted,setTransMounted]=useState(false),[slugOpen,setSlugOpen]=useState(false),[slugMounted,setSlugMounted]=useState(false);
   const [sbcOpen,setSbcOpen]=useState(false),[sbcMounted,setSbcMounted]=useState(false);
   const [fipOpen,setFipOpen]=useState(false),[fipMounted,setFipMounted]=useState(false);
@@ -57,7 +59,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
     if(!screening)try{sessionStorage.setItem("cfdei-mechanism",id);}catch{/* Optional persistence. */}
   };
   const {nav}=useResultHub();
-  useEffect(()=>{if(screening||!nav)return;const family=nav.family==="BRANCH_ACOUSTIC"?"FIP":nav.family;
+  useEffect(()=>{if(screening||!nav)return;const family=nav.family==="BRANCH_ACOUSTIC"?"FIP":nav.family;if(family==="FIT")setFitNetworkOpen(false);
     if(nav.selection&&families.includes(family)){choose(family);if(family==="AIV"){setFlareMounted(true);setFlareOpen(true);}if(family==="FIP"){setFipMounted(true);setFipOpen(true);}if(family==="SBC"){setSbcMounted(true);setSbcOpen(true);}if(family==="TRANS"){setTransMounted(true);setTransOpen(true);setSlugOpen(false);}if(family==="CAV_FLASH"){setCavMounted(true);setCavOpen(true);}}
     else if(!nav.selection&&family===selected){if(family==="AIV")setFlareOpen(false);if(family==="FIP")setFipOpen(false);if(family==="SBC")setSbcOpen(false);if(family==="TRANS")setTransOpen(false);if(family==="CAV_FLASH")setCavOpen(false);}
   },[nav,screening]);
@@ -107,6 +109,8 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
         }}>{id==="all"?"Advanced Diagnostics":id==="CAV_FLASH"?"CAV/FLASH":id}</button>)}
     </div>
     <div role="tabpanel" id={idPrefix+"-panel"} aria-labelledby={idPrefix+"-"+selected}>
+      {!screening&&selected==="FIT"&&<div className="local-actions"><button aria-expanded={fitNetworkOpen} onClick={()=>{setFitNetworkMounted(true);setFitNetworkOpen(v=>!v);}}>{fitNetworkOpen?"Return to existing FIT calculator":"Open FIT network modal editor"}</button></div>}
+      {!screening&&fitNetworkMounted&&<div hidden={!fitNetworkOpen||selected!=="FIT"}><Suspense fallback={<p>Loading continuous modal candidate…</p>}><FitNetworkModalPanel geometry={sharedGeometry}/></Suspense></div>}
       {!screening&&selected==="AIV"&&<div className="local-actions"><button aria-expanded={flareOpen} onClick={()=>{setFlareMounted(true);setFlareOpen(v=>!v);}}>{flareOpen?"Return to single-device calculator":"Open flare network editor"}</button></div>}
       {!screening&&flareMounted&&<div hidden={!flareOpen||selected!=="AIV"}><Suspense fallback={<p>Loading local flare workspace…</p>}><FlareNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
       {!screening&&selected==="FIP"&&<div className="local-actions"><button aria-expanded={fipOpen} onClick={()=>{setFipMounted(true);setFipOpen(v=>!v);}}>{fipOpen?"Return to legacy FIP calculator":"Open FIP acoustic network editor"}</button></div>}
@@ -119,7 +123,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       {!screening&&transMounted&&<div hidden={!transOpen||selected!=="TRANS"}><Suspense fallback={<p>Loading transient workspace…</p>}><TransientReachPanel geometry={sharedGeometry}/></Suspense></div>}
       {!screening&&selected==="CAV_FLASH"&&<div className="local-actions"><button aria-expanded={cavOpen} onClick={()=>{setCavMounted(true);setCavOpen(v=>!v);}}>{cavOpen?"Return to legacy cavitation calculator":"Open cavitation device network"}</button></div>}
       {!screening&&cavMounted&&<div hidden={!cavOpen||selected!=="CAV_FLASH"}><Suspense fallback={<p>Loading pressure-device workspace…</p>}><CavitationNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
-      <div hidden={!screening&&(selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen||selected==="TRANS"&&(transOpen||slugOpen)||selected==="CAV_FLASH"&&cavOpen)}>
+      <div hidden={!screening&&(selected==="FIT"&&fitNetworkOpen||selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen||selected==="TRANS"&&(transOpen||slugOpen)||selected==="CAV_FLASH"&&cavOpen)}>
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
       </section>:scalarMounted?<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={Boolean(temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}

@@ -172,6 +172,9 @@ jobs:
           mkdir -p browser-evidence/v14-slug
           node --experimental-strip-types scripts/test-v14-slug-numerics.mjs > browser-evidence/v14-slug/numerics.json
           CFDEI_V14_NATIVE_ZOOM=1 node scripts/test-v14-slug-browser.mjs
+          mkdir -p browser-evidence/v15-fit-network
+          node --experimental-strip-types scripts/test-v15-fit-network-numerics.mjs > browser-evidence/v15-fit-network/numerics.json
+          CFDEI_V15_NATIVE_ZOOM=1 node scripts/test-v15-fit-network-browser.mjs
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs
