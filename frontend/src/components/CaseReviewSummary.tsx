@@ -1,3 +1,4 @@
+import {thermowellLabel} from "../engineering/thermowellMethod";
 import type {LocalProject} from "../engineering/project";
 import {assessmentPresentation} from "../engineering/casePresentation";
 import {primaryResult,resultLabel} from "../engineering/guidedCase";
@@ -31,6 +32,7 @@ export function CaseDecision({p,compact=false}:{p:LocalProject;compact?:boolean}
   <span data-case-lof>{a.lof===null?"LOF not assessed":(band?band.replace(/_/g," ")+" · ":"")+"LOF "+fmt(a.lof)}</span>
   {a.current_result&&metrics.map(k=><span key={k}>{frequencyBasis(p.method,k)?frequencyBasis(p.method,k)+" (Hz)":resultLabel(k)}: {fmt(values[k])}</span>)}
   {a.current_result&&p.method==="FIT"&&<span>Standard LOF {fmt(values.standard_lof)} · Advanced LOF {fmt(values.advanced_lof)}</span>}
+  {a.current_result&&thermowellLabel(p.method)&&<span data-tw-method>{thermowellLabel(p.method)}</span>}
   <span className="case-limitation">Screening / bounded diagnostic only</span>
  </div>;
 }

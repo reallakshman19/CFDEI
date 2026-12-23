@@ -1,3 +1,4 @@
+import {keptNote,saveSlot,useDraftEditor} from '../workspace/draftRegistry';
 import {useResultHub} from './ResultHubContext';
 import {useEffect,useLayoutEffect,useId,useRef,useState} from "react";
 import type {KeyboardEvent,MouseEvent,PointerEvent,ReactNode} from "react";
@@ -63,7 +64,8 @@ export default function NetworkFoundationPanel({inventoryFamily,variant="generic
  function requestReplace(doc:NetworkDocument,description:string,saved=false){rememberFocus();setReplacement({doc,description,saved});setProblem("");setPending(null);resetTools();}
  function replace(){if(!replacement)return;const doc=replacement.doc;setHistory(startGraphHistory(doc));setSavedKey(replacement.saved?JSON.stringify(doc):"");select(null,doc);setView(fitCanvasView(doc.nodes.map(n=>n.position)));setMessage(replacement.description+"; separate network draft. No legacy case or prior result adopted.");setReplacement(null);restoreFocus();}
  async function importFile(file:File){try{if(file.size>NETWORK_LIMITS.importBytes)throw Error("Network file exceeds size limit");const doc=parseNetworkJson(await file.text());requestReplace(doc,"Imported "+file.name);}catch(e){fail(e);}}
- function save(){try{localStorage.setItem(storeKey,currentJson);setSavedKey(currentJson);setMessage("Separate network draft saved explicitly on this browser.");setProblem("");}catch(e){fail(e);}}
+ useDraftEditor(!inventoryFamily&&variant==="generic"?"NETWORK":null,{current:()=>currentJson,propose:(j,l)=>requestReplace(parseNetworkJson(j),l),blocked:()=>pending||replacement?"Finish or cancel the open edit in the network editor first.":null});
+ function save(){try{const kept=saveSlot("NETWORK",currentJson);setSavedKey(currentJson);setMessage("Separate network draft saved explicitly on this browser."+keptNote(kept));setProblem("");}catch(e){fail(e);}}
  function restore(){try{const raw=localStorage.getItem(storeKey);if(!raw)throw Error("No saved network draft");requestReplace(parseNetworkJson(raw),"Restore saved network draft",true);}catch(e){fail(e);}}
  const display=pending?.next??d,locked=!!pending||!!replacement;
  useLayoutEffect(()=>{onDocumentChange?.(d);},[d,onDocumentChange]);

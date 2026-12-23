@@ -3,7 +3,7 @@ import type {Method} from "./runner.ts";
 export const methodBasis: Record<Method,string> = {
   FIT:"EI 2008 correlation", FIT_SUPPORT:"EI 2008 support boundaries",
   FIP_EI:"EI 2008 correlation", FIP:"1D acoustic network", BRANCH_ACOUSTIC:"Acoustic FEM",
-  TW_EI:"Historical EI screening", TW:"Beam FEM", AIV:"EI 2008 source correlation",
+  TW_EI:"EI 2008 T4 thermowell screen (not ASME PTC 19.3)", TW:"Beam FEM response (not a code check)", AIV:"EI 2008 source correlation",
   TRANS:"Pressure transient model", CAV_FLASH:"EI pressure recovery screen",
   SBC:"EI score / beam model", FLOW2D:"2D numerical flow", ACOUSTIC2D:"2D acoustic FEM", DFG2D:"2D lattice Boltzmann",
 };

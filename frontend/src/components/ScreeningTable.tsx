@@ -1,3 +1,4 @@
+import {TW_METHOD_NOTE,serverThermowellLabel} from "../engineering/thermowellMethod";
 export interface ScreeningInput {
   pipe_id_m: number;
   wall_thickness_m?: number;
@@ -49,6 +50,7 @@ export interface ScreeningResult {
   recommended_module: string;
   recommendation: string;
   assessment_status?: string;
+  methodology_revision?: string;
   warnings?: string[];
   input_data?: ScreeningInput;
 }
@@ -72,12 +74,12 @@ export function ScreeningTable({rows,onTransfer,onLocal}:{rows:ScreeningResult[]
       <td style={{color:(r.fit_lof??0)>=.5?"#f87171":"#fbbf24"}}>{num(r.fit_lof)} ({r.fit_band})<small style={{display:"block"}}>Standard {num(r.fit_standard_lof)} · Advanced {num(r.fit_advanced_lof)}</small></td>
       <td>{num(r.aiv_pwl_db)} / {num(r.aiv_pwl_at_node_db)}{r.aiv_review_required?" · Review":""}</td>
       <td>{r.fip_screening_lof==null?"Unassessed":"EI LOF "+num(r.fip_screening_lof)+" · ratio "+num(r.fip_frequency_ratio)}<small style={{display:"block"}}>Not physical lock-in</small></td>
-      <td>{num(r.tw_freq_ratio)} {r.tw_freq_ratio==null?"Unassessed":r.tw_viv_risk?"Risk":"Frequency only"}</td>
+      <td>{num(r.tw_freq_ratio)} {r.tw_freq_ratio==null?"Unassessed":<>{r.tw_viv_risk?"Risk":"Frequency only"}<small style={{display:"block"}} data-tw-method>{serverThermowellLabel(r.methodology_revision)}</small></>}</td>
       <td><strong style={{color:"#fbbf24"}}>{r.assessment_status??"LEGACY / UNVERIFIED"}</strong>
         <details><summary>Review details</summary><p>{r.recommendation}</p><ul>{(r.warnings??["Legacy output has no qualified provenance"]).map((w,k)=><li key={k}>{w}</li>)}</ul></details>
         {canTransfer(r)?<button onClick={()=>onTransfer(r)}>Open native case builder</button>:<span>Native launch needs actual case inputs. </span>}
         {onLocal&&r.input_data&&<button onClick={()=>onLocal(r)}>Open editable local draft</button>}
       </td>
     </tr>)}</tbody>
-  </table></div>;
+  </table>{rows.some(r=>r.tw_freq_ratio!=null)&&<p data-tw-method-note>{TW_METHOD_NOTE}</p>}</div>;
 }

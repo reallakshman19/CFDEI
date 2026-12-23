@@ -1,3 +1,4 @@
+import {thermowellLabel} from "./thermowellMethod.ts";
 import {csvCell} from './csvSafe.ts';
 import {readCatalogEvidence,type FieldEvidence} from '../workspace/catalogEvidence.ts';
 import {frequencyBasis} from "./workbenchPresentation.ts";
@@ -61,6 +62,7 @@ export function readProject(raw:string):LocalDraft{
 }
 export function resultCsv(p:LocalProject){
   return [["section","key","value"],["case","method",p.method],["case","revision",p.revision],["case","status",p.status],
+    ...(thermowellLabel(p.method)?[["case","method_basis",thermowellLabel(p.method)]]:[]),
     ["case","assessment_scope","SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY"],["case","engineering_qualified",false],
     ["case","screening_assessment",JSON.stringify(assessmentPresentation(p.method,p.result))],
     ...(p.case_context?[["case","case_id",p.case_context.id],["case","case_context",JSON.stringify(p.case_context)]]:[]),

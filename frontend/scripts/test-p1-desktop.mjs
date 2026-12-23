@@ -95,6 +95,12 @@ try{
     return route.fulfill({json:frame(id)});
    }return route.fulfill({json:[]});
  };
+ // Server thermowell rows name their own method; a mocked saved batch, no backend run.
+ {const row=(line_id,tw_freq_ratio,methodology_revision)=>({line_id,fluid_type:"gas",density_kg_m3:1,viscosity_pa_s:1e-5,sound_speed_m_s:400,velocity_m_s:10,fit_lof:null,fit_band:"UNASSESSED",aiv_pwl_db:null,fip_lockin_risk:false,fip_quarter_wave_hz:null,tw_viv_risk:false,tw_freq_ratio,escalate_to_cfd:false,recommended_module:"none",recommendation:"none",methodology_revision,warnings:[]});
+  const tw=await session(async(route,url)=>url.pathname.endsWith("/screening/batches")?route.fulfill({json:[{batch_id:"b1",source_name:"tw-fixture",line_count:3,escalated_count:0}]}):url.pathname.endsWith("/screening/batches/b1")?route.fulfill({json:{results:[row("TW-NEW",.5,"P1-EI2008-PTC2016-provisional"),row("TW-OLD",.5),row("NO-TW",null,"P1-EI2008-PTC2016-provisional")]}}):fixtureApi(route,url));
+  await tw.button("Screening Register").click();await tw.page.locator("select",{hasText:"Load Saved Batch"}).selectOption("b1");
+  const label=id=>tw.page.locator("tr",{hasText:id}).locator("[data-tw-method]");await label("TW-NEW").waitFor();
+  assert.equal(await label("TW-NEW").textContent(),"ASME PTC 19.3 TW-2016 frequency check (server)");assert.match(await label("TW-OLD").textContent(),/not recorded/);assert.equal(await label("NO-TW").count(),0);assert.equal(await tw.page.locator("[data-tw-method-note]").count(),1);await tw.context.close();}
  const connected=await session(fixtureApi);
  const cp=connected.page,cb=connected.button;
  await cb("Screening Register").click();const upload=cp.getByRole('region',{name:'Connected screening'}).locator('input[accept=".csv,.xlsx"]');await upload.waitFor();assert.ok(await upload.isEnabled());await upload.focus();assert.equal(await upload.evaluate(e=>e===document.activeElement),true);
