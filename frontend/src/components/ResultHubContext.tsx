@@ -1,5 +1,6 @@
 import {createContext,useCallback,useContext,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
-import {detached,reconcile,localProjectRows,sourceAsset,type Bundle,type Row,type SourceAsset} from '../workspace/resultInventory';
+import {detached,reconcile,inventoryRow} from '../workspace/resultInventoryCore';
+import type {Bundle,Row,SourceAsset,State} from '../workspace/resultInventory';
 import type {LocalProject} from '../engineering/project';
 import type {ImportedGeometry} from '../engineering/uxml/parse';
 import type {Selection} from '../workspace/networkDocument';
@@ -13,9 +14,16 @@ export function ResultHubProvider({children}:{children:ReactNode}){const [map,M]
  const publish=useCallback((b:Bundle)=>M(p=>{const next=reconcile(p[b.owner],b);return JSON.stringify(p[b.owner])===JSON.stringify(next)?p:{...p,[b.owner]:next}}),[]);
  const detach=useCallback((owner:string,doc:string)=>M(p=>p[owner]?.documentId===doc?{...p,[owner]:detached(p[owner])}:p),[]);
  const go=useCallback((row:Row)=>{if(row.attached)N({sequence:++seq.current,family:row.family,documentId:row.documentId,selection:row.selection,method:row.method})},[]);
- const registerAsset=useCallback((geometry:ImportedGeometry)=>{const h=geometry.draft.source.sha256;if(pending.current.has(h))return;pending.current.add(h);void sourceAsset(geometry.original,geometry.draft.source.fileName,h).then(a=>S(p=>({...p,[h]:a}))).catch(()=>pending.current.delete(h))},[]);
+ const registerAsset=useCallback((geometry:ImportedGeometry)=>{const h=geometry.draft.source.sha256;if(pending.current.has(h))return;pending.current.add(h);void import('../workspace/resultInventory').then(m=>m.sourceAsset(geometry.original,geometry.draft.source.fileName,h)).then(a=>S(p=>({...p,[h]:a}))).catch(()=>pending.current.delete(h))},[]);
  const hub=useMemo(()=>({bundles:Object.values(map),assets:Object.values(assets),nav,graphFocus,noteGraph,publish,detach,go,registerAsset}),[map,assets,nav,graphFocus,noteGraph,publish,detach,go,registerAsset]);return <Context.Provider value={hub}>{children}</Context.Provider>
 }
 export const useResultHub=()=>useContext(Context);
 export function useInventoryBundle(bundle:Bundle,geometry?:ImportedGeometry|null){const {publish,detach,registerAsset}=useResultHub(),ref=useRef(bundle);ref.current=bundle;const fingerprint=JSON.stringify(bundle);useEffect(()=>publish(ref.current),[fingerprint,publish]);useEffect(()=>()=>detach(bundle.owner,bundle.documentId),[bundle.owner,bundle.documentId,detach]);useEffect(()=>{if(geometry)registerAsset(geometry)},[geometry,registerAsset])}
-export function useLocalInventory(p:LocalProject|null,g:ImportedGeometry|null|undefined,enabled:boolean,liveProof:boolean){const {publish,detach,registerAsset}=useResultHub(),gen=useRef(0),owner='local-scalar-'+(p?.method??'none'),doc=p?.case_context?.id??'UNASSIGNED',fingerprint=JSON.stringify(p);useEffect(()=>{const token=++gen.current;if(enabled&&p)void localProjectRows(p,liveProof).then(rows=>{if(gen.current===token)publish({owner,documentId:doc,graph:null,rows})}).catch(()=>{});return ()=>{gen.current++}},[enabled,fingerprint,owner,doc,publish,liveProof]);useEffect(()=>()=>detach(owner,doc),[owner,doc,detach]);useEffect(()=>{if(enabled&&g)registerAsset(g)},[g,enabled,registerAsset])}
+// Cold start: publish only a lightweight pending input row. The report/digest
+// module is loaded after a real result, modal receipt, original source or Results
+// workspace request, never merely because the initial FIT form mounted.
+function pendingLocalRow(p:LocalProject):Row{
+ const id=p.case_context?.id??'UNASSIGNED',family=p.method==='FIT_SUPPORT'?'FIT':p.method.startsWith('FIP')||p.method==='BRANCH_ACOUSTIC'?'FIP':p.method.startsWith('TW')?'TW':p.method,status:State=p.error?'INVALID':/running|starting/i.test(p.status)?'RUNNING':'UNASSESSED';
+ return inventoryRow({family,documentId:id,caseId:id,objectId:id,method:p.method,revision:p.revision,scope:'Existing local screening / bounded diagnostic only',units:String(p.inputs.units??'canonical')+'|'+(p.run_mode??'standard'),status,reason:p.error??p.status,inputSha256:null,quantities:[],series:[],warnings:[],inputs:{manual:p.inputs,effective:p.effective_inputs??null,geometry:p.geometry_binding??null,catalog:p.catalog_provenance??null,fluid:p.fluid_evidence??null},raw:null});
+}
+export function useLocalInventory(p:LocalProject|null,g:ImportedGeometry|null|undefined,enabled:boolean,liveProof:boolean){const {publish,detach,registerAsset}=useResultHub(),gen=useRef(0),owner='local-scalar-'+(p?.method??'none'),doc=p?.case_context?.id??'UNASSIGNED',fingerprint=JSON.stringify(p);useEffect(()=>{const token=++gen.current;if(enabled&&p){if(!p.result&&!p.modal_evidence)publish({owner,documentId:doc,graph:null,rows:[pendingLocalRow(p)]});else void import('../workspace/resultInventory').then(m=>m.localProjectRows(p,liveProof)).then(rows=>{if(gen.current===token)publish({owner,documentId:doc,graph:null,rows})}).catch(()=>{})}return ()=>{gen.current++}},[enabled,fingerprint,owner,doc,publish,liveProof]);useEffect(()=>()=>detach(owner,doc),[owner,doc,detach]);useEffect(()=>{if(enabled&&g)registerAsset(g)},[g,enabled,registerAsset])}

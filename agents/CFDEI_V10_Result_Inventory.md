@@ -35,3 +35,12 @@ receipts and historical revision identity. Existing R16.1 signed numeric and
 formula-safe CSV writer reused. No backend, mobile testing, default/solver
 changes, merge or deployment. Owner Windows trial and plant qualification
 remain separate.
+
+## Cold-start correction
+Initial hosted candidate cb7f460 was rejected at the preexisting <500,000
+initial JS byte gate (531,851 bytes). The expensive receipt/archive module is
+loaded on an actual run / imported source / Results page, not on first FIT form
+mount. Screening batch/directory and native benchmark UI now load on route or
+expansion. Corrected local five-sample real Chromium cold gate measured 495,698
+bytes / 161,740 gzip; full mock-only native review also passed. Gate unchanged,
+four solver workers still unchanged. No performance result is a Windows timing.

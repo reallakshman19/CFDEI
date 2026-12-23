@@ -22,15 +22,15 @@ import {evidenceCategory,methodBasis} from "./engineering/guidedCase";
 import { MechanismWorkbench } from "./components/MechanismWorkbench";
 import { ApiConnection } from "./components/ApiConnection";
 import type {NativeBenchmark} from "./engineering/nativeBenchmarks";
-import {NativeBenchmarkPicker} from "./components/NativeBenchmarkPicker";
-import {LocalScreeningBatch} from "./components/LocalScreeningBatch";
 import {saveJson,type ScreeningReceipt} from "./engineering/localScreeningBatch";
 import {benchmarkInputs} from "./engineering/benchmarks";
 import type {PlantSession} from "./components/PlantBatchPanel";
-import {ScreeningMethodDirectory} from "./components/ScreeningMethodDirectory";
 import {freshRegisterView} from "./workspace/plantRegisterView";
 import type {ExpectedJob} from "./engineering/nativeBundle";
 import type {LocalStl} from "./engineering/nativeLocalStl";
+const NativeBenchmarkPicker=lazy(()=>import("./components/NativeBenchmarkPicker").then(m=>({default:m.NativeBenchmarkPicker})));
+const LocalScreeningBatch=lazy(()=>import("./components/LocalScreeningBatch").then(m=>({default:m.LocalScreeningBatch})));
+const ScreeningMethodDirectory=lazy(()=>import("./components/ScreeningMethodDirectory").then(m=>({default:m.ScreeningMethodDirectory})));
 const NativeBundleExport=lazy(()=>import("./components/NativeBundleExport"));
 const NativeBundleResults=lazy(()=>import("./components/NativeBundleResults"));
 const PlantBatchPanel=lazy(()=>import("./components/PlantBatchPanel"));
@@ -484,8 +484,8 @@ function MainApp() {
             <h2 style={{ margin: 0 }}>EI Screening Register</h2>
           </div>
           <Suspense fallback={<p>Loading local plant import tools…</p>}><PlantBatchPanel session={plantSession} setSession={setPlantSession} view={plantView} setView={setPlantView} open={(c,source)=>{if(!c.method)return;openRegisterDraft({method:c.method,inputs:c.inputs,caseContext:newCaseContext(c.id),inputOrigin:`Local plant batch ${source.filename}${source.sheet?" / "+source.sheet:""} · row ${c.row} · ${c.id} · SHA256 ${source.sha256}${c.fluidRequest? " · Original manual fields only; recalculate and explicitly adopt pure-fluid properties":""}`});}}/></Suspense>
-          <LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>openRegisterDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id})}/>
-          <details className="connected-section" open={screenMethodsOpen} onToggle={e=>setScreenMethodsOpen(e.currentTarget.open)}><summary>Screening methods and reference views</summary>{screenMethodsOpen&&<ScreeningMethodDirectory open={method=>openRegisterDraft({method,inputs:{},caseContext:newCaseContext(),inputOrigin:"Manual entry from screening method directory"})}/>}</details>
+          <Suspense fallback={<p>Loading local screening cases…</p>}><LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>openRegisterDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id})}/></Suspense>
+          <details className="connected-section" open={screenMethodsOpen} onToggle={e=>setScreenMethodsOpen(e.currentTarget.open)}><summary>Screening methods and reference views</summary>{screenMethodsOpen&&<Suspense fallback={<p>Loading screening directory…</p>}><ScreeningMethodDirectory open={method=>openRegisterDraft({method,inputs:{},caseContext:newCaseContext(),inputOrigin:"Manual entry from screening method directory"})}/></Suspense>}</details>
           {nativeMode&&<section className="connected-section" aria-label="Connected screening"><h3>Connected screening and native transfers</h3>
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
               <label style={{ padding: "0.5rem 0.9rem", background: "#334155", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
@@ -549,7 +549,7 @@ function MainApp() {
           {!externalBuilder&&!backendReady&&nativeLaunchControls}
           {caseType==="elbow_fit_des"&&<p><button onClick={openLocalFit}>Open browser FIT geometry &amp; supports</button> · {externalBuilder?"Browser UXML import is local to FIT. Native request is an explicit separate geometry assumption.":"Browser UXML import is local to FIT; legacy XML upload uses the connected backend."}</p>}
           {externalBuilder&&<p className="method-note">Review the line identifier, fluid inputs and geometry after switching families. Shared fields are retained, not automatically inferred from a different case.</p>}
-          <NativeBenchmarkPicker key={externalBuilder?caseType:"connected"} loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark} external={externalBuilder}/>
+          <Suspense fallback={<p>Loading native benchmark choices…</p>}><NativeBenchmarkPicker key={externalBuilder?caseType:"connected"} loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark} external={externalBuilder}/></Suspense>
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlReading&&<p role="status">Checking local STL surface…</p>}
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlError&&<p role="alert" data-external-stl-error>{externalStlError}</p>}
           {externalBuilder&&caseType==="stl_spool_des"&&externalStl&&<><p data-external-stl-ready>Closed outward-oriented surface · {externalStl.parsed.volume_m3.toPrecision(8)} m³. Select physical caps and interior point; no mesh QA yet.</p><StlSpoolControls key={externalStlGeneration.current} info={externalStl.info} onChange={setExternalSpool}/></>}
