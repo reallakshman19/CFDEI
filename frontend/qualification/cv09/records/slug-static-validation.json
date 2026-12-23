@@ -1,0 +1,440 @@
+{
+  "schema": "CFDEI-slug-graph-validation/1",
+  "benchmark_id": "CV09-SLUG-TWO-BENDS-static",
+  "case_id": "SLUG-b8bc8519-3a26-4346-a58f-3175b4a827ab",
+  "run_id": "RUN-dd62e297-cb92-41fa-a6f9-72f1c98eb5cb",
+  "method_class": "Analytical · declared slug momentum / prescribed history",
+  "source": {
+    "basis": "Independent SI two-bend hand control",
+    "formula": "F=DLF ρ A V² (incoming tangent−outgoing tangent); arrival=upstream metric station/V; declared arc/slug rise/plateau/fall"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-slug-candidate/1",
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "SLUG-b8bc8519-3a26-4346-a58f-3175b4a827ab",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "N0",
+          "kind": "boundary",
+          "label": "Start",
+          "position": {
+            "x": 80,
+            "y": 100
+          }
+        },
+        {
+          "id": "B1",
+          "kind": "junction",
+          "label": "Bend 1",
+          "position": {
+            "x": 250,
+            "y": 100
+          }
+        },
+        {
+          "id": "B2",
+          "kind": "junction",
+          "label": "Bend 2",
+          "position": {
+            "x": 250,
+            "y": 260
+          }
+        },
+        {
+          "id": "N3",
+          "kind": "boundary",
+          "label": "End",
+          "position": {
+            "x": 500,
+            "y": 260
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "E1",
+          "from": "N0",
+          "to": "B1",
+          "label": "Tangent 1",
+          "lengthM": 10
+        },
+        {
+          "id": "E2",
+          "from": "B1",
+          "to": "B2",
+          "label": "Tangent 2",
+          "lengthM": 20
+        },
+        {
+          "id": "E3",
+          "from": "B2",
+          "to": "N3",
+          "label": "Tangent 3",
+          "lengthM": 15
+        }
+      ],
+      "attachments": []
+    },
+    "caseId": "CV09-SLUG-TWO-BENDS",
+    "frame": "TEST right-handed global XYZ",
+    "origin": "TEST +X right, +Y up, +Z normal; SVG schematic not physical geometry",
+    "properties": {
+      "density": {
+        "value": "1000",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      "bore": {
+        "value": "0.1",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      "velocity": {
+        "value": "2",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      "slugLength": {
+        "value": "4",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      "dlf": {
+        "value": "2",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      }
+    },
+    "sections": [
+      {
+        "id": "E1",
+        "direction": [
+          "1",
+          "0",
+          "0"
+        ],
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      {
+        "id": "E2",
+        "direction": [
+          "0",
+          "1",
+          "0"
+        ],
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      {
+        "id": "E3",
+        "direction": [
+          "-1",
+          "0",
+          "0"
+        ],
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      }
+    ],
+    "turns": [
+      {
+        "id": "N0",
+        "role": "",
+        "arc": "",
+        "basis": ""
+      },
+      {
+        "id": "B1",
+        "role": "bend",
+        "arc": "1",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      {
+        "id": "B2",
+        "role": "bend",
+        "arc": "1",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      {
+        "id": "N3",
+        "role": "",
+        "arc": "",
+        "basis": ""
+      }
+    ],
+    "reviewed": false,
+    "historyReviewed": false
+  },
+  "actual_draft": {
+    "schema": "CFDEI-slug-candidate/1",
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "SLUG-b8bc8519-3a26-4346-a58f-3175b4a827ab",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "N0",
+          "kind": "boundary",
+          "label": "Start",
+          "position": {
+            "x": 80,
+            "y": 100
+          }
+        },
+        {
+          "id": "B1",
+          "kind": "junction",
+          "label": "Bend 1",
+          "position": {
+            "x": 250,
+            "y": 100
+          }
+        },
+        {
+          "id": "B2",
+          "kind": "junction",
+          "label": "Bend 2",
+          "position": {
+            "x": 250,
+            "y": 260
+          }
+        },
+        {
+          "id": "N3",
+          "kind": "boundary",
+          "label": "End",
+          "position": {
+            "x": 500,
+            "y": 260
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "E1",
+          "from": "N0",
+          "to": "B1",
+          "label": "Tangent 1",
+          "lengthM": 10
+        },
+        {
+          "id": "E2",
+          "from": "B1",
+          "to": "B2",
+          "label": "Tangent 2",
+          "lengthM": 20
+        },
+        {
+          "id": "E3",
+          "from": "B2",
+          "to": "N3",
+          "label": "Tangent 3",
+          "lengthM": 15
+        }
+      ],
+      "attachments": []
+    },
+    "caseId": "CV09-SLUG-TWO-BENDS",
+    "frame": "TEST right-handed global XYZ",
+    "origin": "TEST +X right, +Y up, +Z normal; SVG schematic not physical geometry",
+    "properties": {
+      "density": {
+        "value": "1000",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      "bore": {
+        "value": "0.1",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      "velocity": {
+        "value": "2",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      "slugLength": {
+        "value": "4",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      "dlf": {
+        "value": "2",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      }
+    },
+    "sections": [
+      {
+        "id": "E1",
+        "direction": [
+          "1",
+          "0",
+          "0"
+        ],
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      {
+        "id": "E2",
+        "direction": [
+          "0",
+          "1",
+          "0"
+        ],
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      {
+        "id": "E3",
+        "direction": [
+          "-1",
+          "0",
+          "0"
+        ],
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      }
+    ],
+    "turns": [
+      {
+        "id": "N0",
+        "role": "",
+        "arc": "",
+        "basis": ""
+      },
+      {
+        "id": "B1",
+        "role": "bend",
+        "arc": "1",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      {
+        "id": "B2",
+        "role": "bend",
+        "arc": "1",
+        "basis": "Synthetic independent SI demonstration; not plant data"
+      },
+      {
+        "id": "N3",
+        "role": "",
+        "arc": "",
+        "basis": ""
+      }
+    ],
+    "reviewed": true,
+    "historyReviewed": false
+  },
+  "receipt": {
+    "schema": "CFDEI-slug-candidate-receipt/1",
+    "canonicalInput": "{\"schema\":\"CFDEI-slug-candidate/1\",\"mode\":\"static\",\"graph\":{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"SLUG-b8bc8519-3a26-4346-a58f-3175b4a827ab\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"B1\",\"kind\":\"junction\",\"label\":\"Bend 1\"},{\"id\":\"B2\",\"kind\":\"junction\",\"label\":\"Bend 2\"},{\"id\":\"N0\",\"kind\":\"boundary\",\"label\":\"Start\"},{\"id\":\"N3\",\"kind\":\"boundary\",\"label\":\"End\"}],\"edges\":[{\"id\":\"E1\",\"from\":\"N0\",\"to\":\"B1\",\"label\":\"Tangent 1\",\"lengthM\":10},{\"id\":\"E2\",\"from\":\"B1\",\"to\":\"B2\",\"label\":\"Tangent 2\",\"lengthM\":20},{\"id\":\"E3\",\"from\":\"B2\",\"to\":\"N3\",\"label\":\"Tangent 3\",\"lengthM\":15}],\"attachments\":[]},\"caseId\":\"CV09-SLUG-TWO-BENDS\",\"frame\":\"TEST right-handed global XYZ\",\"origin\":\"TEST +X right, +Y up, +Z normal; SVG schematic not physical geometry\",\"properties\":{\"density\":{\"value\":\"1000\",\"basis\":\"Synthetic independent SI demonstration; not plant data\"},\"bore\":{\"value\":\"0.1\",\"basis\":\"Synthetic independent SI demonstration; not plant data\"},\"velocity\":{\"value\":\"2\",\"basis\":\"Synthetic independent SI demonstration; not plant data\"},\"slugLength\":{\"value\":\"4\",\"basis\":\"Synthetic independent SI demonstration; not plant data\"},\"dlf\":{\"value\":\"2\",\"basis\":\"Synthetic independent SI demonstration; not plant data\"}},\"sections\":[{\"id\":\"E1\",\"direction\":[\"1\",\"0\",\"0\"],\"basis\":\"Synthetic independent SI demonstration; not plant data\"},{\"id\":\"E2\",\"direction\":[\"0\",\"1\",\"0\"],\"basis\":\"Synthetic independent SI demonstration; not plant data\"},{\"id\":\"E3\",\"direction\":[\"-1\",\"0\",\"0\"],\"basis\":\"Synthetic independent SI demonstration; not plant data\"}],\"turns\":[{\"id\":\"B1\",\"role\":\"bend\",\"arc\":\"1\",\"basis\":\"Synthetic independent SI demonstration; not plant data\"},{\"id\":\"B2\",\"role\":\"bend\",\"arc\":\"1\",\"basis\":\"Synthetic independent SI demonstration; not plant data\"},{\"id\":\"N0\",\"role\":\"\",\"arc\":\"\",\"basis\":\"\"},{\"id\":\"N3\",\"role\":\"\",\"arc\":\"\",\"basis\":\"\"}],\"reviewed\":true}",
+    "inputSha256": "904577e6ceb2678288aed86f2b575459606ab09b6cadd191461991a3356b440c",
+    "resultSha256": "9a268551c4d9913d2c77f88d6ccce76b9b4193d28f767125c70291fe69fb6585",
+    "result": {
+      "mode": "static",
+      "forceSign": "action-on-pipe",
+      "frame": "TEST right-handed global XYZ",
+      "origin": "TEST +X right, +Y up, +Z normal; SVG schematic not physical geometry",
+      "momentumN": 31.415926535897935,
+      "dlf": 2,
+      "routeLengthM": 47,
+      "bends": [
+        {
+          "id": "B1",
+          "upstream": "E1",
+          "downstream": "E2",
+          "stationM": 10,
+          "arcM": 1,
+          "inDirection": [
+            1,
+            0,
+            0
+          ],
+          "outDirection": [
+            0,
+            1,
+            0
+          ],
+          "angleDeg": 90,
+          "forceN": [
+            62.83185307179587,
+            -62.83185307179587,
+            0
+          ],
+          "magnitudeN": 88.85765876316734,
+          "history": null
+        },
+        {
+          "id": "B2",
+          "upstream": "E2",
+          "downstream": "E3",
+          "stationM": 31,
+          "arcM": 1,
+          "inDirection": [
+            0,
+            1,
+            0
+          ],
+          "outDirection": [
+            -1,
+            0,
+            0
+          ],
+          "angleDeg": 90,
+          "forceN": [
+            62.83185307179587,
+            62.83185307179587,
+            0
+          ],
+          "magnitudeN": 88.85765876316734,
+          "history": null
+        }
+      ],
+      "engineeringLof": null,
+      "engineeringQualified": false,
+      "designAuthority": false,
+      "scope": "Declared uniform full-bend momentum flux times DLF only; force on pipe = m-dot (v-in minus v-out). No pressure thrust, stress, fluid impact or code qualification."
+    },
+    "engineeringQualified": false
+  },
+  "input_sha256": "904577e6ceb2678288aed86f2b575459606ab09b6cadd191461991a3356b440c",
+  "status": "REFERENCE_MATCH",
+  "comparisons": [
+    {
+      "quantity": "B1 signed Fx",
+      "unit": "N",
+      "expected": 62.83185307179587,
+      "actual": 62.83185307179587,
+      "signedError": 0,
+      "tolerance": 6.283185307179588e-8,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "B1 signed Fy",
+      "unit": "N",
+      "expected": -62.83185307179587,
+      "actual": -62.83185307179587,
+      "signedError": 0,
+      "tolerance": 6.283185307179588e-8,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "B2 signed Fx",
+      "unit": "N",
+      "expected": 62.83185307179587,
+      "actual": 62.83185307179587,
+      "signedError": 0,
+      "tolerance": 6.283185307179588e-8,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "B2 signed Fy",
+      "unit": "N",
+      "expected": 62.83185307179587,
+      "actual": 62.83185307179587,
+      "signedError": 0,
+      "tolerance": 6.283185307179588e-8,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "B1 magnitude",
+      "unit": "N",
+      "expected": 88.85765876316734,
+      "actual": 88.85765876316734,
+      "signedError": 0,
+      "tolerance": 8.885765876316735e-8,
+      "status": "MATCH"
+    }
+  ],
+  "engineeringQualified": false,
+  "engineeringLof": null
+}

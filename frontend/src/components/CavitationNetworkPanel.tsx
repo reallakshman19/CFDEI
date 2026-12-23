@@ -1,3 +1,4 @@
+import {attachReferenceValidation} from "../workspace/resultInventoryCore";
 import {CavQuickPanel} from "./ProcessQuickPanel";
 import {cavReferenceOptions,cavReference,cavReferenceValidation,cavHeldSourceIds} from "../workspace/processGraphReferences";
 import {keptNote,saveSlot,useDraftEditor} from '../workspace/draftRegistry';
@@ -51,7 +52,7 @@ export default function CavitationNetworkPanel({geometry}:{geometry?:ImportedGeo
  const current=useMemo(()=>Object.fromEntries(Object.entries(receipts).filter(([k,r])=>currentCav(d,r,props[k]??null))),[d,receipts,props]);
  const active=!pending&&!dirty&&!replacement&&!sharedPreview?current[activeId]??null:null;
  useDraftEditor('CAVITATION',{current:()=>JSON.stringify(d),propose:j=>{Q(readCav(JSON.parse(j)));fail('')},blocked:()=>block?'Finish the open edit or run in the cavitation editor first.':null});
- useInventoryBundle(cavRows(d,receipts,pending||dirty||replacement||sharedPreview?{}:current,activeId,running,!!ready.req,error),geometry);
+
  function change(patch:Partial<Device>,retainProperty=false){if(!n)return;D(p=>({...p,revision:p.revision+1,nodes:p.nodes.map(x=>x.id===n.id?{...x,...patch,confirmed:patch.confirmed??false}:x)}));if(!retainProperty&&!('confirmed'in patch))F(p=>{const r={...p};delete r[n.id];return r});fail('');msg('Changed explicit device input; review again before running')}
  function patchRow(r:Row,kind:Selection['kind']){if(kind==='node'&&!['valve','restriction'].includes((r as Device).role))G(ids=>ids.filter(i=>i!==r.id));D(p=>({...p,revision:p.revision+1,nodes:p.nodes.map(x=>kind==='node'&&x.id===r.id?{...r as Device,confirmed:false}:{...x,confirmed:false}),edges:kind==='edge'?p.edges.map(x=>x.id===r.id?r as Edge:x):p.edges,supports:kind==='attachment'?p.supports.map(x=>x.id===r.id?r as SupportRow:x):p.supports}));F({})}
  const choose=useCallback((s:Selection|null)=>{S(s);propose(p=>p&&p.sel.id===s?.id&&p.sel.kind===s?.kind?p:null);if(s?.kind==='node'&&latest.current.nodes.some(x=>x.id===s.id&&['valve','restriction'].includes(x.role)))A(s.id)},[])
@@ -63,6 +64,7 @@ export default function CavitationNetworkPanel({geometry}:{geometry?:ImportedGeo
  if(!req.workerValues){await accept(null);return}
  try{const w=new Worker(new URL('../engineering/worker.ts',import.meta.url),{type:'module'});worker.current=w;release.current=beginBrowserRun();w.onmessage=(e:MessageEvent<WorkerReply>)=>{if(g!==generation.current||e.data.id!==g)return;if(e.data.type==='failed'){fail(e.data.error);finish()}else if(e.data.type==='completed')void accept(e.data.result)};w.onerror=e=>{if(g===generation.current){fail(e.message);finish()}};const request:WorkerRequest={id:g,method:'CAV_FLASH',values:req.workerValues,telemetry:true};w.postMessage(request)}catch(e){stop();fail(err(e))}}
  const validation=cavReferenceValidation(d,active,runId,ready.error);
+ useInventoryBundle(attachReferenceValidation(cavRows(d,receipts,pending||dirty||replacement||sharedPreview?{}:current,activeId,running,!!ready.req,error),validation,"V"),geometry);
  const annotation=(id:string)=>{const n=d.nodes.find(x=>x.id===id);if(n)return n.role==='valve'?'Valve':n.role==='restriction'?'Restriction':n.role==='boundary'?'Boundary':undefined;const s=d.supports.find(x=>x.id===id);return s?s.kind+' '+(s.engagement||'?'):undefined};
  const select=(k:keyof Device,label:string,options:string[])=> <label key={k}>{label}<select aria-label={'CAV '+k} disabled={block} value={String(n?.[k]??'')} onChange={e=>change({[k]:e.target.value})}><option value="">Choose</option>{options.map(v=><option key={v}>{v}</option>)}</select></label>,tf=(k:keyof Device,label:string)=><label key={k}>{label}<input aria-label={'CAV '+k} disabled={block||!!(n&&readSharedCavBasis(n).shared&&['fluid','temperature'].includes(k))} value={String(n?.[k]??'')} onChange={e=>change({[k]:e.target.value})}/></label>;
  useEffect(()=>{if(focusRequest&&n?.id===focusRequest.id){root.current?.querySelector<HTMLInputElement>('[aria-label="CAV '+focusRequest.key+'"]')?.focus();focusR(null)}},[focusRequest,n?.id]);

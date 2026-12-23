@@ -1,3 +1,4 @@
+import {attachReferenceValidation} from "../workspace/resultInventoryCore";
 import {aivGraphReferenceMatches,aivGraphFatiguePlan,aivGraphValidation,AIV_GRAPH_ID} from "../workspace/aivGraphBenchmark";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {keptNote,saveSlot,slotDraft,useDraftEditor} from "../workspace/draftRegistry";
@@ -34,7 +35,7 @@ export default function AivFatiguePanel({doc,caseId,source,point,pointCurrent,lo
  async function run(){if(block||!source||!point||!pointCurrent)return;const token=++generation.current;setRunning(true);setError("");
   try{const r=await calculateFatigue(doc,source,point,plan),l=latest.current;if(generation.current!==token||!fatigueReceiptCurrent(l.doc,l.plan,l.point,l.pointCurrent,r))return;setReceipt(r);setMessage("Fatigue screening complete. Points without a complete review stay unassessed.");}
   catch(e){setError(err(e));}finally{if(generation.current===token)setRunning(false);}}
- useInventoryBundle(fatigueRows(doc,caseId,plan,receipt,current&&!locked,running,error));
+ useInventoryBundle(attachReferenceValidation(fatigueRows(doc,caseId,plan,receipt,current&&!locked,running,error),validation,"W-1"));
  return <section className="v3-point-panel v4-fatigue" aria-label="AIV fatigue screening" data-v4-fatigue>
   <h3>Fatigue LOF at branches and welded supports · empirical EI 2008 T2.7</h3>
   <p className="v3-authority">Screening only, not design approval. Uses the point sound power above. Refuses main lines over 24 in or with D/T of 96 or more.</p>

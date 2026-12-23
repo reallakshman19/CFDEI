@@ -67,7 +67,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   };
   const {nav}=useResultHub();
   useEffect(()=>{if(screening||!nav)return;const family=nav.family==="BRANCH_ACOUSTIC"?"FIP":nav.family;if(family==="FIT")setFitNetworkOpen(false);
-    if(nav.selection&&families.includes(family))showEditor(family);
+    if(family==="FIT_NETWORK"||family==="SLUG")showEditor(family);else if(nav.selection&&families.includes(family))showEditor(family);
     else if(!nav.selection&&family===selected){if(family==="AIV")setFlareOpen(false);if(family==="FIP")setFipOpen(false);if(family==="SBC")setSbcOpen(false);if(family==="TRANS")setTransOpen(false);if(family==="CAV_FLASH")setCavOpen(false);}
   },[nav,screening]);
   const select=(id:string)=>{if(id===selected)return;choose(id);setEntry(e=>({sequence:e.sequence+1}));if(references.includes(id))publishCase(null);};

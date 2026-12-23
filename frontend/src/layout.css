@@ -603,7 +603,8 @@ svg[data-pan-mode=yes]:active{cursor:grabbing}
  .cv-mechanism-workbench>:not(.mechanism-tabs){grid-column:2;min-width:0}
  .cv-mechanism-workbench>.local-entry{margin:0;padding:5px 8px;gap:4px 8px;min-height:40px}
  .cv-mechanism-workbench>.local-entry h2{font-size:13px;margin:0}
- .cv-mechanism-workbench>.local-entry p{display:none}
+ .cv-mechanism-workbench>.local-entry>div:first-child>p{display:none}
+ .cv-mechanism-workbench>.local-entry>[role=alert]{display:block;flex:1 1 100%;margin:4px 0;color:#fca5a5;overflow-wrap:anywhere}
  .cv-mechanism-workbench>.local-entry .local-actions button{padding:5px 8px;font-size:12px}
  .cv-mechanism-workbench>.r14-library-entry{margin:0;padding:4px 8px;font-size:12px}
  .cv-mechanism-workbench [role=tabpanel]>.local-actions{margin:0 0 4px}

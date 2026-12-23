@@ -1,0 +1,439 @@
+{
+  "payload": {
+    "schema": "CFDEI-result-inventory-report/1",
+    "scope": "SELECTED",
+    "total": 7,
+    "selected": 1,
+    "counts": {
+      "CURRENT": 1,
+      "STALE": 0,
+      "READY": 0,
+      "UNASSESSED": 0,
+      "INVALID": 0,
+      "RUNNING": 0,
+      "INACTIVE": 0
+    },
+    "fullCounts": {
+      "CURRENT": 2,
+      "STALE": 1,
+      "READY": 0,
+      "UNASSESSED": 4,
+      "INVALID": 0,
+      "RUNNING": 0,
+      "INACTIVE": 0
+    },
+    "rows": [
+      {
+        "family": "TRANS",
+        "documentId": "TRANS-502E72F0-6AAA-4AA2-B618-988BD67246E8",
+        "caseId": "CV07-EI_D42_FCV1002_CLOSURE",
+        "objectId": "V",
+        "selection": {
+          "kind": "node",
+          "id": "V"
+        },
+        "method": "TRANS_SOURCE_REFERENCE",
+        "revision": "CV07-source-reference/1",
+        "scope": "Exact source-only arithmetic; never engineering LOF or design applicability",
+        "units": "SI",
+        "status": "CURRENT",
+        "reason": "Exact source reference calculated",
+        "inputSha256": "c6ab690c7c041f53ee111583ab14e1e80968e75f718d8704e842728923311dc5",
+        "quantities": [
+          {
+            "key": "c",
+            "value": 1292.2060198773881,
+            "unit": null,
+            "basis": "Source-only arithmetic"
+          },
+          {
+            "key": "jP",
+            "value": 3747397.4576444253,
+            "unit": "Pa",
+            "basis": "Source-only arithmetic"
+          },
+          {
+            "key": "jFkn",
+            "value": 190.5688257420745,
+            "unit": "kN",
+            "basis": "Source-only arithmetic"
+          },
+          {
+            "key": "phi",
+            "value": -0.7732,
+            "unit": null,
+            "basis": "Source-only arithmetic"
+          },
+          {
+            "key": "omega",
+            "value": -0.006899323076923078,
+            "unit": null,
+            "basis": "Source-only arithmetic"
+          },
+          {
+            "key": "limitKn",
+            "value": 3.9239733965938464,
+            "unit": "kN",
+            "basis": "Source-only arithmetic"
+          },
+          {
+            "key": "forceKn",
+            "value": 0.22884430286230453,
+            "unit": "kN",
+            "basis": "Source-only arithmetic"
+          },
+          {
+            "key": "adjustedPa",
+            "value": 4500.056897570909,
+            "unit": "Pa",
+            "basis": "Source-only arithmetic"
+          },
+          {
+            "key": "lof",
+            "value": 0.05831953475040117,
+            "unit": "1",
+            "basis": "Source-only arithmetic"
+          },
+          {
+            "key": "psi",
+            "value": 1,
+            "unit": "1",
+            "basis": "Source-only arithmetic"
+          },
+          {
+            "key": "theta",
+            "value": 0.5,
+            "unit": "1",
+            "basis": "Source-only arithmetic"
+          },
+          {
+            "key": "totalAbsolutePa",
+            "value": 654500.056897571,
+            "unit": "Pa",
+            "basis": "Source-only arithmetic"
+          }
+        ],
+        "series": [],
+        "warnings": [
+          "Qualification candidate only; not engineering LOF or hydraulic network solver.",
+          "Source benchmark only: design pressure not supplied, design applicability unassessed.",
+          "D.4.2 published closure-adjusted pressure/force/LOF discrepancy retained separately; no engineering authority."
+        ],
+        "inputs": {
+          "schema": "CFDEI-transient-reach/1",
+          "revision": 1,
+          "graph": {
+            "schema": "CFDEI-network-document/1",
+            "documentId": "TRANS-502E72F0-6AAA-4AA2-B618-988BD67246E8",
+            "engineeringRevision": 0,
+            "presentationRevision": 0,
+            "nodes": [
+              {
+                "id": "R",
+                "kind": "boundary",
+                "label": "Declared upstream boundary",
+                "position": {
+                  "x": 90,
+                  "y": 180
+                }
+              },
+              {
+                "id": "V",
+                "kind": "connection",
+                "label": "Event valve",
+                "position": {
+                  "x": 370,
+                  "y": 180
+                }
+              },
+              {
+                "id": "B",
+                "kind": "boundary",
+                "label": "Declared downstream boundary",
+                "position": {
+                  "x": 650,
+                  "y": 180
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "U1",
+                "from": "R",
+                "to": "V",
+                "label": "Upstream reach",
+                "lengthM": 2
+              },
+              {
+                "id": "D1",
+                "from": "V",
+                "to": "B",
+                "label": "Downstream reach",
+                "lengthM": 1
+              }
+            ],
+            "attachments": []
+          },
+          "nodes": [
+            {
+              "id": "R",
+              "role": "reservoir",
+              "basis": "Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+            },
+            {
+              "id": "V",
+              "role": "valve",
+              "basis": "Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+            },
+            {
+              "id": "B",
+              "role": "boundary",
+              "basis": "Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+            }
+          ],
+          "edges": [
+            {
+              "id": "U1",
+              "idM": "0.254458",
+              "odM": "0.273",
+              "wallM": "0.009271000000000001",
+              "sch40M": "0.009271000000000001",
+              "basis": "Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+            },
+            {
+              "id": "D1",
+              "idM": "0.254458",
+              "odM": "0.273",
+              "wallM": "0.009271000000000001",
+              "sch40M": "0.009271000000000001",
+              "basis": "Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+            }
+          ],
+          "supports": [],
+          "settings": {
+            "phiTime": "5",
+            "operation": "LIQUID_CLOSURE",
+            "valve": "V",
+            "reservoir": "R",
+            "caseName": "CV07-EI_D42_FCV1002_CLOSURE",
+            "basis": "Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.",
+            "confirmed": true,
+            "rho": "1000",
+            "wave": "",
+            "delta": "",
+            "ramp": "5",
+            "duration": "",
+            "initialP": "650000",
+            "mass": "",
+            "temperature": "",
+            "gamma": "",
+            "molecular": "",
+            "gasConstant": "",
+            "drop": "",
+            "bulk": "2190000000",
+            "young": "207000000000",
+            "velocity": "2.9",
+            "phi": "-0.7732",
+            "valveCharacteristic": "Source reported phi; not a derived valve curve",
+            "theta": "0.5",
+            "supportClass": "FLEXIBLE",
+            "designP": "",
+            "pump": "",
+            "candidateSide": "upstream",
+            "candidateBasis": "Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+          },
+          "sourceNote": "Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+        },
+        "raw": {
+          "schema": "CFDEI-transient-source-reference/1",
+          "caseId": "TRANS-502E72F0-6AAA-4AA2-B618-988BD67246E8",
+          "benchmarkId": "CV07-EI_D42_FCV1002_CLOSURE",
+          "runId": "RUN-6cecbf60-18d6-42a0-ab27-add75bb9d43e",
+          "canonicalInput": "{\"draftKey\":\"{\\\"schema\\\":\\\"CFDEI-transient-reach/1\\\",\\\"graph\\\":{\\\"schema\\\":\\\"CFDEI-network-document/1\\\",\\\"documentId\\\":\\\"TRANS-502E72F0-6AAA-4AA2-B618-988BD67246E8\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"kind\\\":\\\"boundary\\\",\\\"label\\\":\\\"Declared downstream boundary\\\"},{\\\"id\\\":\\\"R\\\",\\\"kind\\\":\\\"boundary\\\",\\\"label\\\":\\\"Declared upstream boundary\\\"},{\\\"id\\\":\\\"V\\\",\\\"kind\\\":\\\"connection\\\",\\\"label\\\":\\\"Event valve\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"from\\\":\\\"V\\\",\\\"to\\\":\\\"B\\\",\\\"label\\\":\\\"Downstream reach\\\",\\\"lengthM\\\":1},{\\\"id\\\":\\\"U1\\\",\\\"from\\\":\\\"R\\\",\\\"to\\\":\\\"V\\\",\\\"label\\\":\\\"Upstream reach\\\",\\\"lengthM\\\":2}],\\\"attachments\\\":[]},\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"reservoir\\\",\\\"basis\\\":\\\"Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"V\\\",\\\"role\\\":\\\"valve\\\",\\\"basis\\\":\\\"Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"idM\\\":\\\"0.254458\\\",\\\"odM\\\":\\\"0.273\\\",\\\"wallM\\\":\\\"0.009271000000000001\\\",\\\"sch40M\\\":\\\"0.009271000000000001\\\",\\\"basis\\\":\\\"Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"U1\\\",\\\"idM\\\":\\\"0.254458\\\",\\\"odM\\\":\\\"0.273\\\",\\\"wallM\\\":\\\"0.009271000000000001\\\",\\\"sch40M\\\":\\\"0.009271000000000001\\\",\\\"basis\\\":\\\"Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}],\\\"supports\\\":[],\\\"settings\\\":{\\\"phiTime\\\":\\\"5\\\",\\\"operation\\\":\\\"LIQUID_CLOSURE\\\",\\\"valve\\\":\\\"V\\\",\\\"reservoir\\\":\\\"R\\\",\\\"caseName\\\":\\\"CV07-EI_D42_FCV1002_CLOSURE\\\",\\\"basis\\\":\\\"Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\",\\\"confirmed\\\":false,\\\"rho\\\":\\\"1000\\\",\\\"wave\\\":\\\"\\\",\\\"delta\\\":\\\"\\\",\\\"ramp\\\":\\\"5\\\",\\\"duration\\\":\\\"\\\",\\\"initialP\\\":\\\"650000\\\",\\\"mass\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"gamma\\\":\\\"\\\",\\\"molecular\\\":\\\"\\\",\\\"gasConstant\\\":\\\"\\\",\\\"drop\\\":\\\"\\\",\\\"bulk\\\":\\\"2190000000\\\",\\\"young\\\":\\\"207000000000\\\",\\\"velocity\\\":\\\"2.9\\\",\\\"phi\\\":\\\"-0.7732\\\",\\\"valveCharacteristic\\\":\\\"Source reported phi; not a derived valve curve\\\",\\\"theta\\\":\\\"0.5\\\",\\\"supportClass\\\":\\\"FLEXIBLE\\\",\\\"designP\\\":\\\"\\\",\\\"pump\\\":\\\"\\\",\\\"candidateSide\\\":\\\"upstream\\\",\\\"candidateBasis\\\":\\\"Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},\\\"sourceNote\\\":\\\"Pinned EI_D42_FCV1002_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}\",\"sourceCanonical\":{\"op\":\"LIQUID_CLOSURE\",\"scope\":\"BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS\",\"rho\":1000,\"velocity\":2.9,\"bulk\":2190000000,\"young\":207000000000,\"length\":2,\"time\":5,\"p1\":650000,\"od\":0.273,\"wall\":0.009271000000000001,\"sch40\":0.009271000000000001,\"id\":0.254458,\"class\":\"FLEXIBLE\",\"theta\":0.5,\"phi\":-0.7732}}",
+          "inputSha256": "c6ab690c7c041f53ee111583ab14e1e80968e75f718d8704e842728923311dc5",
+          "input": {
+            "op": "LIQUID_CLOSURE",
+            "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS",
+            "rho": 1000,
+            "velocity": 2.9,
+            "bulk": 2190000000,
+            "young": 207000000000,
+            "length": 2,
+            "time": 5,
+            "p1": 650000,
+            "od": 0.273,
+            "wall": 0.009271000000000001,
+            "sch40": 0.009271000000000001,
+            "id": 0.254458,
+            "class": "FLEXIBLE",
+            "theta": 0.5,
+            "phi": -0.7732
+          },
+          "result": {
+            "branch": "LIQUID_CLOSURE_CANDIDATE",
+            "values": {
+              "c": 1292.2060198773881,
+              "jP": 3747397.4576444253,
+              "jFkn": 190.5688257420745,
+              "phi": -0.7732,
+              "omega": -0.006899323076923078,
+              "limitKn": 3.9239733965938464,
+              "forceKn": 0.22884430286230453,
+              "adjustedPa": 4500.056897570909,
+              "lof": 0.05831953475040117,
+              "psi": 1,
+              "theta": 0.5,
+              "totalAbsolutePa": 654500.056897571
+            },
+            "warnings": [
+              "Qualification candidate only; not engineering LOF or hydraulic network solver.",
+              "Source benchmark only: design pressure not supplied, design applicability unassessed.",
+              "D.4.2 published closure-adjusted pressure/force/LOF discrepancy retained separately; no engineering authority."
+            ],
+            "candidateLof": 0.05831953475040117,
+            "engineeringLof": null,
+            "authority": "BENCHMARK_CANDIDATE_ONLY_NOT_ENGINEERING_SCREENING"
+          },
+          "engineeringQualified": false
+        },
+        "methodClass": "Empirical EI T2.8 source arithmetic",
+        "referenceEvidence": {
+          "benchmarkId": "CV07-EI_D42_FCV1002_CLOSURE",
+          "status": "REFERENCE_MATCH",
+          "inputSha256": "c6ab690c7c041f53ee111583ab14e1e80968e75f718d8704e842728923311dc5",
+          "receiptStatus": "CURRENT",
+          "methodClass": "Empirical EI T2.8 source arithmetic",
+          "comparisons": [
+            {
+              "key": "c",
+              "value": 1293,
+              "tolerance": 1.293,
+              "quantity": "Speed of sound c (wall elasticity included)",
+              "actual": 1292.2060198773881,
+              "signedError": -0.7939801226118561,
+              "status": "MATCH"
+            },
+            {
+              "key": "jP",
+              "value": 3749589,
+              "tolerance": 3749.589,
+              "quantity": "Joukowsky pressure Pmax = rho c v",
+              "actual": 3747397.4576444253,
+              "signedError": -2191.5423555746675,
+              "status": "MATCH"
+            },
+            {
+              "key": "jFkn",
+              "value": 190.7,
+              "tolerance": 0.19069999999999998,
+              "quantity": "Initial force Fmax (before closure time)",
+              "actual": 190.5688257420745,
+              "signedError": -0.13117425792549398,
+              "status": "MATCH"
+            },
+            {
+              "key": "phi",
+              "value": -0.7732,
+              "tolerance": 0.00005,
+              "quantity": "Globe valve factor phi = -2.266 / Tclose - 0.32",
+              "actual": -0.7732,
+              "signedError": 0,
+              "status": "MATCH"
+            },
+            {
+              "key": "omega",
+              "value": -0.0069,
+              "tolerance": 0.00005,
+              "quantity": "Omega = rho v Lup phi / P1",
+              "actual": -0.006899323076923078,
+              "signedError": 6.769230769219925e-7,
+              "status": "MATCH"
+            },
+            {
+              "key": "limitKn",
+              "value": 3.92,
+              "tolerance": 0.005,
+              "quantity": "Limit force Flim (flexible, theta 0.5)",
+              "actual": 3.9239733965938464,
+              "signedError": 0.003973396593846434,
+              "status": "MATCH"
+            }
+          ],
+          "source": {
+            "case": "EI_D42_FCV1002_CLOSURE",
+            "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+            "manifestSha256": "9fbeb1a6f681a6021665ab5306f837c1c35aca73c3fdcd616914d4c118f433f1",
+            "sourceSha256": "52d99d9a76b558aa5c3ac758218cb007c38775c6d75c9f0b45288876750f48bf",
+            "basis": "PUBLISHED"
+          }
+        },
+        "key": "[\"TRANS\",\"TRANS-502E72F0-6AAA-4AA2-B618-988BD67246E8\",\"CV07-EI_D42_FCV1002_CLOSURE\",\"V\",\"TRANS_SOURCE_REFERENCE\"]",
+        "attached": true,
+        "receiptStatus": "CURRENT",
+        "sourceHashes": [
+          "52d99d9a76b558aa5c3ac758218cb007c38775c6d75c9f0b45288876750f48bf",
+          "9fbeb1a6f681a6021665ab5306f837c1c35aca73c3fdcd616914d4c118f433f1"
+        ]
+      }
+    ],
+    "graphs": [
+      {
+        "schema": "CFDEI-network-document/1",
+        "documentId": "TRANS-502E72F0-6AAA-4AA2-B618-988BD67246E8",
+        "engineeringRevision": 0,
+        "presentationRevision": 0,
+        "nodes": [
+          {
+            "id": "R",
+            "kind": "boundary",
+            "label": "Declared upstream boundary",
+            "position": {
+              "x": 90,
+              "y": 180
+            }
+          },
+          {
+            "id": "V",
+            "kind": "connection",
+            "label": "Event valve",
+            "position": {
+              "x": 370,
+              "y": 180
+            }
+          },
+          {
+            "id": "B",
+            "kind": "boundary",
+            "label": "Declared downstream boundary",
+            "position": {
+              "x": 650,
+              "y": 180
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "U1",
+            "from": "R",
+            "to": "V",
+            "label": "Upstream reach",
+            "lengthM": 2
+          },
+          {
+            "id": "D1",
+            "from": "V",
+            "to": "B",
+            "label": "Downstream reach",
+            "lengthM": 1
+          }
+        ],
+        "attachments": []
+      }
+    ],
+    "sources": [],
+    "missingOriginalSourceHashes": [],
+    "engineeringQualified": false,
+    "aggregateLof": null
+  },
+  "sha256": "54533e85c876e6931f000db82852beb4d44f47dad4d1402c6a15f15f8d17fbfc"
+}

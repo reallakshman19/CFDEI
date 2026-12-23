@@ -1,3 +1,4 @@
+import {attachReferenceValidation} from "../workspace/resultInventoryCore";
 import FipSweepPanel from "./FipSweepPanel";
 import FipQuickPanel from "./FipQuickPanel";
 import {fipClasses,fipBenchmarkOptions,fipBenchmark,fipNetworkValidation,fipHeldSourceCases} from "../workspace/fipNetworkBenchmarks";
@@ -44,9 +45,10 @@ export default function FipNetworkPanel({geometry}:{geometry?:ImportedGeometry|n
  const patchEdge=(row:EdgeReview)=>D(p=>({...p,revision:p.revision+1,edges:p.edges.map(x=>x.id===row.id?row:x),settings:{...p.settings,reviewed:false}}));
  const ready=useMemo(()=>{try{return {request:prepareFip(d,method),error:""};}catch(e){return {request:null,error:err(e)};}},[d,method]);
  const active=receipt&&currentFip(d,receipt)&&receipt.request.method===method&&!pending&&!inspectorDirty&&!replacement&&!gasPreview?receipt:null;
- useInventoryBundle(fipRows(d,method,receipt,!!active,running,!!ready.request,error),geometry);
+
  const block=running||pending||inspectorDirty||Boolean(replacement)||!!gasPreview;
  const validation=useMemo(()=>{try{return fipNetworkValidation(d,method,active,runId)}catch{return null}},[d,method,active,runId]);
+ useInventoryBundle(attachReferenceValidation(fipRows(d,method,receipt,!!active,running,!!ready.request,error),validation),geometry);
  useDraftEditor('FIP',{current:()=>JSON.stringify(d),propose:j=>{Q(readFip(JSON.parse(j)));fail('')},blocked:()=>block?'Finish the open edit or run in the FIP editor first.':null});
  function replace(next:FipDraft){setQuickMethod(null);Q(next);fail("");}
  function confirm(){if(!replacement)return;stop();D(replacement);const match=fipBenchmarkOptions.find(b=>b.id===replacement.settings.caseName);if(match)M(match.method);else if(quickMethod)M(quickMethod);setQuickMethod(null);setRunId(null);E(x=>x+1);S(null);gasSelect([]);gasP(null);propose(null);R(null);Q(null);msg("Separate FIP draft replaced; no legacy case changed.");}
