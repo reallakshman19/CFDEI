@@ -4,7 +4,7 @@
 - V0–V8 diff base: `edf10f2` (R16.1 audit). 57 files, +3911/−21.
 - Main at review time: `95bd02b`. It is an ancestor of the reviewed commit, so the branch can fast-forward.
 - V9 (`7ed0ce1`) and V10 (`a1a787c`) were read at source level only, not independently probed. Hosted CI is green on both.
-- Nothing was pushed, merged or deployed, and no native solver was run.
+- Released to main on 2026-12-23 as `9416d97`, then `2885751` (frontend image build fix). No native solver was run.
 
 ## Decision
 
@@ -23,7 +23,7 @@ Based on V10 (`a1a787c`). The findings below describe the code as reviewed.
 | F1 hidden second route | Fixed, with a regression test. Agrees with brute-force route enumeration on 6,000 random networks; the reviewed code disagreed on 49 |
 | F2 closure time and `phi` | Fixed: unit shown, and the closure candidate is refused unless `phi` was entered for the current closure time. Older drafts open but need the new value. No equation changed |
 | M1 competing Pages deployment | `jekyll-gh-pages.yml` removed |
-| M3 CI base pin | Open: update `pages-build.yml` and `create-pilot-release-receipt.mjs` on the next development branch, after the merge. Doing it on main would move main again |
+| M3 CI base pin | Fixed on `claude/update-main-pin`: the main pin is now `CFDEI_MAIN_BASE`, separate from `CFDEI_ROLLBACK_BASE`, which must stay at `95bd02b`. Update the main pin each time main moves |
 | V10 bundle limit | Resolved by the V10 work: 498,325 bytes with these fixes, against a 500,000 limit. About 1.7 kB is left |
 
 ## What each phase delivers
@@ -48,7 +48,7 @@ V0–V8 change nothing in `frontend/src/engineering`, `App.tsx` or `backend`, so
 
 **M2: merging is releasing.** `deploy.yml` publishes on every push to main and runs no tests first. Merge only a commit whose "Pages static build verification" run is green.
 
-**M3: the CI guard breaks once main moves.** `pages-build.yml` requires `origin/main` to equal `95bd02b` and `backend` to be unchanged from it. Every later push to a listed branch will fail until `CFDEI_ROLLBACK_BASE` is updated.
+**M3: the CI guard breaks once main moves.** `pages-build.yml` requires `origin/main` to equal `95bd02b` and `backend` to be unchanged from it. Every later push to a listed branch will fail until the main pin is updated. The same value also selects the rollback baseline, which must not change, so the two need separate settings.
 
 **M4: a pull request starts expensive native jobs.** `p3-live-openfoam`, `p4-stl-native` and `p4-thermowell-native` have no path filter; the browser-native workflows match `frontend/src/**`. A fast-forward push avoids these, but still deploys.
 

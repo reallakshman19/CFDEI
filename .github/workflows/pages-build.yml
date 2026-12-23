@@ -9,6 +9,9 @@ permissions:
   contents: read
 env:
   CFDEI_DESKTOP_ONLY: "1"
+  # Commit origin/main must be at while a development branch is verified. Update after main moves.
+  CFDEI_MAIN_BASE: "2885751282e9641d82c2185b7a275904239ec4b3"
+  # Last Pages build without the offline worker. The rollback rehearsal needs it; do not advance it with main.
   CFDEI_ROLLBACK_BASE: "95bd02b507a274ffb7000c064fa53892f54fc3af"
 jobs:
   pages-shell:
@@ -23,8 +26,8 @@ jobs:
       - name: Validate the release base
         if: github.event_name == 'push'
         run: |
-          test "$(git rev-parse origin/main)" = "$CFDEI_ROLLBACK_BASE"
-          git -C .. diff --exit-code "$CFDEI_ROLLBACK_BASE" HEAD -- backend .github/workflows/deploy.yml \
+          test "$(git rev-parse origin/main)" = "$CFDEI_MAIN_BASE"
+          git -C .. diff --exit-code "$CFDEI_MAIN_BASE" HEAD -- backend .github/workflows/deploy.yml \
             ":(exclude)backend/scripts/run_prototype_browser.py" ":(exclude)backend/scripts/run_p5_live_browser.py"
           python -m py_compile ../backend/scripts/run_prototype_browser.py ../backend/scripts/run_p5_live_browser.py
       - uses: actions/setup-node@v4
