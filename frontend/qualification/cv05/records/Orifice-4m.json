@@ -1,0 +1,104 @@
+{
+  "schema": "CFDEI-aiv-fatigue-receipt/2",
+  "authority": "EI_T2.7_SCREENING_ONLY_NOT_DESIGN_APPROVAL",
+  "method": {
+    "source": "Energy Institute, Guidelines for the Avoidance of Vibration Induced Fatigue in Process Pipework, 2nd ed., January 2008, with errata",
+    "locator": "Technical Module T2.7, fatigue stage",
+    "acceptance": "Accepted by the repository owner for screening use, 2026-12-23",
+    "limits": {
+      "minPwlDb": 155,
+      "maxPwlDb": 220,
+      "maxOdMm": 610,
+      "maxDOverT": 96
+    },
+    "supportRule": "Welded support treated as a branch of diameter min(length along pipe, main OD x sin(included angle / 2)), without the weldolet factor. Not part of the EI flowchart; accepted by the repository owner for screening use, 2026-12-23",
+    "wallRule": "D/T uses the main wall less the declared corrosion allowance",
+    "benchmark": "Appendix D.2.3: final LOF 0.29 reproduced; FLM1 1.2110 calculated vs 1.2133 published, equation used as written"
+  },
+  "engineeringQualified": false,
+  "documentId": "FLARE-ddb1b7c0-2ad5-4b83-8982-889cdb918cf5",
+  "caseId": "QUICK-CASE",
+  "group": "Single declared active source",
+  "planRevision": 3,
+  "pointInputSha256": "d6598ca71b5188496928eafa2f3d88975b2c363e2b78f93f81a6d74afbab88f5",
+  "sourceInputSha256": "24466afa54b237e799b125fb03ef5a2a6c4e1dac9669bfd6518694a98438e34a",
+  "canonicalInput": "{\"schema\":\"CFDEI-aiv-fatigue-receipt/2\",\"documentId\":\"FLARE-ddb1b7c0-2ad5-4b83-8982-889cdb918cf5\",\"caseId\":\"QUICK-CASE\",\"pointInputSha256\":\"d6598ca71b5188496928eafa2f3d88975b2c363e2b78f93f81a6d74afbab88f5\",\"points\":[{\"pointId\":\"POINT-1\",\"pwlDb\":157.10503733049853}],\"plan\":{\"schema\":\"CFDEI-aiv-fatigue-plan/2\",\"documentId\":\"FLARE-ddb1b7c0-2ad5-4b83-8982-889cdb918cf5\",\"revision\":3,\"acknowledged\":true,\"allConnectionsDeclared\":true,\"rows\":[{\"pointId\":\"POINT-1\",\"connection\":\"weldolet\",\"material\":\"not-duplex\",\"mainOdMm\":\"168.3\",\"mainWallMm\":\"7.11\",\"corrosionMm\":\"0\",\"branchOdMm\":\"60.3\",\"supportLengthMm\":\"\",\"supportAngleDeg\":\"\",\"basis\":\"Declared control\",\"revision\":\"1\",\"reviewed\":true}]}}",
+  "inputSha256": "d76ee876b6816a78fb6e3a7c3acdd38bd1de187b697af8cbc98f1db4c8887f02",
+  "plan": {
+    "schema": "CFDEI-aiv-fatigue-plan/2",
+    "documentId": "FLARE-ddb1b7c0-2ad5-4b83-8982-889cdb918cf5",
+    "revision": 3,
+    "acknowledged": true,
+    "allConnectionsDeclared": true,
+    "rows": [
+      {
+        "pointId": "POINT-1",
+        "connection": "weldolet",
+        "material": "not-duplex",
+        "mainOdMm": "168.3",
+        "mainWallMm": "7.11",
+        "corrosionMm": "0",
+        "branchOdMm": "60.3",
+        "supportLengthMm": "",
+        "supportAngleDeg": "",
+        "basis": "Declared control",
+        "revision": "1",
+        "reviewed": true
+      }
+    ]
+  },
+  "points": [
+    {
+      "pointId": "POINT-1",
+      "status": "assessed",
+      "reason": "T2.7 fatigue-life calculation",
+      "pointPwlDb": 157.10503733049853,
+      "declaration": {
+        "pointId": "POINT-1",
+        "connection": "weldolet",
+        "material": "not-duplex",
+        "mainOdMm": "168.3",
+        "mainWallMm": "7.11",
+        "corrosionMm": "0",
+        "branchOdMm": "60.3",
+        "supportLengthMm": "",
+        "supportAngleDeg": "",
+        "basis": "Declared control",
+        "revision": "1",
+        "reviewed": true
+      },
+      "effectiveWallMm": 7.11,
+      "equivalentOdMm": 60.3,
+      "result": {
+        "dOverT": 23.67088607594937,
+        "belowCutoff": false,
+        "lofAtCutoff": null,
+        "chain": {
+          "a": 0.9398945187723486,
+          "s": 68.22911392405064,
+          "b": 145.36122680595182,
+          "log10N": 12.220342251413967,
+          "dOverD": 2.7910447761194033,
+          "flm1": 1.2109758194311824,
+          "flm2": 0.20000622323275846,
+          "flm3": 1,
+          "finalLog10N": 11.604521231753772,
+          "lf": 0
+        },
+        "lof": 0.29,
+        "band": "LOW"
+      },
+      "lof": 0.29
+    }
+  ],
+  "highestLof": 0.29,
+  "highestReason": "Highest of all declared connections",
+  "lineLof": null,
+  "warnings": [
+    "Screening only. Not design approval, and not a check of welds, supports, small-bore bending or other mechanisms.",
+    "Welded supports use an owner-accepted equivalent-diameter rule that is not in the EI flowchart. It does not rate the support weld itself.",
+    "Wall-thickness changes, full-encirclement supports and intrusive fittings are also AIV discontinuities but have no rule here.",
+    "Added sound power from sonic flow at a downstream tee or size change is not detected. Declare it as its own source.",
+    "Point sound power comes from the step above, which is also screening only and carries its own review limits."
+  ]
+}

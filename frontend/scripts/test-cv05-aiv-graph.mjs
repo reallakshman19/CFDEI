@@ -1,0 +1,19 @@
+import assert from "node:assert/strict";
+import {writeFileSync,mkdirSync} from "node:fs";
+import {aivGraphBenchmark,aivGraphReferenceMatches,aivGraphPointPlan,aivGraphFatiguePlan,aivGraphValidation,AIV_GRAPH_ID} from "../src/workspace/aivGraphBenchmark.ts";
+import {aiv} from "../src/engineering/localEiScreening.ts";
+import {calculatePointCandidate} from "../src/workspace/aivPointCandidate.ts";
+import {calculateFatigue} from "../src/workspace/aivFatigue.ts";
+import {actualSourceResult,editFlareCase,flareKey,relationships,sha256,sourceEligibility,sources,workerInputs} from "../src/workspace/flareNetwork.ts";
+const initial=aivGraphBenchmark("CV05-TEST"),d=editFlareCase(initial,{...initial.cases[0],reviewed:true}),c=d.cases[0],key=flareKey(d,c.id);
+assert.ok(aivGraphReferenceMatches(d,c.id));const ss=sources(d.graph).map(id=>{const r=c.rows.find(x=>x.sourceId===id),a=sourceEligibility(c,r);return a.status==="assessed"?actualSourceResult(r,aiv(workerInputs(r))):{sourceId:id,status:a.status,reason:a.reason,inputs:r.inputs,declaration:r,result:null}});
+const source={schema:"CFDEI-flare-source-receipt/1",documentId:d.graph.documentId,caseId:c.id,revision:d.revision,engineeringKey:key,inputSha256:await sha256(key),status:"completed",sources:ss,relationships:relationships(d,c.id),pointLof:null,pointPower:null,engineeringQualified:false,scope:"AIV-A source power and topology only"};
+const plan=aivGraphPointPlan(d,source),point=await calculatePointCandidate(d,source,plan),fplan=aivGraphFatiguePlan(d),fatigue=await calculateFatigue(d,source,point,fplan),v=aivGraphValidation(d,source,point,fplan,fatigue,true);
+assert.equal(v.status,"SOURCE_DISCREPANCY");assert.deepEqual(v.comparisons.filter(x=>x.status!=="MATCH").map(x=>x.quantity),["Published FLM1 (known difference)"]);assert.equal(fatigue.points.find(x=>x.pointId==="W-2").lof,null);assert.equal(fatigue.highestLof,null);assert.equal(fatigue.lineLof,null);
+const changed=editFlareCase(d,{...c,rows:c.rows.map(r=>r.sourceId==="RV-101"?{...r,inputs:{...r.inputs,mass_kg_s:"15"}}:r)});assert.equal(aivGraphReferenceMatches(changed,AIV_GRAPH_ID),false);assert.equal(aivGraphValidation(changed,source,point,fplan,fatigue,false).status,"REFERENCE_INPUT_CHANGED");
+const out=process.env.CFDEI_CV05_EVIDENCE??"/tmp/cv05-numeric";mkdirSync(out,{recursive:true});writeFileSync(out+"/record.json",JSON.stringify(v,null,2));console.log(JSON.stringify(v.comparisons))
+const {blankQuickAiv,createQuickAiv}=await import("../src/workspace/aivQuickDraft.ts"),{quickSinglePoint}=await import("../src/workspace/aivQuickPoint.ts");
+const q={...blankQuickAiv(),name:"Gauge single source",basis:"Explicit test gauge case",device:"relief-valve",length:".8",downLength:"5",odMm:"168.3",wallMm:"7.11",pressureBasis:"gauge",referencePa:"100000",upPa:"9800000",downPa:"0",mass:"14.856111111111112",temperature:"410",molarMass:"21.75",sonic:"nonsonic",confirmDirection:true,boundary:"vessel"};
+for(const change of [{confirmDirection:false},{referencePa:""},{wallMm:"100"},{downPa:"9800000"},{sonic:""}])assert.throws(()=>createQuickAiv({...q,...change},"BAD"));
+const qd0=createQuickAiv(q,"Q"),qd=editFlareCase(qd0,{...qd0.cases[0],reviewed:true}),qc=qd.cases[0],qkey=flareKey(qd,qc.id),qr={...source,documentId:qd.graph.documentId,caseId:qc.id,revision:qd.revision,engineeringKey:qkey,inputSha256:await sha256(qkey),sources:qc.rows.map(r=>actualSourceResult(r,aiv(workerInputs(r)))),relationships:relationships(qd,qc.id)};
+assert.throws(()=>quickSinglePoint(qd,qr),/gauge pressure reference/);const pp=quickSinglePoint(qd,qr,"100000 Pa explicit reference","1"),pr=await calculatePointCandidate(qd,qr,pp);assert.ok(Math.abs(pr.points[0].combinedPointPwlDb-164.37174316278129)<1e-7);console.log("Quick source refusal and independently reviewed gauge reference passed")
