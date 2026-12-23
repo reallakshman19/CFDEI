@@ -385,8 +385,8 @@
   "unverified": [
     "Actual Windows human trial",
     "Native coupled CFD/FSI design sign-off",
-    "DFG Re100 drag remains outside published range at N20 U=.08; lower Mach test underway; not verified",
-    "Full hosted CI on this final commit"
+    "Full hosted CI on this final commit",
+    "DFG Re100 published drag/lift ranges not simultaneously reproduced. Lower lattice velocity tested; no default promoted."
   ],
   "engineeringQualified": false,
   "solverDefaultsChanged": false,
@@ -402,6 +402,7 @@
     "AIV-gauge.json": "d2dc38c6d08fb89a60e4770f0551d2072f00a47c1c95eafc73b0d87f7224fa20",
     "CAV_FLASH-no-cav.json": "cfa8f73388daaaa188d965f8d30f1f48ef8f9b92767f18f3527726181dd38802",
     "CAV_FLASH-recovery.json": "816ca568997b1e351a32040a4c9afe6c098c19d55c1704a40b4cf5ae6c41c1e5",
+    "DFG-100-N20-U0.04-validation.json": "f36c16021ff0bd0a2beaf0cc24e53d3704dd7ac002ad839be18f7d0807da5df3",
     "FIP-half.json": "1458a44c450a8c4905cb85a401ab78c0eaae0bf2423a288358befd97d8af9e2d",
     "FIP-quarter.json": "e42d9042e57590057ed22dd50d22760221ee917a1f13e8ac8610a7382a6fd710",
     "FIT-liquid-2.json": "84aa340adc41d78440ecbc236c6186e7bccb5813c79013ab38c8d26ac7ab59ca",
@@ -420,5 +421,154 @@
     "TW-positive.json": "9902c4e46d2777ea82393c1d341729e55ff961a24d2b4a6ccab03d4bd01f1ff8",
     "direction-summary.json": "e67de4aab779e51e74bc0e19f970a3bd76a3786c399d5c40104b98f422bb8f3a",
     "integrated-summary.json": "e8d3a48de231723941f5a2d0ba09b9157add40c72f1d9210a3f8a150a4ba3b2d"
+  },
+  "dfg_supplement": {
+    "rows": [
+      {
+        "id": "DFG-100-N20-U0.04",
+        "elapsed": 247.574,
+        "status": "REFERENCE_DISCREPANCY",
+        "metrics": [
+          {
+            "key": "drag_max",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": [
+              3.22,
+              3.24
+            ],
+            "actual": 3.3097264163551805,
+            "signedError": null,
+            "absoluteError": null,
+            "relativeError": null,
+            "limit": null,
+            "verdict": "Outside range",
+            "reference_match": "Outside range"
+          },
+          {
+            "key": "lift_max",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": [
+              0.99,
+              1.01
+            ],
+            "actual": 0.9429407526060866,
+            "signedError": null,
+            "absoluteError": null,
+            "relativeError": null,
+            "limit": null,
+            "verdict": "Outside range",
+            "reference_match": "Outside range"
+          },
+          {
+            "key": "strouhal",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": [
+              0.295,
+              0.305
+            ],
+            "actual": 0.30151919359515045,
+            "signedError": null,
+            "absoluteError": null,
+            "relativeError": null,
+            "limit": null,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          }
+        ],
+        "values": {
+          "reynolds": 100,
+          "cells_per_diameter": 20,
+          "nx": 441,
+          "ny": 82,
+          "fluid_cells": 35850,
+          "diameter_m": 0.1,
+          "channel_length_m": 2.2,
+          "channel_height_m": 0.41000000000000003,
+          "mean_inlet_velocity_m_s": 1,
+          "lattice_mean_velocity": 0.04,
+          "tau": 0.524,
+          "dt_s": 0.0002,
+          "steps": 60000,
+          "time_s": 12,
+          "samples": 401,
+          "drag_mean": 3.2430388565623334,
+          "drag_max": 3.3097264163551805,
+          "lift_mean": -0.021591273555873227,
+          "lift_min": -0.9757433953409235,
+          "lift_max": 0.9429407526060866,
+          "pressure_difference_mean_pa": 2.430018342928107,
+          "pressure_difference_max_pa": 2.4838160496238233,
+          "pressure_difference_quadratic_mean_pa": 2.430018342928107,
+          "pressure_difference_quadratic_max_pa": 2.4838160496238233,
+          "last_complete_cycle_start_s": 11.620000000000001,
+          "last_complete_cycle_end_s": 11.950000000000001,
+          "last_cycle_drag_max": 3.276483350772394,
+          "last_cycle_lift_max": 0.9383398954904655,
+          "last_cycle_pressure_min_pa": 2.3868806857514633,
+          "last_cycle_pressure_max_pa": 2.4666741333791613,
+          "last_cycle_strouhal": 0.303030303030303,
+          "strouhal": 0.30151919359515045,
+          "measured_periods": 11,
+          "max_lattice_mach": 0.20953958966713818,
+          "minimum_lattice_density": 0.8714491899676223,
+          "maximum_lattice_density": 1.1431513477372142,
+          "last_lattice_speed": 0.08826167820608254,
+          "mean_relative_mass_discrepancy": 0.012395852492535638,
+          "inlet_mass_flow_kg_m_s": 0.41146448742404584,
+          "outlet_mass_flow_kg_m_s": 0.41595755896960573,
+          "reference_drag_re20": null,
+          "reference_lift_re20": null,
+          "reference_pressure_re20_pa": null,
+          "reference_drag_max_re100_low": 3.22,
+          "reference_drag_max_re100_high": 3.24,
+          "reference_lift_max_re100_low": 0.99,
+          "reference_lift_max_re100_high": 1.01,
+          "reference_strouhal_re100_low": 0.295,
+          "reference_strouhal_re100_high": 0.305
+        }
+      }
+    ],
+    "errors": [],
+    "blocked": []
+  },
+  "dfg_lowmach_raw_case_sha256": "5a06ae4294871cd1fe85e1e5bde07692482d8aed0c05851089faaae974f626bd",
+  "ci_correction": {
+    "schema": "CFDEI-cv10-ci-correction/1",
+    "hosted_baseline": "5c2322009f85f3d5e792db1375c8f565af1b5846",
+    "pages": {
+      "run": 51413194243,
+      "job": 158862473228,
+      "failure": "Keyboard SVG hotspot focused but common .v0-svg-canvas [role=button]:focus-visible set outline:none; an accessible focus stroke/filter did not meet the keyboard outline contract.",
+      "fix": "Use explicit visible yellow 2px outline plus retained drop shadow for shared SVG and FIT editor controls.",
+      "local_replay": "Passed layout-equivalent 100/125/150% keyboard paths; actual native zoom not verified locally, required in hosted CI."
+    },
+    "native": {
+      "run": 51413194267,
+      "job": 158862473410,
+      "artifact": 17697056613,
+      "actual_receipt": [
+        {
+          "kind": "multi",
+          "view": "desktop",
+          "cells_per_diameter": 8,
+          "status": "FAIL",
+          "error": "Locator.click: Error: strict mode violation: get_by_role(\"button\", name=\"Sign In\") resolved to 2 elements:\n    1) <button type=\"submit\">Sign In</button> aka get_by_role(\"button\", name=\"Sign In\", exact=True)\n    2) <button>Sign in to native backend</button> aka get_by_role(\"button\", name=\"Sign in to native backend\")\n\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Sign In\")\n"
+        },
+        {
+          "kind": "multi",
+          "view": "desktop",
+          "cells_per_diameter": 12,
+          "status": "FAIL",
+          "error": "Locator.click: Error: strict mode violation: get_by_role(\"button\", name=\"Sign In\") resolved to 2 elements:\n    1) <button type=\"submit\">Sign In</button> aka get_by_role(\"button\", name=\"Sign In\", exact=True)\n    2) <button>Sign in to native backend</button> aka get_by_role(\"button\", name=\"Sign in to native backend\")\n\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Sign In\")\n"
+        }
+      ],
+      "root_cause": "Two button names matched non-exact Python Playwright Sign In selector; resolved to legitimate sign-in form and distinct native backend link. Native job never reached submission.",
+      "fix": "Exact Sign In selector in both native browser test drivers; py_compile passed; no production backend/API/solver changes.",
+      "actual_replay": "HOSTED_PENDING"
+    },
+    "engineeringQualified": false
   }
 }
