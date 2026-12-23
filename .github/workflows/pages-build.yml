@@ -184,6 +184,9 @@ jobs:
           mkdir -p browser-evidence/v18-sbc-sections
           node --experimental-strip-types scripts/test-v18-sbc-section-numerics.mjs > browser-evidence/v18-sbc-sections/numerics.json
           CFDEI_V18_NATIVE_ZOOM=1 node scripts/test-v18-sbc-section-browser.mjs
+          mkdir -p browser-evidence/v19-trans-sections
+          node --experimental-strip-types scripts/test-v19-trans-section-numerics.mjs > browser-evidence/v19-trans-sections/numerics.json
+          CFDEI_V19_NATIVE_ZOOM=1 node scripts/test-v19-trans-section-browser.mjs
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs
