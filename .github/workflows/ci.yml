@@ -80,5 +80,5 @@ jobs:
             alembic check
             python -c "from app.schemas import LineScreeningInput; from app.services.ei_screening import screen_line; r=screen_line(LineScreeningInput(line_id=\"CI-JVM\",fluid_type=\"gas\",composition={\"methane\":1},eos=\"srk\",press_bara=20,temp_c=40,mass_flow_kg_s=1,pipe_id_m=.1,wall_thickness_m=.005,support_class=\"medium_stiff\")); assert r.thermo_engine==\"neqsim\" and r.fit_lof is not None; print(r.thermo_engine,r.fit_lof)"
           '
-      - run: docker build --tag cfdei-frontend:ci frontend
+      - run: docker build --file frontend/Dockerfile --tag cfdei-frontend:ci .
       - run: docker run --rm --add-host api:127.0.0.1 cfdei-frontend:ci nginx -t
