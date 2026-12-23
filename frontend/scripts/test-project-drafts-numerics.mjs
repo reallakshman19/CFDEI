@@ -12,6 +12,7 @@ const {exampleSbc}=await import('../src/workspace/sbcTopology.ts');
 const {exampleTransient}=await import('../src/workspace/transientReach.ts');
 const {exampleCav}=await import('../src/workspace/cavitationNetwork.ts');
 const {POINT_PLAN_SCHEMA,blankModifier,blankAssessment,blankPath}=await import('../src/workspace/aivPointCandidate.ts');
+const {newFatiguePlan}=await import('../src/workspace/aivFatigue.ts');
 const {newCaseContext}=await import('../src/engineering/casePresentation.ts');
 const {profiles}=await import('../src/engineering/profiles.ts');
 const {project}=await import('../src/engineering/project.ts');
@@ -24,14 +25,15 @@ const checks=[],check=async(name,fn)=>{await fn();checks.push(name);};
 const flare=exampleFlare('FLARE-A');flare.cases=flare.cases.map(c=>({...c,reviewed:true}));
 const point={schema:POINT_PLAN_SCHEMA,documentId:'FLARE-A',caseId:'CASE-1',sourceInputSha256:'a'.repeat(64),revision:3,group:'G',acknowledged:true,modifiers:[{...blankModifier('RV-1'),reviewed:true}],assessments:[{...blankAssessment('W-1'),reviewed:true}],paths:[{...blankPath('RV-1','W-1'),reviewed:true}]};
 const confirmed=x=>({...x,settings:{...x.settings,confirmed:true}});
-const samples={NETWORK:syntheticGraph('NET-A'),FLARE:flare,AIV_POINT:point,FIP:exampleFip('FIP-A'),SBC:confirmed(exampleSbc('SBC-A','TYPE_1')),TRANSIENT:confirmed(exampleTransient('TRANS-A')),CAVITATION:exampleCav('CAV-A')};
+const fatigue=newFatiguePlan(flare);fatigue.acknowledged=true;fatigue.allConnectionsDeclared=true;fatigue.rows=fatigue.rows.map(x=>({...x,reviewed:true}));
+const samples={NETWORK:syntheticGraph('NET-A'),FLARE:flare,AIV_FATIGUE:fatigue,AIV_POINT:point,FIP:exampleFip('FIP-A'),SBC:confirmed(exampleSbc('SBC-A','TYPE_1')),TRANSIENT:confirmed(exampleTransient('TRANS-A')),CAVITATION:exampleCav('CAV-A')};
 samples.CAVITATION.nodes=samples.CAVITATION.nodes.map(x=>({...x,confirmed:true}));
 await check('every editor kind has a sample',()=>assert.deepEqual(Object.keys(samples).sort(),[...R.draftKindIds].sort()));
 for(const [kind,doc] of Object.entries(samples))await check(kind+' round trip keeps exact bytes and clears every review tick on reopen',async()=>{
  const json=JSON.stringify(doc);const {project:p,draft}=await appendDraft(newProject('P'),kind,json,'My '+kind);
  const back=await validateProject(await portableProject(p));assert.deepEqual(back,p);assert.equal(back.drafts[0].revisions[0].draftJson,json);
  const read=await readDraftRevision(draft,draft.revisions[0]);assert.equal(read.documentId,draft.documentId);
- assert.doesNotMatch(read.reopened,/"(reviewed|acknowledged|confirmed)":true/);
+ assert.doesNotMatch(read.reopened,/"(reviewed|acknowledged|confirmed|allConnectionsDeclared)":true/);
 });
 await check('older projects without drafts stay valid and unchanged',async()=>{const p=newProject('Old');const raw=await portableProject(p);assert.ok(!raw.includes('drafts'));assert.deepEqual(await validateProject(raw),p);await validateDrafts(undefined);});
 await check('several drafts per editor and immutable revisions',async()=>{
