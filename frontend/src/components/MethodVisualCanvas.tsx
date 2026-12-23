@@ -23,7 +23,7 @@ const integers=new Set(['modes','elements','iterations','sweeps']);
 type Edit={field:Field;original:string;draft:string;basis:string;trigger:HTMLElement|SVGElement};
 type History={before:FieldValues;after:FieldValues};
 type Target={table:'nodes'|'edges'|'segments';index:number};
-type Props={method:VisualMethod;values:FieldValues;fields:Field[];engineeringUnits:boolean;result:EngineeringResult|null;runMode?:"preview"|"reference";hasAdoption:boolean;effectiveOverlay?:FieldValues;onEdit:(next:FieldValues)=>void;onInspect:(key:string)=>void};
+type Props={method:VisualMethod;values:FieldValues;fields:Field[];engineeringUnits:boolean;result:EngineeringResult|null;runMode?:"preview"|"reference";hasAdoption:boolean;effectiveOverlay?:FieldValues;onEdit:(next:FieldValues)=>void;onInspect:(key:string)=>void;onReviewParentCatalog?:()=>void};
 const definition:Record<VisualMethod,{title:string;sub:string;keys:string[];results:string[]}>={
  FIT_SUPPORT:{title:'Unsupported-span classification',sub:'Actual OD and unsupported span only. EI class is not a physical support/restraint or modal qualification.',keys:['od_mm','span_m'],results:['support']},
  FLOW2D:{title:'Periodic laminar flow diagnostic',sub:'2D periodic pressure-driven channel and optional resolved cylinder. No 3D turbulence or loads.',keys:['geometry','lx_m','ly_m','nx','ny','radius_m','center_x_m','center_y_m','density_kg_m3','viscosity_pa_s','pressure_gradient_pa_m','dt_s','steps','tolerance','pressure_iterations'],results:['active_cells','solid_cells','steps','time_s','mean_axial_velocity_m_s','max_speed_m_s','max_divergence_s_inv','max_convective_cfl','max_pressure_relative_residual']},
@@ -43,10 +43,10 @@ const displayText=(method:Method,f:Field,values:FieldValues,eng:boolean)=>{const
 function conditionText(raw:unknown){return raw==='open'?'Open · pressure release':raw==='rigid'?'Rigid · zero flow':raw==='junction'?'Junction':'Not entered';}
 const finitePositive=(x:number|undefined):x is number=>x!==undefined&&Number.isFinite(x)&&x>0;
 
-export default function MethodVisualCanvas({method,fields,values,engineeringUnits,result,runMode,hasAdoption,effectiveOverlay,onEdit,onInspect}:Props){
+export default function MethodVisualCanvas({method,fields,values,engineeringUnits,result,runMode,hasAdoption,effectiveOverlay,onEdit,onInspect,onReviewParentCatalog}:Props){
  const def=definition[method],fp=fingerprint(values),basis=fp+'|'+engineeringUnits;
  const [editor,setEditor]=useState<Edit|null>(null),[menu,setMenu]=useState<{field:Field;anchor:CanvasMenuAnchor}|null>(null),[networkMenu,setNetworkMenu]=useState<{target:Target;anchor:CanvasMenuAnchor}|null>(null);
- const [target,setTarget]=useState<Target|undefined>(),[selectionSeq,setSelectionSeq]=useState(0);
+ const [target,setTarget]=useState<Target|undefined>(),[selectionSeq,setSelectionSeq]=useState(0),[twParentSeq,twParentOpen]=useState(0),[twParentMenu,twMenu]=useState<CanvasMenuAnchor|null>(null);
  const [past,setPast]=useState<History[]>([]),[future,setFuture]=useState<History[]>([]),[notice,setNotice]=useState('');const editControl=useRef<HTMLInputElement|HTMLSelectElement>(null);
  const h=past[past.length-1],r=future[future.length-1],canUndo=!!h&&fingerprint(h.after)===fp,canRedo=!!r&&fingerprint(r.before)===fp;
  const isGraph=method==='BRANCH_ACOUSTIC',isLine=method==='FIP',isNetwork=isGraph||isLine,rawKey=isGraph?'graph_json':'segments_json';
@@ -102,7 +102,7 @@ export default function MethodVisualCanvas({method,fields,values,engineeringUnit
    <rect x="1" y="1" width="518" height="245" rx="7" className="canvas-sheet"/>
    {isProcessMethod(method)?<ProcessVisualDiagram method={method} values={values} engineeringUnits={engineeringUnits} hot={hot}/>:isDiagnosticMethod(method)?<DiagnosticVisualDiagram method={method} values={values} hot={hot}/>:method==='FIP_EI'?<><rect x="35" y="145" width="450" height="55" className="r15-pipe"/><rect x="230" y="52" width="62" height="95" className="r15-pipe"/><line x1="227" y1="52" x2="295" y2="52" className="r15-boundary-fixed"/><path d="M45 172H207 M310 172H470" className="r15-centerline"/>{num("velocity_m_s")!>0&&<path d="M110 166l12 6-12 6 M399 166l12 6-12 6" className="r15-flow"/>}
      {hot('length_m',314,100,'Branch length')}{hot('diameter_m',72,94,'Branch ID')}{hot('main_id_m',50,221,'Main ID')}{hot('velocity_m_s',310,221,'Main velocity')}
-     <text x="260" y="34" textAnchor="middle" className="r15-axis">Sidebranch · EI screening basis</text></>:isLine?linePicture():isGraph?parsed?.kind==='graph'?graphPicture(parsed):<text x="260" y="110" textAnchor="middle" className="r15-axis">Repair graph JSON in exact inputs</text>:isTw(method)?<TwSectionPicture method={method} values={values} hot={hot} onPropose={propose}/>:<>
+     <text x="260" y="34" textAnchor="middle" className="r15-axis">Sidebranch · EI screening basis</text></>:isLine?linePicture():isGraph?parsed?.kind==='graph'?graphPicture(parsed):<text x="260" y="110" textAnchor="middle" className="r15-axis">Repair graph JSON in exact inputs</text>:isTw(method)?<TwSectionPicture method={method} values={values} hot={hot} onPropose={propose} onParent={()=>twParentOpen(x=>x+1)} onParentMenu={twMenu}/>:<>
      <rect x="49" y="56" width="41" height="116" className="r15-parent"/>
      <line x1="88" y1="55" x2="88" y2="174" className="r15-boundary-fixed"/>
      <path d={profile} className="r15-pipe"/>{geometryValid&&boreR>0&&<path d={`M90 ${114-boreR}H430V${114+boreR}H90Z`} className="r15-bore"/>}
@@ -116,7 +116,7 @@ export default function MethodVisualCanvas({method,fields,values,engineeringUnit
   {method==='DFG2D'&&<p data-dfg-visual-mode={runMode??"reference"} className="engineering-receipt">{runMode==='preview'?"Diagnostic preview inputs · not a reference verdict":"Reference-mode inputs · only explicit benchmark comparison establishes a verdict"}</p>}
   {isDiagnosticMethod(method)&&<DiagnosticPreview method={method} values={values}/>}
   {isProcessMethod(method)&&<ProcessReadouts method={method} values={values} result={result} engineeringUnits={engineeringUnits}/>}
-  {isTw(method)&&<TwParentContext values={values} method={method} onApply={apply}/>}
+  {isTw(method)&&<TwParentContext values={values} method={method} onApply={apply} editSignal={twParentSeq}/>}
   {isGraph&&<p className="r15-visual-sub">Open = pressure release; rigid = zero volume flow; junction = shared pressure. Layout is not physical geometry.</p>}
   <div className="r15-field-chips" aria-label="Diagram precision fields">{available.map(f=><button key={f.key} data-visual-field={f.key} type="button" onClick={e=>open(f,e.currentTarget)} onContextMenu={e=>setMenu({field:f,anchor:menuFromPointer(e)})} onKeyDown={e=>{if(menuKey(e)){e.preventDefault();setMenu({field:f,anchor:menuFromControl(e.currentTarget)});}}}><span>{fieldName(f)}</span><strong>{displayText(method,f,values,engineeringUnits)||'Not entered'}</strong></button>)}</div>
   <div className="local-actions canvas-history"><button disabled={!canUndo} onClick={undo}>Undo visual edit</button><button disabled={!canRedo} onClick={redo}>Redo visual edit</button>{available[0]&&<button onClick={e=>setMenu({field:editor?.field??available[0],anchor:menuFromControl(e.currentTarget)})}>Visual actions ⋮</button>}</div>
@@ -129,6 +129,7 @@ export default function MethodVisualCanvas({method,fields,values,engineeringUnit
   {isDiagnosticMethod(method)&&result?.mesh&&<MeshProbe mesh={result.mesh} method={method}/>}
   {points&&<section aria-label="Current normalized thermowell mode"><h4>Current computed normalized first mode</h4><svg viewBox="0 0 510 140" className="r15-diagram" role="img" aria-label="Normalized mode shape, not actual displacement"><line x1="42" y1="71" x2="468" y2="71" className="r15-centerline"/><polyline points={points} className="r15-mode-plot"/><text x="42" y="125" className="r15-axis">Root</text><text x="468" y="125" textAnchor="end" className="r15-axis">Tip</text></svg><p>Normalized shape only; signed static tip deflection remains in calculated results.</p>{result&&<TwModeProbe key={fp} result={result}/>}</section>}
   {result&&<details className="r15-current-results"><summary>Current calculated metrics (read-only)</summary><dl>{def.results.filter(k=>k in result.values).map(k=><div key={k}><dt>{k.replace(/_/g,' ')}</dt><dd>{String(result.values[k]??'not assessed')}</dd></div>)}</dl></details>}
+  {twParentMenu&&<CanvasContextMenu anchor={twParentMenu} title="Thermowell parent section" onClose={()=>twMenu(null)} items={[{id:"tw-parent-manual",label:"Edit exact parent context",run:()=>twParentOpen(x=>x+1)},...(onReviewParentCatalog?[{id:"tw-parent-catalog",label:"Review nominal parent catalog",run:onReviewParentCatalog}]:[])]}/> }
   {menu&&<CanvasContextMenu anchor={menu.anchor} title={fieldName(menu.field)} onClose={()=>setMenu(null)} items={[{label:'Edit exact value…',run:()=>open(menu.field,menu.anchor.trigger)},{label:'Inspect input field',run:()=>onInspect(menu.field.key)}]}/>}
   {networkMenu&&<CanvasContextMenu anchor={networkMenu.anchor} title="Acoustic topology" onClose={()=>setNetworkMenu(null)} items={[{label:'Edit selected table row…',run:()=>selectRow(networkMenu.target)},{label:'Inspect exact JSON',run:()=>onInspect(rawKey)}]}/>}
  </div>;

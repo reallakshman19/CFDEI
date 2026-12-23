@@ -178,6 +178,9 @@ jobs:
           mkdir -p browser-evidence/v16-fip-shared
           node --experimental-strip-types scripts/test-v16-fip-shared-numerics.mjs > browser-evidence/v16-fip-shared/numerics.json
           CFDEI_V16_NATIVE_ZOOM=1 node scripts/test-v16-fip-shared-browser.mjs
+          mkdir -p browser-evidence/v17-tw-catalog
+          node --experimental-strip-types scripts/test-v17-tw-catalog-numerics.mjs > browser-evidence/v17-tw-catalog/numerics.json
+          CFDEI_V17_NATIVE_ZOOM=1 node scripts/test-v17-tw-catalog-browser.mjs
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs

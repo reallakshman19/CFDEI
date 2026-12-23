@@ -56,7 +56,7 @@ export function readProject(raw:string):LocalDraft{
     if(geometryBinding)caseContext.geometry=geometryLineage(geometryBinding.span);
   }
   if(caseContext&&!caseContext.geometry&&geometryBinding)caseContext={...caseContext,geometry:geometryLineage(geometryBinding.span)};
-  const catalogProvenance=p.method==="FIT"?readCatalogEvidence(p.catalog_provenance,inputs):undefined;
+  const catalogProvenance=["FIT","TW","TW_EI"].includes(p.method)?readCatalogEvidence(p.catalog_provenance,inputs,p.method):undefined;
   return {method:p.method,inputs,...(catalogProvenance?.length?{catalogProvenance}:{}),...(caseContext?{caseContext}:{}),...(p.fluid_evidence?{inputOrigin:"Imported manual inputs; historical fluid overlay not applied"}:{}),...(p.method==="FIT"&&p.modal_form?{modalForm:parseModalForm(p.modal_form)}:{}),...(geometryBinding?{geometryBinding}:{}),...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
 }
 export function resultCsv(p:LocalProject){

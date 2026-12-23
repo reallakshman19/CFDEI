@@ -5,8 +5,9 @@ import {dragValue,finite,profileIssues,sectionContext,sectionKeys,type Handle} f
 import type {EngineeringResult} from '../engineering/values';
 import sourceRecord from '../../qualification/thermowell/source-crosswalk.json';
 import {fingerprint} from '../workspace/acousticVisual';
-type Props={method:Method;values:FieldValues;hot:(key:string,x:number,y:number,label:string)=>ReactNode;onPropose:(key:string,value:number,trigger:SVGElement)=>void};
-export function TwSectionPicture({method,values,hot,onPropose}:Props){
+import {menuKey,menuFromControl,menuFromPointer,type CanvasMenuAnchor} from './CanvasContextMenu';
+type Props={method:Method;values:FieldValues;hot:(key:string,x:number,y:number,label:string)=>ReactNode;onPropose:(key:string,value:number,trigger:SVGElement)=>void;onParent:()=>void;onParentMenu:(anchor:CanvasMenuAnchor)=>void};
+export function TwSectionPicture({method,values,hot,onPropose,onParent,onParentMenu}:Props){
  const fp=fingerprint(values),drag=useRef<{key:Handle;x:number;y:number;basis:string;trigger:SVGElement;id:number}|null>(null),[preview,setPreview]=useState<{key:Handle;value:number}|null>(null);
  useEffect(()=>{drag.current=null;setPreview(null)},[fp]);
  const n=(k:string)=>finite(values[k]),L=n('length_m'),D=n('root_od_m'),B=n('tip_od_m'),d=n('bore_m'),s=n('reduced_length_m'),loc=n('sensor_point_location_m'),shape=method==='TW_EI'?values.shape:values.geometry;
@@ -22,7 +23,7 @@ export function TwSectionPicture({method,values,hot,onPropose}:Props){
  onPointerCancel={()=>{drag.current=null;setPreview(null)}} onKeyDown={e=>{if(e.key==='Escape'){drag.current=null;setPreview(null)}if(e.key==='Enter'||e.key===' '){e.preventDefault();onPropose(key,n(key)!,e.currentTarget)}}}><title>{label}: exact preview only; apply to change case</title></circle>:null;
  const profile=shape==='stepped'?`M${x} ${y-rootR}H${step}V${y-tipR}H${end}V${y+tipR}H${step}V${y+rootR}H${x}Z`:`M${x} ${y-rootR}L${end} ${y-tipR}V${y+tipR}L${x} ${y+rootR}Z`;
  return <>
-  <rect x="75" y="40" width="30" height="154" className="r15-parent"/><rect x={pipeEnd} y="40" width="12" height="154" className="r15-parent"/>
+  <g role="button" tabIndex={0} aria-label="Thermowell parent pipe context" data-v17-tw-parent className="r15-svg-hot" onClick={onParent} onContextMenu={e=>onParentMenu(menuFromPointer(e))} onKeyDown={e=>{if(menuKey(e)){e.preventDefault();onParentMenu(menuFromControl(e.currentTarget));}else if(e.key==="Enter"||e.key===" "){e.preventDefault();onParent();}}}><rect x="75" y="40" width="30" height="154" className="r15-parent"/><rect x={pipeEnd} y="40" width="12" height="154" className="r15-parent"/><rect x="4" y="10" width="112" height="21" rx="4"/><text x="10" y="25">Parent section</text><title>Edit parent section evidence; context menu offers nominal catalog when selected</title></g>
   <path d={`M105 40H${pipeEnd} M105 194H${pipeEnd}`} className="r15-centerline"/>
   <text x="119" y="25" className="r15-axis">{parentKnown?'Parent bore / declared insertion axis':'Parent pipe wall · bore not entered'}</text>
   {n('velocity_m_s')!>0&&<path d="M445 65V95l-5 -8m5 8 5 -8 M445 143V173l-5 -8m5 8 5 -8" className="r15-force"><title>Declared process velocity, crossflow schematic</title></path>}
@@ -43,17 +44,19 @@ export function TwSectionPicture({method,values,hot,onPropose}:Props){
   {!valid&&<text x="260" y="163" textAnchor="middle" className="r15-axis">Illustrative · profile incomplete or invalid</text>}
  </>;
 }
-export function TwParentContext({values,onApply,method}:{values:FieldValues;onApply:(v:FieldValues)=>void;method:Method}){
- const [draft,setDraft]=useState<FieldValues|null>(null),fp=fingerprint(values),[basis,setBasis]=useState('');
+export function TwParentContext({values,onApply,method,editSignal=0}:{values:FieldValues;onApply:(v:FieldValues)=>void;method:Method;editSignal?:number}){
+ const [draft,setDraft]=useState<FieldValues|null>(null),fp=fingerprint(values),[basis,setBasis]=useState(''),panel=useRef<HTMLElement>(null),lastSignal=useRef(0);
+ const begin=()=>{if(!draft){setDraft(Object.fromEntries(sectionKeys.map(k=>[k,values[k]??''])));setBasis(fp);}requestAnimationFrame(()=>{const target=panel.current?.querySelector<HTMLInputElement>('[aria-label="Parent OD (m)"]');target?.scrollIntoView({block:'center'});target?.focus({preventScroll:true});});};
+ useEffect(()=>{if(editSignal!==lastSignal.current&&editSignal>0){lastSignal.current=editSignal;begin();}},[editSignal]);
  useEffect(()=>{if(draft&&basis!==fp)setDraft(null)},[fp,basis,draft]);
  const ctx=sectionContext(values),next=sectionContext(draft??values);
  const labels=['Parent OD (m)','Parent wall (m)','Parent dimension / schedule source','Root attachment / engagement basis','Operating pressure / temperature / material source'];
- return <section className="tw-context engineering-receipt" data-v6-tw aria-label="Thermowell parent section and authority">
+ return <section ref={panel} className="tw-context engineering-receipt" data-v6-tw aria-label="Thermowell parent section and authority">
   <h4>Parent pipe section &amp; mounting evidence</h4><p>Parent dimensions and stated mounting / process provenance are case context only. No schedule, gusset engagement, spring stiffness, fluid added mass, closed-tip thickness or pressure capacity is inferred.</p>
-  <p data-tw-parent-status>{ctx.assessed?'Explicit parent geometry and basis recorded':'Parent engineering context unassessed'}{ctx.id!==undefined?' · OD '+(ctx.od!*1000).toFixed(3)+' mm · wall '+(ctx.wall!*1000).toFixed(3)+' mm · bore '+(ctx.id*1000).toFixed(3)+' mm':''}{ctx.clearance!==undefined?' · nominal bore minus insertion '+(ctx.clearance*1000).toFixed(3)+' mm (not true tip clearance)':''}</p>
+  <p data-tw-parent-status>{typeof values.tw_parent_basis==='string'&&values.tw_parent_basis.startsWith('Nominal catalog parent context (not plant geometry):')?'Nominal catalog-derived parent context; see field provenance for overrides, actual plant geometry unverified':ctx.assessed?'Explicit parent geometry and basis recorded':'Parent engineering context unassessed'}{ctx.id!==undefined?' · OD '+(ctx.od!*1000).toFixed(3)+' mm · wall '+(ctx.wall!*1000).toFixed(3)+' mm · bore '+(ctx.id*1000).toFixed(3)+' mm':''}{ctx.clearance!==undefined?' · nominal bore minus insertion '+(ctx.clearance*1000).toFixed(3)+' mm (not true tip clearance)':''}</p>
   {ctx.clearance!==undefined&&ctx.clearance<=0&&<p role="alert">Insertion exceeds or equals declared bore; review actual nozzle offset and opposite wall. No automatic geometry correction.</p>}
   {ctx.issues.length>0&&<p role="alert">{ctx.issues.join(' ')}</p>}
-  <button onClick={()=>{setDraft(Object.fromEntries(sectionKeys.map(k=>[k,values[k]??''])));setBasis(fp)}}>Edit parent section evidence</button>
+  <button onClick={begin}>Edit parent section evidence</button>
   {draft&&<div className="canvas-precision-editor" aria-label="Parent section precision editor" onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();setDraft(null)}}}>
    {sectionKeys.map((k,i)=><label key={k}>{labels[i]}<input aria-label={labels[i]} value={String(draft[k]??'')} onChange={e=>setDraft({...draft,[k]:e.target.value})}/></label>)}
    {next.issues.length>0&&<p role="alert">{next.issues.join(' ')}</p>}<div className="local-actions"><button disabled={!!next.issues.length} onClick={()=>{const v={...values};for(const k of sectionKeys){const x=draft[k];if(String(x??'').trim())v[k]=x;else delete v[k]}onApply(v);setDraft(null)}}>Apply parent context</button><button onClick={()=>setDraft(null)}>Cancel parent context</button></div>
