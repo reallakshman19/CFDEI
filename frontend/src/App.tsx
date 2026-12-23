@@ -28,7 +28,7 @@ import type {PlantSession} from "./components/PlantBatchPanel";
 import {freshRegisterView} from "./workspace/plantRegisterView";
 import type {ExpectedJob} from "./engineering/nativeBundle";
 import type {LocalStl} from "./engineering/nativeLocalStl";
-const NativeBenchmarkPicker=lazy(()=>import("./components/NativeBenchmarkPicker").then(m=>({default:m.NativeBenchmarkPicker})));
+import {NativeBenchmarkPicker} from "./components/NativeBenchmarkPicker";
 const LocalScreeningBatch=lazy(()=>import("./components/LocalScreeningBatch").then(m=>({default:m.LocalScreeningBatch})));
 const ScreeningMethodDirectory=lazy(()=>import("./components/ScreeningMethodDirectory").then(m=>({default:m.ScreeningMethodDirectory})));
 const NativeBundleExport=lazy(()=>import("./components/NativeBundleExport"));
@@ -549,7 +549,7 @@ function MainApp() {
           {!externalBuilder&&!backendReady&&nativeLaunchControls}
           {caseType==="elbow_fit_des"&&<p><button onClick={openLocalFit}>Open browser FIT geometry &amp; supports</button> · {externalBuilder?"Browser UXML import is local to FIT. Native request is an explicit separate geometry assumption.":"Browser UXML import is local to FIT; legacy XML upload uses the connected backend."}</p>}
           {externalBuilder&&<p className="method-note">Review the line identifier, fluid inputs and geometry after switching families. Shared fields are retained, not automatically inferred from a different case.</p>}
-          <Suspense fallback={<p>Loading native benchmark choices…</p>}><NativeBenchmarkPicker key={externalBuilder?caseType:"connected"} loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark} external={externalBuilder}/></Suspense>
+          <NativeBenchmarkPicker key={externalBuilder?caseType:"connected"} loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark} external={externalBuilder}/>
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlReading&&<p role="status">Checking local STL surface…</p>}
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlError&&<p role="alert" data-external-stl-error>{externalStlError}</p>}
           {externalBuilder&&caseType==="stl_spool_des"&&externalStl&&<><p data-external-stl-ready>Closed outward-oriented surface · {externalStl.parsed.volume_m3.toPrecision(8)} m³. Select physical caps and interior point; no mesh QA yet.</p><StlSpoolControls key={externalStlGeneration.current} info={externalStl.info} onChange={setExternalSpool}/></>}

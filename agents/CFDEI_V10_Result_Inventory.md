@@ -50,3 +50,11 @@ Screening Register no-scalar-control assertion. The scalar calculator is now
 unmounted when leaving case/results routes, preserving the original single
 calculator contract; separate graph workspaces remain mounted for inventory
 navigation. All existing regression assertions remain unchanged.
+
+Third hosted candidate passed all V0–V10 graph replays and native zoom but
+failed the original C6 native preset count (picker still lazy-mounting).
+Native preset controls are synchronous again; heavier result evidence and
+secondary screening controls remain lazy. Cold-load and C6 assertions retained.
+Fourth local exact cold-load review: 498,325 JS bytes (162,728 gzip), all
+five actual samples below the original 500,000-byte gate. Existing benchmark
+browser 9/9 passed including C6, native configuration only, no live execution.
