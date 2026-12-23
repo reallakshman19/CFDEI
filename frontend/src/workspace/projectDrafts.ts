@@ -1,5 +1,6 @@
 // Immutable network-editor drafts inside a named project. Inputs only: no receipt, result
 // or adoption is stored here, and reopening a draft always clears its review ticks.
+import {parseFatiguePlan} from './aivFatigue.ts';
 import {parsePointPlan} from './aivPointCandidate.ts';
 import {readCav} from './cavitationNetwork.ts';
 import {sha256} from './catalog.ts';
@@ -23,6 +24,7 @@ export function readDraft(kind:DraftKind,json:string):{documentId:string;reopene
   case 'FLARE':{const d=parseFlare(json);return graph(readFlare({...d,cases:d.cases.map(c=>({...c,reviewed:false}))}));}
   case 'AIV_POINT':{const p=parsePointPlan(json),clear=<T extends {reviewed:boolean}>(x:T)=>({...x,reviewed:false});
    return {documentId:p.documentId,reopened:JSON.stringify({...p,acknowledged:false,modifiers:p.modifiers.map(clear),assessments:p.assessments.map(clear),paths:p.paths.map(clear)})};}
+  case 'AIV_FATIGUE':{const p=parseFatiguePlan(json,true);return {documentId:p.documentId,reopened:JSON.stringify(p)};}
   case 'FIP':return graph(readFip(JSON.parse(json),true));
   case 'SBC':return graph(readSbc(JSON.parse(json),true));
   case 'TRANSIENT':return graph(readTransient(JSON.parse(json),true));

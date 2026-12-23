@@ -10,7 +10,7 @@ permissions:
 env:
   CFDEI_DESKTOP_ONLY: "1"
   # Commit origin/main must be at while a development branch is verified. Update after main moves.
-  CFDEI_MAIN_BASE: "2885751282e9641d82c2185b7a275904239ec4b3"
+  CFDEI_MAIN_BASE: "97fc722a0620fde63087e9cb823c4d5d4a7b42d8"
   # Last Pages build without the offline worker. The rollback rehearsal needs it; do not advance it with main.
   CFDEI_ROLLBACK_BASE: "95bd02b507a274ffb7000c064fa53892f54fc3af"
 jobs:
@@ -141,6 +141,9 @@ jobs:
           node --experimental-strip-types scripts/test-v3-aiv-point-numerics.mjs > browser-evidence/v3-aiv-point/numerics.json
           node scripts/test-v3-aiv-point-browser.mjs
           node scripts/test-v3-aiv-point-zoom.mjs
+          mkdir -p browser-evidence/v4-aiv-fatigue
+          node --experimental-strip-types scripts/test-v4-aiv-fatigue-numerics.mjs > browser-evidence/v4-aiv-fatigue/numerics.json
+          node scripts/test-v4-aiv-fatigue-browser.mjs
           mkdir -p browser-evidence/v5-fip-network
           node --experimental-strip-types scripts/test-v5-fip-numerics.mjs > browser-evidence/v5-fip-network/numerics.json
           node scripts/test-v5-fip-browser.mjs

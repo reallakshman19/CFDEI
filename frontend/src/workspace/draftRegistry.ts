@@ -5,6 +5,7 @@ export const DRAFT_KINDS={
  NETWORK:{title:'Network / section draft',storage:'cfdei-network-foundation-v1',family:null},
  FLARE:{title:'AIV flare network',storage:'cfdei-flare-network-v1',family:'AIV'},
  AIV_POINT:{title:'AIV point candidate plan',storage:'cfdei-aiv-point-candidate-plan-v1',family:'AIV'},
+ AIV_FATIGUE:{title:'AIV fatigue connections',storage:'cfdei-aiv-fatigue-plan-v1',family:'AIV'},
  FIP:{title:'FIP acoustic network',storage:'cfdei-fip-network-v1',family:'FIP'},
  SBC:{title:'SBC topology',storage:'cfdei-sbc-topology-v1',family:'SBC'},
  TRANSIENT:{title:'Transient reach',storage:'cfdei-transient-reach-v1',family:'TRANS'},
@@ -31,6 +32,7 @@ export function offerDraft(kind:DraftKind,json:string,label:string):void{
  const editor=editors.get(kind);
  if(editor){const reason=editor.blocked();if(reason)throw Error(reason);editor.propose(json,label);return;}
  if(kind==='AIV_POINT')throw Error('Open its flare network, run the source case, then open the point candidate workspace first. The plan is bound to that exact source receipt.');
+ if(kind==='AIV_FATIGUE')throw Error('Open its flare network, then the point candidate workspace first. The connections belong to that network.');
  pending.set(kind,{json,label});
 }
 export function useDraftEditor(kind:DraftKind|null,editor:DraftEditor):void{
