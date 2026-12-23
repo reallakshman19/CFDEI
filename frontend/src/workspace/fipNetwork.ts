@@ -94,6 +94,18 @@ export function applySharedGas(d:FipDraft,p:ReturnType<typeof previewSharedGas>)
  const expected=previewSharedGas(d,p.ids,p.gas);if(fipKey(expected.next)!==fipKey(p.next))throw Error("Shared gas preview mismatch");
  return expected.next;
 }
+// Optional explicit per-reach review in the same shared-gas preview. Existing
+// applySharedGas continues to reset reviews. This is presentation workflow only.
+export function applySharedGasReviewed(d:FipDraft,p:ReturnType<typeof previewSharedGas>,reviewedIds:string[],method:FipMethod):FipDraft{
+ if(!reviewedIds.length||new Set(reviewedIds).size!==reviewedIds.length||reviewedIds.some(id=>!p.ids.includes(id)))throw Error("Select distinct explicitly reviewed preview reaches");
+ const base=applySharedGas(d,p),chosen=new Set(reviewedIds);
+ const next=readFip({...base,edges:base.edges.map(e=>chosen.has(e.id)?{...e,reviewed:true}:e)});
+ for(const id of reviewedIds){const e=next.graph.edges.find(x=>x.id===id),r=next.edges.find(x=>x.id===id);
+  if(!e||!r||!edgeGasBasis(r).section.trim())throw Error(id+" explicit retained reach section basis required");
+  property(next,e,method==="BRANCH_ACOUSTIC");
+ }
+ return next; // operating case remains unreviewed; worker validation unchanged.
+}
 export function editGasEdge(old:EdgeReview,draft:EdgeReview,manualBasis:string):EdgeReview{
  const {origins}=edgeGasBasis(old);if(!origins){if(draft.basis.includes(gasMarker))throw Error("Reserved gas provenance marker");return draft;}
  const changed=(["density","sound"] as const).filter(k=>draft[k]!==old[k]);

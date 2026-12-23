@@ -191,6 +191,10 @@ jobs:
           node --experimental-strip-types scripts/test-v20-cav-context-numerics.mjs > browser-evidence/v20-cav-context/numerics.json
           CFDEI_V20_CAV_NATIVE_ZOOM=1 node scripts/test-v20-cav-context-browser.mjs
           CFDEI_V20_DIAG_NATIVE_ZOOM=1 node --experimental-strip-types scripts/test-v20-diagnostic-target-browser.mjs
+          mkdir -p browser-evidence/v21-fip-reviewed-gas
+          node --experimental-strip-types scripts/test-v21-fip-reviewed-gas.mjs > browser-evidence/v21-fip-reviewed-gas/numerics.json
+          CFDEI_V21_NATIVE_ZOOM=1 node scripts/test-v21-fip-reviewed-gas-browser.mjs
+          CFDEI_V21_CATALOG_NATIVE_ZOOM=1 node scripts/test-v21-catalog-review-browser.mjs
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs

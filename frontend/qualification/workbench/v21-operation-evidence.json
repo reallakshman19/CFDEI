@@ -1,0 +1,1719 @@
+{
+  "taskCount": 10,
+  "runCount": 60,
+  "taskTable": [
+    {
+      "task": "cav",
+      "baseline": {
+        "runs": 3,
+        "physicalHash": "acd1c88e3b7db4b8ab627417dfd73b7db3f41061e1a24f20de6cdb7d0fa70393",
+        "operations": 24,
+        "operationsRange": [
+          24,
+          24
+        ],
+        "fields": 8,
+        "fieldsRange": [
+          8,
+          8
+        ],
+        "trustedClicks": 14,
+        "trustedClicksRange": [
+          14,
+          14
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      },
+      "current": {
+        "runs": 3,
+        "physicalHash": "acd1c88e3b7db4b8ab627417dfd73b7db3f41061e1a24f20de6cdb7d0fa70393",
+        "operations": 19,
+        "operationsRange": [
+          19,
+          19
+        ],
+        "fields": 5,
+        "fieldsRange": [
+          5,
+          5
+        ],
+        "trustedClicks": 12,
+        "trustedClicksRange": [
+          12,
+          12
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      }
+    },
+    {
+      "task": "diag-acoustic",
+      "baseline": {
+        "runs": 3,
+        "physicalHash": "0a18b97810408a3f126eb2d732f4bb0f6e9cb743f4576836e4ac42d88041497c",
+        "operations": 4,
+        "operationsRange": [
+          4,
+          4
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 3,
+        "trustedClicksRange": [
+          3,
+          3
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      },
+      "current": {
+        "runs": 3,
+        "physicalHash": "0a18b97810408a3f126eb2d732f4bb0f6e9cb743f4576836e4ac42d88041497c",
+        "operations": 4,
+        "operationsRange": [
+          4,
+          4
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 3,
+        "trustedClicksRange": [
+          3,
+          3
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      }
+    },
+    {
+      "task": "diag-dfg",
+      "baseline": {
+        "runs": 3,
+        "physicalHash": "1b1df0854107331f7e7666e3dca5f695b12ac5dc5bd94e310eb45814208d1ef5",
+        "operations": 4,
+        "operationsRange": [
+          4,
+          4
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 3,
+        "trustedClicksRange": [
+          3,
+          3
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      },
+      "current": {
+        "runs": 3,
+        "physicalHash": "1b1df0854107331f7e7666e3dca5f695b12ac5dc5bd94e310eb45814208d1ef5",
+        "operations": 4,
+        "operationsRange": [
+          4,
+          4
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 3,
+        "trustedClicksRange": [
+          3,
+          3
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      }
+    },
+    {
+      "task": "diag-fit",
+      "baseline": {
+        "runs": 3,
+        "physicalHash": "35defb2680756a0a0c76200884f62a8e26ca67200eda4faa54f29121c241bf97",
+        "operations": 4,
+        "operationsRange": [
+          4,
+          4
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 3,
+        "trustedClicksRange": [
+          3,
+          3
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      },
+      "current": {
+        "runs": 3,
+        "physicalHash": "35defb2680756a0a0c76200884f62a8e26ca67200eda4faa54f29121c241bf97",
+        "operations": 4,
+        "operationsRange": [
+          4,
+          4
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 3,
+        "trustedClicksRange": [
+          3,
+          3
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      }
+    },
+    {
+      "task": "diag-flow",
+      "baseline": {
+        "runs": 3,
+        "physicalHash": "ca9687ac516afdfcc8a8d446c694d0be1aaebea2971ff00afbfc812282e7521f",
+        "operations": 4,
+        "operationsRange": [
+          4,
+          4
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 3,
+        "trustedClicksRange": [
+          3,
+          3
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      },
+      "current": {
+        "runs": 3,
+        "physicalHash": "ca9687ac516afdfcc8a8d446c694d0be1aaebea2971ff00afbfc812282e7521f",
+        "operations": 4,
+        "operationsRange": [
+          4,
+          4
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 3,
+        "trustedClicksRange": [
+          3,
+          3
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      }
+    },
+    {
+      "task": "fip",
+      "baseline": {
+        "runs": 3,
+        "physicalHash": "2f9110017dd2343b863a8664bbb09f546f97db98c79f439c64e457c7b913ac0d",
+        "operations": 23,
+        "operationsRange": [
+          23,
+          23
+        ],
+        "fields": 9,
+        "fieldsRange": [
+          9,
+          9
+        ],
+        "trustedClicks": 11,
+        "trustedClicksRange": [
+          11,
+          11
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      },
+      "current": {
+        "runs": 3,
+        "physicalHash": "2f9110017dd2343b863a8664bbb09f546f97db98c79f439c64e457c7b913ac0d",
+        "operations": 11,
+        "operationsRange": [
+          11,
+          11
+        ],
+        "fields": 3,
+        "fieldsRange": [
+          3,
+          3
+        ],
+        "trustedClicks": 8,
+        "trustedClicksRange": [
+          8,
+          8
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      }
+    },
+    {
+      "task": "sbc",
+      "baseline": {
+        "runs": 3,
+        "physicalHash": "c8d559b84ad2af19ab944ed0273ab676f176cd2a41ad1ab592a8ce7f82e2eb2f",
+        "operations": 8,
+        "operationsRange": [
+          8,
+          8
+        ],
+        "fields": 3,
+        "fieldsRange": [
+          3,
+          3
+        ],
+        "trustedClicks": 4,
+        "trustedClicksRange": [
+          4,
+          4
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      },
+      "current": {
+        "runs": 3,
+        "physicalHash": "c8d559b84ad2af19ab944ed0273ab676f176cd2a41ad1ab592a8ce7f82e2eb2f",
+        "operations": 8,
+        "operationsRange": [
+          8,
+          8
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 6,
+        "trustedClicksRange": [
+          6,
+          6
+        ],
+        "oneTimeCatalogSetupActions": [
+          5
+        ]
+      }
+    },
+    {
+      "task": "sbc-network",
+      "baseline": {
+        "runs": 3,
+        "physicalHash": "35dd4d817b1869945526d125e8c2e61a8f50a8201a2e11f870c5208fc37e2688",
+        "operations": 20,
+        "operationsRange": [
+          20,
+          20
+        ],
+        "fields": 9,
+        "fieldsRange": [
+          9,
+          9
+        ],
+        "trustedClicks": 8,
+        "trustedClicksRange": [
+          8,
+          8
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      },
+      "current": {
+        "runs": 3,
+        "physicalHash": "35dd4d817b1869945526d125e8c2e61a8f50a8201a2e11f870c5208fc37e2688",
+        "operations": 8,
+        "operationsRange": [
+          8,
+          8
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 6,
+        "trustedClicksRange": [
+          6,
+          6
+        ],
+        "oneTimeCatalogSetupActions": [
+          5
+        ]
+      }
+    },
+    {
+      "task": "transient",
+      "baseline": {
+        "runs": 3,
+        "physicalHash": "93f78b838e3d5323b80003815b7ed054b84171acc77291b821f43ced174d6b3b",
+        "operations": 16,
+        "operationsRange": [
+          16,
+          16
+        ],
+        "fields": 8,
+        "fieldsRange": [
+          8,
+          8
+        ],
+        "trustedClicks": 6,
+        "trustedClicksRange": [
+          6,
+          6
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      },
+      "current": {
+        "runs": 3,
+        "physicalHash": "93f78b838e3d5323b80003815b7ed054b84171acc77291b821f43ced174d6b3b",
+        "operations": 8,
+        "operationsRange": [
+          8,
+          8
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 6,
+        "trustedClicksRange": [
+          6,
+          6
+        ],
+        "oneTimeCatalogSetupActions": [
+          5
+        ]
+      }
+    },
+    {
+      "task": "tw",
+      "baseline": {
+        "runs": 3,
+        "physicalHash": "5c50a3f45378497e51f05638ebcfe55528004869c51f26fe4cf8f39ec106f36d",
+        "operations": 6,
+        "operationsRange": [
+          6,
+          6
+        ],
+        "fields": 3,
+        "fieldsRange": [
+          3,
+          3
+        ],
+        "trustedClicks": 3,
+        "trustedClicksRange": [
+          3,
+          3
+        ],
+        "oneTimeCatalogSetupActions": [
+          0
+        ]
+      },
+      "current": {
+        "runs": 3,
+        "physicalHash": "5c50a3f45378497e51f05638ebcfe55528004869c51f26fe4cf8f39ec106f36d",
+        "operations": 8,
+        "operationsRange": [
+          8,
+          8
+        ],
+        "fields": 1,
+        "fieldsRange": [
+          1,
+          1
+        ],
+        "trustedClicks": 5,
+        "trustedClicksRange": [
+          5,
+          5
+        ],
+        "oneTimeCatalogSetupActions": [
+          5
+        ]
+      }
+    }
+  ],
+  "equalWeightedAggregate": {
+    "operations": {
+      "baseline": 113,
+      "current": 78,
+      "reductionPercent": 30.97
+    },
+    "fields": {
+      "baseline": 44,
+      "current": 16,
+      "reductionPercent": 63.64
+    },
+    "trustedClicks": {
+      "baseline": 58,
+      "current": 55,
+      "reductionPercent": 5.17
+    }
+  },
+  "scope": "Synthetic fixtures, exact equivalent physical request and result (excluding source-context labels where stated), three paired automated desktop repetitions, not human timing or plant qualification. Setup and export excluded except CAV, whose exports are inside both variants. Catalog source import/select is separate one-time setup. FIT network, AIV flare and other new capabilities not compared against nonexistent baseline.",
+  "baselineGit": {
+    "localCommit": "bbe4bc2c28398cf00a3e59ec24e0f0cf5a997eae",
+    "tree": "852fea9ecf4a4d867d95b28b1dcc3fba1c8bbec1"
+  },
+  "currentBuild": {
+    "staticFiles": 60,
+    "staticBytes": 12930421,
+    "initialIndexBytes": 476503,
+    "sameSixWorkersAsV20": true
+  },
+  "runs": [
+    {
+      "task": "fip",
+      "variant": "baseline",
+      "rep": 1,
+      "operations": 23,
+      "fields": 9,
+      "eventCounts": {
+        "trustedClicks": 11,
+        "trustedInput": 13,
+        "trustedChanges": 13,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 11,
+        "wheel": 0,
+        "scrollEvents": 10,
+        "scrollDistancePx": 1494
+      },
+      "physicalSha256": "2f9110017dd2343b863a8664bbb09f546f97db98c79f439c64e457c7b913ac0d",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 2830
+    },
+    {
+      "task": "fip",
+      "variant": "current",
+      "rep": 1,
+      "operations": 11,
+      "fields": 3,
+      "eventCounts": {
+        "trustedClicks": 8,
+        "trustedInput": 7,
+        "trustedChanges": 7,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 8,
+        "wheel": 0,
+        "scrollEvents": 4,
+        "scrollDistancePx": 1274
+      },
+      "physicalSha256": "2f9110017dd2343b863a8664bbb09f546f97db98c79f439c64e457c7b913ac0d",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1845
+    },
+    {
+      "task": "fip",
+      "variant": "current",
+      "rep": 2,
+      "operations": 11,
+      "fields": 3,
+      "eventCounts": {
+        "trustedClicks": 8,
+        "trustedInput": 7,
+        "trustedChanges": 7,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 8,
+        "wheel": 0,
+        "scrollEvents": 4,
+        "scrollDistancePx": 1274
+      },
+      "physicalSha256": "2f9110017dd2343b863a8664bbb09f546f97db98c79f439c64e457c7b913ac0d",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1563
+    },
+    {
+      "task": "fip",
+      "variant": "baseline",
+      "rep": 2,
+      "operations": 23,
+      "fields": 9,
+      "eventCounts": {
+        "trustedClicks": 11,
+        "trustedInput": 13,
+        "trustedChanges": 13,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 11,
+        "wheel": 0,
+        "scrollEvents": 10,
+        "scrollDistancePx": 1494
+      },
+      "physicalSha256": "2f9110017dd2343b863a8664bbb09f546f97db98c79f439c64e457c7b913ac0d",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1874
+    },
+    {
+      "task": "fip",
+      "variant": "baseline",
+      "rep": 3,
+      "operations": 23,
+      "fields": 9,
+      "eventCounts": {
+        "trustedClicks": 11,
+        "trustedInput": 13,
+        "trustedChanges": 13,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 11,
+        "wheel": 0,
+        "scrollEvents": 10,
+        "scrollDistancePx": 1494
+      },
+      "physicalSha256": "2f9110017dd2343b863a8664bbb09f546f97db98c79f439c64e457c7b913ac0d",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1667
+    },
+    {
+      "task": "fip",
+      "variant": "current",
+      "rep": 3,
+      "operations": 11,
+      "fields": 3,
+      "eventCounts": {
+        "trustedClicks": 8,
+        "trustedInput": 7,
+        "trustedChanges": 7,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 8,
+        "wheel": 0,
+        "scrollEvents": 4,
+        "scrollDistancePx": 1274
+      },
+      "physicalSha256": "2f9110017dd2343b863a8664bbb09f546f97db98c79f439c64e457c7b913ac0d",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 2240
+    },
+    {
+      "task": "transient",
+      "variant": "baseline",
+      "rep": 1,
+      "operations": 16,
+      "fields": 8,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 9,
+        "trustedChanges": 9,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 6,
+        "scrollDistancePx": 657
+      },
+      "physicalSha256": "93f78b838e3d5323b80003815b7ed054b84171acc77291b821f43ced174d6b3b",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 6606
+    },
+    {
+      "task": "transient",
+      "variant": "current",
+      "rep": 1,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 1985
+      },
+      "physicalSha256": "93f78b838e3d5323b80003815b7ed054b84171acc77291b821f43ced174d6b3b",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 16390
+    },
+    {
+      "task": "transient",
+      "variant": "current",
+      "rep": 2,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 1985
+      },
+      "physicalSha256": "93f78b838e3d5323b80003815b7ed054b84171acc77291b821f43ced174d6b3b",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 4264
+    },
+    {
+      "task": "transient",
+      "variant": "baseline",
+      "rep": 2,
+      "operations": 16,
+      "fields": 8,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 9,
+        "trustedChanges": 9,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 6,
+        "scrollDistancePx": 657
+      },
+      "physicalSha256": "93f78b838e3d5323b80003815b7ed054b84171acc77291b821f43ced174d6b3b",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 12843
+    },
+    {
+      "task": "transient",
+      "variant": "baseline",
+      "rep": 3,
+      "operations": 16,
+      "fields": 8,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 9,
+        "trustedChanges": 9,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 6,
+        "scrollDistancePx": 657
+      },
+      "physicalSha256": "93f78b838e3d5323b80003815b7ed054b84171acc77291b821f43ced174d6b3b",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 3420
+    },
+    {
+      "task": "transient",
+      "variant": "current",
+      "rep": 3,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 1985
+      },
+      "physicalSha256": "93f78b838e3d5323b80003815b7ed054b84171acc77291b821f43ced174d6b3b",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 3622
+    },
+    {
+      "task": "sbc",
+      "variant": "baseline",
+      "rep": 1,
+      "operations": 8,
+      "fields": 3,
+      "eventCounts": {
+        "trustedClicks": 4,
+        "trustedInput": 4,
+        "trustedChanges": 4,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 4,
+        "wheel": 0,
+        "scrollEvents": 7,
+        "scrollDistancePx": 1841
+      },
+      "physicalSha256": "c8d559b84ad2af19ab944ed0273ab676f176cd2a41ad1ab592a8ce7f82e2eb2f",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 3007
+    },
+    {
+      "task": "sbc",
+      "variant": "current",
+      "rep": 1,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 4,
+        "scrollDistancePx": 1735
+      },
+      "physicalSha256": "c8d559b84ad2af19ab944ed0273ab676f176cd2a41ad1ab592a8ce7f82e2eb2f",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 5097
+    },
+    {
+      "task": "sbc",
+      "variant": "current",
+      "rep": 2,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 4,
+        "scrollDistancePx": 1735
+      },
+      "physicalSha256": "c8d559b84ad2af19ab944ed0273ab676f176cd2a41ad1ab592a8ce7f82e2eb2f",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 2226
+    },
+    {
+      "task": "sbc",
+      "variant": "baseline",
+      "rep": 2,
+      "operations": 8,
+      "fields": 3,
+      "eventCounts": {
+        "trustedClicks": 4,
+        "trustedInput": 4,
+        "trustedChanges": 4,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 4,
+        "wheel": 0,
+        "scrollEvents": 7,
+        "scrollDistancePx": 1841
+      },
+      "physicalSha256": "c8d559b84ad2af19ab944ed0273ab676f176cd2a41ad1ab592a8ce7f82e2eb2f",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 3766
+    },
+    {
+      "task": "sbc",
+      "variant": "baseline",
+      "rep": 3,
+      "operations": 8,
+      "fields": 3,
+      "eventCounts": {
+        "trustedClicks": 4,
+        "trustedInput": 4,
+        "trustedChanges": 4,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 4,
+        "wheel": 0,
+        "scrollEvents": 7,
+        "scrollDistancePx": 1841
+      },
+      "physicalSha256": "c8d559b84ad2af19ab944ed0273ab676f176cd2a41ad1ab592a8ce7f82e2eb2f",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 4794
+    },
+    {
+      "task": "sbc",
+      "variant": "current",
+      "rep": 3,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 4,
+        "scrollDistancePx": 1735
+      },
+      "physicalSha256": "c8d559b84ad2af19ab944ed0273ab676f176cd2a41ad1ab592a8ce7f82e2eb2f",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 3518
+    },
+    {
+      "task": "tw",
+      "variant": "baseline",
+      "rep": 1,
+      "operations": 6,
+      "fields": 3,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 778
+      },
+      "physicalSha256": "5c50a3f45378497e51f05638ebcfe55528004869c51f26fe4cf8f39ec106f36d",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1527
+    },
+    {
+      "task": "tw",
+      "variant": "current",
+      "rep": 1,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 5,
+        "trustedInput": 2,
+        "trustedChanges": 2,
+        "trustedKeydowns": 2,
+        "trustedPointerdowns": 5,
+        "wheel": 0,
+        "scrollEvents": 6,
+        "scrollDistancePx": 2619
+      },
+      "physicalSha256": "5c50a3f45378497e51f05638ebcfe55528004869c51f26fe4cf8f39ec106f36d",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 5596
+    },
+    {
+      "task": "tw",
+      "variant": "current",
+      "rep": 2,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 5,
+        "trustedInput": 2,
+        "trustedChanges": 2,
+        "trustedKeydowns": 2,
+        "trustedPointerdowns": 5,
+        "wheel": 0,
+        "scrollEvents": 6,
+        "scrollDistancePx": 2619
+      },
+      "physicalSha256": "5c50a3f45378497e51f05638ebcfe55528004869c51f26fe4cf8f39ec106f36d",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 1283
+    },
+    {
+      "task": "tw",
+      "variant": "baseline",
+      "rep": 2,
+      "operations": 6,
+      "fields": 3,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 778
+      },
+      "physicalSha256": "5c50a3f45378497e51f05638ebcfe55528004869c51f26fe4cf8f39ec106f36d",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 827
+    },
+    {
+      "task": "tw",
+      "variant": "baseline",
+      "rep": 3,
+      "operations": 6,
+      "fields": 3,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 778
+      },
+      "physicalSha256": "5c50a3f45378497e51f05638ebcfe55528004869c51f26fe4cf8f39ec106f36d",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 979
+    },
+    {
+      "task": "tw",
+      "variant": "current",
+      "rep": 3,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 5,
+        "trustedInput": 2,
+        "trustedChanges": 2,
+        "trustedKeydowns": 2,
+        "trustedPointerdowns": 5,
+        "wheel": 0,
+        "scrollEvents": 6,
+        "scrollDistancePx": 2619
+      },
+      "physicalSha256": "5c50a3f45378497e51f05638ebcfe55528004869c51f26fe4cf8f39ec106f36d",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 1992
+    },
+    {
+      "task": "sbc-network",
+      "variant": "baseline",
+      "rep": 1,
+      "operations": 20,
+      "fields": 9,
+      "eventCounts": {
+        "trustedClicks": 8,
+        "trustedInput": 10,
+        "trustedChanges": 10,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 8,
+        "wheel": 0,
+        "scrollEvents": 11,
+        "scrollDistancePx": 1785
+      },
+      "physicalSha256": "35dd4d817b1869945526d125e8c2e61a8f50a8201a2e11f870c5208fc37e2688",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 7911
+    },
+    {
+      "task": "sbc-network",
+      "variant": "current",
+      "rep": 1,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 1729
+      },
+      "physicalSha256": "35dd4d817b1869945526d125e8c2e61a8f50a8201a2e11f870c5208fc37e2688",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 3138
+    },
+    {
+      "task": "sbc-network",
+      "variant": "current",
+      "rep": 2,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 1729
+      },
+      "physicalSha256": "35dd4d817b1869945526d125e8c2e61a8f50a8201a2e11f870c5208fc37e2688",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 2740
+    },
+    {
+      "task": "sbc-network",
+      "variant": "baseline",
+      "rep": 2,
+      "operations": 20,
+      "fields": 9,
+      "eventCounts": {
+        "trustedClicks": 8,
+        "trustedInput": 10,
+        "trustedChanges": 10,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 8,
+        "wheel": 0,
+        "scrollEvents": 11,
+        "scrollDistancePx": 1785
+      },
+      "physicalSha256": "35dd4d817b1869945526d125e8c2e61a8f50a8201a2e11f870c5208fc37e2688",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 5791
+    },
+    {
+      "task": "sbc-network",
+      "variant": "baseline",
+      "rep": 3,
+      "operations": 20,
+      "fields": 9,
+      "eventCounts": {
+        "trustedClicks": 8,
+        "trustedInput": 10,
+        "trustedChanges": 10,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 8,
+        "wheel": 0,
+        "scrollEvents": 11,
+        "scrollDistancePx": 1785
+      },
+      "physicalSha256": "35dd4d817b1869945526d125e8c2e61a8f50a8201a2e11f870c5208fc37e2688",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 7433
+    },
+    {
+      "task": "sbc-network",
+      "variant": "current",
+      "rep": 3,
+      "operations": 8,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 6,
+        "trustedInput": 3,
+        "trustedChanges": 3,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 6,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 1729
+      },
+      "physicalSha256": "35dd4d817b1869945526d125e8c2e61a8f50a8201a2e11f870c5208fc37e2688",
+      "oneTimeCatalogSetupActions": 5,
+      "machineElapsedMs": 1973
+    },
+    {
+      "task": "cav",
+      "variant": "baseline",
+      "rep": 1,
+      "operations": 24,
+      "fields": 8,
+      "eventCounts": {
+        "trustedClicks": 14,
+        "trustedInput": 10,
+        "trustedChanges": 10,
+        "trustedKeydowns": 2,
+        "trustedPointerdowns": 12,
+        "wheel": 0,
+        "scrollEvents": 18,
+        "scrollDistancePx": 9318
+      },
+      "physicalSha256": "acd1c88e3b7db4b8ab627417dfd73b7db3f41061e1a24f20de6cdb7d0fa70393",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 9219
+    },
+    {
+      "task": "cav",
+      "variant": "current",
+      "rep": 1,
+      "operations": 19,
+      "fields": 5,
+      "eventCounts": {
+        "trustedClicks": 12,
+        "trustedInput": 8,
+        "trustedChanges": 8,
+        "trustedKeydowns": 2,
+        "trustedPointerdowns": 10,
+        "wheel": 0,
+        "scrollEvents": 6,
+        "scrollDistancePx": 6768
+      },
+      "physicalSha256": "acd1c88e3b7db4b8ab627417dfd73b7db3f41061e1a24f20de6cdb7d0fa70393",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 9434
+    },
+    {
+      "task": "cav",
+      "variant": "current",
+      "rep": 2,
+      "operations": 19,
+      "fields": 5,
+      "eventCounts": {
+        "trustedClicks": 12,
+        "trustedInput": 8,
+        "trustedChanges": 8,
+        "trustedKeydowns": 2,
+        "trustedPointerdowns": 10,
+        "wheel": 0,
+        "scrollEvents": 6,
+        "scrollDistancePx": 6768
+      },
+      "physicalSha256": "acd1c88e3b7db4b8ab627417dfd73b7db3f41061e1a24f20de6cdb7d0fa70393",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 14294
+    },
+    {
+      "task": "cav",
+      "variant": "baseline",
+      "rep": 2,
+      "operations": 24,
+      "fields": 8,
+      "eventCounts": {
+        "trustedClicks": 14,
+        "trustedInput": 10,
+        "trustedChanges": 10,
+        "trustedKeydowns": 2,
+        "trustedPointerdowns": 12,
+        "wheel": 0,
+        "scrollEvents": 18,
+        "scrollDistancePx": 9318
+      },
+      "physicalSha256": "acd1c88e3b7db4b8ab627417dfd73b7db3f41061e1a24f20de6cdb7d0fa70393",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 5322
+    },
+    {
+      "task": "cav",
+      "variant": "baseline",
+      "rep": 3,
+      "operations": 24,
+      "fields": 8,
+      "eventCounts": {
+        "trustedClicks": 14,
+        "trustedInput": 10,
+        "trustedChanges": 10,
+        "trustedKeydowns": 2,
+        "trustedPointerdowns": 12,
+        "wheel": 0,
+        "scrollEvents": 18,
+        "scrollDistancePx": 9318
+      },
+      "physicalSha256": "acd1c88e3b7db4b8ab627417dfd73b7db3f41061e1a24f20de6cdb7d0fa70393",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 11478
+    },
+    {
+      "task": "cav",
+      "variant": "current",
+      "rep": 3,
+      "operations": 19,
+      "fields": 5,
+      "eventCounts": {
+        "trustedClicks": 12,
+        "trustedInput": 8,
+        "trustedChanges": 8,
+        "trustedKeydowns": 2,
+        "trustedPointerdowns": 10,
+        "wheel": 0,
+        "scrollEvents": 6,
+        "scrollDistancePx": 6768
+      },
+      "physicalSha256": "acd1c88e3b7db4b8ab627417dfd73b7db3f41061e1a24f20de6cdb7d0fa70393",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 11024
+    },
+    {
+      "task": "diag-fit",
+      "variant": "baseline",
+      "rep": 1,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 876
+      },
+      "physicalSha256": "35defb2680756a0a0c76200884f62a8e26ca67200eda4faa54f29121c241bf97",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 2882
+    },
+    {
+      "task": "diag-fit",
+      "variant": "current",
+      "rep": 1,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 2,
+        "scrollDistancePx": 1696
+      },
+      "physicalSha256": "35defb2680756a0a0c76200884f62a8e26ca67200eda4faa54f29121c241bf97",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 2855
+    },
+    {
+      "task": "diag-fit",
+      "variant": "current",
+      "rep": 2,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 2,
+        "scrollDistancePx": 1696
+      },
+      "physicalSha256": "35defb2680756a0a0c76200884f62a8e26ca67200eda4faa54f29121c241bf97",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 2454
+    },
+    {
+      "task": "diag-fit",
+      "variant": "baseline",
+      "rep": 2,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 876
+      },
+      "physicalSha256": "35defb2680756a0a0c76200884f62a8e26ca67200eda4faa54f29121c241bf97",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1367
+    },
+    {
+      "task": "diag-fit",
+      "variant": "baseline",
+      "rep": 3,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 876
+      },
+      "physicalSha256": "35defb2680756a0a0c76200884f62a8e26ca67200eda4faa54f29121c241bf97",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1597
+    },
+    {
+      "task": "diag-fit",
+      "variant": "current",
+      "rep": 3,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 2,
+        "scrollDistancePx": 1696
+      },
+      "physicalSha256": "35defb2680756a0a0c76200884f62a8e26ca67200eda4faa54f29121c241bf97",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1141
+    },
+    {
+      "task": "diag-flow",
+      "variant": "baseline",
+      "rep": 1,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 5,
+        "scrollDistancePx": 1976
+      },
+      "physicalSha256": "ca9687ac516afdfcc8a8d446c694d0be1aaebea2971ff00afbfc812282e7521f",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1751
+    },
+    {
+      "task": "diag-flow",
+      "variant": "current",
+      "rep": 1,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 4,
+        "scrollDistancePx": 2420
+      },
+      "physicalSha256": "ca9687ac516afdfcc8a8d446c694d0be1aaebea2971ff00afbfc812282e7521f",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 2879
+    },
+    {
+      "task": "diag-flow",
+      "variant": "current",
+      "rep": 2,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 2,
+        "scrollDistancePx": 2324
+      },
+      "physicalSha256": "ca9687ac516afdfcc8a8d446c694d0be1aaebea2971ff00afbfc812282e7521f",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1079
+    },
+    {
+      "task": "diag-flow",
+      "variant": "baseline",
+      "rep": 2,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 5,
+        "scrollDistancePx": 1976
+      },
+      "physicalSha256": "ca9687ac516afdfcc8a8d446c694d0be1aaebea2971ff00afbfc812282e7521f",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 709
+    },
+    {
+      "task": "diag-flow",
+      "variant": "baseline",
+      "rep": 3,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 4,
+        "scrollDistancePx": 958
+      },
+      "physicalSha256": "ca9687ac516afdfcc8a8d446c694d0be1aaebea2971ff00afbfc812282e7521f",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 734
+    },
+    {
+      "task": "diag-flow",
+      "variant": "current",
+      "rep": 3,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 2,
+        "scrollDistancePx": 2324
+      },
+      "physicalSha256": "ca9687ac516afdfcc8a8d446c694d0be1aaebea2971ff00afbfc812282e7521f",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 991
+    },
+    {
+      "task": "diag-dfg",
+      "variant": "baseline",
+      "rep": 1,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 7,
+        "scrollDistancePx": 1766
+      },
+      "physicalSha256": "1b1df0854107331f7e7666e3dca5f695b12ac5dc5bd94e310eb45814208d1ef5",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 3307
+    },
+    {
+      "task": "diag-dfg",
+      "variant": "current",
+      "rep": 1,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 2989
+      },
+      "physicalSha256": "1b1df0854107331f7e7666e3dca5f695b12ac5dc5bd94e310eb45814208d1ef5",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 8358
+    },
+    {
+      "task": "diag-dfg",
+      "variant": "current",
+      "rep": 2,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 2989
+      },
+      "physicalSha256": "1b1df0854107331f7e7666e3dca5f695b12ac5dc5bd94e310eb45814208d1ef5",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 2942
+    },
+    {
+      "task": "diag-dfg",
+      "variant": "baseline",
+      "rep": 2,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 6,
+        "scrollDistancePx": 188
+      },
+      "physicalSha256": "1b1df0854107331f7e7666e3dca5f695b12ac5dc5bd94e310eb45814208d1ef5",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1906
+    },
+    {
+      "task": "diag-dfg",
+      "variant": "baseline",
+      "rep": 3,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 7,
+        "scrollDistancePx": 1766
+      },
+      "physicalSha256": "1b1df0854107331f7e7666e3dca5f695b12ac5dc5bd94e310eb45814208d1ef5",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 2745
+    },
+    {
+      "task": "diag-dfg",
+      "variant": "current",
+      "rep": 3,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 2989
+      },
+      "physicalSha256": "1b1df0854107331f7e7666e3dca5f695b12ac5dc5bd94e310eb45814208d1ef5",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 2360
+    },
+    {
+      "task": "diag-acoustic",
+      "variant": "baseline",
+      "rep": 1,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 4,
+        "scrollDistancePx": 891
+      },
+      "physicalSha256": "0a18b97810408a3f126eb2d732f4bb0f6e9cb743f4576836e4ac42d88041497c",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 527
+    },
+    {
+      "task": "diag-acoustic",
+      "variant": "current",
+      "rep": 1,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 1902
+      },
+      "physicalSha256": "0a18b97810408a3f126eb2d732f4bb0f6e9cb743f4576836e4ac42d88041497c",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 6823
+    },
+    {
+      "task": "diag-acoustic",
+      "variant": "current",
+      "rep": 2,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 1902
+      },
+      "physicalSha256": "0a18b97810408a3f126eb2d732f4bb0f6e9cb743f4576836e4ac42d88041497c",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 5421
+    },
+    {
+      "task": "diag-acoustic",
+      "variant": "baseline",
+      "rep": 2,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 4,
+        "scrollDistancePx": 891
+      },
+      "physicalSha256": "0a18b97810408a3f126eb2d732f4bb0f6e9cb743f4576836e4ac42d88041497c",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1885
+    },
+    {
+      "task": "diag-acoustic",
+      "variant": "baseline",
+      "rep": 3,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 4,
+        "scrollDistancePx": 891
+      },
+      "physicalSha256": "0a18b97810408a3f126eb2d732f4bb0f6e9cb743f4576836e4ac42d88041497c",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 1378
+    },
+    {
+      "task": "diag-acoustic",
+      "variant": "current",
+      "rep": 3,
+      "operations": 4,
+      "fields": 1,
+      "eventCounts": {
+        "trustedClicks": 3,
+        "trustedInput": 1,
+        "trustedChanges": 1,
+        "trustedKeydowns": 0,
+        "trustedPointerdowns": 3,
+        "wheel": 0,
+        "scrollEvents": 3,
+        "scrollDistancePx": 1902
+      },
+      "physicalSha256": "0a18b97810408a3f126eb2d732f4bb0f6e9cb743f4576836e4ac42d88041497c",
+      "oneTimeCatalogSetupActions": 0,
+      "machineElapsedMs": 942
+    }
+  ],
+  "rawEvidenceSha256": {
+    "v21-final-fip-operations/operation-evidence.json": "80311d8c6a65b00c2843c001691ca3197be56d1be205344281b5c0ad453b92f0",
+    "v21-catalog-operations/verified-completed-18.json": "e8553e7406fe38590603182cadd1b3bc5e278d5c80eccdc77821bb2662724fe9",
+    "v21-sbc-network-retry/operation-evidence.json": "5c7d01f7e80d6b4eeb7a67eabda55d6219ce86bdc9538d19dd15dee9b8fc1781",
+    "v21-unchanged-operations/verified-completed-18.json": "15b465fb94698eaec3bfd6866789176c05580b9aa2da7c646355744ce5443896",
+    "v21-remaining-operations/operation-evidence.json": "1f3cdc9c0e83315830cf0a260ae7c167d93a2de940ed90792e91ce3826f63de3"
+  },
+  "recovery": "Interrupted process after 21 rows; retained and independently verified 18 fully paired catalog rows; discarded 3 incomplete network rows and repeated all 6 network rows against exact V21. Catalog comparison scratch build bytes equal actual V21. A separate Advanced Diagnostics setup action timed out; retained 18 complete paired CAV/FIT_SUPPORT/FLOW2D rows and repeated DFG and acoustic with a longer action timeout. No action bypass or altered task steps.",
+  "firstSessionIfSingleCatalogSetup": {
+    "baseline": 113,
+    "current": 83,
+    "reductionPercent": 26.55
+  }
+}
