@@ -1,0 +1,71 @@
+{
+  "schema": "CFDEI-fip-network-receipt/1",
+  "canonicalInput": "{\"draftKey\":\"{\\\"schema\\\":\\\"CFDEI-fip-network/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"FIP-b3ed1eb7-d716-4efd-bf9a-be9e683f06ff\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"E\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Branch end\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Upstream\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"junction\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Branch mouth\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Downstream\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"E\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared branch\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"ML\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared upstream main reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"MR\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared downstream main reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"L\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"M\\\",\\\"condition\\\":\\\"junction\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"R\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"E\\\",\\\"condition\\\":\\\"rigid\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true}],\\\"edges\\\":[{\\\"id\\\":\\\"ML\\\",\\\"role\\\":\\\"main\\\",\\\"idM\\\":\\\"0.154\\\",\\\"density\\\":\\\"1.2\\\",\\\"sound\\\":\\\"340\\\",\\\"elements\\\":\\\"\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"MR\\\",\\\"role\\\":\\\"main\\\",\\\"idM\\\":\\\"0.154\\\",\\\"density\\\":\\\"1.2\\\",\\\"sound\\\":\\\"340\\\",\\\"elements\\\":\\\"\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"B1\\\",\\\"role\\\":\\\"branch\\\",\\\"idM\\\":\\\"0.05\\\",\\\"density\\\":\\\"1.2\\\",\\\"sound\\\":\\\"340\\\",\\\"elements\\\":\\\"\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true}],\\\"settings\\\":{\\\"phase\\\":\\\"gas\\\",\\\"caseName\\\":\\\"Blank Rigid-rigid\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true,\\\"mouth\\\":\\\"M\\\",\\\"end\\\":\\\"E\\\",\\\"mainEdge\\\":\\\"ML\\\",\\\"flowBasis\\\":\\\"\\\",\\\"velocity\\\":\\\"\\\",\\\"mass\\\":\\\"\\\",\\\"viscosity\\\":\\\"\\\",\\\"mouthCondition\\\":\\\"rigid\\\",\\\"endCorrection\\\":\\\"0\\\",\\\"modes\\\":\\\"3\\\",\\\"tolerance\\\":\\\"\\\",\\\"sweeps\\\":\\\"\\\",\\\"strouhal\\\":\\\"\\\",\\\"throat\\\":\\\"\\\",\\\"forcingHz\\\":\\\"\\\",\\\"sourcePressure\\\":\\\"\\\",\\\"attenuation\\\":\\\"\\\",\\\"forcedTermination\\\":\\\"\\\",\\\"resistance\\\":\\\"\\\",\\\"reactance\\\":\\\"\\\"},\\\"sourceNote\\\":\\\"Explicit quick network geometry and declarations; no plant source unless independently reviewed: Independent lossless analytical controls\\\"}\",\"request\":{\"method\":\"FIP\",\"values\":{\"length_m\":1,\"diameter_m\":0.05,\"density_kg_m3\":1.2,\"sound_m_s\":340,\"end_correction_m\":0,\"left\":\"rigid\",\"right\":\"rigid\",\"modes\":3,\"segments_json\":\"[]\"},\"path\":[\"B1\"],\"lengthM\":1,\"scope\":\"Lossless serial frequency diagnostic; optional forced response, no LOF\"}}",
+  "inputSha256": "b1ea1248a7e3fe55b96a262ef257fcf8ba2d988bdd7c18fdd9ba76aea5a25951",
+  "request": {
+    "method": "FIP",
+    "values": {
+      "length_m": 1,
+      "diameter_m": 0.05,
+      "density_kg_m3": 1.2,
+      "sound_m_s": 340,
+      "end_correction_m": 0,
+      "left": "rigid",
+      "right": "rigid",
+      "modes": 3,
+      "segments_json": "[]"
+    },
+    "path": [
+      "B1"
+    ],
+    "lengthM": 1,
+    "scope": "Lossless serial frequency diagnostic; optional forced response, no LOF"
+  },
+  "result": {
+    "values": {
+      "fundamental_hz": 170,
+      "second_mode_hz": 340,
+      "excitation_hz": null,
+      "excitation_to_mode": null,
+      "travel_time_s": 0.0029411764705882353,
+      "mode_1_hz": 170,
+      "mode_2_hz": 340,
+      "mode_3_hz": 510
+    },
+    "warnings": [
+      "Lossless linear 1D acoustic modes; no automatic EI LOF, amplitude, damping or acoustic-fatigue estimate.",
+      "Supply measured/independently derived excitation Strouhal, velocity and throat diameter for frequency comparison."
+    ],
+    "series": [
+      {
+        "label": "Acoustic eigenfrequencies (Hz)",
+        "x": [
+          1,
+          2,
+          3
+        ],
+        "y": [
+          170,
+          340,
+          510
+        ]
+      }
+    ]
+  },
+  "engineeringQualified": false,
+  "designAuthority": false,
+  "lof": null,
+  "sourceCrosswalk": {
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifest": "ValidationRecords/EngineeringCalculations/VIB.DEADLEG.PULSATION/index.json",
+    "manifestSha256": "4235dbfdb527b893b15d818ed30914650cc7386806d2cc46d9351c960af87a40",
+    "sourceCases": 21,
+    "sourceChecks": 88,
+    "line7": {
+      "eiLof": 0.29,
+      "legacyLof": 1,
+      "status": "UNRESOLVED_LEGACY_DISCREPANCY"
+    },
+    "scope": "Source evidence only; CFDEI adapter not a source-engine qualification"
+  }
+}

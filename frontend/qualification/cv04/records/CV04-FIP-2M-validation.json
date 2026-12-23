@@ -1,0 +1,449 @@
+{
+  "schema": "CFDEI-fip-benchmark-validation/1",
+  "benchmark_id": "CV04-FIP-2M",
+  "case_id": "FIP-BAA1492B-1BED-49E1-99CF-54D894F94E35",
+  "run_id": "RUN-a2e35ccc-7956-491d-a67d-08c45020730b",
+  "method": "FIP",
+  "method_class": "Analytical 1D transfer matrix / numerical root search",
+  "source": {
+    "basis": "ANALYTICAL_CONTROL",
+    "formula": "f_n = (2n−1)c/(4L)"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-fip-network/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "FIP-BAA1492B-1BED-49E1-99CF-54D894F94E35",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "L",
+          "kind": "boundary",
+          "label": "L",
+          "position": {
+            "x": 100,
+            "y": 100
+          }
+        },
+        {
+          "id": "M",
+          "kind": "junction",
+          "label": "M",
+          "position": {
+            "x": 350,
+            "y": 100
+          }
+        },
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "R",
+          "position": {
+            "x": 650,
+            "y": 100
+          }
+        },
+        {
+          "id": "E",
+          "kind": "boundary",
+          "label": "E",
+          "position": {
+            "x": 350,
+            "y": 290
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ML",
+          "from": "L",
+          "to": "M",
+          "label": "ML",
+          "lengthM": 1
+        },
+        {
+          "id": "MR",
+          "from": "M",
+          "to": "R",
+          "label": "MR",
+          "lengthM": 1
+        },
+        {
+          "id": "B1",
+          "from": "M",
+          "to": "E",
+          "label": "B1",
+          "lengthM": 2
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "L",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "M",
+        "condition": "junction",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "R",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "E",
+        "condition": "rigid",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "ML",
+        "role": "main",
+        "idM": "0.11283791670955126",
+        "density": "1.2",
+        "sound": "340",
+        "elements": "16",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "MR",
+        "role": "main",
+        "idM": "0.11283791670955126",
+        "density": "1.2",
+        "sound": "340",
+        "elements": "16",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "B1",
+        "role": "branch",
+        "idM": "0.11283791670955126",
+        "density": "1.2",
+        "sound": "340",
+        "elements": "16",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      }
+    ],
+    "settings": {
+      "phase": "gas",
+      "caseName": "CV04-FIP-2M",
+      "basis": "Independent analytical c = 340 m/s, declared ideal lossless boundary geometry; not plant data",
+      "reviewed": false,
+      "mouth": "M",
+      "end": "E",
+      "mainEdge": "ML",
+      "flowBasis": "velocity",
+      "velocity": "10",
+      "mass": "",
+      "viscosity": "0.000018",
+      "mouthCondition": "open",
+      "endCorrection": "0",
+      "modes": "3",
+      "tolerance": "1e-12",
+      "sweeps": "80",
+      "strouhal": "",
+      "throat": "",
+      "forcingHz": "",
+      "sourcePressure": "",
+      "attenuation": "",
+      "forcedTermination": "",
+      "resistance": "",
+      "reactance": ""
+    },
+    "sourceNote": "Independent analytical c = 340 m/s, declared ideal lossless boundary geometry; not plant data"
+  },
+  "actual_draft": {
+    "schema": "CFDEI-fip-network/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "FIP-BAA1492B-1BED-49E1-99CF-54D894F94E35",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "L",
+          "kind": "boundary",
+          "label": "L",
+          "position": {
+            "x": 100,
+            "y": 100
+          }
+        },
+        {
+          "id": "M",
+          "kind": "junction",
+          "label": "M",
+          "position": {
+            "x": 350,
+            "y": 100
+          }
+        },
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "R",
+          "position": {
+            "x": 650,
+            "y": 100
+          }
+        },
+        {
+          "id": "E",
+          "kind": "boundary",
+          "label": "E",
+          "position": {
+            "x": 350,
+            "y": 290
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ML",
+          "from": "L",
+          "to": "M",
+          "label": "ML",
+          "lengthM": 1
+        },
+        {
+          "id": "MR",
+          "from": "M",
+          "to": "R",
+          "label": "MR",
+          "lengthM": 1
+        },
+        {
+          "id": "B1",
+          "from": "M",
+          "to": "E",
+          "label": "B1",
+          "lengthM": 2
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "L",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "M",
+        "condition": "junction",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "R",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "E",
+        "condition": "rigid",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "ML",
+        "role": "main",
+        "idM": "0.11283791670955126",
+        "density": "1.2",
+        "sound": "340",
+        "elements": "16",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "MR",
+        "role": "main",
+        "idM": "0.11283791670955126",
+        "density": "1.2",
+        "sound": "340",
+        "elements": "16",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "B1",
+        "role": "branch",
+        "idM": "0.11283791670955126",
+        "density": "1.2",
+        "sound": "340",
+        "elements": "16",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      }
+    ],
+    "settings": {
+      "phase": "gas",
+      "caseName": "CV04-FIP-2M",
+      "basis": "Independent analytical c = 340 m/s, declared ideal lossless boundary geometry; not plant data",
+      "reviewed": true,
+      "mouth": "M",
+      "end": "E",
+      "mainEdge": "ML",
+      "flowBasis": "velocity",
+      "velocity": "10",
+      "mass": "",
+      "viscosity": "0.000018",
+      "mouthCondition": "open",
+      "endCorrection": "0",
+      "modes": "3",
+      "tolerance": "1e-12",
+      "sweeps": "80",
+      "strouhal": "",
+      "throat": "",
+      "forcingHz": "",
+      "sourcePressure": "",
+      "attenuation": "",
+      "forcedTermination": "",
+      "resistance": "",
+      "reactance": ""
+    },
+    "sourceNote": "Independent analytical c = 340 m/s, declared ideal lossless boundary geometry; not plant data"
+  },
+  "receipt": {
+    "schema": "CFDEI-fip-network-receipt/1",
+    "canonicalInput": "{\"draftKey\":\"{\\\"schema\\\":\\\"CFDEI-fip-network/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"FIP-BAA1492B-1BED-49E1-99CF-54D894F94E35\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"E\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"E\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"L\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"junction\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"M\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"R\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"E\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"B1\\\\\\\",\\\\\\\"lengthM\\\\\\\":2},{\\\\\\\"id\\\\\\\":\\\\\\\"ML\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"ML\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"MR\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"MR\\\\\\\",\\\\\\\"lengthM\\\\\\\":1}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"L\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"M\\\",\\\"condition\\\":\\\"junction\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"R\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"E\\\",\\\"condition\\\":\\\"rigid\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true}],\\\"edges\\\":[{\\\"id\\\":\\\"ML\\\",\\\"role\\\":\\\"main\\\",\\\"idM\\\":\\\"0.11283791670955126\\\",\\\"density\\\":\\\"1.2\\\",\\\"sound\\\":\\\"340\\\",\\\"elements\\\":\\\"16\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"MR\\\",\\\"role\\\":\\\"main\\\",\\\"idM\\\":\\\"0.11283791670955126\\\",\\\"density\\\":\\\"1.2\\\",\\\"sound\\\":\\\"340\\\",\\\"elements\\\":\\\"16\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"B1\\\",\\\"role\\\":\\\"branch\\\",\\\"idM\\\":\\\"0.11283791670955126\\\",\\\"density\\\":\\\"1.2\\\",\\\"sound\\\":\\\"340\\\",\\\"elements\\\":\\\"16\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true}],\\\"settings\\\":{\\\"phase\\\":\\\"gas\\\",\\\"caseName\\\":\\\"CV04-FIP-2M\\\",\\\"basis\\\":\\\"Independent analytical c = 340 m/s, declared ideal lossless boundary geometry; not plant data\\\",\\\"reviewed\\\":true,\\\"mouth\\\":\\\"M\\\",\\\"end\\\":\\\"E\\\",\\\"mainEdge\\\":\\\"ML\\\",\\\"flowBasis\\\":\\\"velocity\\\",\\\"velocity\\\":\\\"10\\\",\\\"mass\\\":\\\"\\\",\\\"viscosity\\\":\\\"0.000018\\\",\\\"mouthCondition\\\":\\\"open\\\",\\\"endCorrection\\\":\\\"0\\\",\\\"modes\\\":\\\"3\\\",\\\"tolerance\\\":\\\"1e-12\\\",\\\"sweeps\\\":\\\"80\\\",\\\"strouhal\\\":\\\"\\\",\\\"throat\\\":\\\"\\\",\\\"forcingHz\\\":\\\"\\\",\\\"sourcePressure\\\":\\\"\\\",\\\"attenuation\\\":\\\"\\\",\\\"forcedTermination\\\":\\\"\\\",\\\"resistance\\\":\\\"\\\",\\\"reactance\\\":\\\"\\\"},\\\"sourceNote\\\":\\\"Independent analytical c = 340 m/s, declared ideal lossless boundary geometry; not plant data\\\"}\",\"request\":{\"method\":\"FIP\",\"values\":{\"length_m\":2,\"diameter_m\":0.11283791670955126,\"density_kg_m3\":1.2,\"sound_m_s\":340,\"end_correction_m\":0,\"left\":\"open\",\"right\":\"rigid\",\"modes\":3,\"segments_json\":\"[]\"},\"path\":[\"B1\"],\"lengthM\":2,\"scope\":\"Lossless serial frequency diagnostic; optional forced response, no LOF\"}}",
+    "inputSha256": "7bff77ae7cec7fa0bd7dd2960048860e1d5fad0b254d1e2c45b18d51929adfe9",
+    "request": {
+      "method": "FIP",
+      "values": {
+        "length_m": 2,
+        "diameter_m": 0.11283791670955126,
+        "density_kg_m3": 1.2,
+        "sound_m_s": 340,
+        "end_correction_m": 0,
+        "left": "open",
+        "right": "rigid",
+        "modes": 3,
+        "segments_json": "[]"
+      },
+      "path": [
+        "B1"
+      ],
+      "lengthM": 2,
+      "scope": "Lossless serial frequency diagnostic; optional forced response, no LOF"
+    },
+    "result": {
+      "values": {
+        "fundamental_hz": 42.5,
+        "second_mode_hz": 127.5,
+        "excitation_hz": null,
+        "excitation_to_mode": null,
+        "travel_time_s": 0.0058823529411764705,
+        "mode_1_hz": 42.5,
+        "mode_2_hz": 127.5,
+        "mode_3_hz": 212.5
+      },
+      "warnings": [
+        "Lossless linear 1D acoustic modes; no automatic EI LOF, amplitude, damping or acoustic-fatigue estimate.",
+        "Supply measured/independently derived excitation Strouhal, velocity and throat diameter for frequency comparison."
+      ],
+      "series": [
+        {
+          "label": "Acoustic eigenfrequencies (Hz)",
+          "x": [
+            1,
+            2,
+            3
+          ],
+          "y": [
+            42.5,
+            127.5,
+            212.5
+          ]
+        }
+      ]
+    },
+    "engineeringQualified": false,
+    "designAuthority": false,
+    "lof": null,
+    "sourceCrosswalk": {
+      "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+      "manifest": "ValidationRecords/EngineeringCalculations/VIB.DEADLEG.PULSATION/index.json",
+      "manifestSha256": "4235dbfdb527b893b15d818ed30914650cc7386806d2cc46d9351c960af87a40",
+      "sourceCases": 21,
+      "sourceChecks": 88,
+      "line7": {
+        "eiLof": 0.29,
+        "legacyLof": 1,
+        "status": "UNRESOLVED_LEGACY_DISCREPANCY"
+      },
+      "scope": "Source evidence only; CFDEI adapter not a source-engine qualification"
+    }
+  },
+  "input_sha256": "7bff77ae7cec7fa0bd7dd2960048860e1d5fad0b254d1e2c45b18d51929adfe9",
+  "status": "REFERENCE_MATCH",
+  "comparisons": [
+    {
+      "quantity": "Acoustic mode 1",
+      "key": "mode_1_hz",
+      "value": 42.5,
+      "unit": "Hz",
+      "absoluteTolerance": 0.000001,
+      "actual": 42.5,
+      "signedError": 0,
+      "absoluteError": 0,
+      "relativeError": 0,
+      "tolerance": 0.000001,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Acoustic mode 2",
+      "key": "mode_2_hz",
+      "value": 127.5,
+      "unit": "Hz",
+      "absoluteTolerance": 0.000001,
+      "actual": 127.5,
+      "signedError": 0,
+      "absoluteError": 0,
+      "relativeError": 0,
+      "tolerance": 0.000001,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Acoustic mode 3",
+      "key": "mode_3_hz",
+      "value": 212.5,
+      "unit": "Hz",
+      "absoluteTolerance": 0.000001,
+      "actual": 212.5,
+      "signedError": 0,
+      "absoluteError": 0,
+      "relativeError": 0,
+      "tolerance": 0.000001,
+      "status": "MATCH"
+    }
+  ],
+  "known_unresolved_source": {
+    "ei": 0.29,
+    "legacy": 1,
+    "disposition": "unresolved; no tolerance fitting"
+  },
+  "warnings": [
+    "Reference replay only; not qualified plant or lock-in amplitude. Missing source values and legacy disagreements remain explicit."
+  ],
+  "engineering_qualified": false
+}

@@ -1,0 +1,409 @@
+{
+  "schema": "CFDEI-fip-benchmark-validation/1",
+  "benchmark_id": "CV04-SRC-VERIDIAN_LINE_4",
+  "case_id": "FIP-A5CEE368-4608-4B48-9B7D-E21D78920426",
+  "run_id": "RUN-21e8c575-52b3-4163-ba7a-7420c35675a7",
+  "method": "FIP_EI",
+  "method_class": "Empirical EI 2008 T2.6 correlation + analytical quarter-wave",
+  "source": {
+    "basis": "ORACLE",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "4235dbfdb527b893b15d818ed30914650cc7386806d2cc46d9351c960af87a40",
+    "sourceSha256": "19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638",
+    "sourceCase": "VERIDIAN_LINE_4"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-fip-network/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "FIP-A5CEE368-4608-4B48-9B7D-E21D78920426",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "L",
+          "kind": "boundary",
+          "label": "L",
+          "position": {
+            "x": 100,
+            "y": 100
+          }
+        },
+        {
+          "id": "M",
+          "kind": "junction",
+          "label": "M",
+          "position": {
+            "x": 350,
+            "y": 100
+          }
+        },
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "R",
+          "position": {
+            "x": 650,
+            "y": 100
+          }
+        },
+        {
+          "id": "E",
+          "kind": "boundary",
+          "label": "E",
+          "position": {
+            "x": 350,
+            "y": 290
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ML",
+          "from": "L",
+          "to": "M",
+          "label": "ML",
+          "lengthM": 1
+        },
+        {
+          "id": "MR",
+          "from": "M",
+          "to": "R",
+          "label": "MR",
+          "lengthM": 1
+        },
+        {
+          "id": "B1",
+          "from": "M",
+          "to": "E",
+          "label": "B1",
+          "lengthM": 5.1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "L",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "M",
+        "condition": "junction",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "R",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "E",
+        "condition": "rigid",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "ML",
+        "role": "main",
+        "idM": "0.18254900000000002",
+        "density": "62",
+        "sound": "456.4",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638 · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "MR",
+        "role": "main",
+        "idM": "0.18254900000000002",
+        "density": "62",
+        "sound": "456.4",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638 · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "B1",
+        "role": "branch",
+        "idM": "0.18255000000000002",
+        "density": "62",
+        "sound": "456.4",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638",
+        "reviewed": true
+      }
+    ],
+    "settings": {
+      "phase": "gas",
+      "caseName": "CV04-SRC-VERIDIAN_LINE_4",
+      "basis": "Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638",
+      "reviewed": false,
+      "mouth": "M",
+      "end": "E",
+      "mainEdge": "ML",
+      "flowBasis": "mass",
+      "velocity": "",
+      "mass": "14.856111111111112",
+      "viscosity": "0.00002",
+      "mouthCondition": "open",
+      "endCorrection": "0",
+      "modes": "3",
+      "tolerance": "1e-12",
+      "sweeps": "80",
+      "strouhal": "",
+      "throat": "",
+      "forcingHz": "",
+      "sourcePressure": "",
+      "attenuation": "",
+      "forcedTermination": "",
+      "resistance": "",
+      "reactance": ""
+    },
+    "sourceNote": "Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638 · Source-mapped branch inputs only. Main-reach lengths are explicit schematic fixture assumptions unused by this EI correlation. Missing values remain blank."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-fip-network/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "FIP-A5CEE368-4608-4B48-9B7D-E21D78920426",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "L",
+          "kind": "boundary",
+          "label": "L",
+          "position": {
+            "x": 100,
+            "y": 100
+          }
+        },
+        {
+          "id": "M",
+          "kind": "junction",
+          "label": "M",
+          "position": {
+            "x": 350,
+            "y": 100
+          }
+        },
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "R",
+          "position": {
+            "x": 650,
+            "y": 100
+          }
+        },
+        {
+          "id": "E",
+          "kind": "boundary",
+          "label": "E",
+          "position": {
+            "x": 350,
+            "y": 290
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ML",
+          "from": "L",
+          "to": "M",
+          "label": "ML",
+          "lengthM": 1
+        },
+        {
+          "id": "MR",
+          "from": "M",
+          "to": "R",
+          "label": "MR",
+          "lengthM": 1
+        },
+        {
+          "id": "B1",
+          "from": "M",
+          "to": "E",
+          "label": "B1",
+          "lengthM": 5.1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "L",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "M",
+        "condition": "junction",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "R",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "E",
+        "condition": "rigid",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "ML",
+        "role": "main",
+        "idM": "0.18254900000000002",
+        "density": "62",
+        "sound": "456.4",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638 · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "MR",
+        "role": "main",
+        "idM": "0.18254900000000002",
+        "density": "62",
+        "sound": "456.4",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638 · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "B1",
+        "role": "branch",
+        "idM": "0.18255000000000002",
+        "density": "62",
+        "sound": "456.4",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638",
+        "reviewed": true
+      }
+    ],
+    "settings": {
+      "phase": "gas",
+      "caseName": "CV04-SRC-VERIDIAN_LINE_4",
+      "basis": "Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638",
+      "reviewed": true,
+      "mouth": "M",
+      "end": "E",
+      "mainEdge": "ML",
+      "flowBasis": "mass",
+      "velocity": "",
+      "mass": "14.856111111111112",
+      "viscosity": "0.00002",
+      "mouthCondition": "open",
+      "endCorrection": "0",
+      "modes": "3",
+      "tolerance": "1e-12",
+      "sweeps": "80",
+      "strouhal": "",
+      "throat": "",
+      "forcingHz": "",
+      "sourcePressure": "",
+      "attenuation": "",
+      "forcedTermination": "",
+      "resistance": "",
+      "reactance": ""
+    },
+    "sourceNote": "Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638 · Source-mapped branch inputs only. Main-reach lengths are explicit schematic fixture assumptions unused by this EI correlation. Missing values remain blank."
+  },
+  "receipt": {
+    "schema": "CFDEI-fip-network-receipt/1",
+    "canonicalInput": "{\"draftKey\":\"{\\\"schema\\\":\\\"CFDEI-fip-network/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"FIP-A5CEE368-4608-4B48-9B7D-E21D78920426\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"E\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"E\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"L\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"junction\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"M\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"R\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"E\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"B1\\\\\\\",\\\\\\\"lengthM\\\\\\\":5.1},{\\\\\\\"id\\\\\\\":\\\\\\\"ML\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"ML\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"MR\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"MR\\\\\\\",\\\\\\\"lengthM\\\\\\\":1}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"L\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"M\\\",\\\"condition\\\":\\\"junction\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"R\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"E\\\",\\\"condition\\\":\\\"rigid\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true}],\\\"edges\\\":[{\\\"id\\\":\\\"ML\\\",\\\"role\\\":\\\"main\\\",\\\"idM\\\":\\\"0.18254900000000002\\\",\\\"density\\\":\\\"62\\\",\\\"sound\\\":\\\"456.4\\\",\\\"elements\\\":\\\"16\\\",\\\"basis\\\":\\\"Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638 · main reach schematic 1 m, not a source main length or plant geometry\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"MR\\\",\\\"role\\\":\\\"main\\\",\\\"idM\\\":\\\"0.18254900000000002\\\",\\\"density\\\":\\\"62\\\",\\\"sound\\\":\\\"456.4\\\",\\\"elements\\\":\\\"16\\\",\\\"basis\\\":\\\"Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638 · main reach schematic 1 m, not a source main length or plant geometry\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"B1\\\",\\\"role\\\":\\\"branch\\\",\\\"idM\\\":\\\"0.18255000000000002\\\",\\\"density\\\":\\\"62\\\",\\\"sound\\\":\\\"456.4\\\",\\\"elements\\\":\\\"16\\\",\\\"basis\\\":\\\"Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638\\\",\\\"reviewed\\\":true}],\\\"settings\\\":{\\\"phase\\\":\\\"gas\\\",\\\"caseName\\\":\\\"CV04-SRC-VERIDIAN_LINE_4\\\",\\\"basis\\\":\\\"Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638\\\",\\\"reviewed\\\":true,\\\"mouth\\\":\\\"M\\\",\\\"end\\\":\\\"E\\\",\\\"mainEdge\\\":\\\"ML\\\",\\\"flowBasis\\\":\\\"mass\\\",\\\"velocity\\\":\\\"\\\",\\\"mass\\\":\\\"14.856111111111112\\\",\\\"viscosity\\\":\\\"0.00002\\\",\\\"mouthCondition\\\":\\\"open\\\",\\\"endCorrection\\\":\\\"0\\\",\\\"modes\\\":\\\"3\\\",\\\"tolerance\\\":\\\"1e-12\\\",\\\"sweeps\\\":\\\"80\\\",\\\"strouhal\\\":\\\"\\\",\\\"throat\\\":\\\"\\\",\\\"forcingHz\\\":\\\"\\\",\\\"sourcePressure\\\":\\\"\\\",\\\"attenuation\\\":\\\"\\\",\\\"forcedTermination\\\":\\\"\\\",\\\"resistance\\\":\\\"\\\",\\\"reactance\\\":\\\"\\\"},\\\"sourceNote\\\":\\\"Existing 3D_Converters source crosswalk VERIDIAN_LINE_4 · ORACLE · 19c6e8cecafd32718edbe2509d5956a7196bb3de5bc2e60bf062fc012a9ba638 · Source-mapped branch inputs only. Main-reach lengths are explicit schematic fixture assumptions unused by this EI correlation. Missing values remain blank.\\\"}\",\"request\":{\"method\":\"FIP_EI\",\"values\":{\"length_m\":5.1,\"diameter_m\":0.18255000000000002,\"main_id_m\":0.18254900000000002,\"sound_m_s\":456.4,\"density_kg_m3\":62,\"viscosity_pa_s\":0.00002,\"velocity_m_s\":9.155132867686474},\"path\":[\"B1\"],\"lengthM\":5.1,\"scope\":\"EI T2.6 simple closed-ended gas sidebranch screening only, not acoustic fatigue or lock-in\"}}",
+    "inputSha256": "65d75ce9de37a7bb8788aa3f0032fb6717b8e8b827ad6ab597588cd36bdea97c",
+    "request": {
+      "method": "FIP_EI",
+      "values": {
+        "length_m": 5.1,
+        "diameter_m": 0.18255000000000002,
+        "main_id_m": 0.18254900000000002,
+        "sound_m_s": 456.4,
+        "density_kg_m3": 62,
+        "viscosity_pa_s": 0.00002,
+        "velocity_m_s": 9.155132867686474
+      },
+      "path": [
+        "B1"
+      ],
+      "lengthM": 5.1,
+      "scope": "EI T2.6 simple closed-ended gas sidebranch screening only, not acoustic fatigue or lock-in"
+    },
+    "result": {
+      "values": {
+        "reynolds": 5180907.084576225,
+        "critical_diameter_m": 0.1565289107177236,
+        "acoustic_hz": 18.434980392156863,
+        "strouhal": 0.5220609227104402,
+        "excitation_hz": 26.18207128151782,
+        "frequency_ratio": 1.4202386292017402,
+        "lof": 1,
+        "basis": "standard Reynolds"
+      },
+      "warnings": [
+        "EI 2008 T2.6 empirical screening for a simple closed-ended gas sidebranch; not a measured resonance or amplitude.",
+        "Branch exceeds main-line diameter; detailed acoustic analysis recommended; correlation extrapolation."
+      ]
+    },
+    "engineeringQualified": false,
+    "designAuthority": false,
+    "lof": 1,
+    "sourceCrosswalk": {
+      "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+      "manifest": "ValidationRecords/EngineeringCalculations/VIB.DEADLEG.PULSATION/index.json",
+      "manifestSha256": "4235dbfdb527b893b15d818ed30914650cc7386806d2cc46d9351c960af87a40",
+      "sourceCases": 21,
+      "sourceChecks": 88,
+      "line7": {
+        "eiLof": 0.29,
+        "legacyLof": 1,
+        "status": "UNRESOLVED_LEGACY_DISCREPANCY"
+      },
+      "scope": "Source evidence only; CFDEI adapter not a source-engine qualification"
+    }
+  },
+  "input_sha256": "65d75ce9de37a7bb8788aa3f0032fb6717b8e8b827ad6ab597588cd36bdea97c",
+  "status": "REFERENCE_MATCH",
+  "comparisons": [
+    {
+      "quantity": "Deadleg pulsation LOF",
+      "key": "lof",
+      "value": 1,
+      "unit": "",
+      "relativeTolerance": 1e-12,
+      "actual": 1,
+      "signedError": 0,
+      "absoluteError": 0,
+      "relativeError": 0,
+      "tolerance": 1e-12,
+      "status": "MATCH"
+    }
+  ],
+  "known_unresolved_source": {
+    "ei": 0.29,
+    "legacy": 1,
+    "disposition": "unresolved; no tolerance fitting"
+  },
+  "warnings": [
+    "Reference replay only; not qualified plant or lock-in amplitude. Missing source values and legacy disagreements remain explicit."
+  ],
+  "engineering_qualified": false
+}

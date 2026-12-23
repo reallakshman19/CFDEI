@@ -1,0 +1,53 @@
+{
+  "schema": "CFDEI-fip-network-receipt/1",
+  "canonicalInput": "{\"draftKey\":\"{\\\"schema\\\":\\\"CFDEI-fip-network/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"FIP-be13ac1f-8fdc-4d56-b430-4ab5b138f6bb\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"E\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Branch end\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Upstream\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"junction\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Branch mouth\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Downstream\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"E\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared branch\\\\\\\",\\\\\\\"lengthM\\\\\\\":1.1},{\\\\\\\"id\\\\\\\":\\\\\\\"ML\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared upstream main reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"MR\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared downstream main reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"L\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"EI_D22_PSV_BYPASS_DOWNSTREAM original source inputs\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"M\\\",\\\"condition\\\":\\\"junction\\\",\\\"basis\\\":\\\"EI_D22_PSV_BYPASS_DOWNSTREAM original source inputs\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"R\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"EI_D22_PSV_BYPASS_DOWNSTREAM original source inputs\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"E\\\",\\\"condition\\\":\\\"rigid\\\",\\\"basis\\\":\\\"EI_D22_PSV_BYPASS_DOWNSTREAM original source inputs\\\",\\\"reviewed\\\":true}],\\\"edges\\\":[{\\\"id\\\":\\\"ML\\\",\\\"role\\\":\\\"main\\\",\\\"idM\\\":\\\"0.154\\\",\\\"density\\\":\\\"4\\\",\\\"sound\\\":\\\"428.4052662887188\\\",\\\"elements\\\":\\\"8\\\",\\\"basis\\\":\\\"EI_D22_PSV_BYPASS_DOWNSTREAM original source inputs\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"MR\\\",\\\"role\\\":\\\"main\\\",\\\"idM\\\":\\\"0.154\\\",\\\"density\\\":\\\"4\\\",\\\"sound\\\":\\\"428.4052662887188\\\",\\\"elements\\\":\\\"8\\\",\\\"basis\\\":\\\"EI_D22_PSV_BYPASS_DOWNSTREAM original source inputs\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"B1\\\",\\\"role\\\":\\\"branch\\\",\\\"idM\\\":\\\"0.049\\\",\\\"density\\\":\\\"4\\\",\\\"sound\\\":\\\"428.4052662887188\\\",\\\"elements\\\":\\\"8\\\",\\\"basis\\\":\\\"EI_D22_PSV_BYPASS_DOWNSTREAM original source inputs\\\",\\\"reviewed\\\":true}],\\\"settings\\\":{\\\"phase\\\":\\\"gas\\\",\\\"caseName\\\":\\\"Blank EI source\\\",\\\"basis\\\":\\\"EI_D22_PSV_BYPASS_DOWNSTREAM original source inputs\\\",\\\"reviewed\\\":true,\\\"mouth\\\":\\\"M\\\",\\\"end\\\":\\\"E\\\",\\\"mainEdge\\\":\\\"ML\\\",\\\"flowBasis\\\":\\\"velocity\\\",\\\"velocity\\\":\\\"199.263017141\\\",\\\"mass\\\":\\\"\\\",\\\"viscosity\\\":\\\"0.00001\\\",\\\"mouthCondition\\\":\\\"rigid\\\",\\\"endCorrection\\\":\\\"0\\\",\\\"modes\\\":\\\"3\\\",\\\"tolerance\\\":\\\"1e-10\\\",\\\"sweeps\\\":\\\"100\\\",\\\"strouhal\\\":\\\"\\\",\\\"throat\\\":\\\"\\\",\\\"forcingHz\\\":\\\"\\\",\\\"sourcePressure\\\":\\\"\\\",\\\"attenuation\\\":\\\"\\\",\\\"forcedTermination\\\":\\\"\\\",\\\"resistance\\\":\\\"\\\",\\\"reactance\\\":\\\"\\\"},\\\"sourceNote\\\":\\\"Explicit quick network geometry and declarations; no plant source unless independently reviewed: EI_D22_PSV_BYPASS_DOWNSTREAM original source inputs\\\"}\",\"request\":{\"method\":\"FIP_EI\",\"values\":{\"length_m\":1.1,\"diameter_m\":0.049,\"main_id_m\":0.154,\"sound_m_s\":428.4052662887188,\"density_kg_m3\":4,\"viscosity_pa_s\":0.00001,\"velocity_m_s\":199.263017141},\"path\":[\"B1\"],\"lengthM\":1.1,\"scope\":\"EI T2.6 simple closed-ended gas sidebranch screening only, not acoustic fatigue or lock-in\"}}",
+  "inputSha256": "1d5e915f2dbbe9a56b4d8960b5fac24151a4cfad05a6137cb784f6a5bfb1bbc9",
+  "request": {
+    "method": "FIP_EI",
+    "values": {
+      "length_m": 1.1,
+      "diameter_m": 0.049,
+      "main_id_m": 0.154,
+      "sound_m_s": 428.4052662887188,
+      "density_kg_m3": 4,
+      "viscosity_pa_s": 0.00001,
+      "velocity_m_s": 199.263017141
+    },
+    "path": [
+      "B1"
+    ],
+    "lengthM": 1.1,
+    "scope": "EI T2.6 simple closed-ended gas sidebranch screening only, not acoustic fatigue or lock-in"
+  },
+  "result": {
+    "values": {
+      "reynolds": 12274601.8558856,
+      "critical_diameter_m": 0.02831381315221838,
+      "acoustic_hz": 80.22862259588733,
+      "strouhal": 0.2647894967493198,
+      "excitation_hz": 1076.7908985615607,
+      "frequency_ratio": 13.421530417957829,
+      "lof": 1,
+      "basis": "standard Reynolds"
+    },
+    "warnings": [
+      "EI 2008 T2.6 empirical screening for a simple closed-ended gas sidebranch; not a measured resonance or amplitude."
+    ]
+  },
+  "engineeringQualified": false,
+  "designAuthority": false,
+  "lof": 1,
+  "sourceCrosswalk": {
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifest": "ValidationRecords/EngineeringCalculations/VIB.DEADLEG.PULSATION/index.json",
+    "manifestSha256": "4235dbfdb527b893b15d818ed30914650cc7386806d2cc46d9351c960af87a40",
+    "sourceCases": 21,
+    "sourceChecks": 88,
+    "line7": {
+      "eiLof": 0.29,
+      "legacyLof": 1,
+      "status": "UNRESOLVED_LEGACY_DISCREPANCY"
+    },
+    "scope": "Source evidence only; CFDEI adapter not a source-engine qualification"
+  }
+}
