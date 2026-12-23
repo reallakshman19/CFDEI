@@ -59,6 +59,20 @@ export function flareKey(d:FlareDocument,caseId:string){const c=d.cases.find(x=>
 export const sha256=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,"0")).join("");
 export const currentFlareReceipt=(d:FlareDocument,caseId:string,r:FlareReceipt|null)=>!!r&&r.documentId===d.graph.documentId&&r.caseId===caseId&&r.revision===d.revision&&r.engineeringKey===flareKey(d,caseId);
 const bad=(status:PathState,reason:string,edgeIds:string[]=[]):PathReceipt=>({status,reason,edgeIds,distanceM:null});
+// The unique drawn route is only unique if no unreviewed line, taken in either
+// direction, offers another. Another simple route exists exactly when the target
+// stays reachable after removing some edge of the drawn route.
+function unreviewedAlternative(d:FlareDocument,sourceId:string,target:string,route:string[],terminal:Set<string>):string[]|null{
+ const reviewed=new Set(d.edgeReviews.filter(e=>e.directionReviewed).map(e=>e.edgeId));if(d.graph.edges.every(e=>reviewed.has(e.id)))return null;
+ const steps=new Map<string,{edgeId:string;to:string}[]>(),add=(from:string,to:string,edgeId:string)=>{if(!terminal.has(from))steps.set(from,[...(steps.get(from)??[]),{edgeId,to}]);};
+ for(const e of d.graph.edges){add(e.from,e.to,e.id);if(!reviewed.has(e.id))add(e.to,e.from,e.id);}
+ for(const removed of route){
+  const via=new Map<string,{node:string;edgeId:string}|null>([[sourceId,null]]),todo=[sourceId];
+  while(todo.length&&!via.has(target)){const n=todo.shift()!;for(const s of steps.get(n)??[])if(s.edgeId!==removed&&!via.has(s.to)){via.set(s.to,{node:n,edgeId:s.edgeId});todo.push(s.to);}}
+  if(via.has(target)){const found:string[]=[];for(let p=via.get(target);p;p=via.get(p.node))if(!reviewed.has(p.edgeId))found.push(p.edgeId);return found.reverse();}
+ }
+ return null;
+}
 export function directedPath(d:FlareDocument,sourceId:string,pointId:string):PathReceipt{
  const g=d.graph,source=g.nodes.find(n=>n.id===sourceId&&n.kind==="source"),point=g.nodes.find(n=>n.id===pointId&&n.kind==="assessment"),attachment=g.attachments.find(a=>a.id===pointId&&a.kind==="assessment-point"),host=attachment?g.edges.find(e=>e.id===attachment.hostEdgeId):undefined;
  if(!source||(!point&&!host))return bad("unresolved-target","Explicit source and assessment identities required");
@@ -78,6 +92,8 @@ export function directedPath(d:FlareDocument,sourceId:string,pointId:string):Pat
  const ids=[...(unique.get(target)??[]),...(host?[host.id]:[])];
  if(ids.some(id=>g.edges.find(e=>e.id===id)?.lengthM===null))return bad("missing-length","One or more engineering lengths are unresolved",ids);
  if(ids.some(id=>!d.edgeReviews.some(e=>e.edgeId===id&&e.directionReviewed)))return bad("unreviewed-direction","Directed edge requires explicit line and direction review",ids);
+ const hidden=unreviewedAlternative(d,sourceId,target,unique.get(target)??[],terminal);
+ if(hidden)return bad("unreviewed-direction","A second route is possible through unreviewed line direction: "+hidden.join(", "),ids);
  const distanceM=ids.reduce((sum,id,i)=>sum+(host&&i===ids.length-1?attachment!.stationM:g.edges.find(e=>e.id===id)!.lengthM!),0);
  return {status:"resolved",edgeIds:ids,distanceM,reason:"One directed path, explicit engineering lengths; no attenuation calculated"};
 }

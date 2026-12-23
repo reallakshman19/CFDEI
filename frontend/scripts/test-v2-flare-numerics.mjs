@@ -21,6 +21,21 @@ pass("Attached assessment uses exact partial engineering station",()=>{const s=e
 pass("Vessel and off-page boundaries stop directed propagation",()=>{const s=edit(sample(),{kind:"set-node-kind",id:"J-1",nodeKind:"off-page"});assert.equal(path(s).status,"disconnected");assert.equal(extentReview(s,"RV-101").status,"extent-unresolved");});
 pass("Extent reaches declared vessel not inventory certification",()=>{const r=extentReview(sample(),"RV-101");assert.deepEqual(r.vessels,["V-1"]);assert.equal(r.inventoryQualified,false);});
 pass("Unreviewed direction blocks path despite known length",()=>{const s=sample(),r=s.edgeReviews.find(x=>x.edgeId==="HD-1"),t=editFlareEdge(s,{...r,directionReviewed:false});assert.equal(path(t).status,"unreviewed-direction");});
+pass("Unreviewed line that could open a second route refuses the path however it is drawn",()=>{
+ const add=(d,id,from,to)=>edit(d,{kind:"add-edge",edge:{id,from,to,label:id,lengthM:5}}),review=(d,id)=>editFlareEdge(d,{...blankEdge(id),lineId:id,directionReviewed:true,basis:"TEST"});
+ const node=edit(sample(),{kind:"add-node",node:{id:"X-1",kind:"junction",label:"X",position:{x:300,y:20}}}),leg=review(add(node,"X-IN","J-1","X-1"),"X-IN");
+ assert.equal(path(leg).distanceM,38);
+ const away=add(leg,"X-OUT","W-1","X-1"),toward=add(leg,"X-OUT","X-1","W-1");
+ assert.equal(path(away).status,"unreviewed-direction");assert.equal(path(away).distanceM,null);assert.match(path(away).reason,/X-OUT/);
+ assert.equal(path(toward).status,"ambiguous");
+ assert.equal(path(review(away,"X-OUT")).distanceM,38);
+ // Attachment on the header uses the same check up to its host line.
+ const at=edit(away,{kind:"add-attachment",attachment:{id:"W-X",hostEdgeId:"HD-2",stationM:2,kind:"assessment-point",label:"Weld"}});assert.equal(path(at,"RV-101","W-X").status,"unreviewed-direction");
+ // Unreviewed lines that cannot bypass the route do not block it.
+ assert.equal(path(add(node,"DEAD","X-1","J-1")).distanceM,38);
+ const br=sample().edgeReviews.find(x=>x.edgeId==="BR-2");assert.equal(path(editFlareEdge(sample(),{...br,directionReviewed:false})).distanceM,38);
+ const v=edit(node,{kind:"set-node-kind",id:"X-1",nodeKind:"boundary"});assert.equal(path(add(add(v,"V-A","J-1","X-1"),"V-B","W-1","X-1")).distanceM,38);
+});
 pass("Reviewed line requires basis and physically valid optional section",()=>{const s=sample(),r=s.edgeReviews[0];assert.throws(()=>editFlareEdge(s,{...r,basis:""}),/requires line/);assert.throws(()=>editFlareEdge(s,{...r,odM:".1",wallM:".06"}),/no bore/);});
 pass("Source node role edit prunes old declaration, no automatic adoption",()=>{const s=edit(sample(),{kind:"set-node-kind",id:"RV-101",nodeKind:"junction"});assert.equal(s.cases[0].rows.length,1);});
 pass("Graph engineering edit invalidates reviewed case, presentation doesn't",()=>{const s=sample(),c=editFlareCase(s,{...s.cases[0],reviewed:true}),m=edit(c,{kind:"move-node",id:"J-1",position:{x:100,y:100}});assert.equal(m.cases[0].reviewed,true);assert.equal(edit(c,{kind:"set-length",id:"HD-1",lengthM:30}).cases[0].reviewed,false);});
