@@ -44,3 +44,9 @@ mount. Screening batch/directory and native benchmark UI now load on route or
 expansion. Corrected local five-sample real Chromium cold gate measured 495,698
 bytes / 161,740 gzip; full mock-only native review also passed. Gate unchanged,
 four solver workers still unchanged. No performance result is a Windows timing.
+
+Second hosted candidate passed cold-load but was rejected by the legacy
+Screening Register no-scalar-control assertion. The scalar calculator is now
+unmounted when leaving case/results routes, preserving the original single
+calculator contract; separate graph workspaces remain mounted for inventory
+navigation. All existing regression assertions remain unchanged.

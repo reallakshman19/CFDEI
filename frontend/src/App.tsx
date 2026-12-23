@@ -408,7 +408,7 @@ function MainApp() {
     <button
       key={id}
       aria-current={tab===id?"page":undefined}
-      onClick={() => {if(id==="builder")setExternalBuilder(false);if(id==="builder"||id==="monitor"){setLocalDraft(null);setLocalCase(null);}if((id==="builder"||id==="monitor")&&!backendReady)setConnectionOpen(true);setTab(id);if(id===tab)window.scrollTo(0,0);}}
+      onClick={() => {if(id==="builder")setExternalBuilder(false);if(id!=="local"&&id!=="exports"){setLocalDraft(null);setLocalCase(null);}if((id==="builder"||id==="monitor")&&!backendReady)setConnectionOpen(true);setTab(id);if(id===tab)window.scrollTo(0,0);}}
       style={{
         padding: "0.6rem 1.1rem",
         borderRadius: 8,
@@ -476,7 +476,7 @@ function MainApp() {
       </div>
       {nativeMode&&(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       <div id="current-workspace" role="region" tabIndex={-1} aria-label="Current workspace" className="workspace-focus-target">
-      <div hidden={tab!=="local"}><MechanismWorkbench key={localEntry} draft={localDraft} temporaryDraft={Boolean(localDraft&&registerDraftRef.current===localDraft)} onCaseChange={setLocalCase}
+      <div hidden={tab!=="local"}><MechanismWorkbench key={localEntry} scalarMounted={tab==="local"||tab==="exports"} draft={localDraft} temporaryDraft={Boolean(localDraft&&registerDraftRef.current===localDraft)} onCaseChange={setLocalCase}
         openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>routeWithFocus("exports")}/></div>
       {tab === "screen" && (
         <section style={cardStyle}>
@@ -690,7 +690,7 @@ function MainApp() {
             <h2 style={{ margin: 0 }}>Results &amp; exports</h2>
             <button onClick={()=>{const section=document.getElementById("external-job-evidence");section?.scrollIntoView({block:"start"});section?.focus({preventScroll:true});}}>Review external job &amp; evidence</button>
           </div>
-          <Suspense fallback={<p>Loading result inventory…</p>}><ResultInventoryPanel openCase={()=>routeWithFocus("local")} openScreen={()=>routeWithFocus("screen")}/></Suspense>
+          <Suspense fallback={<p>Loading result inventory…</p>}><ResultInventoryPanel openCase={()=>routeWithFocus("local")} openScreen={()=>{setLocalDraft(null);setLocalCase(null);routeWithFocus("screen");}}/></Suspense>
           <section className="result-section" aria-label="Local result">
             <h3>Local result</h3>
             {localCase?<><p>{profiles[localCase.method].title} · {evidenceCategory[localCase.method]} · {methodBasis[localCase.method]}</p>
