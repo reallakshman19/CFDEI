@@ -1,3 +1,4 @@
+import {useResultHub} from './ResultHubContext';
 import type {ImportedGeometry} from "../engineering/uxml/parse";
 import {useCallback,useEffect,useState,lazy,Suspense} from "react";
 import {mechanisms,mechanismCases} from "../engineering/mechanisms";
@@ -54,6 +55,11 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,o
     setSelected(id);
     if(!screening)try{sessionStorage.setItem("cfdei-mechanism",id);}catch{/* Optional persistence. */}
   };
+  const {nav}=useResultHub();
+  useEffect(()=>{if(screening||!nav)return;const family=nav.family==="BRANCH_ACOUSTIC"?"FIP":nav.family;
+    if(nav.selection&&families.includes(family)){choose(family);if(family==="AIV"){setFlareMounted(true);setFlareOpen(true);}if(family==="FIP"){setFipMounted(true);setFipOpen(true);}if(family==="SBC"){setSbcMounted(true);setSbcOpen(true);}if(family==="TRANS"){setTransMounted(true);setTransOpen(true);}if(family==="CAV_FLASH"){setCavMounted(true);setCavOpen(true);}}
+    else if(!nav.selection&&family===selected){if(family==="AIV")setFlareOpen(false);if(family==="FIP")setFipOpen(false);if(family==="SBC")setSbcOpen(false);if(family==="TRANS")setTransOpen(false);if(family==="CAV_FLASH")setCavOpen(false);}
+  },[nav,screening]);
   const select=(id:string)=>{if(id===selected)return;choose(id);setEntry(e=>({sequence:e.sequence+1}));if(references.includes(id))publishCase(null);};
   const enter=(focus:"benchmark"|"inputs")=>setEntry(e=>({sequence:e.sequence+1,focus}));
   const importCase=async(file:File)=>{

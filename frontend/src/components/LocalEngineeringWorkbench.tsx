@@ -1,3 +1,4 @@
+import {useLocalInventory,useResultHub} from './ResultHubContext';
 import {lazy,Suspense,useEffect,useMemo,useRef,useState,useId} from "react";
 import {usePreparedCaseExport} from "../hooks/usePreparedCaseExport";
 import {beginBrowserRun} from "../engineering/browserRuns";
@@ -86,6 +87,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
  const [fluidAdoption,setFluidAdoption]=useState<FluidAdoption|null>(null),[fluidEpoch,setFluidEpoch]=useState(0);
  const effectiveValues:FieldValues={...values,...fluidAdoption?.applied,...(activeModal?{fn_hz:modalReceipt!.solution!.modeHz,fn_rpm:undefined}:{})};
  const [fitFrequencyManual,setFitFrequencyManual]=useState(initial?.fitFrequencyManual??Boolean(draft));
+ const actualInventoryResult=useRef<EngineeringResult|null>(null);
  const [result,setResult]=useState<EngineeringResult|null>(initial?.geometryBinding?.stale||initial?.modalApplied||initial?.fluidApplied?null:initial?.result??null);
  const [status,setStatus]=useState((initial?.fluidApplied?"Saved fluid adoption needs fresh calculation and explicit apply":initial?.modalApplied?"Saved modal application needs a fresh modal run and explicit adoption":initial?.status)??(draft?"Inputs loaded; recompute to verify":initialMethod?"Enter inputs":"Choose a method"));
  const [running,setRunning]=useState(false);
@@ -193,7 +195,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
        setTiming(t=>({...t,solve:msg.solveMs}));
        setProgress(null);setRunning(false);busy.current=false;releaseRun.current?.();releaseRun.current=null;
        if(msg.type==="failed"){setError(msg.error);setStatus("Review input");}
-       else {setRenderStarted(performance.now());setResult(msg.result);setStatus("Calculated");}
+       else {setRenderStarted(performance.now());actualInventoryResult.current=msg.result;setResult(msg.result);setStatus("Calculated");}
      };
      w.onerror=e=>{if(id!==generation.current)return;terminate();setError(e.message||"Worker execution failed");setStatus("Worker error");};
      w.postMessage({id,method,values:effectiveValues,telemetry:true});
@@ -235,6 +237,8 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
  const openModalReview=()=>{const node=document.getElementById(fieldId+"-modal")?.querySelector("details");if(node)node.open=true;scrollToReview(fieldId+"-modal");};
  const modalAdoptionLabel=activeModal?"Model frequency adopted":modalReceipt?.status==="completed"?(modalCurrent?"Modal evidence not adopted":"Modal evidence stale / not applied"):"No adopted model frequency";
 
+ useLocalInventory(p,sharedGeometry,Boolean(hasEntryImport),Boolean(visibleResult&&visibleResult===actualInventoryResult.current));
+ const {nav}=useResultHub();const lastInventoryNav=useRef(0);useEffect(()=>{if(!nav||!p||nav.documentId!==p.case_context?.id||nav.selection||lastInventoryNav.current===nav.sequence)return;lastInventoryNav.current=nav.sequence;requestAnimationFrame(()=>{if(nav.method==="FIT_MODAL")openModalReview();else scrollToReview(fieldId+"-result");});},[nav,p?.case_context?.id,fieldId]);
  useEffect(()=>{onCaseChange?.(p);},[onCaseChange,p]);
  useEffect(()=>{if(errorField)document.getElementById(fieldId+"-"+errorField)?.focus();},[errorField,error,fieldId]);
  useEffect(()=>{if(!running&&restoreCalculateFocus.current){restoreCalculateFocus.current=false;if(!errorField&&document.activeElement===document.body)calculateControl.current?.focus();}},[running,errorField]);

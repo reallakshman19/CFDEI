@@ -1,3 +1,5 @@
+import {useInventoryBundle} from './ResultHubContext';
+import {pointRows} from '../workspace/graphResultAdapters';
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {POINT_AUTHORITY,POINT_REFERENCE,calculatePointCandidate,newPointPlan,parsePointPlan,planMatches,pointContributionCsv,pointReceiptCurrent,pointSummaryCsv,revisePointPlan,type AssessmentReview,type ModifierReview,type PathReview,type PointPlan,type PointReceipt} from "../workspace/aivPointCandidate";
 import {relationships,type FlareDocument,type FlareReceipt} from "../workspace/flareNetwork";
@@ -48,6 +50,7 @@ export default function AivPointCandidatePanel({doc,caseId,receipt,locked,highli
  function restore(){try{const raw=localStorage.getItem(storage);if(!raw)throw Error("No saved candidate plan");const p=parsePointPlan(raw);if(!planMatches(doc,caseId,receipt,p))throw Error("Saved plan is bound to a different source/case/geometry revision");setReplacement({...p,acknowledged:false});}catch(e){setError(err(e));}}
  async function importPlan(f:File){try{if(f.size>5*1024*1024)throw Error("Candidate plan exceeds bounded file size");const p=parsePointPlan(await f.text());if(!planMatches(doc,caseId,receipt,p))throw Error("Imported plan is bound to a different source/case/geometry revision");setReplacement({...p,acknowledged:false,modifiers:p.modifiers.map(x=>({...x,reviewed:false})),assessments:p.assessments.map(x=>({...x,reviewed:false})),paths:p.paths.map(x=>({...x,reviewed:false}))});}catch(e){setError(err(e));}}
  async function run(){if(!plan||!receipt||!current||locked||running)return;const token=++generation.current;setRunning(true);setError("");try{const r=await calculatePointCandidate(doc,receipt,plan);if(generation.current!==token||!pointReceiptCurrent(latest.current.doc,latest.current.caseId,latest.current.plan,latest.current.receipt,r))return;setPointReceipt(r);setMessage("Candidate calculation complete. Unresolved contributions block combined point power; LOF remains unassessed.");}catch(e){setError(err(e));}finally{if(generation.current===token)setRunning(false);}}
+ useInventoryBundle(pointRows(doc,caseId,plan,pointReceipt,resultCurrent&&!locked,running,error));
  const block=locked||running||!!replacement||!current;
  return <section className="v3-point-panel" aria-label="AIV-B qualification candidate" data-v3-point-panel>
  <h3>Point contribution qualification candidate</h3><p className="v3-authority">Not authorized for engineering screening or design. Named human acceptance of controlled source traces and independent benchmarks remains open. No fatigue, line or point LOF, no hydraulic network result.</p>
