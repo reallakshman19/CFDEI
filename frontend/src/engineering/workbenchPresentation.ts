@@ -9,6 +9,9 @@ const conditional=(hint:string):Requirement=>({kind:"Conditional",hint});
 const optional=(hint?:string):Requirement=>({kind:"Optional",hint});
 export function fieldRequirement(method:Method,f:Field,v:FieldValues):Requirement{
  const k=f.key;
+ if(method==="MECH"&&["force_n","base_displacement_m"].includes(k))return conditional("Enter one declared excitation amplitude; clear the other.");
+ if(method==="REC"&&["sound_m_s","length_m"].includes(k))return conditional("Both required only when an acoustic boundary is declared.");
+ if(method==="RS"&&["measured_hz","measured_order","shaft_rpm","modal_hz_csv","user_band_percent"].includes(k))return conditional("Measured order needs shaft speed; modal proximity needs declared modes and user band.");
  if(method==="FIT"){
   const phases=["gas_mass_kg_s","gas_density_kg_m3","liquid_mass_kg_s","liquid_density_kg_m3"];
   const phaseFlow=v.phase==="multiphase"&&phases.some(x=>entered(v[x]));

@@ -1,0 +1,130 @@
+{
+  "schema": "CFDEI-local-case/1",
+  "revision": "CV08-diagnostic-r1",
+  "method": "REC",
+  "inputs": {
+    "waveform_basis": "pressure_deviation",
+    "pressure_samples_pa": "0,500,0,-500,0,500,0,-500",
+    "period_s": 0.1,
+    "shaft_rpm": 600,
+    "acoustic_boundary": "open-rigid",
+    "sound_m_s": 340,
+    "length_m": 4.25
+  },
+  "result": {
+    "values": {
+      "mean_pressure_pa": 0,
+      "ac_rms_pa": 353.5533905932738,
+      "peak_to_peak_pa": 1000,
+      "dominant_harmonic": 2,
+      "dominant_frequency_hz": 20,
+      "dominant_order": 2,
+      "dominant_peak_pa": 500,
+      "nearest_acoustic_mode": 1,
+      "nearest_acoustic_hz": 20,
+      "separation_percent": 0,
+      "analysis_status": "MEASURED_OR_DECLARED_WAVEFORM_DIAGNOSTIC",
+      "lof": null
+    },
+    "warnings": [
+      "Uniform one-period sample record, endpoint excluded; direct DFT and optional ideal 1D acoustic mode proximity. A measured or user-imposed waveform is not a compressor pulsation/network simulation. No alias, structural response, rod load or EI T2.4 LOF qualification."
+    ],
+    "series": [
+      {
+        "label": "Declared pressure samples (Pa)",
+        "x": [
+          0,
+          0.0125,
+          0.025,
+          0.037500000000000006,
+          0.05,
+          0.0625,
+          0.07500000000000001,
+          0.08750000000000001
+        ],
+        "y": [
+          0,
+          500,
+          0,
+          -500,
+          0,
+          500,
+          0,
+          -500
+        ]
+      },
+      {
+        "label": "Harmonic peak pressure (Pa)",
+        "x": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "y": [
+          2.0097183471152322e-14,
+          500,
+          1.71710410847859e-13,
+          3.0616169978683825e-14
+        ]
+      }
+    ]
+  },
+  "status": "Calculated",
+  "error": "",
+  "elapsed_ms": 13.200000000186265,
+  "assessment": {
+    "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+    "engineering_qualified": false,
+    "current_result": true,
+    "lof_metric": null,
+    "lof": null,
+    "lof_status": "NOT_ASSESSED"
+  },
+  "input_origin": "Edited reference benchmark",
+  "case_context": {
+    "id": "CASE-A1708D655BD8496A",
+    "name": "",
+    "reference": {
+      "kind": "benchmark",
+      "id": "REC-SECOND-ORDER"
+    }
+  },
+  "run_id": "RUN-17A00E232A1748FC",
+  "run_state": "CURRENT",
+  "canonical_input": "{\"method\":\"REC\",\"revision\":\"CV08-diagnostic-r1\",\"inputs\":{\"acoustic_boundary\":\"open-rigid\",\"length_m\":4.25,\"period_s\":0.1,\"pressure_samples_pa\":\"0,500,0,-500,0,500,0,-500\",\"shaft_rpm\":600,\"sound_m_s\":340,\"waveform_basis\":\"pressure_deviation\"}}",
+  "input_sha256": "8efa80cf1881ae1d47356109298e8809e97de3869493e86ff57ce9a724e16b9b",
+  "method_class": "Numerical DFT / analytical acoustic mode",
+  "method_basis": "Direct DFT / ideal tube acoustics",
+  "validation_record": {
+    "schema": "CFDEI-benchmark-validation/1",
+    "case_id": "CASE-A1708D655BD8496A",
+    "run_id": "RUN-17A00E232A1748FC",
+    "run_state": "CURRENT",
+    "input_sha256": "8efa80cf1881ae1d47356109298e8809e97de3869493e86ff57ce9a724e16b9b",
+    "method": "REC",
+    "method_class": "Numerical DFT / analytical acoustic mode",
+    "method_revision": "CV08-diagnostic-r1",
+    "method_limit": "Declared samples; no compressor/network forcing generation or EI T2.4 LOF.",
+    "reference": null,
+    "status": "NO_REFERENCE_SELECTED",
+    "actual": {
+      "mean_pressure_pa": 0,
+      "ac_rms_pa": 353.5533905932738,
+      "peak_to_peak_pa": 1000,
+      "dominant_harmonic": 2,
+      "dominant_frequency_hz": 20,
+      "dominant_order": 2,
+      "dominant_peak_pa": 500,
+      "nearest_acoustic_mode": 1,
+      "nearest_acoustic_hz": 20,
+      "separation_percent": 0,
+      "analysis_status": "MEASURED_OR_DECLARED_WAVEFORM_DIAGNOSTIC",
+      "lof": null
+    },
+    "warnings": [
+      "Uniform one-period sample record, endpoint excluded; direct DFT and optional ideal 1D acoustic mode proximity. A measured or user-imposed waveform is not a compressor pulsation/network simulation. No alias, structural response, rod load or EI T2.4 LOF qualification."
+    ],
+    "engineering_qualified": false
+  }
+}

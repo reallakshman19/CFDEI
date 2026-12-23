@@ -1,0 +1,124 @@
+{
+  "schema": "CFDEI-local-case/1",
+  "revision": "CV08-diagnostic-r1",
+  "method": "REC",
+  "inputs": {
+    "waveform_basis": "pressure_deviation",
+    "pressure_samples_pa": "0,100,0,-100,0,100,0,-100",
+    "period_s": "0.2",
+    "shaft_rpm": "600",
+    "acoustic_boundary": "not_assessed"
+  },
+  "result": {
+    "values": {
+      "mean_pressure_pa": 0,
+      "ac_rms_pa": 70.71067811865476,
+      "peak_to_peak_pa": 200,
+      "dominant_harmonic": 2,
+      "dominant_frequency_hz": 10,
+      "dominant_order": 1,
+      "dominant_peak_pa": 100,
+      "nearest_acoustic_mode": null,
+      "nearest_acoustic_hz": null,
+      "separation_percent": null,
+      "analysis_status": "MEASURED_OR_DECLARED_WAVEFORM_DIAGNOSTIC",
+      "lof": null
+    },
+    "warnings": [
+      "Uniform one-period sample record, endpoint excluded; direct DFT and optional ideal 1D acoustic mode proximity. A measured or user-imposed waveform is not a compressor pulsation/network simulation. No alias, structural response, rod load or EI T2.4 LOF qualification."
+    ],
+    "series": [
+      {
+        "label": "Declared pressure samples (Pa)",
+        "x": [
+          0,
+          0.025,
+          0.05,
+          0.07500000000000001,
+          0.1,
+          0.125,
+          0.15000000000000002,
+          0.17500000000000002
+        ],
+        "y": [
+          0,
+          100,
+          0,
+          -100,
+          0,
+          100,
+          0,
+          -100
+        ]
+      },
+      {
+        "label": "Harmonic peak pressure (Pa)",
+        "x": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "y": [
+          3.552713678800501e-15,
+          100,
+          3.1776437161565096e-14,
+          6.1232339957367645e-15
+        ]
+      }
+    ]
+  },
+  "status": "Calculated",
+  "error": "",
+  "elapsed_ms": 62.700000000186265,
+  "assessment": {
+    "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+    "engineering_qualified": false,
+    "current_result": true,
+    "lof_metric": null,
+    "lof": null,
+    "lof_status": "NOT_ASSESSED"
+  },
+  "input_origin": "Edited manual entry",
+  "case_context": {
+    "id": "CASE-A8CA7BE947674E58",
+    "name": ""
+  },
+  "run_id": "RUN-AC8836DE5DA44597",
+  "run_state": "CURRENT",
+  "canonical_input": "{\"method\":\"REC\",\"revision\":\"CV08-diagnostic-r1\",\"inputs\":{\"acoustic_boundary\":\"not_assessed\",\"period_s\":\"0.2\",\"pressure_samples_pa\":\"0,100,0,-100,0,100,0,-100\",\"shaft_rpm\":\"600\",\"waveform_basis\":\"pressure_deviation\"}}",
+  "input_sha256": "a15517a1ff3dbe5ae4ffab5d08b6d3e1809cf2282ba8a6124a6df232eada88ad",
+  "method_class": "Numerical DFT / analytical acoustic mode",
+  "method_basis": "Direct DFT / ideal tube acoustics",
+  "validation_record": {
+    "schema": "CFDEI-benchmark-validation/1",
+    "case_id": "CASE-A8CA7BE947674E58",
+    "run_id": "RUN-AC8836DE5DA44597",
+    "run_state": "CURRENT",
+    "input_sha256": "a15517a1ff3dbe5ae4ffab5d08b6d3e1809cf2282ba8a6124a6df232eada88ad",
+    "method": "REC",
+    "method_class": "Numerical DFT / analytical acoustic mode",
+    "method_revision": "CV08-diagnostic-r1",
+    "method_limit": "Declared samples; no compressor/network forcing generation or EI T2.4 LOF.",
+    "reference": null,
+    "status": "NO_REFERENCE_SELECTED",
+    "actual": {
+      "mean_pressure_pa": 0,
+      "ac_rms_pa": 70.71067811865476,
+      "peak_to_peak_pa": 200,
+      "dominant_harmonic": 2,
+      "dominant_frequency_hz": 10,
+      "dominant_order": 1,
+      "dominant_peak_pa": 100,
+      "nearest_acoustic_mode": null,
+      "nearest_acoustic_hz": null,
+      "separation_percent": null,
+      "analysis_status": "MEASURED_OR_DECLARED_WAVEFORM_DIAGNOSTIC",
+      "lof": null
+    },
+    "warnings": [
+      "Uniform one-period sample record, endpoint excluded; direct DFT and optional ideal 1D acoustic mode proximity. A measured or user-imposed waveform is not a compressor pulsation/network simulation. No alias, structural response, rod load or EI T2.4 LOF qualification."
+    ],
+    "engineering_qualified": false
+  }
+}

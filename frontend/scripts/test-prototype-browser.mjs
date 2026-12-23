@@ -140,20 +140,20 @@ try{
   }
   return {observationOnly:true,results,screenshot:await shot("08-separate-frequencies")};
  });
- await note("08 All local destinations and reference-only mechanisms",async()=>{
+ await note("08 All local destinations and bounded diagnostic prototypes",async()=>{
   const views=["FIT","FIP","TW","AIV","TRANS","CAV/FLASH","SBC","MECH","REC","RS","Advanced Diagnostics"];
   for(const name of views){
-   await choose(name);if(name==="FIT"){assert.equal(await page.locator("[data-fit-model-frequency]").count(),0);assert.equal(await page.locator("[data-result]").count(),0);assert.match(await status.textContent(),/fresh modal run/);}if(["MECH","REC","RS"].includes(name)){assert.match(await page.getByRole("tabpanel").textContent(),/Reference only/);assert.equal(await btn("Calculate locally").count(),0);}
+   await choose(name);if(name==="FIT"){assert.equal(await page.locator("[data-fit-model-frequency]").count(),0);assert.equal(await page.locator("[data-result]").count(),0);assert.match(await status.textContent(),/fresh modal run/);}if(["MECH","REC","RS"].includes(name)){assert.match(await page.getByRole("tabpanel").textContent(),/Bounded diagnostic prototype/);assert.equal(await btn("Calculate locally").count(),1);}
    else{assert.ok(await label("Local method").isVisible());if(name==="Advanced Diagnostics"){for(const m of ["FLOW2D","DFG2D","ACOUSTIC2D"])assert.equal(await label("Local method").locator('option[value="'+m+'"]').count(),1);}}
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   }
-  return {views:views.length,referenceOnly:3,advancedDiagnostics:3};
+  return {views:views.length,diagnosticPrototypes:3,advancedDiagnostics:3};
  });
  await note("09 Screening register and all ten screening views",async()=>{
   await btn("Screening Register").click();await btn("Run local reference batch").click();await page.locator("[data-batch-status]").filter({hasText:"Reference batch complete"}).waitFor();const summary=await page.locator("[data-screen-summary]").textContent();assert.match(summary,/Assessed: \d+.*Unassessed/);
   await page.getByText("Screening methods and reference views",{exact:true}).click();const names=["FIT","FIP","TW","AIV","TRANS","CAV/FLASH","SBC","MECH","REC","RS"];
   const nav=page.getByRole("tablist",{name:"Screening mechanisms"});await nav.getByRole("tab",{name:"FIT",exact:true}).waitFor();assert.equal(await nav.getByRole("tab").count(),10);
-  for(const name of names){await choose(name);assert.equal(await btn("Run pipe modal solver").count(),0);assert.equal(await btn("Calculate locally").count(),0);assert.equal(await label("Local method").count(),0);if(["MECH","REC","RS"].includes(name))assert.match(await page.getByRole("tabpanel").textContent(),/Reference only/);else assert.ok(await page.locator("[data-open-register-method]").first().isVisible());}
+  for(const name of names){await choose(name);assert.equal(await btn("Run pipe modal solver").count(),0);assert.equal(await btn("Calculate locally").count(),0);assert.equal(await label("Local method").count(),0);if(["MECH","REC","RS"].includes(name))assert.match(await page.getByRole("tabpanel").textContent(),/Bounded diagnostic prototype/);assert.ok(await page.locator("[data-open-register-method]").first().isVisible());}
   await choose("FIT");await btn("Open FIT in Work on a case").click();await label("Local method").waitFor();assert.equal(await label("Local method").inputValue(),"FIT");assert.equal(await page.locator("[data-result]").count(),0);await btn("Screening Register").click();return {screeningViews:names.length,summary,screenshot:await shot("09-screening")};
  });
  await note("10 All four native request drafts; no upload or native launch",async()=>{

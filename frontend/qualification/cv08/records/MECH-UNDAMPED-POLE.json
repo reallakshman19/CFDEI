@@ -1,0 +1,82 @@
+{
+  "schema": "CFDEI-benchmark-validation/1",
+  "case_id": "CASE-E98A466A76C7440B",
+  "run_id": "RUN-695B00D65F23427A",
+  "run_state": "CURRENT",
+  "input_sha256": "c2111afe3c8d78b66eb5c498937e4cc98574a9a3e02a8a79fdc15222ed2789d4",
+  "method": "MECH",
+  "method_class": "Analytical · linear harmonic SDOF",
+  "method_revision": "CV08-diagnostic-r1",
+  "method_limit": "Bounded force/base response; no pipe modal extraction, stress or EI T2.3 LOF.",
+  "reference": {
+    "id": "MECH-UNDAMPED-POLE",
+    "source": "Independent exact pole",
+    "reference_inputs": {
+      "excitation": "force",
+      "mass_kg": 10,
+      "stiffness_n_m": 1000,
+      "damping_ratio": 0,
+      "excitation_hz": 1.5915494309189535,
+      "force_n": 10
+    },
+    "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+    "comparisons": [
+      {
+        "key": "response_status",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": "UNDAMPED_RESONANCE_UNASSESSED",
+        "actual": "UNDAMPED_RESONANCE_UNASSESSED",
+        "signedError": null,
+        "absoluteError": null,
+        "relativeError": null,
+        "limit": null,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "absolute_displacement_m",
+        "unit": "m",
+        "basis": "Fixture",
+        "reference": null,
+        "actual": null,
+        "signedError": null,
+        "absoluteError": null,
+        "relativeError": null,
+        "limit": null,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "natural_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": 1.5915494309189535,
+        "actual": 1.5915494309189535,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 1.5915494309189534e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      }
+    ]
+  },
+  "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+  "actual": {
+    "natural_hz": 1.5915494309189535,
+    "frequency_ratio": 1,
+    "dynamic_magnification": null,
+    "relative_displacement_m": null,
+    "absolute_displacement_m": null,
+    "absolute_acceleration_m_s2": null,
+    "amplification_phase_lag_deg": null,
+    "response_status": "UNDAMPED_RESONANCE_UNASSESSED",
+    "lof": null
+  },
+  "warnings": [
+    "Linear single-degree-of-freedom steady-state response; actual piping mode, forcing evidence, structural stress and EI T2.3 LOF are not evaluated.",
+    "Undamped resonance: no finite amplitude is claimed."
+  ],
+  "engineering_qualified": false
+}

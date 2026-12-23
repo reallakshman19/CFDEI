@@ -9,7 +9,7 @@ function check(id,fn){try{records.push({id,status:"PASS",actual:fn()});}catch(e)
 function near(actual,expected,tol=1e-6){assert.ok(typeof actual==="number"&&Math.abs(actual-expected)<=tol*Math.max(Math.abs(expected),1e-12),actual+" vs "+expected);}
 check("C1-corpus-identity",()=>{
  const entries=frozen.filter(x=>x.method!=="SUPPORT");
- assert.equal(entries.length,26);assert.equal(benchmarks.length,49);assert.equal(new Set(benchmarks.map(b=>b.id)).size,49);
+ assert.equal(entries.length,26);assert.equal(benchmarks.length,64);assert.equal(new Set(benchmarks.map(b=>b.id)).size,64);
  for(const x of entries){const b=benchmarks.find(c=>c.id===x.id);assert.ok(b);assert.deepEqual(b.inputs,{...(x.method==="FIT"?{units:"SI"}:{}),...x.input});assert.deepEqual(b.expected,x.expected);}
  return {loadable:entries.length,diagnostic:frozen.find(x=>x.method==="SUPPORT").id};
 });

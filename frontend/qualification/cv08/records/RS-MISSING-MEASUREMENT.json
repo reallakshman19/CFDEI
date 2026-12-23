@@ -1,0 +1,77 @@
+{
+  "schema": "CFDEI-benchmark-validation/1",
+  "case_id": "CASE-4025836F67724579",
+  "run_id": "RUN-FB0F53309D724756",
+  "run_state": "CURRENT",
+  "input_sha256": "3610c9e5233471619d9bda8f7679e52a8bb960da9439a16132e8b6d8e7f327ec",
+  "method": "RS",
+  "method_class": "Analytical · measured frequency/order proximity",
+  "method_revision": "CV08-diagnostic-r1",
+  "method_limit": "Measured order only; no stall onset or EI T2.5 LOF.",
+  "reference": {
+    "id": "RS-MISSING-MEASUREMENT",
+    "source": "Independent missing-data control",
+    "reference_inputs": {
+      "measurement_basis": "not_measured",
+      "shaft_rpm": 3000,
+      "modal_hz_csv": "12,20,40",
+      "user_band_percent": 10
+    },
+    "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+    "comparisons": [
+      {
+        "key": "measured_stall_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": null,
+        "actual": null,
+        "signedError": null,
+        "absoluteError": null,
+        "relativeError": null,
+        "limit": null,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "nearest_mode_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": null,
+        "actual": null,
+        "signedError": null,
+        "absoluteError": null,
+        "relativeError": null,
+        "limit": null,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "coincidence_status",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": "UNASSESSED",
+        "actual": "UNASSESSED",
+        "signedError": null,
+        "absoluteError": null,
+        "relativeError": null,
+        "limit": null,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      }
+    ]
+  },
+  "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+  "actual": {
+    "measured_stall_hz": null,
+    "measured_order": null,
+    "nearest_mode_hz": null,
+    "separation_percent": null,
+    "user_band_percent": 10,
+    "coincidence_status": "UNASSESSED",
+    "lof": null
+  },
+  "warnings": [
+    "Measured-order frequency proximity only. No rotating-stall onset, rotating speed fraction, aerodynamic load, structural response or EI T2.5 LOF inferred. User band is a declared comparison rule, not a standard limit."
+  ],
+  "engineering_qualified": false
+}

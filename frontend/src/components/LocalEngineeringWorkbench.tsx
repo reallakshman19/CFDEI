@@ -8,7 +8,7 @@ import {dfgCellCounts,dfgPlan,readDfgInputs} from "../engineering/dfgFlow";
 import type {WorkerReply} from "../engineering/workerProtocol";
 import {convertFitUnits} from "../engineering/fit";
 import {profiles} from "../engineering/profiles";
-import {project,readProject,resultCsv,meshCsv,methodRevision,type LocalDraft,type LocalProject,type GeometryBinding} from "../engineering/project";
+import {project,readProject,resultCsv,meshCsv,methodRevision,methodRevisionFor,type LocalDraft,type LocalProject,type GeometryBinding} from "../engineering/project";
 import {type EngineeringResult,type FieldValues} from "../engineering/values";
 import {GeometrySupports} from "./GeometrySupports";
 import {FitScalarCanvas} from "./FitScalarCanvas";
@@ -31,7 +31,7 @@ import type {Catalog} from "../workspace/catalog";
 import {readCatalogEvidence,type FieldEvidence} from "../workspace/catalogEvidence";
 import type {VisualMethod} from "./MethodVisualCanvas";
 const MethodVisualCanvas=lazy(()=>import("./MethodVisualCanvas"));
-const visualMethods:readonly Method[]=["FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC","AIV","TRANS","CAV_FLASH","FIT_SUPPORT","FLOW2D","DFG2D","ACOUSTIC2D"];
+const visualMethods:readonly Method[]=["FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC","AIV","TRANS","CAV_FLASH","FIT_SUPPORT","FLOW2D","DFG2D","ACOUSTIC2D","MECH","REC","RS"];
 const CatalogSchedulePanel=lazy(()=>import("./CatalogSchedulePanel"));
 const TwParentCatalogPanel=lazy(()=>import("./TwParentCatalogPanel"));
 const storage="cfdei-local-project-v1";
@@ -53,7 +53,7 @@ function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
  try {
    const value=JSON.parse(localStorage.getItem("cfdei-draft/"+(scope?.id??"all")+"/"+method)??"null") as Snapshot|null;
    if(value?.catalogProvenance)try{value.catalogProvenance=readCatalogEvidence(value.catalogProvenance,value.inputs,method);}catch{value.catalogProvenance=undefined;value.result=null;value.status="Stored catalog metadata invalid; inputs retained for review";}
-   return value?.revision===methodRevision&&value.method===method&&value.inputs&&typeof value.inputs==="object"?value:null;
+   return value?.revision===methodRevisionFor(method)&&value.method===method&&value.inputs&&typeof value.inputs==="object"?value:null;
  }catch{return null;}
 }
 export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entryFocus,openNative,hasEntryImport,onCaseChange,openResults,sharedGeometry,onSharedGeometryChange,sharedFitObservation,namedWorkspace=false,catalog}:{draft?:LocalDraft|null;temporaryDraft?:boolean;scope?:Scope;entryFocus?:"benchmark"|"inputs";openNative?:()=>void;hasEntryImport?:boolean;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void;sharedGeometry?:ImportedGeometry|null;onSharedGeometryChange?:(next:ImportedGeometry)=>void;sharedFitObservation?:LocalProject["modal_evidence"];namedWorkspace?:boolean;catalog?:Catalog|null}){
@@ -109,7 +109,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
  useEffect(()=>{
    if(!method||temporary||namedWorkspace)return;
    const persistResult=method==="DFG2D"||fluidAdoption||modalApplied&&!modalCurrent?null:result;
-   const snapshot:Snapshot={runId:persistResult?runId:undefined,revision:methodRevision,method,inputs:values,result:persistResult,selectedBenchmark,
+   const snapshot:Snapshot={runId:persistResult?runId:undefined,revision:methodRevisionFor(method),method,inputs:values,result:persistResult,selectedBenchmark,
      loadedId:loadedBenchmark?.id,mode,inputOrigin,caseContext,catalogProvenance:catalogEvidence,geometryBinding,fitFrequencyManual,fluidApplied:Boolean(fluidAdoption),modalForm:method==="FIT"?modalForm:undefined,modalApplied:method==="FIT"?activeModal:undefined,recordedRun:method==="DFG2D"&&result?
        {revision:methodRevision,mode,completedSeconds:Number(result.values.time_s),elapsedMs:elapsed}:history,
      historySource:method==="DFG2D"&&result?"Recorded":historySource,

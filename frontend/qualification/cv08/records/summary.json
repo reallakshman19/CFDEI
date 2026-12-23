@@ -1,0 +1,146 @@
+{
+  "ref": [
+    {
+      "id": "MECH-STATIC-FORCE",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "metrics": 4,
+      "method": "Analytical · linear harmonic SDOF"
+    },
+    {
+      "id": "MECH-DAMPED-RESONANCE",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "metrics": 5,
+      "method": "Analytical · linear harmonic SDOF"
+    },
+    {
+      "id": "MECH-BASE-HALF",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "metrics": 3,
+      "method": "Analytical · linear harmonic SDOF"
+    },
+    {
+      "id": "MECH-UNDAMPED-POLE",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "metrics": 3,
+      "method": "Analytical · linear harmonic SDOF"
+    },
+    {
+      "id": "REC-SECOND-ORDER",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "metrics": 8,
+      "method": "Numerical DFT / analytical acoustic mode"
+    },
+    {
+      "id": "REC-MIXED",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "metrics": 5,
+      "method": "Numerical DFT / analytical acoustic mode"
+    },
+    {
+      "id": "REC-NYQUIST",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "metrics": 4,
+      "method": "Numerical DFT / analytical acoustic mode"
+    },
+    {
+      "id": "REC-CONSTANT",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "metrics": 4,
+      "method": "Numerical DFT / analytical acoustic mode"
+    },
+    {
+      "id": "RS-MEASURED-ORDER",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "metrics": 5,
+      "method": "Analytical · measured frequency/order proximity"
+    },
+    {
+      "id": "RS-MEASURED-FREQUENCY",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "metrics": 4,
+      "method": "Analytical · measured frequency/order proximity"
+    },
+    {
+      "id": "RS-MISSING-MEASUREMENT",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "metrics": 3,
+      "method": "Analytical · measured frequency/order proximity"
+    }
+  ],
+  "quick": [
+    {
+      "tab": "MECH",
+      "name": "force",
+      "actions": 7,
+      "typed": 5,
+      "key": "absolute_displacement_m",
+      "expected": 0.02,
+      "actual": 0.02
+    },
+    {
+      "tab": "MECH",
+      "name": "base",
+      "actions": 7,
+      "typed": 5,
+      "key": "absolute_displacement_m",
+      "expected": 0.002,
+      "actual": 0.002
+    },
+    {
+      "tab": "REC",
+      "name": "sine",
+      "actions": 6,
+      "typed": 3,
+      "key": "dominant_frequency_hz",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "tab": "REC",
+      "name": "constant",
+      "actions": 6,
+      "typed": 3,
+      "key": "ac_rms_pa",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "tab": "RS",
+      "name": "order",
+      "actions": 6,
+      "typed": 4,
+      "key": "measured_stall_hz",
+      "expected": 25,
+      "actual": 25
+    },
+    {
+      "tab": "RS",
+      "name": "frequency",
+      "actions": 5,
+      "typed": 3,
+      "key": "nearest_mode_hz",
+      "expected": 40,
+      "actual": 40
+    }
+  ],
+  "canvas": [
+    {
+      "tab": "MECH",
+      "operations": 3,
+      "exactAfter": "c7814e1de88c450bec84155a034e6b83749d70ed2a9aabddc5efed61ec51de1a"
+    },
+    {
+      "tab": "REC",
+      "operations": 3,
+      "exactAfter": "8efa80cf1881ae1d47356109298e8809e97de3869493e86ff57ce9a724e16b9b"
+    },
+    {
+      "tab": "RS",
+      "operations": 3,
+      "exactAfter": "59df8b4923bfff09771611c07da278eabe1c44d873991733c81adb54a54c8ff4"
+    }
+  ],
+  "downloads": 26,
+  "errors": [],
+  "blocked": []
+}

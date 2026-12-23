@@ -15,8 +15,8 @@ const FitNetworkModalPanel=lazy(()=>import("./FitNetworkModalPanel"));
 const SbcTopologyPanel=lazy(()=>import("./SbcTopologyPanel"));
 const FipNetworkPanel=lazy(()=>import("./FipNetworkPanel"));
 const FlareNetworkPanel=lazy(()=>import("./FlareNetworkPanel"));
-const families=["FIT","FIP","TW","AIV","TRANS","CAV_FLASH","SBC"];
-const references=["MECH","REC","RS"];
+const families=["FIT","FIP","TW","AIV","TRANS","CAV_FLASH","SBC","MECH","REC","RS"];
+const references:string[]=[];
 const selections=[...families,...references,"all"];
 export const familyFor=(method:LocalDraft["method"])=>mechanisms.find(m=>m.methods.includes(method))?.id??"all";
 function initialSelection(draft?:LocalDraft|null){
@@ -113,7 +113,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
             (event.key==="ArrowRight"||event.key==="ArrowDown")?(index+1)%options.length:null;
           if(next===null)return;
           event.preventDefault();select(options[next]);document.getElementById(idPrefix+"-"+options[next])?.focus();
-        }}>{id==="all"?"Advanced Diagnostics":id==="CAV_FLASH"?"CAV/FLASH":id}{!screening&&id!=="all"&&<small className="cv-mechanism-caption" aria-hidden="true">{mechanisms.find(m=>m.id===id)?.title}{references.includes(id)&&<span> · Reference only</span>}</small>}</button>)}
+        }}>{id==="all"?"Advanced Diagnostics":id==="CAV_FLASH"?"CAV/FLASH":id}{!screening&&id!=="all"&&<small className="cv-mechanism-caption" aria-hidden="true">{mechanisms.find(m=>m.id===id)?.title}{references.includes(id)&&<span> · Reference only</span>}{mechanisms.find(m=>m.id===id)?.prototype&&<span> · Diagnostic prototype</span>}</small>}</button>)}
     </div>
     <div role="tabpanel" id={idPrefix+"-panel"} aria-labelledby={idPrefix+"-"+selected}>
       {!screening&&selected==="FIT"&&<div className="local-actions"><button aria-expanded={fitNetworkOpen} onClick={()=>{setFitNetworkMounted(true);setFitNetworkOpen(v=>!v);}}>{fitNetworkOpen?"Return to existing FIT calculator":"Open FIT network modal editor"}</button></div>}
@@ -131,6 +131,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       {!screening&&selected==="CAV_FLASH"&&<div className="local-actions"><button aria-expanded={cavOpen} onClick={()=>{setCavMounted(true);setCavOpen(v=>!v);}}>{cavOpen?"Return to legacy cavitation calculator":"Open cavitation device network"}</button></div>}
       {!screening&&cavMounted&&<div hidden={!cavOpen||selected!=="CAV_FLASH"}><Suspense fallback={<p>Loading pressure-device workspace…</p>}><CavitationNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
       <div hidden={!screening&&(selected==="FIT"&&fitNetworkOpen||selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen||selected==="TRANS"&&(transOpen||slugOpen)||selected==="CAV_FLASH"&&cavOpen)}>
+      {mechanism?.prototype&&<p className="engineering-receipt"><strong>Bounded diagnostic prototype.</strong> {mechanism.prototype}</p>}
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p><strong>Reference only · solver not implemented.</strong> Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
       </section>:scalarMounted?<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={Boolean(entry.temporary||temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
