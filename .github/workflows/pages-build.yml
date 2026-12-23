@@ -10,7 +10,7 @@ permissions:
 env:
   CFDEI_DESKTOP_ONLY: "1"
   # Commit origin/main must be at while a development branch is verified. Update after main moves.
-  CFDEI_MAIN_BASE: "2885751282e9641d82c2185b7a275904239ec4b3"
+  CFDEI_MAIN_BASE: "97fc722a0620fde63087e9cb823c4d5d4a7b42d8"
   # Last Pages build without the offline worker. The rollback rehearsal needs it; do not advance it with main.
   CFDEI_ROLLBACK_BASE: "95bd02b507a274ffb7000c064fa53892f54fc3af"
 jobs:
@@ -175,6 +175,9 @@ jobs:
           mkdir -p browser-evidence/v15-fit-network
           node --experimental-strip-types scripts/test-v15-fit-network-numerics.mjs > browser-evidence/v15-fit-network/numerics.json
           CFDEI_V15_NATIVE_ZOOM=1 node scripts/test-v15-fit-network-browser.mjs
+          mkdir -p browser-evidence/v16-fip-shared
+          node --experimental-strip-types scripts/test-v16-fip-shared-numerics.mjs > browser-evidence/v16-fip-shared/numerics.json
+          CFDEI_V16_NATIVE_ZOOM=1 node scripts/test-v16-fip-shared-browser.mjs
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs

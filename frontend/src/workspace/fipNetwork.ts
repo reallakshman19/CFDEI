@@ -23,6 +23,7 @@ export function readFip(raw:unknown,reset=false):FipDraft{const r=exact(raw,["sc
  if(!Array.isArray(r.nodes)||!Array.isArray(r.edges)||r.nodes.length!==graph.nodes.length||r.edges.length!==graph.edges.length)throw Error("Review rows must match exact graph");
  const nodes=r.nodes.map(x=>{const a=exact(x,Object.keys(blankNode("")));return {id:string(a.id),condition:pick(a.condition,["","junction","open","rigid"] as const),basis:string(a.basis),reviewed:bool(a.reviewed)&&!reset};});
  const edges=r.edges.map(x=>{const a=exact(x,Object.keys(blankEdge("")));return {id:string(a.id),role:pick(a.role,["","main","branch"] as const),idM:string(a.idM),density:string(a.density),sound:string(a.sound),elements:string(a.elements),basis:string(a.basis),reviewed:bool(a.reviewed)&&!reset};});
+ for(const e of edges){const g=edgeGasBasis(e);if(g.origins&&e.reviewed&&!g.section.trim())throw Error(e.id+" requires explicit section/role/mesh source basis");}
  if(new Set(nodes.map(x=>x.id)).size!==nodes.length||new Set(edges.map(x=>x.id)).size!==edges.length||graph.nodes.some(n=>!nodes.some(a=>a.id===n.id))||graph.edges.some(e=>!edges.some(a=>a.id===e.id)))throw Error("Review IDs mismatch");
  const x=exact(r.settings,Object.keys(blankSettings())),settings=Object.fromEntries(Object.entries(x).map(([k,v])=>[k,k==="reviewed"?bool(v)&&!reset:string(v)])) as Settings;pick(settings.phase,["","gas","liquid","multiphase"]);pick(settings.flowBasis,["","velocity","mass"]);pick(settings.mouthCondition,["","open","rigid"]);pick(settings.forcedTermination,["","open","rigid","impedance"]);
  return {schema:"CFDEI-fip-network/1",revision:Number(r.revision),graph,nodes,edges,settings,sourceNote:string(r.sourceNote)};}
@@ -66,3 +67,37 @@ export const fipCsv=(r:Receipt)=>[["method","quantity","value","input_sha256","s
 // Postprocess only the already returned serial eigenfrequency: normalized signed pressure and physical probe.
 // Graph worker returns no eigenvectors, so no invented graph pressure amplitude.
 export function serialShape(r:Receipt,mode:number){if(r.request.method!=="FIP")throw Error("Serial modes only");const v=r.request.values,f=r.result.values["mode_"+mode+"_hz"];if(typeof f!=="number"||!Number.isFinite(f)||f<=0)throw Error("Select returned mode");const seg=[{length_m:Number(v.length_m)+Number(v.end_correction_m),area_m2:area(Number(v.diameter_m)),density_kg_m3:Number(v.density_kg_m3),sound_m_s:Number(v.sound_m_s)},...JSON.parse(String(v.segments_json||"[]"))];const z0=seg[0].density_kg_m3*seg[0].sound_m_s/seg[0].area_m2;let p=v.left==="open"?0:1,q=v.left==="open"?1:0,x=0;const points=[{x:0,p}];for(const s of seg){const z=s.density_kg_m3*s.sound_m_s/s.area_m2/z0;for(let i=1;i<=24;i++){const t=s.length_m*i/24,a=2*Math.PI*f*t/s.sound_m_s;points.push({x:x+t,p:Math.cos(a)*p-z*Math.sin(a)*q});}const a=2*Math.PI*f*s.length_m/s.sound_m_s,c=Math.cos(a),sn=Math.sin(a);[p,q]=[c*p-z*sn*q,sn*p/z+c*q];x+=s.length_m;}const peak=Math.max(...points.map(x=>Math.abs(x.p)));return points.map(x=>({x:x.x,p:x.p/peak}));}
+
+// V16: explicit gas group transaction; original v1 draft and worker request schema retained.
+// A tagged suffix in the existing source basis records the exact values and origins,
+// leaving the old untagged source basis readable and preserving section/role/mesh evidence.
+const gasMarker="\nCFDEI gas provenance/1: ";
+export type GasOrigin={value:string;kind:"shared manual"|"individual manual";basis:string};
+export type GasOrigins={density:GasOrigin;sound:GasOrigin};
+export function edgeGasBasis(e:EdgeReview):{section:string;origins:GasOrigins|null}{
+ const i=e.basis.indexOf(gasMarker);if(i<0)return {section:e.basis,origins:null};
+ const section=e.basis.slice(0,i);const raw=exact(JSON.parse(e.basis.slice(i+gasMarker.length)),["density","sound"]);
+ const origins=Object.fromEntries((["density","sound"] as const).map(k=>{const x=exact(raw[k],["value","kind","basis"]);const value=string(x.value),basis=string(x.basis),kind=pick(x.kind,["shared manual","individual manual"] as const);if(value!==e[k]||!basis.trim())throw Error(e.id+" gas provenance does not match current "+k);return [k,{value,kind,basis}];})) as GasOrigins;
+ return {section,origins};
+}
+function gasBasis(section:string,origins:GasOrigins){if(section.includes(gasMarker))throw Error("Reserved gas provenance marker");return string(section+gasMarker+JSON.stringify(origins));}
+export type SharedGas={density:string;sound:string;basis:string};
+export function previewSharedGas(d:FipDraft,ids:string[],gas:SharedGas):{baseKey:string;ids:string[];gas:SharedGas;next:FipDraft}{
+ readFip(d);if(d.settings.phase!=="gas")throw Error("Declare gas phase before applying a shared state");
+ if(!ids.length||new Set(ids).size!==ids.length||ids.some(i=>!d.edges.some(e=>e.id===i)))throw Error("Select explicit existing reaches");
+ num(gas.density,"Shared density");num(gas.sound,"Shared sound speed");if(!gas.basis.trim())throw Error("Explicit shared gas source/operating basis required");
+ const chosen=new Set(ids),edges=d.edges.map(e=>{if(!chosen.has(e.id))return e;const {section}=edgeGasBasis(e);const origins:GasOrigins={density:{value:gas.density,kind:"shared manual",basis:gas.basis},sound:{value:gas.sound,kind:"shared manual",basis:gas.basis}};return {...e,density:gas.density,sound:gas.sound,basis:gasBasis(section,origins),reviewed:false};});
+ return {baseKey:fipKey(d),ids:[...ids],gas:{...gas},next:readFip({...d,revision:d.revision+1,edges,settings:{...d.settings,reviewed:false}})};
+}
+export function applySharedGas(d:FipDraft,p:ReturnType<typeof previewSharedGas>):FipDraft{
+ if(fipKey(d)!==p.baseKey)throw Error("Shared gas preview is stale; prepare it again");
+ const expected=previewSharedGas(d,p.ids,p.gas);if(fipKey(expected.next)!==fipKey(p.next))throw Error("Shared gas preview mismatch");
+ return expected.next;
+}
+export function editGasEdge(old:EdgeReview,draft:EdgeReview,manualBasis:string):EdgeReview{
+ const {origins}=edgeGasBasis(old);if(!origins){if(draft.basis.includes(gasMarker))throw Error("Reserved gas provenance marker");return draft;}
+ const changed=(["density","sound"] as const).filter(k=>draft[k]!==old[k]);
+ if(changed.length&&(!manualBasis.trim()))throw Error("Enter explicit individual gas source basis for changed fields");
+ const next={...origins};for(const k of changed){num(draft[k],"Individual "+k);next[k]={value:draft[k],kind:"individual manual",basis:manualBasis};}
+ return {...draft,basis:gasBasis(draft.basis,next)};
+}

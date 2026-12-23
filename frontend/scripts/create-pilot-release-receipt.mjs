@@ -5,7 +5,7 @@ import {readFile,readdir,writeFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import path from "node:path";
 // MAIN moves with origin/main; ROLLBACK stays at the last build without the offline worker.
-const MAIN="2885751282e9641d82c2185b7a275904239ec4b3",ROLLBACK="95bd02b507a274ffb7000c064fa53892f54fc3af",P4="4b0c8aa6430e381c54a592b85a7e6b7bd33dd4b7";
+const MAIN="97fc722a0620fde63087e9cb823c4d5d4a7b42d8",ROLLBACK="95bd02b507a274ffb7000c064fa53892f54fc3af",P4="4b0c8aa6430e381c54a592b85a7e6b7bd33dd4b7";
 const git=(...args)=>execFileSync("git",args,{encoding:"utf8"}).trim();
 const sha=git("rev-parse","HEAD"),tree=git("rev-parse","HEAD^{tree}");
 assert.match(sha,/^[0-9a-f]{40}$/);if(process.env.GITHUB_SHA)assert.equal(sha,process.env.GITHUB_SHA);
