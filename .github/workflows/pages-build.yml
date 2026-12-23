@@ -169,6 +169,9 @@ jobs:
           mkdir -p browser-evidence/v13-aiv-device
           node --experimental-strip-types scripts/test-v13-aiv-device-numerics.mjs > browser-evidence/v13-aiv-device/numerics.json
           CFDEI_V13_NATIVE_ZOOM=1 node scripts/test-v13-aiv-device-browser.mjs
+          mkdir -p browser-evidence/v14-slug
+          node --experimental-strip-types scripts/test-v14-slug-numerics.mjs > browser-evidence/v14-slug/numerics.json
+          CFDEI_V14_NATIVE_ZOOM=1 node scripts/test-v14-slug-browser.mjs
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs

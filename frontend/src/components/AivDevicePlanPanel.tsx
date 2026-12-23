@@ -11,7 +11,7 @@ export default function AivDevicePlanPanel({doc,caseId,sourceId,mode,locked,onCl
  const [plan,setPlan]=useState(()=>initial?{...initial,reviewed:false}:newDevicePlan(doc,caseId,sourceId,mode)),[preview,setPreview]=useState(false),[receipt,setReceipt]=useState<DeviceReceipt|null>(null),[err,setErr]=useState(""),[running,setRunning]=useState(false),[msg,setMsg]=useState(""),[bulkSonic,setBulkSonic]=useState(""),[childMenu,setChildMenu]=useState<{id:string;anchor:CanvasMenuAnchor}|null>(null),[selectedChild,setSelectedChild]=useState(initial?.children[0]?.id??"D1"),[focusChild,setFocusChild]=useState(false);
  const panel=useRef<HTMLElement>(null);
  const selectedId=plan.children.some(c=>c.id===selectedChild)?selectedChild:plan.children[0].id;
- useLayoutEffect(()=>{if(focusChild){panel.current?.querySelector<HTMLInputElement>('[aria-label="'+selectedId+' flow"]')?.focus({preventScroll:true});setFocusChild(false);}},[focusChild,selectedId]);
+ useLayoutEffect(()=>{if(focusChild){panel.current?.querySelector<HTMLInputElement>('[aria-label="'+selectedId+' flow"]')?.focus();setFocusChild(false);}},[focusChild,selectedId]);
  useEffect(()=>{onDraft(plan);},[plan,onDraft]);
  const parentKey=flareKey(doc,caseId),priorParentKey=useRef(parentKey);
  const active=useRef<{worker:Worker;abort?:()=>void;release:()=>void;key:string}|null>(null),seq=useRef(0),key=deviceKey(doc,plan),latest=useRef(key);latest.current=key;

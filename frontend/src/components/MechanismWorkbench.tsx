@@ -10,6 +10,7 @@ const ProjectCatalogPanel=lazy(()=>import("./ProjectCatalogPanel"));
 const NetworkFoundationPanel=lazy(()=>import("./NetworkFoundationPanel"));
 const CavitationNetworkPanel=lazy(()=>import("./CavitationNetworkPanel"));
 const TransientReachPanel=lazy(()=>import("./TransientReachPanel"));
+const SlugCandidatePanel=lazy(()=>import("./SlugCandidatePanel"));
 const SbcTopologyPanel=lazy(()=>import("./SbcTopologyPanel"));
 const FipNetworkPanel=lazy(()=>import("./FipNetworkPanel"));
 const FlareNetworkPanel=lazy(()=>import("./FlareNetworkPanel"));
@@ -29,7 +30,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   const [importError,setImportError]=useState("");
   const [libraryOpen,setLibraryOpen]=useState(false),[libraryMounted,setLibraryMounted]=useState(false);
   const [cavOpen,setCavOpen]=useState(false),[cavMounted,setCavMounted]=useState(false);
-  const [transOpen,setTransOpen]=useState(false),[transMounted,setTransMounted]=useState(false);
+  const [transOpen,setTransOpen]=useState(false),[transMounted,setTransMounted]=useState(false),[slugOpen,setSlugOpen]=useState(false),[slugMounted,setSlugMounted]=useState(false);
   const [sbcOpen,setSbcOpen]=useState(false),[sbcMounted,setSbcMounted]=useState(false);
   const [fipOpen,setFipOpen]=useState(false),[fipMounted,setFipMounted]=useState(false);
   const [flareOpen,setFlareOpen]=useState(false),[flareMounted,setFlareMounted]=useState(false);
@@ -57,7 +58,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   };
   const {nav}=useResultHub();
   useEffect(()=>{if(screening||!nav)return;const family=nav.family==="BRANCH_ACOUSTIC"?"FIP":nav.family;
-    if(nav.selection&&families.includes(family)){choose(family);if(family==="AIV"){setFlareMounted(true);setFlareOpen(true);}if(family==="FIP"){setFipMounted(true);setFipOpen(true);}if(family==="SBC"){setSbcMounted(true);setSbcOpen(true);}if(family==="TRANS"){setTransMounted(true);setTransOpen(true);}if(family==="CAV_FLASH"){setCavMounted(true);setCavOpen(true);}}
+    if(nav.selection&&families.includes(family)){choose(family);if(family==="AIV"){setFlareMounted(true);setFlareOpen(true);}if(family==="FIP"){setFipMounted(true);setFipOpen(true);}if(family==="SBC"){setSbcMounted(true);setSbcOpen(true);}if(family==="TRANS"){setTransMounted(true);setTransOpen(true);setSlugOpen(false);}if(family==="CAV_FLASH"){setCavMounted(true);setCavOpen(true);}}
     else if(!nav.selection&&family===selected){if(family==="AIV")setFlareOpen(false);if(family==="FIP")setFipOpen(false);if(family==="SBC")setSbcOpen(false);if(family==="TRANS")setTransOpen(false);if(family==="CAV_FLASH")setCavOpen(false);}
   },[nav,screening]);
   const select=(id:string)=>{if(id===selected)return;choose(id);setEntry(e=>({sequence:e.sequence+1}));if(references.includes(id))publishCase(null);};
@@ -112,11 +113,13 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       {!screening&&fipMounted&&<div hidden={!fipOpen||selected!=="FIP"}><Suspense fallback={<p>Loading FIP workspace…</p>}><FipNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
       {!screening&&selected==="SBC"&&<div className="local-actions"><button aria-expanded={sbcOpen} onClick={()=>{setSbcMounted(true);setSbcOpen(v=>!v);}}>{sbcOpen?"Return to legacy SBC calculator":"Open SBC topology editor"}</button></div>}
       {!screening&&sbcMounted&&<div hidden={!sbcOpen||selected!=="SBC"}><Suspense fallback={<p>Loading SBC workspace…</p>}><SbcTopologyPanel geometry={sharedGeometry}/></Suspense></div>}
-      {!screening&&selected==="TRANS"&&<div className="local-actions"><button aria-expanded={transOpen} onClick={()=>{setTransMounted(true);setTransOpen(v=>!v);}}>{transOpen?"Return to legacy transient calculator":"Open transient reach editor"}</button></div>}
+      {!screening&&selected==="TRANS"&&<div className="local-actions"><button aria-expanded={transOpen} onClick={()=>{setTransMounted(true);setTransOpen(v=>!v);setSlugOpen(false);}}>{transOpen?"Return to legacy transient calculator":"Open transient reach editor"}</button></div>}
+      {!screening&&selected==="TRANS"&&<div className="local-actions"><button aria-expanded={slugOpen} onClick={()=>{setSlugMounted(true);setSlugOpen(v=>!v);setTransOpen(false);}}>{slugOpen?"Return from slug candidate":"Open slug force and history editor"}</button></div>}
+      {!screening&&slugMounted&&<div hidden={!slugOpen||selected!=="TRANS"}><Suspense fallback={<p>Loading slug candidate…</p>}><SlugCandidatePanel/></Suspense></div>}
       {!screening&&transMounted&&<div hidden={!transOpen||selected!=="TRANS"}><Suspense fallback={<p>Loading transient workspace…</p>}><TransientReachPanel geometry={sharedGeometry}/></Suspense></div>}
       {!screening&&selected==="CAV_FLASH"&&<div className="local-actions"><button aria-expanded={cavOpen} onClick={()=>{setCavMounted(true);setCavOpen(v=>!v);}}>{cavOpen?"Return to legacy cavitation calculator":"Open cavitation device network"}</button></div>}
       {!screening&&cavMounted&&<div hidden={!cavOpen||selected!=="CAV_FLASH"}><Suspense fallback={<p>Loading pressure-device workspace…</p>}><CavitationNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
-      <div hidden={!screening&&(selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen||selected==="TRANS"&&transOpen||selected==="CAV_FLASH"&&cavOpen)}>
+      <div hidden={!screening&&(selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen||selected==="TRANS"&&(transOpen||slugOpen)||selected==="CAV_FLASH"&&cavOpen)}>
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
       </section>:scalarMounted?<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={Boolean(temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
