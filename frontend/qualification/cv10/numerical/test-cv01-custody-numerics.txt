@@ -1,0 +1,63 @@
+{
+  "verifiedMethods": 17,
+  "checks": [
+    {
+      "id": "EI-D2-FIT-RECYCLE-SUCTION-6IN",
+      "method": "FIT",
+      "methodClass": "Empirical correlation",
+      "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "referenceMetrics": 5
+    },
+    {
+      "id": "FIP-record-4",
+      "method": "FIP_EI",
+      "methodClass": "Empirical correlation + analytical estimate",
+      "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "referenceMetrics": 11
+    },
+    {
+      "id": "TW-TT-001",
+      "method": "TW_EI",
+      "methodClass": "Empirical / analytical screening",
+      "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "referenceMetrics": 7
+    },
+    {
+      "id": "EI08-AIV-D2-RELIEF",
+      "method": "AIV",
+      "methodClass": "Empirical acoustic source correlation",
+      "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "referenceMetrics": 3
+    },
+    {
+      "id": "EI08-TRANS-D4",
+      "method": "TRANS",
+      "methodClass": "Analytical · Joukowsky / lossless reflected wave",
+      "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "referenceMetrics": 3
+    },
+    {
+      "id": "EI08-CAV-FLASH-1",
+      "method": "CAV_FLASH",
+      "methodClass": "Empirical / analytical pressure screening",
+      "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "referenceMetrics": 2
+    },
+    {
+      "id": "EI08-SBC-D5",
+      "method": "SBC",
+      "methodClass": "Empirical supplied scores + analytical Rayleigh cantilever",
+      "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "referenceMetrics": 2
+    },
+    {
+      "id": "CV01-SAME-INPUT-DIFFERENT-IDENTITIES",
+      "pass": true
+    },
+    {
+      "id": "CV01-STALE-RECEIPT-SEPARATE",
+      "pass": true
+    }
+  ],
+  "engineeringQualified": false
+}

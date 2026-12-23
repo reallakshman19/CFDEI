@@ -1,0 +1,279 @@
+{
+  "total": 14,
+  "passed": 14,
+  "results": [
+    {
+      "id": "graph-star-open-analytic-multiplicity",
+      "status": "PASS",
+      "observed": {
+        "nodes": 4,
+        "edges": 3,
+        "pressure_dofs": 46,
+        "zero_modes": 0,
+        "fundamental_hz": 84.96586851772285,
+        "maximum_eigen_residual": 1.3840185220133405e-10,
+        "sweeps": 10,
+        "mode_1_hz": 84.96586851772285,
+        "mode_2_hz": 169.72704681605543,
+        "mode_3_hz": 169.72704681605552,
+        "mode_4_hz": 254.07933779227446
+      }
+    },
+    {
+      "id": "graph-star-rigid-zero-and-repeated-modes",
+      "status": "PASS",
+      "observed": {
+        "nodes": 4,
+        "edges": 3,
+        "pressure_dofs": 49,
+        "zero_modes": 1,
+        "fundamental_hz": 84.96586851772321,
+        "maximum_eigen_residual": 2.7700675793481373e-10,
+        "sweeps": 10,
+        "mode_1_hz": 84.96586851772321,
+        "mode_2_hz": 84.96586851772378,
+        "mode_3_hz": 169.72704681605592,
+        "mode_4_hz": 254.0793377922744
+      }
+    },
+    {
+      "id": "graph-series-open-open-independent",
+      "status": "PASS",
+      "observed": {
+        "nodes": 3,
+        "edges": 2,
+        "pressure_dofs": 31,
+        "zero_modes": 0,
+        "fundamental_hz": 84.96586851772368,
+        "maximum_eigen_residual": 7.628087304263978e-11,
+        "sweeps": 9,
+        "mode_1_hz": 84.96586851772368,
+        "mode_2_hz": 169.72704681605484,
+        "mode_3_hz": 254.0793377922737,
+        "mode_4_hz": 337.8195293890301
+      }
+    },
+    {
+      "id": "graph-refinement-and-residual",
+      "status": "PASS",
+      "observed": [
+        {
+          "nodes": 4,
+          "edges": 3,
+          "pressure_dofs": 22,
+          "zero_modes": 0,
+          "fundamental_hz": 84.86352340802755,
+          "maximum_eigen_residual": 7.986487652406734e-11,
+          "sweeps": 8,
+          "mode_1_hz": 84.86352340802755,
+          "mode_2_hz": 168.9097646945151,
+          "mode_3_hz": 168.9097646945151,
+          "mode_4_hz": 251.32931261152444
+        },
+        {
+          "nodes": 4,
+          "edges": 3,
+          "pressure_dofs": 46,
+          "zero_modes": 0,
+          "fundamental_hz": 84.96586851772285,
+          "maximum_eigen_residual": 1.3840185220133405e-10,
+          "sweeps": 10,
+          "mode_1_hz": 84.96586851772285,
+          "mode_2_hz": 169.72704681605543,
+          "mode_3_hz": 169.72704681605552,
+          "mode_4_hz": 254.07933779227446
+        },
+        {
+          "nodes": 4,
+          "edges": 3,
+          "pressure_dofs": 94,
+          "zero_modes": 0,
+          "fundamental_hz": 84.99146635836641,
+          "maximum_eigen_residual": 1.44167879506435e-9,
+          "sweeps": 11,
+          "mode_1_hz": 84.99146635836641,
+          "mode_2_hz": 169.93173703544574,
+          "mode_3_hz": 169.9317370354472,
+          "mode_4_hz": 254.7696471882834
+        }
+      ]
+    },
+    {
+      "id": "graph-invalid-connectivity-and-duplicate-node",
+      "status": "PASS",
+      "observed": "5 invalid graph variants rejected"
+    },
+    {
+      "id": "graph-order-invariance-and-edited-length",
+      "status": "PASS",
+      "observed": "reverse ordering and double length; invariant and half frequency"
+    },
+    {
+      "id": "graph-user-project",
+      "status": "PASS",
+      "observed": "edited graph roundtrip"
+    },
+    {
+      "id": "DFG-Re20-actual-open-boundaries-numerical",
+      "status": "PASS",
+      "observed": {
+        "reynolds": 20,
+        "cells_per_diameter": 10,
+        "nx": 221,
+        "ny": 41,
+        "fluid_cells": 8983,
+        "diameter_m": 0.1,
+        "channel_length_m": 2.2,
+        "channel_height_m": 0.41000000000000003,
+        "mean_inlet_velocity_m_s": 0.19999999999999998,
+        "lattice_mean_velocity": 0.04,
+        "tau": 0.56,
+        "dt_s": 0.0020000000000000005,
+        "steps": 12500,
+        "time_s": 25.000000000000007,
+        "samples": 101,
+        "drag_mean": 5.689244192648153,
+        "drag_max": 5.7085691777341045,
+        "lift_mean": 0.011669593269694854,
+        "lift_min": 0.011276950106891767,
+        "lift_max": 0.011964576838157694,
+        "pressure_difference_mean_pa": 0.11484234236510442,
+        "pressure_difference_max_pa": 0.11524469807239199,
+        "pressure_difference_quadratic_mean_pa": 0.11484234236510442,
+        "pressure_difference_quadratic_max_pa": 0.11524469807239199,
+        "last_complete_cycle_start_s": null,
+        "last_complete_cycle_end_s": null,
+        "last_cycle_drag_max": null,
+        "last_cycle_lift_max": null,
+        "last_cycle_pressure_min_pa": null,
+        "last_cycle_pressure_max_pa": null,
+        "last_cycle_strouhal": null,
+        "strouhal": null,
+        "measured_periods": 0,
+        "max_lattice_mach": 0.18052779544691472,
+        "minimum_lattice_density": 0.8767515789784179,
+        "maximum_lattice_density": 1.1357465456770688,
+        "last_lattice_speed": 0.08158917821996968,
+        "mean_relative_mass_discrepancy": 0.013592057510579241,
+        "inlet_mass_flow_kg_m_s": 0.0827184570153348,
+        "outlet_mass_flow_kg_m_s": 0.08195137503164329,
+        "reference_drag_re20": 5.579535,
+        "reference_lift_re20": 0.0106189,
+        "reference_pressure_re20_pa": 0.11752,
+        "reference_drag_max_re100_low": null,
+        "reference_drag_max_re100_high": null,
+        "reference_lift_max_re100_low": null,
+        "reference_lift_max_re100_high": null,
+        "reference_strouhal_re100_low": null,
+        "reference_strouhal_re100_high": null
+      }
+    },
+    {
+      "id": "DFG-Re100-actual-shedding",
+      "status": "PASS",
+      "observed": {
+        "reynolds": 100,
+        "cells_per_diameter": 10,
+        "nx": 221,
+        "ny": 41,
+        "fluid_cells": 8983,
+        "diameter_m": 0.1,
+        "channel_length_m": 2.2,
+        "channel_height_m": 0.41000000000000003,
+        "mean_inlet_velocity_m_s": 1,
+        "lattice_mean_velocity": 0.04,
+        "tau": 0.512,
+        "dt_s": 0.0004,
+        "steps": 30000,
+        "time_s": 12,
+        "samples": 401,
+        "drag_mean": 3.094359223623786,
+        "drag_max": 3.2018594905058473,
+        "lift_mean": 0.004341308541833396,
+        "lift_min": -0.6834314672426759,
+        "lift_max": 0.6651913522871715,
+        "pressure_difference_mean_pa": 2.327112479941837,
+        "pressure_difference_max_pa": 2.3980386544726615,
+        "pressure_difference_quadratic_mean_pa": 2.327112479941837,
+        "pressure_difference_quadratic_max_pa": 2.3980386544726615,
+        "last_complete_cycle_start_s": 11.47,
+        "last_complete_cycle_end_s": 11.8,
+        "last_cycle_drag_max": 3.1363055540003706,
+        "last_cycle_lift_max": 0.6588192631304884,
+        "last_cycle_pressure_min_pa": 2.29870080810717,
+        "last_cycle_pressure_max_pa": 2.360204448823173,
+        "last_cycle_strouhal": 0.303030303030303,
+        "strouhal": 0.30601306738365075,
+        "measured_periods": 11,
+        "max_lattice_mach": 0.2051605390425194,
+        "minimum_lattice_density": 0.870801087942725,
+        "maximum_lattice_density": 1.1428656091424254,
+        "last_lattice_speed": 0.0880914620700776,
+        "mean_relative_mass_discrepancy": 0.04226945667233752,
+        "inlet_mass_flow_kg_m_s": 0.41143403620875635,
+        "outlet_mass_flow_kg_m_s": 0.3926655973321973,
+        "reference_drag_re20": null,
+        "reference_lift_re20": null,
+        "reference_pressure_re20_pa": null,
+        "reference_drag_max_re100_low": 3.22,
+        "reference_drag_max_re100_high": 3.24,
+        "reference_lift_max_re100_low": 0.99,
+        "reference_lift_max_re100_high": 1.01,
+        "reference_strouhal_re100_low": 0.295,
+        "reference_strouhal_re100_high": 0.305
+      }
+    },
+    {
+      "id": "DFG-invalid-domain-falsifiers",
+      "status": "PASS",
+      "observed": "7 invalid physical/time/mesh inputs rejected"
+    },
+    {
+      "id": "DFG-flow-geometry-and-pressure-coordinates",
+      "status": "PASS",
+      "observed": {
+        "first": [
+          0,
+          0,
+          0,
+          0.005,
+          1
+        ],
+        "second": [
+          1,
+          0,
+          0.01,
+          0.005,
+          1
+        ],
+        "rows": 9062
+      }
+    },
+    {
+      "id": "DFG-density-invariance-coefficient-pressure-scaling",
+      "status": "PASS",
+      "observed": {
+        "drag": 17.93773887285225,
+        "pressure": 0.30529444548747336,
+        "scaled_pressure": 0.6105888909749467
+      }
+    },
+    {
+      "id": "DFG-timestep-refinement-clock",
+      "status": "PASS",
+      "observed": {
+        "coarse": 0.0020000000000000005,
+        "fine": 0.0010000000000000002,
+        "steps": [
+          30,
+          60
+        ]
+      }
+    },
+    {
+      "id": "DFG-project-input-recompute",
+      "status": "PASS",
+      "observed": "configurable values preserved"
+    }
+  ]
+}

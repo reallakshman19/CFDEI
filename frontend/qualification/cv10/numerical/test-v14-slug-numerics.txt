@@ -1,0 +1,33 @@
+{
+  "passed": 17,
+  "checks": [
+    "Independent momentum flux 90-degree two bends, signed pipe action",
+    "45-degree out direction analytic and explicit unit vector",
+    "Straight through explicitly reviewed, zero bend result",
+    "Reversing directed route and unit directions gives same physical reaction at bend",
+    "Rotation by 90 degrees in XY and out-of-plane components",
+    "Density, bore, speed and explicit DLF scalings",
+    "Positive finite fields and per-field provenance required",
+    "Explicit case frame origin unit direction and basis; no SVG inference",
+    "Wrong bend or straight declarations, unknown arc and endpoint declarations refused",
+    "Reject branch, cycle, missing physical length and disconnected path",
+    "No automatic review, history separate explicit review",
+    "Two bend arrivals from tangent plus separate arc lengths",
+    "History samples continuous linear ramps, signed and no summed network load",
+    "Zero plateau permitted with exact equal length; short slug refusal",
+    "Layout-only exact canonical key; physical edge edit invalidates section/reviews",
+    "Strict draft roundtrip, receipt injection and mismatch refused",
+    "Exact input/result digests; separate mode/case; null LOF; signed CSV"
+  ],
+  "staticForceN": [
+    62.83185307179587,
+    -62.83185307179587,
+    0
+  ],
+  "arrivals": [
+    5,
+    15.5
+  ],
+  "engineeringQualified": false,
+  "engineeringLof": null
+}

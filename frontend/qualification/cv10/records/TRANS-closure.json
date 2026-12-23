@@ -1,0 +1,68 @@
+{
+  "schema": "CFDEI-local-case/1",
+  "revision": "IR02-static-r1",
+  "method": "TRANS",
+  "inputs": {
+    "event": "fast_bound",
+    "density_kg_m3": "900",
+    "wave_speed_m_s": "1200",
+    "delta_velocity_m_s": "-2",
+    "pipe_id_m": "0.1"
+  },
+  "result": {
+    "values": {
+      "wave_speed_m_s": 1200,
+      "joukowsky_dp_pa": 2160000,
+      "fast_force_n": 16964.600329384888,
+      "adjusted_lof": null
+    },
+    "warnings": [
+      "Joukowsky pressure is the signed instantaneous change for a one-phase model. It does not determine closure-adjusted LOF."
+    ]
+  },
+  "status": "Calculated",
+  "error": "",
+  "elapsed_ms": 31,
+  "assessment": {
+    "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+    "engineering_qualified": false,
+    "current_result": true,
+    "lof_metric": "adjusted_lof",
+    "lof": null,
+    "lof_status": "NOT_ASSESSED"
+  },
+  "input_origin": "Edited manual entry",
+  "case_context": {
+    "id": "CASE-2C30601FC47C4DE3",
+    "name": ""
+  },
+  "run_id": "RUN-74E510B408F44F10",
+  "run_state": "CURRENT",
+  "canonical_input": "{\"method\":\"TRANS\",\"revision\":\"IR02-static-r1\",\"inputs\":{\"delta_velocity_m_s\":\"-2\",\"density_kg_m3\":\"900\",\"event\":\"fast_bound\",\"pipe_id_m\":\"0.1\",\"wave_speed_m_s\":\"1200\"}}",
+  "input_sha256": "6a081275300e4fdce32b3c067030262afbe8ae9cbc3afffcc0d98e09e5aa268d",
+  "method_class": "Analytical · Joukowsky / lossless reflected wave",
+  "method_basis": "Pressure transient model",
+  "validation_record": {
+    "schema": "CFDEI-benchmark-validation/1",
+    "case_id": "CASE-2C30601FC47C4DE3",
+    "run_id": "RUN-74E510B408F44F10",
+    "run_state": "CURRENT",
+    "input_sha256": "6a081275300e4fdce32b3c067030262afbe8ae9cbc3afffcc0d98e09e5aa268d",
+    "method": "TRANS",
+    "method_class": "Analytical · Joukowsky / lossless reflected wave",
+    "method_revision": "IR02-static-r1",
+    "method_limit": "Signed pressure change or reflected-wave bound; event and reservoir assumptions govern.",
+    "reference": null,
+    "status": "NO_REFERENCE_SELECTED",
+    "actual": {
+      "wave_speed_m_s": 1200,
+      "joukowsky_dp_pa": 2160000,
+      "fast_force_n": 16964.600329384888,
+      "adjusted_lof": null
+    },
+    "warnings": [
+      "Joukowsky pressure is the signed instantaneous change for a one-phase model. It does not determine closure-adjusted LOF."
+    ],
+    "engineering_qualified": false
+  }
+}

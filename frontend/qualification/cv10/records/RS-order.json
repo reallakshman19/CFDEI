@@ -1,0 +1,89 @@
+{
+  "schema": "CFDEI-local-case/1",
+  "revision": "CV08-diagnostic-r1",
+  "method": "RS",
+  "inputs": {
+    "measurement_basis": "measured_order",
+    "shaft_rpm": "2400",
+    "measured_order": "0.75",
+    "modal_hz_csv": "20,30,40",
+    "user_band_percent": "5"
+  },
+  "result": {
+    "values": {
+      "measured_stall_hz": 30,
+      "measured_order": 0.75,
+      "nearest_mode_hz": 30,
+      "separation_percent": 0,
+      "user_band_percent": 5,
+      "coincidence_status": "WITHIN_USER_BAND",
+      "lof": null
+    },
+    "warnings": [
+      "Measured-order frequency proximity only. No rotating-stall onset, rotating speed fraction, aerodynamic load, structural response or EI T2.5 LOF inferred. User band is a declared comparison rule, not a standard limit."
+    ],
+    "series": [
+      {
+        "label": "Declared structural mode frequencies",
+        "x": [
+          20,
+          30,
+          40
+        ],
+        "y": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "status": "Calculated",
+  "error": "",
+  "elapsed_ms": 17.40000000037253,
+  "assessment": {
+    "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+    "engineering_qualified": false,
+    "current_result": true,
+    "lof_metric": null,
+    "lof": null,
+    "lof_status": "NOT_ASSESSED"
+  },
+  "input_origin": "Edited manual entry",
+  "case_context": {
+    "id": "CASE-760C988353294408",
+    "name": ""
+  },
+  "run_id": "RUN-B90AE228B7A34CB4",
+  "run_state": "CURRENT",
+  "canonical_input": "{\"method\":\"RS\",\"revision\":\"CV08-diagnostic-r1\",\"inputs\":{\"measured_order\":\"0.75\",\"measurement_basis\":\"measured_order\",\"modal_hz_csv\":\"20,30,40\",\"shaft_rpm\":\"2400\",\"user_band_percent\":\"5\"}}",
+  "input_sha256": "512ff4cee1142de4c2c01a649f9e6ae29f931ce5bc0949ab850bfe08ff9dc88f",
+  "method_class": "Analytical · measured frequency/order proximity",
+  "method_basis": "Measured-order frequency proximity",
+  "validation_record": {
+    "schema": "CFDEI-benchmark-validation/1",
+    "case_id": "CASE-760C988353294408",
+    "run_id": "RUN-B90AE228B7A34CB4",
+    "run_state": "CURRENT",
+    "input_sha256": "512ff4cee1142de4c2c01a649f9e6ae29f931ce5bc0949ab850bfe08ff9dc88f",
+    "method": "RS",
+    "method_class": "Analytical · measured frequency/order proximity",
+    "method_revision": "CV08-diagnostic-r1",
+    "method_limit": "Measured order only; no stall onset or EI T2.5 LOF.",
+    "reference": null,
+    "status": "NO_REFERENCE_SELECTED",
+    "actual": {
+      "measured_stall_hz": 30,
+      "measured_order": 0.75,
+      "nearest_mode_hz": 30,
+      "separation_percent": 0,
+      "user_band_percent": 5,
+      "coincidence_status": "WITHIN_USER_BAND",
+      "lof": null
+    },
+    "warnings": [
+      "Measured-order frequency proximity only. No rotating-stall onset, rotating speed fraction, aerodynamic load, structural response or EI T2.5 LOF inferred. User band is a declared comparison rule, not a standard limit."
+    ],
+    "engineering_qualified": false
+  }
+}

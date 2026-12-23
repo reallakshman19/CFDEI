@@ -1,0 +1,73 @@
+{
+  "schema": "CFDEI-local-case/1",
+  "revision": "IR02-static-r1",
+  "method": "CAV_FLASH",
+  "inputs": {
+    "p_up_abs_pa": "1000000",
+    "p_down_abs_pa": "200000",
+    "p_vapor_pa": "50000",
+    "valve_fl": "0.9"
+  },
+  "result": {
+    "values": {
+      "state": null,
+      "down_minus_vapor_pa": 150000,
+      "local_minus_vapor_pa": null,
+      "delta_pa": 771120,
+      "pressure_drop_over_delta": 1.0374520178441746,
+      "lof": 0.7,
+      "fatigue_life": null
+    },
+    "warnings": [
+      "Common absolute datum and vapor pressure at operating temperature are required. Use valve-specific recovery data for EI LOF."
+    ]
+  },
+  "status": "Calculated",
+  "error": "",
+  "elapsed_ms": 25,
+  "assessment": {
+    "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+    "engineering_qualified": false,
+    "current_result": true,
+    "lof_metric": "lof",
+    "lof": 0.7,
+    "lof_status": "SCORE_AVAILABLE"
+  },
+  "input_origin": "Edited manual entry",
+  "case_context": {
+    "id": "CASE-AF1108B531FE4647",
+    "name": ""
+  },
+  "run_id": "RUN-1673FBFFB5AE4FED",
+  "run_state": "CURRENT",
+  "canonical_input": "{\"method\":\"CAV_FLASH\",\"revision\":\"IR02-static-r1\",\"inputs\":{\"p_down_abs_pa\":\"200000\",\"p_up_abs_pa\":\"1000000\",\"p_vapor_pa\":\"50000\",\"valve_fl\":\"0.9\"}}",
+  "input_sha256": "fcdf8c7b00546411918be324b3093a24a696c752fbff3b83160d62355c4e9c16",
+  "method_class": "Empirical / analytical pressure screening",
+  "method_basis": "EI pressure recovery screen",
+  "validation_record": {
+    "schema": "CFDEI-benchmark-validation/1",
+    "case_id": "CASE-AF1108B531FE4647",
+    "run_id": "RUN-1673FBFFB5AE4FED",
+    "run_state": "CURRENT",
+    "input_sha256": "fcdf8c7b00546411918be324b3093a24a696c752fbff3b83160d62355c4e9c16",
+    "method": "CAV_FLASH",
+    "method_class": "Empirical / analytical pressure screening",
+    "method_revision": "IR02-static-r1",
+    "method_limit": "Absolute pressure datum and entered valve-recovery evidence govern.",
+    "reference": null,
+    "status": "NO_REFERENCE_SELECTED",
+    "actual": {
+      "state": null,
+      "down_minus_vapor_pa": 150000,
+      "local_minus_vapor_pa": null,
+      "delta_pa": 771120,
+      "pressure_drop_over_delta": 1.0374520178441746,
+      "lof": 0.7,
+      "fatigue_life": null
+    },
+    "warnings": [
+      "Common absolute datum and vapor pressure at operating temperature are required. Use valve-specific recovery data for EI LOF."
+    ],
+    "engineering_qualified": false
+  }
+}
