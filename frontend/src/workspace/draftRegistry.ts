@@ -10,6 +10,9 @@ export const DRAFT_KINDS={
  SBC:{title:'SBC topology',storage:'cfdei-sbc-topology-v1',family:'SBC'},
  TRANSIENT:{title:'Transient reach',storage:'cfdei-transient-reach-v1',family:'TRANS'},
  CAVITATION:{title:'Cavitation / flashing network',storage:'cfdei-cavitation-network-v1',family:'CAV_FLASH'},
+ // These two share a mechanism tab with another editor, so they carry their own route.
+ SLUG:{title:'Slug momentum route',storage:'cfdei-slug-candidate-v1',family:'SLUG'},
+ FIT_NETWORK:{title:'FIT modal network',storage:'cfdei-fit-network-modal-v1',family:'FIT_NETWORK'},
 } as const;
 export type DraftKind=keyof typeof DRAFT_KINDS;
 export const draftKindIds=Object.keys(DRAFT_KINDS) as DraftKind[];

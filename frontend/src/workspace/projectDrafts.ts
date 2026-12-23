@@ -6,9 +6,11 @@ import {readCav} from './cavitationNetwork.ts';
 import {sha256} from './catalog.ts';
 import {isDraftKind,type DraftKind} from './draftRegistry.ts';
 import {readFip} from './fipNetwork.ts';
+import {readFitNetwork} from './fitNetworkCandidate.ts';
 import {parseFlare,readFlare} from './flareNetwork.ts';
 import {parseNetworkJson} from './networkDocument.ts';
 import {readSbc} from './sbcTopology.ts';
+import {readSlug} from './slugCandidate.ts';
 import {readTransient} from './transientReach.ts';
 export type DraftRevision={number:number;savedUtc:string;draftJson:string;draftSha256:string};
 export type NamedDraft={id:string;kind:DraftKind;name:string;documentId:string;revisions:DraftRevision[]};
@@ -18,7 +20,7 @@ const cleanName=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&
 /** Validates with the editor's own reader and returns the reopenable form, reviews cleared. */
 export function readDraft(kind:DraftKind,json:string):{documentId:string;reopened:string}{
  if(typeof json!=='string'||new TextEncoder().encode(json).length>DRAFT_BYTES)fail('draft exceeds 5 MiB');
- const graph=(x:{graph:{documentId:string}})=>({documentId:x.graph.documentId,reopened:JSON.stringify(x)});
+ const graph=<T extends {graph:{documentId:string}}>(x:T)=>({documentId:x.graph.documentId,reopened:JSON.stringify(x)});
  switch(kind){
   case 'NETWORK':{const d=parseNetworkJson(json);return {documentId:d.documentId,reopened:JSON.stringify(d)};}
   case 'FLARE':{const d=parseFlare(json);return graph(readFlare({...d,cases:d.cases.map(c=>({...c,reviewed:false}))}));}
@@ -29,6 +31,8 @@ export function readDraft(kind:DraftKind,json:string):{documentId:string;reopene
   case 'SBC':return graph(readSbc(JSON.parse(json),true));
   case 'TRANSIENT':return graph(readTransient(JSON.parse(json),true));
   case 'CAVITATION':return graph(readCav(JSON.parse(json),true));
+  case 'SLUG':return graph({...readSlug(JSON.parse(json)),reviewed:false,historyReviewed:false});
+  case 'FIT_NETWORK':return graph({...readFitNetwork(JSON.parse(json)),reviewed:false});
  }
  return fail('unsupported editor');
 }

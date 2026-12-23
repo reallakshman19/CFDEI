@@ -61,6 +61,8 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   // A null family is the generic network / section editor above the tabs.
   const showEditor=(family:string|null)=>{
     if(!family){setNetworkMounted(true);setNetworkOpen(true);return;}
+    if(family==="SLUG"){choose("TRANS");setSlugMounted(true);setSlugOpen(true);setTransOpen(false);return;}
+    if(family==="FIT_NETWORK"){choose("FIT");setFitNetworkMounted(true);setFitNetworkOpen(true);return;}
     choose(family);if(family==="AIV"){setFlareMounted(true);setFlareOpen(true);}if(family==="FIP"){setFipMounted(true);setFipOpen(true);}if(family==="SBC"){setSbcMounted(true);setSbcOpen(true);}if(family==="TRANS"){setTransMounted(true);setTransOpen(true);setSlugOpen(false);}if(family==="CAV_FLASH"){setCavMounted(true);setCavOpen(true);}
   };
   const {nav}=useResultHub();
