@@ -165,6 +165,7 @@ jobs:
           node --experimental-strip-types scripts/test-v10-results-numerics.mjs > browser-evidence/v10-result-inventory/numerics.json
           node scripts/test-v10-results-browser.mjs
           node scripts/test-v10-results-zoom.mjs
+          node --experimental-strip-types scripts/test-v12-graph-context-browser.mjs
           node scripts/test-local-browser.mjs
           node scripts/test-followon-browser.mjs
           node scripts/test-benchmark-browser.mjs

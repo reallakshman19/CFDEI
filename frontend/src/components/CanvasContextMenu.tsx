@@ -2,7 +2,7 @@ import {useLayoutEffect,useRef,useState,type KeyboardEvent,type MouseEvent} from
 import {createPortal} from "react-dom";
 
 export type CanvasMenuAnchor={x:number;y:number;trigger:HTMLElement|SVGElement};
-export type CanvasMenuItem={label:string;disabled?:boolean;reason?:string;run:()=>void};
+export type CanvasMenuItem={id?:string;label:string;disabled?:boolean;reason?:string;run:()=>void};
 export function menuFromPointer(e:MouseEvent<HTMLElement|SVGElement>):CanvasMenuAnchor{
  e.preventDefault();e.stopPropagation();return {x:e.clientX,y:e.clientY,trigger:e.currentTarget};
 }
@@ -35,6 +35,6 @@ export function CanvasContextMenu({anchor,title,items,onClose}:{anchor:CanvasMen
  }
  return createPortal(<div ref={box} role="menu" aria-label={title} tabIndex={-1} className="canvas-context-menu" style={place} onKeyDown={navigate}>
   <strong>{title}</strong>
-  {items.map(item=><button key={item.label} role="menuitem" disabled={item.disabled} title={item.disabled?item.reason:undefined} onClick={()=>{close(true);item.run();}}>{item.label}{item.disabled&&item.reason&&<small>{item.reason}</small>}</button>)}
+  {items.map(item=><button key={item.id??item.label} data-graph-command={item.id} role="menuitem" disabled={item.disabled} title={item.disabled?item.reason:undefined} onClick={()=>{close(true);item.run();}}>{item.label}{item.disabled&&item.reason&&<small>{item.reason}</small>}</button>)}
  </div>,document.body);
 }
