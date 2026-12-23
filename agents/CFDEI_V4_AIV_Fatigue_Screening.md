@@ -1,4 +1,4 @@
-# V4: AIV fatigue screening at branch connections
+# V4: AIV fatigue screening at branches and welded supports
 
 Screening only. Not design approval and not plant qualification. The repository owner
 accepted the method for screening use on 2026-12-23. Source power (V2) and point power
@@ -10,17 +10,31 @@ Pipework*, 2nd ed., January 2008, with errata, Technical Module T2.7, fatigue st
 Implemented in `frontend/src/engineering/aivFatigueLof.ts`. Source documents are not
 redistributed here.
 
-Input is the current V3 point power, plus declared main OD, wall, branch OD, connection
-type and material. There are no defaults. Point power below 155 dB gives 0.29. At or above
+Input is the current V3 point power, plus declared main OD, wall, corrosion allowance,
+branch OD or support footprint, connection type and material. There are no defaults. Point power below 155 dB gives 0.29. At or above
 it, the fitted life for the main-line D/T is multiplied by the branch-size, weldolet and
 duplex factors, converted to a score between 0 and 1, and reported as 0.29 below 0.5.
+
+### Welded supports
+Not part of the EI flowchart. Accepted separately by the repository owner for screening use
+on 2026-12-23. A support is treated as a branch of diameter
+
+    min(length along pipe, main OD x sin(included angle / 2))
+
+without the weldolet factor. The angle must be above 0 and at most 180 degrees. The rule
+does not rate the support weld. Results and CSV rows say when it was used.
+
+### Corrosion allowance
+D/T uses the main wall less the declared allowance, and the 96 limit applies to that thinner
+wall. The allowance has no default; enter 0 if there is none. Attenuation and the consistency
+checks keep the uncorroded wall. Version 1 plans had no such field and reopen for review.
 
 ## Refusals and limits
 - Main line above 24 in (610 mm OD), or D/T of 96 or more: refused at any sound power.
   These are the reported limits of the pipe tested for the method. No lower D/T limit is
   known, so very thick pipe relies on the fitted curve.
-- Welded supports, shoes, trunnions, braces and wall-thickness changes are also AIV
-  discontinuities. They have no rule in the accepted flowchart and are not offered.
+- Wall-thickness changes, full-encirclement supports and intrusive fittings are also AIV
+  discontinuities. They have no accepted rule and are not offered.
 - Added power from sonic flow at a downstream tee or size change is not detected.
 - Main OD and wall must agree with the ID used for attenuation and with any section
   recorded on the adjoining edge.

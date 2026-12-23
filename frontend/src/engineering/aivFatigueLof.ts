@@ -1,4 +1,4 @@
-// EI 2008 T2.7 main-line fatigue screening for one branch connection, given the sound
+// EI 2008 T2.7 main-line fatigue screening for one welded connection, given the sound
 // power level already determined at that connection. Pure arithmetic, no defaults: every
 // geometric and material choice is an explicit input. Screening only.
 export const T27_LIMITS={minPwlDb:155,maxPwlDb:220,maxOdMm:610,maxDOverT:96} as const;
@@ -7,6 +7,15 @@ export type FatigueChain={a:number;s:number;b:number;log10N:number;dOverD:number
 export type FatigueResult={dOverT:number;belowCutoff:boolean;lofAtCutoff:number|null;chain:FatigueChain|null;lof:number;band:"VERY_HIGH"|"HIGH"|"MEDIUM"|"LOW"};
 const need=(ok:boolean,message:string)=>{if(!ok)throw Error(message);};
 export const lofBand=(x:number):FatigueResult["band"]=>x>=1?"VERY_HIGH":x>=.5?"HIGH":x>=.3?"MEDIUM":"LOW";
+/** Accepted support rule (not part of the EI flowchart): a welded support acts like a branch whose
+ *  diameter is the smaller of its length along the pipe and its chord, OD x sin(angle / 2).
+ *  Past 180 degrees the chord shrinks again and the rule stops describing the support. */
+export function supportEquivalentMm(lengthMm:number,angleDeg:number,mainOdMm:number):number{
+ need(Number.isFinite(lengthMm)&&lengthMm>0,"Support length requires a positive finite value");
+ need(Number.isFinite(angleDeg)&&angleDeg>0&&angleDeg<=180,"Support angle must be above 0 and up to 180 degrees; full-encirclement supports are not covered");
+ need(Number.isFinite(mainOdMm)&&mainOdMm>0,"Main OD requires a positive finite value");
+ return Math.min(lengthMm,mainOdMm*Math.sin(angleDeg*Math.PI/360));
+}
 export function aivFatigueLof(i:FatigueInput):FatigueResult{
  for(const [k,v] of Object.entries({"Point PWL":i.pwlDb,"Main OD":i.mainOdMm,"Main wall":i.mainWallMm,"Branch OD":i.branchOdMm}))need(Number.isFinite(v)&&v>0,k+" requires a positive finite value");
  need(typeof i.weldolet==="boolean"&&typeof i.duplex==="boolean","Connection type and material must be declared");
