@@ -10,7 +10,7 @@ permissions:
 env:
   CFDEI_DESKTOP_ONLY: "1"
   # Commit origin/main must be at while a development branch is verified. Update after main moves.
-  CFDEI_MAIN_BASE: "97fc722a0620fde63087e9cb823c4d5d4a7b42d8"
+  CFDEI_MAIN_BASE: "d45f043018dba4da8c220fe0490e0b577c09752f"
   # Last Pages build without the offline worker. The rollback rehearsal needs it; do not advance it with main.
   CFDEI_ROLLBACK_BASE: "95bd02b507a274ffb7000c064fa53892f54fc3af"
 jobs:
