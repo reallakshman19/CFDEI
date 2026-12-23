@@ -1,3 +1,4 @@
+import {keptNote,saveSlot,useDraftEditor} from '../workspace/draftRegistry';
 import {useInventoryBundle} from './ResultHubContext';
 import {flareRows,pointRows} from '../workspace/graphResultAdapters';
 import {lazy,Suspense,useCallback,useEffect,useLayoutEffect,useRef,useState} from "react";
@@ -59,7 +60,8 @@ export default function FlareNetworkPanel({geometry}:{geometry?:ImportedGeometry
  const replace=(next:FlareDocument,label:string)=>{if(locked||running)return;setReplacement({doc:next,label});setError("");};
  function install(){if(!replacement)return;setDoc(replacement.doc);setEpoch(e=>e+1);setCaseId(replacement.doc.cases[0]?.id??"");setSelected(null);setDevice(null);deviceDrafts.current.clear();setHighlight(null);setReceipt(null);setReplacement(null);setMessage("Separate flare draft installed; no result or solver adoption.");}
  async function fileImport(file:File){try{if(file.size>FLARE_LIMITS.bytes)throw Error("Flare import size limit");const imported=parseFlare(await file.text());replace(readFlare({...imported,cases:imported.cases.map(c=>({...c,reviewed:false}))}),"Import flare document (case review required)");}catch(e){setError(err(e));}}
- function save(){try{const data=JSON.stringify(doc);localStorage.setItem(storage,data);setSaved(data);setMessage("Explicit separate flare draft saved (no calculation receipt).");}catch(e){setError(err(e));}}
+ useDraftEditor("FLARE",{current:()=>JSON.stringify(doc),propose:(j,l)=>{setReplacement({doc:parseFlare(j),label:l});setError("");},blocked:()=>locked||running?"Finish the open edit or source run in the flare editor first.":null});
+ function save(){try{const data=JSON.stringify(doc),kept=saveSlot("FLARE",data);setSaved(data);setMessage("Explicit separate flare draft saved (no calculation receipt)."+keptNote(kept));}catch(e){setError(err(e));}}
  function restore(){try{const data=localStorage.getItem(storage);if(!data)throw Error("No saved flare draft");replace(parseFlare(data),"Restore separate saved flare draft");}catch(e){setError(err(e));}}
  function addCase(){try{if(!caseLabel.trim())throw Error("Name the new operating case");let i=doc.revision+1,id="CASE-"+i;while(doc.cases.some(c=>c.id===id))id="CASE-"+(++i);setDoc(editFlareCase(doc,{id,label:caseLabel.trim(),reviewed:false,rows:[]}));setCaseId(id);setCaseLabel("");setReceipt(null);setError("");}catch(e){setError(err(e));}}
  function patchRow(row:SourceRow){if(!caseRecord)throw Error("Select a case");const rows=caseRecord.rows.some(r=>r.sourceId===row.sourceId)?caseRecord.rows.map(r=>r.sourceId===row.sourceId?row:r):[...caseRecord.rows,row];setDoc(editFlareCase(doc,{...caseRecord,rows,reviewed:false}));setMessage("Source declaration applied; review case before new source run.");}

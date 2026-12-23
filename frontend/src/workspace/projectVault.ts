@@ -3,10 +3,11 @@ import {readProject,withDigest,type LocalDraft,type LocalProject} from '../engin
 import {normalizeGraph,sections,type RawGraph} from '../engineering/uxml/model.ts';
 import {importUxml,type ImportedGeometry} from '../engineering/uxml/parse.ts';
 import {sha256} from './catalog.ts';
+import {validateDrafts,type NamedDraft} from './projectDrafts.ts';
 export type AssetSnapshot={format:'UXML';fileName:string;sourceSha256:string;originalBase64:string;id:string;revision:number;graph:RawGraph;changes:string[];exportLocks:string[]};
 export type Revision={number:number;savedUtc:string;caseJson:string;caseSha256:string;asset?:AssetSnapshot;assetSha256?:string};
 export type NamedCase={id:string;name:string;revisions:Revision[]};
-export type NamedProject={schema:'CFDEI-named-project/1';id:string;name:string;createdUtc:string;cases:NamedCase[]};
+export type NamedProject={schema:'CFDEI-named-project/1';id:string;name:string;createdUtc:string;cases:NamedCase[];drafts?:NamedDraft[]};
 export const PROJECT_LIMIT=48*1024*1024;
 const fail=(m:string):never=>{throw Error('Project: '+m);};
 const clean=(v:unknown,max:number)=>typeof v==='string'&&v.length>0&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v);
@@ -50,6 +51,7 @@ export async function validateProject(raw:string):Promise<NamedProject>{
  const ids=new Set<string>();for(const c of p.cases){if(!/^CASE-[A-Z0-9]{8,32}$/.test(c.id)||ids.has(c.id)||!clean(c.name,120)||!Array.isArray(c.revisions)||!c.revisions.length||c.revisions.length>100)fail('invalid case history');ids.add(c.id);
   for(let i=0;i<c.revisions.length;i++){const r=c.revisions[i];if(r.number!==i+1||!validDate(r.savedUtc))fail('revision order');await readRevision(r,c.id,false);}
  }
+ await validateDrafts(p.drafts);
  return p;
 }
 export async function readRevision(r:Revision,expectedId:string,duplicate=false):Promise<{draft:LocalDraft;geometry:ImportedGeometry|null;historical:LocalProject}>{

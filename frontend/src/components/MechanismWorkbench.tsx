@@ -58,9 +58,14 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
     setSelected(id);
     if(!screening)try{sessionStorage.setItem("cfdei-mechanism",id);}catch{/* Optional persistence. */}
   };
+  // A null family is the generic network / section editor above the tabs.
+  const showEditor=(family:string|null)=>{
+    if(!family){setNetworkMounted(true);setNetworkOpen(true);return;}
+    choose(family);if(family==="AIV"){setFlareMounted(true);setFlareOpen(true);}if(family==="FIP"){setFipMounted(true);setFipOpen(true);}if(family==="SBC"){setSbcMounted(true);setSbcOpen(true);}if(family==="TRANS"){setTransMounted(true);setTransOpen(true);setSlugOpen(false);}if(family==="CAV_FLASH"){setCavMounted(true);setCavOpen(true);}
+  };
   const {nav}=useResultHub();
   useEffect(()=>{if(screening||!nav)return;const family=nav.family==="BRANCH_ACOUSTIC"?"FIP":nav.family;if(family==="FIT")setFitNetworkOpen(false);
-    if(nav.selection&&families.includes(family)){choose(family);if(family==="AIV"){setFlareMounted(true);setFlareOpen(true);}if(family==="FIP"){setFipMounted(true);setFipOpen(true);}if(family==="SBC"){setSbcMounted(true);setSbcOpen(true);}if(family==="TRANS"){setTransMounted(true);setTransOpen(true);setSlugOpen(false);}if(family==="CAV_FLASH"){setCavMounted(true);setCavOpen(true);}}
+    if(nav.selection&&families.includes(family))showEditor(family);
     else if(!nav.selection&&family===selected){if(family==="AIV")setFlareOpen(false);if(family==="FIP")setFipOpen(false);if(family==="SBC")setSbcOpen(false);if(family==="TRANS")setTransOpen(false);if(family==="CAV_FLASH")setCavOpen(false);}
   },[nav,screening]);
   const select=(id:string)=>{if(id===selected)return;choose(id);setEntry(e=>({sequence:e.sequence+1}));if(references.includes(id))publishCase(null);};
@@ -93,7 +98,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
     </section>}
     {!screening&&networkMounted&&<div hidden={!networkOpen}><Suspense fallback={<p role="status">Loading network authoring…</p>}><NetworkFoundationPanel/></Suspense></div>}
     {!screening&&<details className="r14-library-entry" open={libraryOpen} onToggle={e=>{setLibraryOpen(e.currentTarget.open);if(e.currentTarget.open)setLibraryMounted(true);}}><summary>Offline projects and catalogs{namedWorkspace?" · named case workspace":""}</summary>
-      {libraryMounted&&<Suspense fallback={<p>Loading local library…</p>}><ProjectCatalogPanel current={currentCase} geometry={sharedGeometry} onCatalog={setCatalog} onOpen={(d,g)=>{beginNamed();choose(familyFor(d.method));setFitObservation(undefined);setSharedGeometry(g);setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:d}));setLibraryOpen(false);}} onNew={()=>{beginNamed();setSharedGeometry(null);setFitObservation(undefined);if(references.includes(selected)||selected==="all")choose("FIT");setEntry(e=>({sequence:e.sequence+1,focus:"inputs"}));setLibraryOpen(false);}}/></Suspense>}
+      {libraryMounted&&<Suspense fallback={<p>Loading local library…</p>}><ProjectCatalogPanel current={currentCase} geometry={sharedGeometry} onCatalog={setCatalog} onShowEditor={f=>{showEditor(f);setLibraryOpen(false);}} onOpen={(d,g)=>{beginNamed();choose(familyFor(d.method));setFitObservation(undefined);setSharedGeometry(g);setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:d}));setLibraryOpen(false);}} onNew={()=>{beginNamed();setSharedGeometry(null);setFitObservation(undefined);if(references.includes(selected)||selected==="all")choose("FIT");setEntry(e=>({sequence:e.sequence+1,focus:"inputs"}));setLibraryOpen(false);}}/></Suspense>}
     </details>}
     <div className="mechanism-tabs" role="tablist" aria-label="Screening mechanisms">
       {options.map(id=><button key={id} type="button" role="tab" id={idPrefix+"-"+id}

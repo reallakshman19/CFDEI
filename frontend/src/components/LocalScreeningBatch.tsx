@@ -1,3 +1,4 @@
+import {thermowellLabel} from "../engineering/thermowellMethod";
 import {useEffect,useRef,useState,type Dispatch,type SetStateAction} from "react";
 import {beginBrowserRun} from "../engineering/browserRuns";
 import {screeningBenchmarks,screeningReceipt,saveJson,type ScreeningReceipt} from "../engineering/localScreeningBatch";
@@ -31,6 +32,6 @@ export function LocalScreeningBatch({open,rows,setRows}:{open:(b:Benchmark)=>voi
   <p role="status" data-batch-status>{status} · {rows.length}/{screeningBenchmarks.length}</p>
   <p data-screen-summary>Assessed: {rows.filter(r=>r.actual!==null&&r.actual!==undefined&&!r.error).length} · Unassessed: {screeningBenchmarks.length-rows.filter(r=>r.actual!==null&&r.actual!==undefined&&!r.error).length} · Basis: frozen EI reference inputs</p>
   <details open={showCases} onToggle={e=>setShowCases(e.currentTarget.open)}><summary>Reference cases ({screeningBenchmarks.length})</summary><div className="reference-results-scroll"><table aria-label="Local reference results"><thead><tr><th>Case</th><th>Metric</th><th>Reference</th><th>Calculated</th><th>Difference</th><th>Decision / basis</th><th>Details</th></tr></thead>
-  <tbody>{screeningBenchmarks.map((b,i)=>{const r=rows[i]??screeningReceipt(b);return <tr key={b.id}><td>{b.label}</td><td>{r.metric.replace(/_/g," ")}</td><td>{r.reference===undefined?"—":describeExpected(r.reference)}</td><td>{r.error??(r.actual===undefined?"—":describeExpected(r.actual))}</td><td>{r.reference===undefined?"—":referenceDifference(r.reference,r.actual)}</td><td>{r.error?"Unassessed":r.actual===undefined||r.actual===null?"Unassessed":String(r.result?.values.band??r.result?.values.support??"Metric calculated")} · {b.source}</td><td><button onClick={()=>open(b)}>Open {b.id}</button></td></tr>;})}</tbody></table></div></details>
+  <tbody>{screeningBenchmarks.map((b,i)=>{const r=rows[i]??screeningReceipt(b);return <tr key={b.id}><td>{b.label}{thermowellLabel(b.method)&&<><br/><small data-tw-method>{thermowellLabel(b.method)}</small></>}</td><td>{r.metric.replace(/_/g," ")}</td><td>{r.reference===undefined?"—":describeExpected(r.reference)}</td><td>{r.error??(r.actual===undefined?"—":describeExpected(r.actual))}</td><td>{r.reference===undefined?"—":referenceDifference(r.reference,r.actual)}</td><td>{r.error?"Unassessed":r.actual===undefined||r.actual===null?"Unassessed":String(r.result?.values.band??r.result?.values.support??"Metric calculated")} · {b.source}</td><td><button onClick={()=>open(b)}>Open {b.id}</button></td></tr>;})}</tbody></table></div></details>
  </section>;
 }
