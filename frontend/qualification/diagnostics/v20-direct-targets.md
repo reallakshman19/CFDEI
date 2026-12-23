@@ -1,0 +1,3 @@
+# V20 direct diagnostic targets (desktop candidate)
+
+Direct selectable SVG dimensional and geometry input regions use the existing precision editor, keyboard/context menu, preview, cancel and undo/redo. FIT_SUPPORT span, FLOW2D domain dimensions and admissible cylinder geometry, DFG2D diameter, ACOUSTIC2D dimensions are editable only through the existing physical inputs. Fixed DFG location/domain and acoustic boundary conditions are descriptive, not editable. No new numerical method or solver defaults. Tests compare actual Worker outputs and mesh/probes against existing numerical functions, reject stale results, and verify native desktop zoom. Existing R153 regression remains required.

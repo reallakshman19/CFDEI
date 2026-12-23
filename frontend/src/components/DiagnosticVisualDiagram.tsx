@@ -4,12 +4,14 @@ import {diagnosticPlan} from '../workspace/diagnosticVisual';
 import type {FieldValues} from '../engineering/values';
 const names=['stiff','medium_stiff','medium','flexible'];
 const fmt=(v:number)=>Number(v.toPrecision(6)).toString();
-type Props={method:DiagnosticMethod;values:FieldValues;hot:(key:string,x:number,y:number,label:string)=>ReactNode};
-export function DiagnosticVisualDiagram({method,values,hot}:Props){
+type Props={method:DiagnosticMethod;values:FieldValues;hot:(key:string,x:number,y:number,label:string)=>ReactNode;areaHot:(key:string,shape:ReactNode,label:string)=>ReactNode};
+export function DiagnosticVisualDiagram({method,values,hot,areaHot}:Props){
  const p=useMemo(()=>diagnosticPlan(method,values),[method,values]);
  if(method==='FIT_SUPPORT'){
   return <g data-diagnostic-diagram={method}>
    <rect x="67" y="86" width="386" height="32" className="r15-pipe"/><path d="M80 118l-20 25h40ZM440 118l-20 25h40Z" className="r15-node"/><path d="M80 71V57H440V71M80 102H440" className="r15-centerline"/>
+   {areaHot('span_m',<rect x="80" y="51" width="360" height="12" fill="transparent" stroke="transparent"/>,'Edit exact unsupported span from dimension line')}
+   {areaHot('od_mm',<rect x="67" y="86" width="386" height="32" fill="transparent" stroke="transparent"/>,'Edit actual pipe OD from section')}
    {hot('span_m',170,53,'Unsupported span')}{hot('od_mm',171,148,'Actual pipe OD')}
    <text x="260" y="27" textAnchor="middle" className="r15-axis">EI span criterion · no restraint engagement inferred</text>
    {p.kind==='support'&&(()=>{const max=Math.max(p.span,p.limits[2]*1.15),scale=(v:number)=>30+460*v/max;return <g>
@@ -33,6 +35,16 @@ export function DiagnosticVisualDiagram({method,values,hot}:Props){
   <path d={'M'+x+' '+y+'v'+h} className={method==='ACOUSTIC2D'?'r15-boundary-open':method==='FLOW2D'?'r15-boundary-unknown':'r15-flow'}/>
   <path d={'M'+(x+w)+' '+y+'v'+h} className={method==='ACOUSTIC2D'?'r15-boundary-fixed':method==='FLOW2D'?'r15-boundary-unknown':'r15-flow'}/>
   {d?.obstacle&&<ellipse cx={sx(d.obstacle.x)} cy={sy(d.obstacle.y)} rx={w*d.obstacle.r/d.lx} ry={h*d.obstacle.r/d.ly} className="r15-parent"><title>{method==='DFG2D'?'Fixed cylinder at (2D, 2D); not editable location':'Explicit entered cylinder; grid is schematic'}</title></ellipse>}
+  {/* Dimension arrows are input affordances, separate from immutable physical boundary edges. */}
+  {method!=='DFG2D'&&<>
+   {areaHot('lx_m',<><rect x={x} y={y-11} width={w} height="12" fill="transparent" stroke="transparent"/><path d={`M${x} ${y-5}H${x+w}`} stroke="#78b4d5" strokeWidth="2" strokeDasharray="4 3" pointerEvents="none"/></>,'Edit exact domain width from dimension line')}
+   {areaHot('ly_m',<><rect x={x+w+3} y={y} width="14" height={h} fill="transparent" stroke="transparent"/><path d={`M${x+w+10} ${y}V${y+h}`} stroke="#78b4d5" strokeWidth="2" strokeDasharray="4 3" pointerEvents="none"/></>,'Edit exact domain height from dimension line')}
+  </>}
+  {d?.obstacle&&areaHot(method==='DFG2D'?'diameter_m':'radius_m',<ellipse cx={sx(d.obstacle.x)} cy={sy(d.obstacle.y)} rx={Math.max(4,w*d.obstacle.r/d.lx)} ry={Math.max(4,h*d.obstacle.r/d.ly)} fill="transparent" stroke="#78b4d5" strokeWidth="2"/>,method==='DFG2D'?'Edit cylinder diameter (location fixed)':'Edit cylinder radius')}
+  {d?.obstacle&&method==='FLOW2D'&&<>
+   {areaHot('center_x_m',<circle cx={sx(d.obstacle.x)-10} cy={sy(d.obstacle.y)} r="4" fill="#fbbf24"/>,'Edit exact cylinder centre X')}
+   {areaHot('center_y_m',<circle cx={sx(d.obstacle.x)} cy={sy(d.obstacle.y)-10} r="4" fill="#fbbf24"/>,'Edit exact cylinder centre Y')}
+  </>}
   {method==='DFG2D'?<>{hot('diameter_m',75,51,'Cylinder diameter')}{hot('cells_per_diameter',267,51,'Cells / diameter')}{hot('reynolds',69,198,'Reynolds')}{hot('duration_s',267,198,'End time')}</>:<>{hot('lx_m',70,51,'Domain width')}{hot('ly_m',270,51,'Domain height')}{hot('nx',70,198,'X cells')}{hot('ny',270,198,'Y cells')}</>}
   {method==='FLOW2D'&&hot('geometry',71,229,'Geometry')}{method==='ACOUSTIC2D'&&hot('sound_m_s',71,229,'Sound speed')}{method==='DFG2D'&&hot('lattice_mean_velocity',71,229,'Lattice speed')}
   <text x="460" y="239" textAnchor="end" className="r15-axis">{d?'Grid illustrative · not exact cells':'Geometry / inputs incomplete'}</text>

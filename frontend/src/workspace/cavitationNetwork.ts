@@ -1,6 +1,7 @@
 import {emptyNetworkDocument,networkEngineeringKey,readNetworkDocument,type NetworkDocument} from './networkDocument.ts';
 import {flareFromGeometry,sha256} from './flareNetwork.ts';
 import {csvCell} from '../engineering/csvSafe.ts';
+import {readSharedCavBasis} from './cavContextBasis.ts';
 import type {GeometryDraft} from '../engineering/uxml/model.ts';
 import type {FieldValues,EngineeringResult} from '../engineering/values.ts';
 import {blankSettings,emptyTransient,supportExtent,exampleTransient,type SupportRow,type Extent} from './transientReach.ts';
@@ -20,7 +21,7 @@ export function readCav(raw:unknown,reset=false):Draft{
  const d=obj(raw,['schema','revision','graph','nodes','edges','supports','sourceNote']);if(d.schema!=='CFDEI-cavitation-network/1'||!Number.isSafeInteger(d.revision)||Number(d.revision)<0)throw Error('Invalid cavitation draft revision');
  const graph=readNetworkDocument(d.graph);if(graph.nodes.length>80||graph.edges.length>120||graph.attachments.length>120)throw Error('Bounded graph size exceeded');
  const nodes=rows(d.nodes,graph.nodes,blankDevice),edges=rows(d.edges,graph.edges,blankEdge),supports=rows(d.supports,graph.attachments,blankSupport);
- for(const n of nodes){allowed(n.role,['','junction','boundary','valve','restriction']);allowed(n.datum,['','absolute','gauge']);allowed(n.pvBasis,['','entered','local-fluid','B5']);if(reset)n.confirmed=false}
+ for(const n of nodes){allowed(n.role,['','junction','boundary','valve','restriction']);allowed(n.datum,['','absolute','gauge']);allowed(n.pvBasis,['','entered','local-fluid','B5']);readSharedCavBasis(n);if(reset)n.confirmed=false}
  for(const s of supports){allowed(s.kind,['','partial','full','spring','constant-load','other']);allowed(s.engagement,['','engaged','not-engaged'])}
  return {schema:'CFDEI-cavitation-network/1',revision:Number(d.revision),graph,nodes,edges,supports,sourceNote:txt(d.sourceNote)};
 }

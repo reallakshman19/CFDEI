@@ -1,0 +1,5 @@
+# V20 device context (candidate, not qualification)
+
+Explicit topology-aware roles, support engagement and exact station focus. A role change clears valve-only FL/type/source evidence; preview requires a fresh topology basis. Selected devices may share a reviewed liquid identity and temperature only; station pressures, local minimum and FL stay individually declared, previous Pv values and sources are retained historically, current Pv basis and adoption need renewed independent review. No cross-device property receipt reuse, no fallback FL, no aggregate LOF. Global graph receipt validity remains conservative: any canonical edit invalidates old receipts. Source candidates remain held (B1 missing, three Pv oracles outside the qualified envelope); B.5 remains a restricted explicit unknown-Pv case.
+
+New numerical tests exercise selection, source custody, exact distinct fields, reset/release and refusal. Browser tests exercise actual SVG/context actions, preview/cancel/apply, exact independent worker receipts, offline and native browser zoom. V9 prior tests remain required. No production/plant qualification or solver change.
