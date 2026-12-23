@@ -1,3 +1,4 @@
+import {EngineeringCanvasViewport} from "./SvgEngineeringCanvas";
 import {useEffect,useRef,useState,type KeyboardEvent} from "react";
 import type {FieldValues} from "../engineering/values";
 import {canonicalValue,displayValue,inputDisplayUnit} from "../engineering/workbenchPresentation";
@@ -59,7 +60,7 @@ export function FitScalarCanvas({values,engineeringUnits,sourceBound,activeAdopt
  };
  return <div className="fit-scalar-canvas" data-fit-scalar-canvas>
    <div className="canvas-caption"><strong>Scalar span · input schematic</strong><span>{proportion?"Longitudinal scale follows entered dimensions":"Not to scale · dimensions absent or exaggerated"}</span></div>
-   <svg viewBox="0 0 520 246" role="group" aria-label="Interactive scalar pipe span">
+   <EngineeringCanvasViewport workspace="scalar" fitView={{x:0,y:0,width:520,height:246}} labels={{zoomIn:"Zoom pipe span in",zoomOut:"Zoom pipe span out",fit:"Fit pipe span",left:"Pan pipe span left",right:"Pan pipe span right",up:"Pan pipe span up",down:"Pan pipe span down"}} label="Interactive scalar pipe span">
     <rect x="1" y="1" width="518" height="244" rx="7" className="canvas-sheet"/>
     <rect x={x} y={y} width={w} height={h} rx={Math.min(4,h/3)} fill="#294660" stroke="#8ab7d6" strokeWidth="1.5"/>
     <line x1={x} y1="112" x2={x+w} y2="112" stroke="#d6e5f0" strokeDasharray="7 5" opacity=".65"/>
@@ -68,7 +69,7 @@ export function FitScalarCanvas({values,engineeringUnits,sourceBound,activeAdopt
     {badge("od_m",16,12,156)}{badge("wall_m",182,12,156)}{badge("id_m",348,12,156)}
     {badge("span_m",16,183,156)}{badge("density_kg_m3",182,183,156)}{badge("velocity_m_s",348,183,156)}
     <text x="260" y="237" textAnchor="middle" className="scalar-axis">Geometry / operating inputs · no restraint inferred</text>
-   </svg>
+   </EngineeringCanvasViewport>
    <div className="local-actions canvas-history"><button disabled={!canUndo} onClick={undo}>Undo scalar edit</button><button disabled={!canRedo} onClick={reapply}>Redo scalar edit</button><button onClick={e=>setMenu({key:editor?.key??"span_m",anchor:menuFromControl(e.currentTarget)})}>Scalar actions ⋮</button></div>
    {notice&&<p role="status" data-scalar-edit-status>{notice}</p>}
    {editor&&<div ref={editorRef} className="canvas-precision-editor" role="region" aria-label="Canvas precision editor" data-scalar-editor={editor.key}

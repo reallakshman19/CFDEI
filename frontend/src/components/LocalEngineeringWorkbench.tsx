@@ -162,7 +162,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
  const visibleCases=cases.filter(b=>allowed.includes(b.method));
  const exactBenchmark=visibleCases.find(b=>b.id.toLowerCase()===benchmarkTerm);
  const matchingCases=exactBenchmark?[exactBenchmark]:visibleCases.filter(b=>!benchmarkTerm||[b.id,b.label,b.method,b.source,b.edition,b.locator].join(" ").toLowerCase().includes(benchmarkTerm));
- function loadBenchmark(){const b=matchingCases.find(x=>x.id===selectedBenchmark);if(!b)return;setMethod(b.method);edit(benchmarkInputs(b));setCaseContext({...newCaseContext(),reference:{kind:"benchmark",id:b.id}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference benchmark");setMode("reference");setLoadedBenchmark(b);setStatus("Benchmark inputs loaded; calculate to compare");}
+ function loadBenchmark(){const b=matchingCases.find(x=>x.id===selectedBenchmark);if(!b)return;setMethod(b.method);edit(benchmarkInputs(b));setCaseContext({...newCaseContext(),reference:{kind:"benchmark",id:b.id}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference benchmark");setMode("reference");setLoadedBenchmark(b);setBenchmarkOpen(false);setStatus("Benchmark inputs loaded; calculate to compare");requestAnimationFrame(()=>calculateControl.current?.focus({preventScroll:true}));}
  const plan=(()=>{
    if(method!=="DFG2D")return null;
    try{return dfgPlan(readDfgInputs(values));}catch{return null;}
@@ -288,7 +288,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
         <button onClick={()=>setConfirmReplace(false)}>Keep editing</button>
       </div>}
     </div>
-  <div className="case-status-line"><p role="status" data-local-status>{status}{elapsed===undefined?"":" · "+elapsed.toFixed(1)+" ms"}</p><CaseDecision p={p} compact/></div>
+  <div className="case-status-line">{method&&<span className="cv-method-class" data-cv-method-class>{evidenceCategory[method]} · {methodBasis[method]}</span>}<p role="status" data-local-status>{status}{elapsed===undefined?"":" · "+elapsed.toFixed(1)+" ms"}</p><CaseDecision p={p} compact/></div>
   <div className="case-warning-links">
     {geometryBinding&&<span data-case-geometry-state>{geometryBinding.stale?"Stale UXML span":"Applied UXML span"} · {caseContext.geometry?.sourceFile??"Source digest bound"} · rev {geometryBinding.span.geometryRevision}</span>}
     {geometryBinding?.stale&&<strong className="case-risk">Geometry stale: reapply selected span</strong>}

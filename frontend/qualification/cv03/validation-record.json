@@ -1,0 +1,2180 @@
+{
+  "schema": "CFDEI-CV03-qualification/1",
+  "scope": "actual local Chromium browser modal FEA, no native or plant approval",
+  "benchmark_records": {
+    "CV03-FIT-2SPAN-DRY": "CV03-FIT-2SPAN-DRY.validation.json",
+    "CV03-FIT-2SPAN-WET": "CV03-FIT-2SPAN-WET.validation.json",
+    "CV03-FIT-CANTILEVER": "CV03-FIT-CANTILEVER.validation.json",
+    "CV03-FIT-FIXED-FIXED": "CV03-FIT-FIXED-FIXED.validation.json",
+    "CV03-FIT-PIN-PIN": "CV03-FIT-PIN-PIN.validation.json"
+  },
+  "browser": {
+    "checks": [
+      {
+        "id": "CV03-FIT-2SPAN-DRY",
+        "expected": 16.667073857866804,
+        "actual": 16.667091042422705,
+        "error": 1.7184555900939813e-05,
+        "tolerance": 0.0003333414771573361,
+        "run_id": "RUN-487365fd-4cb1-422a-9258-470581d39506"
+      },
+      {
+        "id": "SUPPORT-MITIGATION",
+        "actualBaselineHz": 16.667091042422705,
+        "actualCurrentHz": 4.16676873319996,
+        "relativeDelta": -0.7500002416381903,
+        "engineeringQualified": false
+      },
+      {
+        "id": "PHYSICAL-EDGE-TRANSFER",
+        "spanM": 4,
+        "densityNotInferred": true,
+        "frequencyNotInferred": true
+      },
+      {
+        "id": "CV03-FIT-PIN-PIN",
+        "expected": 4.166768464466701,
+        "actual": 4.16676873319996,
+        "error": 2.687332587569813e-07,
+        "tolerance": 8.333536928933403e-05,
+        "run_id": "RUN-e431a3f5-9c6c-45cb-995f-3b6da1482988"
+      },
+      {
+        "id": "CV03-FIT-CANTILEVER",
+        "expected": 1.4843980514307955,
+        "actual": 1.484398063596037,
+        "error": 1.2165241480843747e-08,
+        "tolerance": 2.968796102861591e-05,
+        "run_id": "RUN-d68cd521-0d7d-4e08-bffc-5b1921d6219a"
+      },
+      {
+        "id": "CV03-FIT-FIXED-FIXED",
+        "expected": 9.445596445710025,
+        "actual": 9.445599575949716,
+        "error": 3.1302396905630303e-06,
+        "tolerance": 0.00018891192891420052,
+        "run_id": "RUN-01276827-c7ec-4a03-bce7-d58cfb5e0894"
+      },
+      {
+        "id": "CV03-FIT-2SPAN-WET",
+        "expected": 13.417311394392842,
+        "actual": 13.417325228287117,
+        "error": 1.383389427545012e-05,
+        "tolerance": 0.00026834622788785684,
+        "run_id": "RUN-be3aabc9-3496-40ee-8e70-53dd3341511b"
+      }
+    ],
+    "downloads": 11,
+    "pageErrors": [],
+    "engineeringQualified": false,
+    "scope": "Actual browser modal worker; independent closed-form analytical controls; no native or plant claim"
+  },
+  "quick_from_blank": {
+    "records": [
+      {
+        "id": "dry-pin",
+        "expected": 4.166768464466701,
+        "actual": 4.16676873319996,
+        "signedErrorHz": 2.687332587569813e-07,
+        "relativeError": 6.449440640839066e-08,
+        "toleranceHz": 8.333536928933403e-05,
+        "inputs": 7,
+        "semanticActions": 19,
+        "fromBlank": true,
+        "pass": true,
+        "receipt": {
+          "schema": "CFDEI-fit-network-modal-receipt/1",
+          "canonicalInput": "{\"schema\":\"CFDEI-fit-network-modal/1\",\"graph\":{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"FITNET-8161f46a-4fa1-4216-b541-87c9b235e301\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"N0\",\"kind\":\"boundary\",\"label\":\"Station 0 m\"},{\"id\":\"N1\",\"kind\":\"boundary\",\"label\":\"Station 8 m\"}],\"edges\":[{\"id\":\"E1\",\"from\":\"N0\",\"to\":\"N1\",\"label\":\"Span segment 1\",\"lengthM\":8}],\"attachments\":[{\"id\":\"S0\",\"hostEdgeId\":\"E1\",\"stationM\":0,\"kind\":\"support-reference\",\"label\":\"Node 0 pin\"},{\"id\":\"S1\",\"hostEdgeId\":\"E1\",\"stationM\":8,\"kind\":\"support-reference\",\"label\":\"Node 1 pin\"}]},\"caseId\":\"dry-pin\",\"frame\":\"Declared local Cartesian +X route, transverse +Y; no plant coordinate authority\",\"plane\":[\"0\",\"1\",\"0\"],\"planeBasis\":\"Independent analytical verification from blank user entry, not plant; explicitly accepted +Y transverse\",\"properties\":{\"od\":{\"value\":\"0.1\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"wall\":{\"value\":\"0.005\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"young\":{\"value\":\"200000000000\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"density\":{\"value\":\"7850\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"fluidDensity\":{\"value\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"}},\"mass\":\"dry\",\"massBasis\":\"Independent analytical verification from blank user entry, not plant\",\"coords\":[{\"id\":\"N0\",\"xyz\":[\"0\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"},{\"id\":\"N1\",\"xyz\":[\"8\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"}],\"edges\":[{\"id\":\"E1\",\"basis\":\"Independent analytical verification from blank user entry, not plant; declared metric straight segment\"}],\"restraints\":[{\"id\":\"S0\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m\",\"engaged\":true},{\"id\":\"S1\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 8 m\",\"engaged\":true}],\"reviewed\":true}",
+          "inputSha256": "bf78a8b7cd2b68725971b87e6c77b84efa7427b5f8b44ae96e6a186582523f23",
+          "resultSha256": "e82388a741130fc905a17eec1cb5be69ca6cb676e27848651faa5f2179ee82d6",
+          "result": {
+            "scope": "Uniform continuous straight multi-span Euler\u2013Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",
+            "frame": "Declared local Cartesian +X route, transverse +Y; no plant coordinate authority",
+            "lengthM": 8,
+            "tangent": {
+              "x": 1,
+              "y": 0,
+              "z": 0
+            },
+            "plane": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "stations": [
+              {
+                "nodeId": "N0",
+                "stationM": 0,
+                "xyz": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "nodeId": "N1",
+                "stationM": 8,
+                "xyz": {
+                  "x": 8,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ],
+            "restraints": [
+              {
+                "id": "S0",
+                "stationM": 0,
+                "condition": "pin",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m"
+              },
+              {
+                "id": "S1",
+                "stationM": 8,
+                "condition": "pin",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 8 m"
+              }
+            ],
+            "solution": {
+              "solverRevision": "FIT-pipe-EB/1",
+              "modeHz": 4.16676873319996,
+              "section": {
+                "idM": 0.09000000000000001,
+                "areaM2": 0.0014922565104551519,
+                "inertiaM4": 1.68811517745239e-06
+              },
+              "mass": {
+                "metalKgM": 11.714213607072942,
+                "fluidKgM": 0,
+                "totalKgM": 11.714213607072942
+              },
+              "mesh": [
+                {
+                  "elements": 8,
+                  "freeDofs": 16,
+                  "modeHz": 4.166836976567726,
+                  "residual": 1.1995897094395805e-13,
+                  "sweeps": 9,
+                  "nodesM": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.38268343236509017,
+                    0.7071067811865479,
+                    0.9238795325112872,
+                    1,
+                    0.9238795325112863,
+                    0.7071067811865474,
+                    0.3826834323650898,
+                    0
+                  ]
+                },
+                {
+                  "elements": 16,
+                  "freeDofs": 32,
+                  "modeHz": 4.1667727606060865,
+                  "residual": 1.2418174360671992e-12,
+                  "sweeps": 12,
+                  "nodesM": [
+                    0,
+                    0.5,
+                    1,
+                    1.5,
+                    2,
+                    2.5,
+                    3,
+                    3.5,
+                    4,
+                    4.5,
+                    5,
+                    5.5,
+                    6,
+                    6.5,
+                    7,
+                    7.5,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.19509032201612314,
+                    0.3826834323650801,
+                    0.5555702330195893,
+                    0.7071067811865329,
+                    0.8314696123025315,
+                    0.9238795325112756,
+                    0.9807852804032238,
+                    1,
+                    0.9807852804032381,
+                    0.923879532511302,
+                    0.8314696123025672,
+                    0.7071067811865736,
+                    0.5555702330196275,
+                    0.3826834323651097,
+                    0.1950903220161391,
+                    0
+                  ]
+                },
+                {
+                  "elements": 32,
+                  "freeDofs": 64,
+                  "modeHz": 4.16676873319996,
+                  "residual": 1.566675883413386e-11,
+                  "sweeps": 12,
+                  "nodesM": [
+                    0,
+                    0.25,
+                    0.5,
+                    0.75,
+                    1,
+                    1.25,
+                    1.5,
+                    1.75,
+                    2,
+                    2.25,
+                    2.5,
+                    2.75,
+                    3,
+                    3.25,
+                    3.5,
+                    3.75,
+                    4,
+                    4.25,
+                    4.5,
+                    4.75,
+                    5,
+                    5.25,
+                    5.5,
+                    5.75,
+                    6,
+                    6.25,
+                    6.5,
+                    6.75,
+                    7,
+                    7.25,
+                    7.5,
+                    7.75,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.09801714032962902,
+                    0.19509032201626317,
+                    0.2902846772546598,
+                    0.38268343236534386,
+                    0.4713967368263008,
+                    0.5555702330199446,
+                    0.634393284164015,
+                    0.7071067811869294,
+                    0.7730104533631149,
+                    0.8314696123029022,
+                    0.8819212643486756,
+                    0.9238795325115581,
+                    0.9569403357324211,
+                    0.980785280403376,
+                    0.9951847266722708,
+                    1,
+                    0.9951847266721241,
+                    0.9807852804030902,
+                    0.9569403357320094,
+                    0.9238795325110384,
+                    0.8819212643480703,
+                    0.8314696123022368,
+                    0.7730104533624179,
+                    0.707106781186229,
+                    0.6343932841633377,
+                    0.5555702330193152,
+                    0.47139673682574085,
+                    0.3826834323648722,
+                    0.29028467725429197,
+                    0.19509032201601115,
+                    0.09801714032950097,
+                    0
+                  ]
+                }
+              ],
+              "residual": 1.566675883413386e-11,
+              "convergence": 1.5411438379088796e-05,
+              "warnings": [
+                "Uniform straight circular Euler\u2013Bernoulli bending in one selected plane. No shear/rotary inertia, axial load, pressure stress, local support compliance, damping, gap/contact, preload, friction, elbows, branches or coupled fluid response."
+              ]
+            },
+            "engineeringLof": null,
+            "engineeringQualified": false,
+            "designAuthority": false
+          },
+          "engineeringQualified": false
+        }
+      },
+      {
+        "id": "dry-cantilever",
+        "expected": 1.4843980514307955,
+        "actual": 1.484398063596037,
+        "signedErrorHz": 1.2165241480843747e-08,
+        "relativeError": 8.195403833303203e-09,
+        "toleranceHz": 2.968796102861591e-05,
+        "inputs": 7,
+        "semanticActions": 19,
+        "fromBlank": true,
+        "pass": true,
+        "receipt": {
+          "schema": "CFDEI-fit-network-modal-receipt/1",
+          "canonicalInput": "{\"schema\":\"CFDEI-fit-network-modal/1\",\"graph\":{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"FITNET-88a1fc45-4b05-41f2-8d49-64baa8983c5a\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"N0\",\"kind\":\"boundary\",\"label\":\"Station 0 m\"},{\"id\":\"N1\",\"kind\":\"boundary\",\"label\":\"Station 8 m\"}],\"edges\":[{\"id\":\"E1\",\"from\":\"N0\",\"to\":\"N1\",\"label\":\"Span segment 1\",\"lengthM\":8}],\"attachments\":[{\"id\":\"S0\",\"hostEdgeId\":\"E1\",\"stationM\":0,\"kind\":\"support-reference\",\"label\":\"Node 0 clamp\"}]},\"caseId\":\"dry-cantilever\",\"frame\":\"Declared local Cartesian +X route, transverse +Y; no plant coordinate authority\",\"plane\":[\"0\",\"1\",\"0\"],\"planeBasis\":\"Independent analytical verification from blank user entry, not plant; explicitly accepted +Y transverse\",\"properties\":{\"od\":{\"value\":\"0.1\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"wall\":{\"value\":\"0.005\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"young\":{\"value\":\"200000000000\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"density\":{\"value\":\"7850\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"fluidDensity\":{\"value\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"}},\"mass\":\"dry\",\"massBasis\":\"Independent analytical verification from blank user entry, not plant\",\"coords\":[{\"id\":\"N0\",\"xyz\":[\"0\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"},{\"id\":\"N1\",\"xyz\":[\"8\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"}],\"edges\":[{\"id\":\"E1\",\"basis\":\"Independent analytical verification from blank user entry, not plant; declared metric straight segment\"}],\"restraints\":[{\"id\":\"S0\",\"condition\":\"clamp\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m\",\"engaged\":true}],\"reviewed\":true}",
+          "inputSha256": "9a884f8e1216c053322a1826f2998dcff03a2982562243e3680d903c9ebd2653",
+          "resultSha256": "0b142378b51c410f676d21b9870c9a672d7cb14c4cf452b97b185b732e3f7464",
+          "result": {
+            "scope": "Uniform continuous straight multi-span Euler\u2013Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",
+            "frame": "Declared local Cartesian +X route, transverse +Y; no plant coordinate authority",
+            "lengthM": 8,
+            "tangent": {
+              "x": 1,
+              "y": 0,
+              "z": 0
+            },
+            "plane": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "stations": [
+              {
+                "nodeId": "N0",
+                "stationM": 0,
+                "xyz": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "nodeId": "N1",
+                "stationM": 8,
+                "xyz": {
+                  "x": 8,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ],
+            "restraints": [
+              {
+                "id": "S0",
+                "stationM": 0,
+                "condition": "clamp",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m"
+              }
+            ],
+            "solution": {
+              "solverRevision": "FIT-pipe-EB/1",
+              "modeHz": 1.484398063596037,
+              "section": {
+                "idM": 0.09000000000000001,
+                "areaM2": 0.0014922565104551519,
+                "inertiaM4": 1.68811517745239e-06
+              },
+              "mass": {
+                "metalKgM": 11.714213607072942,
+                "fluidKgM": 0,
+                "totalKgM": 11.714213607072942
+              },
+              "mesh": [
+                {
+                  "elements": 8,
+                  "freeDofs": 16,
+                  "modeHz": 1.4844011434474658,
+                  "residual": 3.340119120922435e-13,
+                  "sweeps": 10,
+                  "nodesM": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.025893633342336474,
+                    0.09728580772688653,
+                    0.20483790313173836,
+                    0.3395231113494176,
+                    0.4929465028024107,
+                    0.657747302808244,
+                    0.8280582425568795,
+                    1
+                  ]
+                },
+                {
+                  "elements": 16,
+                  "freeDofs": 32,
+                  "modeHz": 1.484398245582748,
+                  "residual": 9.426308658680474e-12,
+                  "sweeps": 12,
+                  "nodesM": [
+                    0,
+                    0.5,
+                    1,
+                    1.5,
+                    2,
+                    2.5,
+                    3,
+                    3.5,
+                    4,
+                    4.5,
+                    5,
+                    5.5,
+                    6,
+                    6.5,
+                    7,
+                    7.5,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.006670288326506065,
+                    0.025893633529607905,
+                    0.05649030355295768,
+                    0.09728580834388821,
+                    0.14711663452048362,
+                    0.20483790423732734,
+                    0.2693327390117812,
+                    0.3395231128415593,
+                    0.4143819842728324,
+                    0.4929465044472322,
+                    0.5743321078074041,
+                    0.6577473042774542,
+                    0.7425090065236343,
+                    0.8280582434746889,
+                    0.9139761317419514,
+                    1
+                  ]
+                },
+                {
+                  "elements": 32,
+                  "freeDofs": 64,
+                  "modeHz": 1.484398063596037,
+                  "residual": 9.821825140499067e-11,
+                  "sweeps": 13,
+                  "nodesM": [
+                    0,
+                    0.25,
+                    0.5,
+                    0.75,
+                    1,
+                    1.25,
+                    1.5,
+                    1.75,
+                    2,
+                    2.25,
+                    2.5,
+                    2.75,
+                    3,
+                    3.25,
+                    3.5,
+                    3.75,
+                    4,
+                    4.25,
+                    4.5,
+                    4.75,
+                    5,
+                    5.25,
+                    5.5,
+                    5.75,
+                    6,
+                    6.25,
+                    6.5,
+                    6.75,
+                    7,
+                    7.25,
+                    7.5,
+                    7.75,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.001692187817687052,
+                    0.006670288327299298,
+                    0.01478663185465043,
+                    0.025893633532514736,
+                    0.03984388869962851,
+                    0.05649030355891296,
+                    0.07568625935732332,
+                    0.09728580835345962,
+                    0.12114389984473792,
+                    0.14711663453389062,
+                    0.17506154552519573,
+                    0.20483790425446233,
+                    0.23630704967373692,
+                    0.26933273903223326,
+                    0.303781518619407,
+                    0.33952311286464776,
+                    0.37643083022097684,
+                    0.41438198429764317,
+                    0.4532583287487952,
+                    0.49294650447264987,
+                    0.5333384977279514,
+                    0.5743321078321544,
+                    0.6158314231688062,
+                    0.657747304300149,
+                    0.6999978730551242,
+                    0.7425090065428203,
+                    0.7852148351270123,
+                    0.828058243488892,
+                    0.8709913740023922,
+                    0.9139761317497224,
+                    0.9569846906138789,
+                    1
+                  ]
+                }
+              ],
+              "residual": 9.821825140499067e-11,
+              "convergence": 1.952215132540735e-06,
+              "warnings": [
+                "Uniform straight circular Euler\u2013Bernoulli bending in one selected plane. No shear/rotary inertia, axial load, pressure stress, local support compliance, damping, gap/contact, preload, friction, elbows, branches or coupled fluid response."
+              ]
+            },
+            "engineeringLof": null,
+            "engineeringQualified": false,
+            "designAuthority": false
+          },
+          "engineeringQualified": false
+        }
+      },
+      {
+        "id": "dry-fixed",
+        "expected": 9.445596445710025,
+        "actual": 9.445599575949716,
+        "signedErrorHz": 3.1302396905630303e-06,
+        "relativeError": 3.3139672105986636e-07,
+        "toleranceHz": 0.00018891192891420052,
+        "inputs": 7,
+        "semanticActions": 19,
+        "fromBlank": true,
+        "pass": true,
+        "receipt": {
+          "schema": "CFDEI-fit-network-modal-receipt/1",
+          "canonicalInput": "{\"schema\":\"CFDEI-fit-network-modal/1\",\"graph\":{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"FITNET-860fac99-2391-442b-9c3d-6b93bee6830e\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"N0\",\"kind\":\"boundary\",\"label\":\"Station 0 m\"},{\"id\":\"N1\",\"kind\":\"boundary\",\"label\":\"Station 8 m\"}],\"edges\":[{\"id\":\"E1\",\"from\":\"N0\",\"to\":\"N1\",\"label\":\"Span segment 1\",\"lengthM\":8}],\"attachments\":[{\"id\":\"S0\",\"hostEdgeId\":\"E1\",\"stationM\":0,\"kind\":\"support-reference\",\"label\":\"Node 0 clamp\"},{\"id\":\"S1\",\"hostEdgeId\":\"E1\",\"stationM\":8,\"kind\":\"support-reference\",\"label\":\"Node 1 clamp\"}]},\"caseId\":\"dry-fixed\",\"frame\":\"Declared local Cartesian +X route, transverse +Y; no plant coordinate authority\",\"plane\":[\"0\",\"1\",\"0\"],\"planeBasis\":\"Independent analytical verification from blank user entry, not plant; explicitly accepted +Y transverse\",\"properties\":{\"od\":{\"value\":\"0.1\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"wall\":{\"value\":\"0.005\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"young\":{\"value\":\"200000000000\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"density\":{\"value\":\"7850\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"fluidDensity\":{\"value\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"}},\"mass\":\"dry\",\"massBasis\":\"Independent analytical verification from blank user entry, not plant\",\"coords\":[{\"id\":\"N0\",\"xyz\":[\"0\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"},{\"id\":\"N1\",\"xyz\":[\"8\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"}],\"edges\":[{\"id\":\"E1\",\"basis\":\"Independent analytical verification from blank user entry, not plant; declared metric straight segment\"}],\"restraints\":[{\"id\":\"S0\",\"condition\":\"clamp\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m\",\"engaged\":true},{\"id\":\"S1\",\"condition\":\"clamp\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 8 m\",\"engaged\":true}],\"reviewed\":true}",
+          "inputSha256": "4674b81465ffeca019408d4ca72fb059fb927662b266241ba43d2704460b84b3",
+          "resultSha256": "50eeef302a72a3cbecc0220146e6578bbfba7d0c4f9cc3e29d54c39832ef3107",
+          "result": {
+            "scope": "Uniform continuous straight multi-span Euler\u2013Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",
+            "frame": "Declared local Cartesian +X route, transverse +Y; no plant coordinate authority",
+            "lengthM": 8,
+            "tangent": {
+              "x": 1,
+              "y": 0,
+              "z": 0
+            },
+            "plane": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "stations": [
+              {
+                "nodeId": "N0",
+                "stationM": 0,
+                "xyz": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "nodeId": "N1",
+                "stationM": 8,
+                "xyz": {
+                  "x": 8,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ],
+            "restraints": [
+              {
+                "id": "S0",
+                "stationM": 0,
+                "condition": "clamp",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m"
+              },
+              {
+                "id": "S1",
+                "stationM": 8,
+                "condition": "clamp",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 8 m"
+              }
+            ],
+            "solution": {
+              "solverRevision": "FIT-pipe-EB/1",
+              "modeHz": 9.445599575949716,
+              "section": {
+                "idM": 0.09000000000000001,
+                "areaM2": 0.0014922565104551519,
+                "inertiaM4": 1.68811517745239e-06
+              },
+              "mass": {
+                "metalKgM": 11.714213607072942,
+                "fluidKgM": 0,
+                "totalKgM": 11.714213607072942
+              },
+              "mesh": [
+                {
+                  "elements": 8,
+                  "freeDofs": 14,
+                  "modeHz": 9.446393714740971,
+                  "residual": 1.2780481399094049e-14,
+                  "sweeps": 9,
+                  "nodesM": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.17756515266050527,
+                    0.5434838285561031,
+                    0.8712531736861304,
+                    1,
+                    0.8712531736861295,
+                    0.5434838285561022,
+                    0.17756515266050488,
+                    0
+                  ]
+                },
+                {
+                  "elements": 16,
+                  "freeDofs": 30,
+                  "modeHz": 9.445646478225743,
+                  "residual": 1.3690556230254318e-13,
+                  "sweeps": 12,
+                  "nodesM": [
+                    0,
+                    0.5,
+                    1,
+                    1.5,
+                    2,
+                    2.5,
+                    3,
+                    3.5,
+                    4,
+                    4.5,
+                    5,
+                    5.5,
+                    6,
+                    6.5,
+                    7,
+                    7.5,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.049703187047988207,
+                    0.17756517540755049,
+                    0.35216161055723244,
+                    0.543483859302668,
+                    0.7242343619165118,
+                    0.871253185874022,
+                    0.9668691006731804,
+                    1,
+                    0.9668691006731669,
+                    0.871253185873998,
+                    0.7242343619164827,
+                    0.5434838593026404,
+                    0.3521616105572119,
+                    0.17756517540753916,
+                    0.04970318704798481,
+                    0
+                  ]
+                },
+                {
+                  "elements": 32,
+                  "freeDofs": 62,
+                  "modeHz": 9.445599575949716,
+                  "residual": 3.0422710570586253e-12,
+                  "sweeps": 13,
+                  "nodesM": [
+                    0,
+                    0.25,
+                    0.5,
+                    0.75,
+                    1,
+                    1.25,
+                    1.5,
+                    1.75,
+                    2,
+                    2.25,
+                    2.5,
+                    2.75,
+                    3,
+                    3.25,
+                    3.5,
+                    3.75,
+                    4,
+                    4.25,
+                    4.5,
+                    4.75,
+                    5,
+                    5.25,
+                    5.5,
+                    5.75,
+                    6,
+                    6.25,
+                    6.5,
+                    6.75,
+                    7,
+                    7.25,
+                    7.5,
+                    7.75,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.013091523027995438,
+                    0.04970318719268645,
+                    0.1058482314152611,
+                    0.1775651757816256,
+                    0.2609443085763081,
+                    0.3521616110650869,
+                    0.44751825632833775,
+                    0.5434838597982358,
+                    0.6367417192148387,
+                    0.7242343622844616,
+                    0.8032078223547456,
+                    0.8712531860694337,
+                    0.9263441016347007,
+                    0.9668691007271953,
+                    0.9916577692864779,
+                    1,
+                    0.9916577692864257,
+                    0.9668691007270949,
+                    0.9263441016345604,
+                    0.8712531860692639,
+                    0.8032078223545597,
+                    0.7242343622842704,
+                    0.6367417192146518,
+                    0.5434838597980617,
+                    0.447518256328184,
+                    0.3521616110649592,
+                    0.2609443085762095,
+                    0.17756517578155637,
+                    0.10584823141521882,
+                    0.04970318719266617,
+                    0.013091523027989986,
+                    0
+                  ]
+                }
+              ],
+              "residual": 3.0422710570586253e-12,
+              "convergence": 7.91090918922276e-05,
+              "warnings": [
+                "Uniform straight circular Euler\u2013Bernoulli bending in one selected plane. No shear/rotary inertia, axial load, pressure stress, local support compliance, damping, gap/contact, preload, friction, elbows, branches or coupled fluid response."
+              ]
+            },
+            "engineeringLof": null,
+            "engineeringQualified": false,
+            "designAuthority": false
+          },
+          "engineeringQualified": false
+        }
+      },
+      {
+        "id": "dry-two-span",
+        "expected": 16.667073857866804,
+        "actual": 16.667091042422705,
+        "signedErrorHz": 1.7184555900939813e-05,
+        "relativeError": 1.03104816403203e-06,
+        "toleranceHz": 0.0003333414771573361,
+        "inputs": 7,
+        "semanticActions": 20,
+        "fromBlank": true,
+        "pass": true,
+        "receipt": {
+          "schema": "CFDEI-fit-network-modal-receipt/1",
+          "canonicalInput": "{\"schema\":\"CFDEI-fit-network-modal/1\",\"graph\":{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"FITNET-3747bb28-0483-478c-96be-eb0759a9b0f5\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"N0\",\"kind\":\"boundary\",\"label\":\"Station 0 m\"},{\"id\":\"N1\",\"kind\":\"junction\",\"label\":\"Station 4 m\"},{\"id\":\"N2\",\"kind\":\"boundary\",\"label\":\"Station 8 m\"}],\"edges\":[{\"id\":\"E1\",\"from\":\"N0\",\"to\":\"N1\",\"label\":\"Span segment 1\",\"lengthM\":4},{\"id\":\"E2\",\"from\":\"N1\",\"to\":\"N2\",\"label\":\"Span segment 2\",\"lengthM\":4}],\"attachments\":[{\"id\":\"S0\",\"hostEdgeId\":\"E1\",\"stationM\":0,\"kind\":\"support-reference\",\"label\":\"Node 0 pin\"},{\"id\":\"S1\",\"hostEdgeId\":\"E1\",\"stationM\":4,\"kind\":\"support-reference\",\"label\":\"Node 1 pin\"},{\"id\":\"S2\",\"hostEdgeId\":\"E2\",\"stationM\":4,\"kind\":\"support-reference\",\"label\":\"Node 2 pin\"}]},\"caseId\":\"dry-two-span\",\"frame\":\"Declared local Cartesian +X route, transverse +Y; no plant coordinate authority\",\"plane\":[\"0\",\"1\",\"0\"],\"planeBasis\":\"Independent analytical verification from blank user entry, not plant; explicitly accepted +Y transverse\",\"properties\":{\"od\":{\"value\":\"0.1\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"wall\":{\"value\":\"0.005\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"young\":{\"value\":\"200000000000\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"density\":{\"value\":\"7850\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"fluidDensity\":{\"value\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"}},\"mass\":\"dry\",\"massBasis\":\"Independent analytical verification from blank user entry, not plant\",\"coords\":[{\"id\":\"N0\",\"xyz\":[\"0\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"},{\"id\":\"N1\",\"xyz\":[\"4\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"},{\"id\":\"N2\",\"xyz\":[\"8\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"}],\"edges\":[{\"id\":\"E1\",\"basis\":\"Independent analytical verification from blank user entry, not plant; declared metric straight segment\"},{\"id\":\"E2\",\"basis\":\"Independent analytical verification from blank user entry, not plant; declared metric straight segment\"}],\"restraints\":[{\"id\":\"S0\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m\",\"engaged\":true},{\"id\":\"S1\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 4 m\",\"engaged\":true},{\"id\":\"S2\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 8 m\",\"engaged\":true}],\"reviewed\":true}",
+          "inputSha256": "b3b2f0899a7f6836e52f3d65c5b1ee93cb7ecee58bc0091239a26b8f6620f9a3",
+          "resultSha256": "b3eb59735c9cde2f9350455e6078cda9c79f6ec59c111e0b861afa296d2dbd17",
+          "result": {
+            "scope": "Uniform continuous straight multi-span Euler\u2013Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",
+            "frame": "Declared local Cartesian +X route, transverse +Y; no plant coordinate authority",
+            "lengthM": 8,
+            "tangent": {
+              "x": 1,
+              "y": 0,
+              "z": 0
+            },
+            "plane": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "stations": [
+              {
+                "nodeId": "N0",
+                "stationM": 0,
+                "xyz": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "nodeId": "N1",
+                "stationM": 4,
+                "xyz": {
+                  "x": 4,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "nodeId": "N2",
+                "stationM": 8,
+                "xyz": {
+                  "x": 8,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ],
+            "restraints": [
+              {
+                "id": "S0",
+                "stationM": 0,
+                "condition": "pin",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m"
+              },
+              {
+                "id": "S1",
+                "stationM": 4,
+                "condition": "pin",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 4 m"
+              },
+              {
+                "id": "S2",
+                "stationM": 8,
+                "condition": "pin",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 8 m"
+              }
+            ],
+            "solution": {
+              "solverRevision": "FIT-pipe-EB/1",
+              "modeHz": 16.667091042422705,
+              "section": {
+                "idM": 0.09000000000000001,
+                "areaM2": 0.0014922565104551519,
+                "inertiaM4": 1.68811517745239e-06
+              },
+              "mass": {
+                "metalKgM": 11.714213607072942,
+                "fluidKgM": 0,
+                "totalKgM": 11.714213607072942
+              },
+              "mesh": [
+                {
+                  "elements": 8,
+                  "freeDofs": 15,
+                  "modeHz": 16.67140166773052,
+                  "residual": 6.606304313245116e-15,
+                  "sweeps": 10,
+                  "nodesM": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.7071067811865475,
+                    0.9999999999999997,
+                    0.7071067811865471,
+                    0,
+                    -0.7071067811865478,
+                    -1,
+                    -0.7071067811865469,
+                    0
+                  ]
+                },
+                {
+                  "elements": 16,
+                  "freeDofs": 31,
+                  "modeHz": 16.667347906271118,
+                  "residual": 3.5764246626286495e-14,
+                  "sweeps": 12,
+                  "nodesM": [
+                    0,
+                    0.5,
+                    1,
+                    1.5,
+                    2,
+                    2.5,
+                    3,
+                    3.5,
+                    4,
+                    4.5,
+                    5,
+                    5.5,
+                    6,
+                    6.5,
+                    7,
+                    7.5,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.38268343236509006,
+                    0.7071067811865478,
+                    0.9238795325112868,
+                    1,
+                    0.9238795325112868,
+                    0.7071067811865475,
+                    0.38268343236508967,
+                    0,
+                    -0.3826834323650897,
+                    -0.7071067811865478,
+                    -0.9238795325112868,
+                    -0.999999999999999,
+                    -0.9238795325112843,
+                    -0.7071067811865446,
+                    -0.3826834323650878,
+                    0
+                  ]
+                },
+                {
+                  "elements": 32,
+                  "freeDofs": 63,
+                  "modeHz": 16.667091042422705,
+                  "residual": 1.3431623018687186e-12,
+                  "sweeps": 14,
+                  "nodesM": [
+                    0,
+                    0.25,
+                    0.5,
+                    0.75,
+                    1,
+                    1.25,
+                    1.5,
+                    1.75,
+                    2,
+                    2.25,
+                    2.5,
+                    2.75,
+                    3,
+                    3.25,
+                    3.5,
+                    3.75,
+                    4,
+                    4.25,
+                    4.5,
+                    4.75,
+                    5,
+                    5.25,
+                    5.5,
+                    5.75,
+                    6,
+                    6.25,
+                    6.5,
+                    6.75,
+                    7,
+                    7.25,
+                    7.5,
+                    7.75,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.19509032201612447,
+                    0.38268343236508273,
+                    0.5555702330195929,
+                    0.7071067811865376,
+                    0.8314696123025369,
+                    0.9238795325112817,
+                    0.9807852804032289,
+                    1,
+                    0.9807852804032281,
+                    0.9238795325112784,
+                    0.8314696123025289,
+                    0.7071067811865245,
+                    0.5555702330195756,
+                    0.38268343236506486,
+                    0.1950903220161117,
+                    0,
+                    -0.1950903220161031,
+                    -0.38268343236503327,
+                    -0.5555702330195113,
+                    -0.7071067811864221,
+                    -0.8314696123023884,
+                    -0.9238795325111039,
+                    -0.9807852804030277,
+                    -0.9999999999997826,
+                    -0.9807852804030056,
+                    -0.9238795325110644,
+                    -0.8314696123023367,
+                    -0.7071067811863642,
+                    -0.5555702330194545,
+                    -0.3826834323649866,
+                    -0.1950903220160754,
+                    0
+                  ]
+                }
+              ],
+              "residual": 1.3431623018687186e-12,
+              "convergence": 0.00024321574627224975,
+              "warnings": [
+                "Uniform straight circular Euler\u2013Bernoulli bending in one selected plane. No shear/rotary inertia, axial load, pressure stress, local support compliance, damping, gap/contact, preload, friction, elbows, branches or coupled fluid response."
+              ]
+            },
+            "engineeringLof": null,
+            "engineeringQualified": false,
+            "designAuthority": false
+          },
+          "engineeringQualified": false
+        }
+      },
+      {
+        "id": "wet-two-span",
+        "expected": 13.417311394392842,
+        "actual": 13.417325228287117,
+        "signedErrorHz": 1.383389427545012e-05,
+        "relativeError": 1.0310481637350512e-06,
+        "toleranceHz": 0.00026834622788785684,
+        "inputs": 8,
+        "semanticActions": 21,
+        "fromBlank": true,
+        "pass": true,
+        "receipt": {
+          "schema": "CFDEI-fit-network-modal-receipt/1",
+          "canonicalInput": "{\"schema\":\"CFDEI-fit-network-modal/1\",\"graph\":{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"FITNET-f583e9d8-e718-4edb-b251-7f129d26c5ee\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"N0\",\"kind\":\"boundary\",\"label\":\"Station 0 m\"},{\"id\":\"N1\",\"kind\":\"junction\",\"label\":\"Station 4 m\"},{\"id\":\"N2\",\"kind\":\"boundary\",\"label\":\"Station 8 m\"}],\"edges\":[{\"id\":\"E1\",\"from\":\"N0\",\"to\":\"N1\",\"label\":\"Span segment 1\",\"lengthM\":4},{\"id\":\"E2\",\"from\":\"N1\",\"to\":\"N2\",\"label\":\"Span segment 2\",\"lengthM\":4}],\"attachments\":[{\"id\":\"S0\",\"hostEdgeId\":\"E1\",\"stationM\":0,\"kind\":\"support-reference\",\"label\":\"Node 0 pin\"},{\"id\":\"S1\",\"hostEdgeId\":\"E1\",\"stationM\":4,\"kind\":\"support-reference\",\"label\":\"Node 1 pin\"},{\"id\":\"S2\",\"hostEdgeId\":\"E2\",\"stationM\":4,\"kind\":\"support-reference\",\"label\":\"Node 2 pin\"}]},\"caseId\":\"wet-two-span\",\"frame\":\"Declared local Cartesian +X route, transverse +Y; no plant coordinate authority\",\"plane\":[\"0\",\"1\",\"0\"],\"planeBasis\":\"Independent analytical verification from blank user entry, not plant; explicitly accepted +Y transverse\",\"properties\":{\"od\":{\"value\":\"0.1\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"wall\":{\"value\":\"0.005\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"young\":{\"value\":\"200000000000\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"density\":{\"value\":\"7850\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"fluidDensity\":{\"value\":\"1000\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"}},\"mass\":\"filled\",\"massBasis\":\"Independent analytical verification from blank user entry, not plant\",\"coords\":[{\"id\":\"N0\",\"xyz\":[\"0\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"},{\"id\":\"N1\",\"xyz\":[\"4\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"},{\"id\":\"N2\",\"xyz\":[\"8\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"}],\"edges\":[{\"id\":\"E1\",\"basis\":\"Independent analytical verification from blank user entry, not plant; declared metric straight segment\"},{\"id\":\"E2\",\"basis\":\"Independent analytical verification from blank user entry, not plant; declared metric straight segment\"}],\"restraints\":[{\"id\":\"S0\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m\",\"engaged\":true},{\"id\":\"S1\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 4 m\",\"engaged\":true},{\"id\":\"S2\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 8 m\",\"engaged\":true}],\"reviewed\":true}",
+          "inputSha256": "28abca30856e41ee017a7e87c927ef434be2781db44817bab327fbbe539a0e22",
+          "resultSha256": "7295ad54e6e399e468976746ba7e43ae5711284f6261bb4b8d3723937637b2b2",
+          "result": {
+            "scope": "Uniform continuous straight multi-span Euler\u2013Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",
+            "frame": "Declared local Cartesian +X route, transverse +Y; no plant coordinate authority",
+            "lengthM": 8,
+            "tangent": {
+              "x": 1,
+              "y": 0,
+              "z": 0
+            },
+            "plane": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "stations": [
+              {
+                "nodeId": "N0",
+                "stationM": 0,
+                "xyz": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "nodeId": "N1",
+                "stationM": 4,
+                "xyz": {
+                  "x": 4,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "nodeId": "N2",
+                "stationM": 8,
+                "xyz": {
+                  "x": 8,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ],
+            "restraints": [
+              {
+                "id": "S0",
+                "stationM": 0,
+                "condition": "pin",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m"
+              },
+              {
+                "id": "S1",
+                "stationM": 4,
+                "condition": "pin",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 4 m"
+              },
+              {
+                "id": "S2",
+                "stationM": 8,
+                "condition": "pin",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 8 m"
+              }
+            ],
+            "solution": {
+              "solverRevision": "FIT-pipe-EB/1",
+              "modeHz": 13.417325228287117,
+              "section": {
+                "idM": 0.09000000000000001,
+                "areaM2": 0.0014922565104551519,
+                "inertiaM4": 1.68811517745239e-06
+              },
+              "mass": {
+                "metalKgM": 11.714213607072942,
+                "fluidKgM": 6.361725123519332,
+                "totalKgM": 18.075938730592274
+              },
+              "mesh": [
+                {
+                  "elements": 8,
+                  "freeDofs": 15,
+                  "modeHz": 13.420795363630173,
+                  "residual": 6.606304313245116e-15,
+                  "sweeps": 10,
+                  "nodesM": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.7071067811865475,
+                    0.9999999999999997,
+                    0.7071067811865471,
+                    0,
+                    -0.7071067811865478,
+                    -1,
+                    -0.7071067811865469,
+                    0
+                  ]
+                },
+                {
+                  "elements": 16,
+                  "freeDofs": 31,
+                  "modeHz": 13.417532008569577,
+                  "residual": 3.5764246626286495e-14,
+                  "sweeps": 12,
+                  "nodesM": [
+                    0,
+                    0.5,
+                    1,
+                    1.5,
+                    2,
+                    2.5,
+                    3,
+                    3.5,
+                    4,
+                    4.5,
+                    5,
+                    5.5,
+                    6,
+                    6.5,
+                    7,
+                    7.5,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.38268343236509006,
+                    0.7071067811865478,
+                    0.9238795325112868,
+                    1,
+                    0.9238795325112868,
+                    0.7071067811865475,
+                    0.38268343236508967,
+                    0,
+                    -0.3826834323650897,
+                    -0.7071067811865478,
+                    -0.9238795325112868,
+                    -0.999999999999999,
+                    -0.9238795325112843,
+                    -0.7071067811865446,
+                    -0.3826834323650878,
+                    0
+                  ]
+                },
+                {
+                  "elements": 32,
+                  "freeDofs": 63,
+                  "modeHz": 13.417325228287117,
+                  "residual": 1.3431623018687186e-12,
+                  "sweeps": 14,
+                  "nodesM": [
+                    0,
+                    0.25,
+                    0.5,
+                    0.75,
+                    1,
+                    1.25,
+                    1.5,
+                    1.75,
+                    2,
+                    2.25,
+                    2.5,
+                    2.75,
+                    3,
+                    3.25,
+                    3.5,
+                    3.75,
+                    4,
+                    4.25,
+                    4.5,
+                    4.75,
+                    5,
+                    5.25,
+                    5.5,
+                    5.75,
+                    6,
+                    6.25,
+                    6.5,
+                    6.75,
+                    7,
+                    7.25,
+                    7.5,
+                    7.75,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.19509032201612447,
+                    0.38268343236508273,
+                    0.5555702330195929,
+                    0.7071067811865376,
+                    0.8314696123025369,
+                    0.9238795325112817,
+                    0.9807852804032289,
+                    1,
+                    0.9807852804032281,
+                    0.9238795325112784,
+                    0.8314696123025289,
+                    0.7071067811865245,
+                    0.5555702330195756,
+                    0.38268343236506486,
+                    0.1950903220161117,
+                    0,
+                    -0.1950903220161031,
+                    -0.38268343236503327,
+                    -0.5555702330195113,
+                    -0.7071067811864221,
+                    -0.8314696123023884,
+                    -0.9238795325111039,
+                    -0.9807852804030277,
+                    -0.9999999999997826,
+                    -0.9807852804030056,
+                    -0.9238795325110644,
+                    -0.8314696123023367,
+                    -0.7071067811863642,
+                    -0.5555702330194545,
+                    -0.3826834323649866,
+                    -0.1950903220160754,
+                    0
+                  ]
+                }
+              ],
+              "residual": 1.3431623018687186e-12,
+              "convergence": 0.00024321574627228314,
+              "warnings": [
+                "Uniform straight circular Euler\u2013Bernoulli bending in one selected plane. No shear/rotary inertia, axial load, pressure stress, local support compliance, damping, gap/contact, preload, friction, elbows, branches or coupled fluid response."
+              ]
+            },
+            "engineeringLof": null,
+            "engineeringQualified": false,
+            "designAuthority": false
+          },
+          "engineeringQualified": false
+        }
+      },
+      {
+        "id": "split-3-5",
+        "expected": 4.166768464466701,
+        "actual": 4.16676873319996,
+        "signedErrorHz": 2.687332587569813e-07,
+        "relativeError": 6.449440640839066e-08,
+        "toleranceHz": 8.333536928933403e-05,
+        "inputs": 7,
+        "semanticActions": 20,
+        "fromBlank": true,
+        "pass": true,
+        "receipt": {
+          "schema": "CFDEI-fit-network-modal-receipt/1",
+          "canonicalInput": "{\"schema\":\"CFDEI-fit-network-modal/1\",\"graph\":{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"FITNET-ea1b8d38-2ba7-40ea-8f8e-62b471f34336\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"N0\",\"kind\":\"boundary\",\"label\":\"Station 0 m\"},{\"id\":\"N1\",\"kind\":\"junction\",\"label\":\"Station 3 m\"},{\"id\":\"N2\",\"kind\":\"boundary\",\"label\":\"Station 8 m\"}],\"edges\":[{\"id\":\"E1\",\"from\":\"N0\",\"to\":\"N1\",\"label\":\"Span segment 1\",\"lengthM\":3},{\"id\":\"E2\",\"from\":\"N1\",\"to\":\"N2\",\"label\":\"Span segment 2\",\"lengthM\":5}],\"attachments\":[{\"id\":\"S0\",\"hostEdgeId\":\"E1\",\"stationM\":0,\"kind\":\"support-reference\",\"label\":\"Node 0 pin\"},{\"id\":\"S2\",\"hostEdgeId\":\"E2\",\"stationM\":5,\"kind\":\"support-reference\",\"label\":\"Node 2 pin\"}]},\"caseId\":\"split-3-5\",\"frame\":\"Declared local Cartesian +X route, transverse +Y; no plant coordinate authority\",\"plane\":[\"0\",\"1\",\"0\"],\"planeBasis\":\"Independent analytical verification from blank user entry, not plant; explicitly accepted +Y transverse\",\"properties\":{\"od\":{\"value\":\"0.1\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"wall\":{\"value\":\"0.005\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"young\":{\"value\":\"200000000000\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"density\":{\"value\":\"7850\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"},\"fluidDensity\":{\"value\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant\"}},\"mass\":\"dry\",\"massBasis\":\"Independent analytical verification from blank user entry, not plant\",\"coords\":[{\"id\":\"N0\",\"xyz\":[\"0\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"},{\"id\":\"N1\",\"xyz\":[\"3\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"},{\"id\":\"N2\",\"xyz\":[\"8\",\"0\",\"0\"],\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local frame from lengths\"}],\"edges\":[{\"id\":\"E1\",\"basis\":\"Independent analytical verification from blank user entry, not plant; declared metric straight segment\"},{\"id\":\"E2\",\"basis\":\"Independent analytical verification from blank user entry, not plant; declared metric straight segment\"}],\"restraints\":[{\"id\":\"S0\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m\",\"engaged\":true},{\"id\":\"S2\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 8 m\",\"engaged\":true}],\"reviewed\":true}",
+          "inputSha256": "006a5ee72f01ae70d2fcc727f1cbeff3b9aa829d50dcc3072cd9f789797154a1",
+          "resultSha256": "8b4092f4dd5a1a1d69374a48ea68f738026d19a57885b2950a99bd98dabb95ca",
+          "result": {
+            "scope": "Uniform continuous straight multi-span Euler\u2013Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",
+            "frame": "Declared local Cartesian +X route, transverse +Y; no plant coordinate authority",
+            "lengthM": 8,
+            "tangent": {
+              "x": 1,
+              "y": 0,
+              "z": 0
+            },
+            "plane": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "stations": [
+              {
+                "nodeId": "N0",
+                "stationM": 0,
+                "xyz": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "nodeId": "N1",
+                "stationM": 3,
+                "xyz": {
+                  "x": 3,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "nodeId": "N2",
+                "stationM": 8,
+                "xyz": {
+                  "x": 8,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ],
+            "restraints": [
+              {
+                "id": "S0",
+                "stationM": 0,
+                "condition": "pin",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 0 m"
+              },
+              {
+                "id": "S2",
+                "stationM": 8,
+                "condition": "pin",
+                "basis": "Independent analytical verification from blank user entry, not plant; explicit local-Y bilateral equivalent at station 8 m"
+              }
+            ],
+            "solution": {
+              "solverRevision": "FIT-pipe-EB/1",
+              "modeHz": 4.16676873319996,
+              "section": {
+                "idM": 0.09000000000000001,
+                "areaM2": 0.0014922565104551519,
+                "inertiaM4": 1.68811517745239e-06
+              },
+              "mass": {
+                "metalKgM": 11.714213607072942,
+                "fluidKgM": 0,
+                "totalKgM": 11.714213607072942
+              },
+              "mesh": [
+                {
+                  "elements": 8,
+                  "freeDofs": 16,
+                  "modeHz": 4.166836976567726,
+                  "residual": 1.1995897094395805e-13,
+                  "sweeps": 9,
+                  "nodesM": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.38268343236509017,
+                    0.7071067811865479,
+                    0.9238795325112872,
+                    1,
+                    0.9238795325112863,
+                    0.7071067811865474,
+                    0.3826834323650898,
+                    0
+                  ]
+                },
+                {
+                  "elements": 16,
+                  "freeDofs": 32,
+                  "modeHz": 4.1667727606060865,
+                  "residual": 1.2418174360671992e-12,
+                  "sweeps": 12,
+                  "nodesM": [
+                    0,
+                    0.5,
+                    1,
+                    1.5,
+                    2,
+                    2.5,
+                    3,
+                    3.5,
+                    4,
+                    4.5,
+                    5,
+                    5.5,
+                    6,
+                    6.5,
+                    7,
+                    7.5,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.19509032201612314,
+                    0.3826834323650801,
+                    0.5555702330195893,
+                    0.7071067811865329,
+                    0.8314696123025315,
+                    0.9238795325112756,
+                    0.9807852804032238,
+                    1,
+                    0.9807852804032381,
+                    0.923879532511302,
+                    0.8314696123025672,
+                    0.7071067811865736,
+                    0.5555702330196275,
+                    0.3826834323651097,
+                    0.1950903220161391,
+                    0
+                  ]
+                },
+                {
+                  "elements": 32,
+                  "freeDofs": 64,
+                  "modeHz": 4.16676873319996,
+                  "residual": 1.566675883413386e-11,
+                  "sweeps": 12,
+                  "nodesM": [
+                    0,
+                    0.25,
+                    0.5,
+                    0.75,
+                    1,
+                    1.25,
+                    1.5,
+                    1.75,
+                    2,
+                    2.25,
+                    2.5,
+                    2.75,
+                    3,
+                    3.25,
+                    3.5,
+                    3.75,
+                    4,
+                    4.25,
+                    4.5,
+                    4.75,
+                    5,
+                    5.25,
+                    5.5,
+                    5.75,
+                    6,
+                    6.25,
+                    6.5,
+                    6.75,
+                    7,
+                    7.25,
+                    7.5,
+                    7.75,
+                    8
+                  ],
+                  "normalizedDisplacement": [
+                    0,
+                    0.09801714032962902,
+                    0.19509032201626317,
+                    0.2902846772546598,
+                    0.38268343236534386,
+                    0.4713967368263008,
+                    0.5555702330199446,
+                    0.634393284164015,
+                    0.7071067811869294,
+                    0.7730104533631149,
+                    0.8314696123029022,
+                    0.8819212643486756,
+                    0.9238795325115581,
+                    0.9569403357324211,
+                    0.980785280403376,
+                    0.9951847266722708,
+                    1,
+                    0.9951847266721241,
+                    0.9807852804030902,
+                    0.9569403357320094,
+                    0.9238795325110384,
+                    0.8819212643480703,
+                    0.8314696123022368,
+                    0.7730104533624179,
+                    0.707106781186229,
+                    0.6343932841633377,
+                    0.5555702330193152,
+                    0.47139673682574085,
+                    0.3826834323648722,
+                    0.29028467725429197,
+                    0.19509032201601115,
+                    0.09801714032950097,
+                    0
+                  ]
+                }
+              ],
+              "residual": 1.566675883413386e-11,
+              "convergence": 1.5411438379088796e-05,
+              "warnings": [
+                "Uniform straight circular Euler\u2013Bernoulli bending in one selected plane. No shear/rotary inertia, axial load, pressure stress, local support compliance, damping, gap/contact, preload, friction, elbows, branches or coupled fluid response."
+              ]
+            },
+            "engineeringLof": null,
+            "engineeringQualified": false,
+            "designAuthority": false
+          },
+          "engineeringQualified": false
+        }
+      }
+    ],
+    "cases": 6,
+    "scope": "Six genuine blank-to-modal routes using exact manual data and declared supports; independent analytic expectations and actual local FEA receipts, not plant qualification",
+    "pageErrors": []
+  },
+  "support_comparison": {
+    "schema": "CFDEI-fit-support-comparison/1",
+    "method_class": "FEA \u00b7 1D Euler\u2013Bernoulli beam FEM",
+    "scope": "Support-only first transverse frequency comparison. No causal stress/LOF/forced amplitude or engineering acceptance.",
+    "compatible": true,
+    "status": "COMPARABLE",
+    "baseline": {
+      "schema": "CFDEI-fit-network-modal-receipt/1",
+      "canonicalInput": "{\"schema\":\"CFDEI-fit-network-modal/1\",\"graph\":{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"FITNET-f1b8e3b5-fc01-4553-9779-2996833e5398\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"N0\",\"kind\":\"boundary\",\"label\":\"Start\"},{\"id\":\"N1\",\"kind\":\"junction\",\"label\":\"Continuous joint\"},{\"id\":\"N2\",\"kind\":\"boundary\",\"label\":\"End\"}],\"edges\":[{\"id\":\"E1\",\"from\":\"N0\",\"to\":\"N1\",\"label\":\"Span 1\",\"lengthM\":4},{\"id\":\"E2\",\"from\":\"N1\",\"to\":\"N2\",\"label\":\"Span 2\",\"lengthM\":4}],\"attachments\":[{\"id\":\"S0\",\"hostEdgeId\":\"E1\",\"stationM\":0,\"kind\":\"support-reference\",\"label\":\"Left pin\"},{\"id\":\"S1\",\"hostEdgeId\":\"E1\",\"stationM\":4,\"kind\":\"support-reference\",\"label\":\"Intermediate pin\"},{\"id\":\"S2\",\"hostEdgeId\":\"E2\",\"stationM\":4,\"kind\":\"support-reference\",\"label\":\"End pin\"}]},\"caseId\":\"CV03-FIT-2SPAN-DRY\",\"frame\":\"TEST global XYZ metres\",\"plane\":[\"0\",\"1\",\"0\"],\"planeBasis\":\"Synthetic independent SI benchmark; not plant data\",\"properties\":{\"od\":{\"value\":\"0.1\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"wall\":{\"value\":\"0.005\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"young\":{\"value\":\"200000000000\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"density\":{\"value\":\"7850\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"fluidDensity\":{\"value\":\"\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"}},\"mass\":\"dry\",\"massBasis\":\"Synthetic independent SI benchmark; not plant data\",\"coords\":[{\"id\":\"N0\",\"xyz\":[\"0\",\"0\",\"0\"],\"basis\":\"Synthetic independent SI benchmark; not plant data\"},{\"id\":\"N1\",\"xyz\":[\"4\",\"0\",\"0\"],\"basis\":\"Synthetic independent SI benchmark; not plant data\"},{\"id\":\"N2\",\"xyz\":[\"8\",\"0\",\"0\"],\"basis\":\"Synthetic independent SI benchmark; not plant data\"}],\"edges\":[{\"id\":\"E1\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},{\"id\":\"E2\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"}],\"restraints\":[{\"id\":\"S0\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Synthetic independent SI benchmark; not plant data\",\"engaged\":true},{\"id\":\"S1\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Synthetic independent SI benchmark; not plant data\",\"engaged\":true},{\"id\":\"S2\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Synthetic independent SI benchmark; not plant data\",\"engaged\":true}],\"reviewed\":true}",
+      "inputSha256": "0375e205f037c0d2ec40240f566ec6426d5bbb6376b16779b267b90e38f083b8",
+      "resultSha256": "4ce8c1a27154c77fc3277ac10bbc266fc378dc4d8980a70d0a29ce5767ac1d37",
+      "result": {
+        "scope": "Uniform continuous straight multi-span Euler\u2013Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",
+        "frame": "TEST global XYZ metres",
+        "lengthM": 8,
+        "tangent": {
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        "plane": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "stations": [
+          {
+            "nodeId": "N0",
+            "stationM": 0,
+            "xyz": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          },
+          {
+            "nodeId": "N1",
+            "stationM": 4,
+            "xyz": {
+              "x": 4,
+              "y": 0,
+              "z": 0
+            }
+          },
+          {
+            "nodeId": "N2",
+            "stationM": 8,
+            "xyz": {
+              "x": 8,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ],
+        "restraints": [
+          {
+            "id": "S0",
+            "stationM": 0,
+            "condition": "pin",
+            "basis": "Synthetic independent SI benchmark; not plant data"
+          },
+          {
+            "id": "S1",
+            "stationM": 4,
+            "condition": "pin",
+            "basis": "Synthetic independent SI benchmark; not plant data"
+          },
+          {
+            "id": "S2",
+            "stationM": 8,
+            "condition": "pin",
+            "basis": "Synthetic independent SI benchmark; not plant data"
+          }
+        ],
+        "solution": {
+          "solverRevision": "FIT-pipe-EB/1",
+          "modeHz": 16.667091042422705,
+          "section": {
+            "idM": 0.09000000000000001,
+            "areaM2": 0.0014922565104551519,
+            "inertiaM4": 1.68811517745239e-06
+          },
+          "mass": {
+            "metalKgM": 11.714213607072942,
+            "fluidKgM": 0,
+            "totalKgM": 11.714213607072942
+          },
+          "mesh": [
+            {
+              "elements": 8,
+              "freeDofs": 15,
+              "modeHz": 16.67140166773052,
+              "residual": 6.606304313245116e-15,
+              "sweeps": 10,
+              "nodesM": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8
+              ],
+              "normalizedDisplacement": [
+                0,
+                0.7071067811865475,
+                0.9999999999999997,
+                0.7071067811865471,
+                0,
+                -0.7071067811865478,
+                -1,
+                -0.7071067811865469,
+                0
+              ]
+            },
+            {
+              "elements": 16,
+              "freeDofs": 31,
+              "modeHz": 16.667347906271118,
+              "residual": 3.5764246626286495e-14,
+              "sweeps": 12,
+              "nodesM": [
+                0,
+                0.5,
+                1,
+                1.5,
+                2,
+                2.5,
+                3,
+                3.5,
+                4,
+                4.5,
+                5,
+                5.5,
+                6,
+                6.5,
+                7,
+                7.5,
+                8
+              ],
+              "normalizedDisplacement": [
+                0,
+                0.38268343236509006,
+                0.7071067811865478,
+                0.9238795325112868,
+                1,
+                0.9238795325112868,
+                0.7071067811865475,
+                0.38268343236508967,
+                0,
+                -0.3826834323650897,
+                -0.7071067811865478,
+                -0.9238795325112868,
+                -0.999999999999999,
+                -0.9238795325112843,
+                -0.7071067811865446,
+                -0.3826834323650878,
+                0
+              ]
+            },
+            {
+              "elements": 32,
+              "freeDofs": 63,
+              "modeHz": 16.667091042422705,
+              "residual": 1.3431623018687186e-12,
+              "sweeps": 14,
+              "nodesM": [
+                0,
+                0.25,
+                0.5,
+                0.75,
+                1,
+                1.25,
+                1.5,
+                1.75,
+                2,
+                2.25,
+                2.5,
+                2.75,
+                3,
+                3.25,
+                3.5,
+                3.75,
+                4,
+                4.25,
+                4.5,
+                4.75,
+                5,
+                5.25,
+                5.5,
+                5.75,
+                6,
+                6.25,
+                6.5,
+                6.75,
+                7,
+                7.25,
+                7.5,
+                7.75,
+                8
+              ],
+              "normalizedDisplacement": [
+                0,
+                0.19509032201612447,
+                0.38268343236508273,
+                0.5555702330195929,
+                0.7071067811865376,
+                0.8314696123025369,
+                0.9238795325112817,
+                0.9807852804032289,
+                1,
+                0.9807852804032281,
+                0.9238795325112784,
+                0.8314696123025289,
+                0.7071067811865245,
+                0.5555702330195756,
+                0.38268343236506486,
+                0.1950903220161117,
+                0,
+                -0.1950903220161031,
+                -0.38268343236503327,
+                -0.5555702330195113,
+                -0.7071067811864221,
+                -0.8314696123023884,
+                -0.9238795325111039,
+                -0.9807852804030277,
+                -0.9999999999997826,
+                -0.9807852804030056,
+                -0.9238795325110644,
+                -0.8314696123023367,
+                -0.7071067811863642,
+                -0.5555702330194545,
+                -0.3826834323649866,
+                -0.1950903220160754,
+                0
+              ]
+            }
+          ],
+          "residual": 1.3431623018687186e-12,
+          "convergence": 0.00024321574627224975,
+          "warnings": [
+            "Uniform straight circular Euler\u2013Bernoulli bending in one selected plane. No shear/rotary inertia, axial load, pressure stress, local support compliance, damping, gap/contact, preload, friction, elbows, branches or coupled fluid response."
+          ]
+        },
+        "engineeringLof": null,
+        "engineeringQualified": false,
+        "designAuthority": false
+      },
+      "engineeringQualified": false
+    },
+    "current": {
+      "schema": "CFDEI-fit-network-modal-receipt/1",
+      "canonicalInput": "{\"schema\":\"CFDEI-fit-network-modal/1\",\"graph\":{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"FITNET-f1b8e3b5-fc01-4553-9779-2996833e5398\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"N0\",\"kind\":\"boundary\",\"label\":\"Start\"},{\"id\":\"N1\",\"kind\":\"junction\",\"label\":\"Continuous joint\"},{\"id\":\"N2\",\"kind\":\"boundary\",\"label\":\"End\"}],\"edges\":[{\"id\":\"E1\",\"from\":\"N0\",\"to\":\"N1\",\"label\":\"Span 1\",\"lengthM\":4},{\"id\":\"E2\",\"from\":\"N1\",\"to\":\"N2\",\"label\":\"Span 2\",\"lengthM\":4}],\"attachments\":[{\"id\":\"S0\",\"hostEdgeId\":\"E1\",\"stationM\":0,\"kind\":\"support-reference\",\"label\":\"Left pin\"},{\"id\":\"S1\",\"hostEdgeId\":\"E1\",\"stationM\":4,\"kind\":\"support-reference\",\"label\":\"Intermediate pin\"},{\"id\":\"S2\",\"hostEdgeId\":\"E2\",\"stationM\":4,\"kind\":\"support-reference\",\"label\":\"End pin\"}]},\"caseId\":\"CV03-FIT-2SPAN-DRY\",\"frame\":\"TEST global XYZ metres\",\"plane\":[\"0\",\"1\",\"0\"],\"planeBasis\":\"Synthetic independent SI benchmark; not plant data\",\"properties\":{\"od\":{\"value\":\"0.1\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"wall\":{\"value\":\"0.005\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"young\":{\"value\":\"200000000000\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"density\":{\"value\":\"7850\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"fluidDensity\":{\"value\":\"\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"}},\"mass\":\"dry\",\"massBasis\":\"Synthetic independent SI benchmark; not plant data\",\"coords\":[{\"id\":\"N0\",\"xyz\":[\"0\",\"0\",\"0\"],\"basis\":\"Synthetic independent SI benchmark; not plant data\"},{\"id\":\"N1\",\"xyz\":[\"4\",\"0\",\"0\"],\"basis\":\"Synthetic independent SI benchmark; not plant data\"},{\"id\":\"N2\",\"xyz\":[\"8\",\"0\",\"0\"],\"basis\":\"Synthetic independent SI benchmark; not plant data\"}],\"edges\":[{\"id\":\"E1\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},{\"id\":\"E2\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"}],\"restraints\":[{\"id\":\"S0\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Synthetic independent SI benchmark; not plant data\",\"engaged\":true},{\"id\":\"S1\",\"condition\":\"spring\",\"stiffness\":\"0\",\"basis\":\"Explicit zero-stiffness mitigation analytical control\",\"engaged\":true},{\"id\":\"S2\",\"condition\":\"pin\",\"stiffness\":\"\",\"basis\":\"Synthetic independent SI benchmark; not plant data\",\"engaged\":true}],\"reviewed\":true}",
+      "inputSha256": "2ae525b01573b6f2c18dc54190479674ad1ff94b4e257414af0230be5478a422",
+      "resultSha256": "615df4cace0585cb504c07ee13320cad5a0be4e5df8e78112ba089d570b37091",
+      "result": {
+        "scope": "Uniform continuous straight multi-span Euler\u2013Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",
+        "frame": "TEST global XYZ metres",
+        "lengthM": 8,
+        "tangent": {
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        "plane": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "stations": [
+          {
+            "nodeId": "N0",
+            "stationM": 0,
+            "xyz": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          },
+          {
+            "nodeId": "N1",
+            "stationM": 4,
+            "xyz": {
+              "x": 4,
+              "y": 0,
+              "z": 0
+            }
+          },
+          {
+            "nodeId": "N2",
+            "stationM": 8,
+            "xyz": {
+              "x": 8,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ],
+        "restraints": [
+          {
+            "id": "S0",
+            "stationM": 0,
+            "condition": "pin",
+            "basis": "Synthetic independent SI benchmark; not plant data"
+          },
+          {
+            "id": "S1",
+            "stationM": 4,
+            "condition": "spring",
+            "stiffnessNPerM": 0,
+            "basis": "Explicit zero-stiffness mitigation analytical control"
+          },
+          {
+            "id": "S2",
+            "stationM": 8,
+            "condition": "pin",
+            "basis": "Synthetic independent SI benchmark; not plant data"
+          }
+        ],
+        "solution": {
+          "solverRevision": "FIT-pipe-EB/1",
+          "modeHz": 4.16676873319996,
+          "section": {
+            "idM": 0.09000000000000001,
+            "areaM2": 0.0014922565104551519,
+            "inertiaM4": 1.68811517745239e-06
+          },
+          "mass": {
+            "metalKgM": 11.714213607072942,
+            "fluidKgM": 0,
+            "totalKgM": 11.714213607072942
+          },
+          "mesh": [
+            {
+              "elements": 8,
+              "freeDofs": 16,
+              "modeHz": 4.166836976567726,
+              "residual": 1.1995897094395805e-13,
+              "sweeps": 9,
+              "nodesM": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8
+              ],
+              "normalizedDisplacement": [
+                0,
+                0.38268343236509017,
+                0.7071067811865479,
+                0.9238795325112872,
+                1,
+                0.9238795325112863,
+                0.7071067811865474,
+                0.3826834323650898,
+                0
+              ]
+            },
+            {
+              "elements": 16,
+              "freeDofs": 32,
+              "modeHz": 4.1667727606060865,
+              "residual": 1.2418174360671992e-12,
+              "sweeps": 12,
+              "nodesM": [
+                0,
+                0.5,
+                1,
+                1.5,
+                2,
+                2.5,
+                3,
+                3.5,
+                4,
+                4.5,
+                5,
+                5.5,
+                6,
+                6.5,
+                7,
+                7.5,
+                8
+              ],
+              "normalizedDisplacement": [
+                0,
+                0.19509032201612314,
+                0.3826834323650801,
+                0.5555702330195893,
+                0.7071067811865329,
+                0.8314696123025315,
+                0.9238795325112756,
+                0.9807852804032238,
+                1,
+                0.9807852804032381,
+                0.923879532511302,
+                0.8314696123025672,
+                0.7071067811865736,
+                0.5555702330196275,
+                0.3826834323651097,
+                0.1950903220161391,
+                0
+              ]
+            },
+            {
+              "elements": 32,
+              "freeDofs": 64,
+              "modeHz": 4.16676873319996,
+              "residual": 1.566675883413386e-11,
+              "sweeps": 12,
+              "nodesM": [
+                0,
+                0.25,
+                0.5,
+                0.75,
+                1,
+                1.25,
+                1.5,
+                1.75,
+                2,
+                2.25,
+                2.5,
+                2.75,
+                3,
+                3.25,
+                3.5,
+                3.75,
+                4,
+                4.25,
+                4.5,
+                4.75,
+                5,
+                5.25,
+                5.5,
+                5.75,
+                6,
+                6.25,
+                6.5,
+                6.75,
+                7,
+                7.25,
+                7.5,
+                7.75,
+                8
+              ],
+              "normalizedDisplacement": [
+                0,
+                0.09801714032962902,
+                0.19509032201626317,
+                0.2902846772546598,
+                0.38268343236534386,
+                0.4713967368263008,
+                0.5555702330199446,
+                0.634393284164015,
+                0.7071067811869294,
+                0.7730104533631149,
+                0.8314696123029022,
+                0.8819212643486756,
+                0.9238795325115581,
+                0.9569403357324211,
+                0.980785280403376,
+                0.9951847266722708,
+                1,
+                0.9951847266721241,
+                0.9807852804030902,
+                0.9569403357320094,
+                0.9238795325110384,
+                0.8819212643480703,
+                0.8314696123022368,
+                0.7730104533624179,
+                0.707106781186229,
+                0.6343932841633377,
+                0.5555702330193152,
+                0.47139673682574085,
+                0.3826834323648722,
+                0.29028467725429197,
+                0.19509032201601115,
+                0.09801714032950097,
+                0
+              ]
+            }
+          ],
+          "residual": 1.566675883413386e-11,
+          "convergence": 1.5411438379088796e-05,
+          "warnings": [
+            "Uniform straight circular Euler\u2013Bernoulli bending in one selected plane. No shear/rotary inertia, axial load, pressure stress, local support compliance, damping, gap/contact, preload, friction, elbows, branches or coupled fluid response."
+          ]
+        },
+        "engineeringLof": null,
+        "engineeringQualified": false,
+        "designAuthority": false
+      },
+      "engineeringQualified": false
+    },
+    "firstMode": {
+      "unit": "Hz",
+      "baseline": 16.667091042422705,
+      "current": 4.16676873319996,
+      "signedDelta": -12.500322309222746,
+      "relativeDelta": -0.7500002416381903
+    },
+    "engineering_qualified": false
+  },
+  "existing_v15_browser": {
+    "passed": 10,
+    "checks": [
+      "SVG support context, explicit engagement, independently checked continuous first mode and signed CSV.",
+      "Actual drawing-only move preserves exact modal receipt.",
+      "Actual SVG placed support, exact station, keyboard spring context, zero stiffness remains free.",
+      "Shared field basis, explicit physical centerline preview/apply and rotated invariant result.",
+      "Exact physical node/length contradiction stale and refused, no inference from drawing.",
+      "Explicit dry/filled mass ratio actual Worker and independent frequency scaling.",
+      "Strict draft custody and imported receipt injection refused; explicit re-review exact digest.",
+      "Actual Worker cancellation and restart with exact reviewed inputs.",
+      "Actual public UXML original bytes and source support rows, source-linked straight subset, no automatic restraint adoption.",
+      "Actual fresh cached offline reload, independent uncached origin denial and exact Worker digest replay."
+    ],
+    "downloads": 14,
+    "zoom": [],
+    "offlineProbe": {
+      "navigatorOnLine": false,
+      "uncachedOriginRejected": true,
+      "controlled": true
+    },
+    "engineeringQualified": false,
+    "engineeringLof": null,
+    "humanTrial": false,
+    "unexpectedNetwork": [],
+    "pageErrors": [],
+    "interactionEvidence": "One explicit common-basis action populates shared field evidence; one reviewed straight-axis construction populates coordinates from exact declared lengths. No human full-task timing claim."
+  },
+  "existing_v15_numerical": {
+    "passed": 17,
+    "checks": [
+      "Two equal continuous spans, intermediate translation restraint, independent antisymmetric sine oracle",
+      "Pinned-pinned continuous route without middle support equals independent 8 m analytical",
+      "Cantilever independent beta 1.875104",
+      "Fixed-fixed independent beta 4.73004074",
+      "Zero spring equals free endpoint, positive stiffness monotonic",
+      "Dry/filled added mass frequency ratio independent analytic",
+      "Mesh refinement and independent residual, one first mode only",
+      "Frame covariance when explicit physical coordinates and transverse plane rotate",
+      "Unreviewed/rigid/zero-spring-only/unknown engagement refused",
+      "Missing independent field basis, impossible bore, dry density and plane axis refused",
+      "Physical node coordinates must match lengths; bends, reversal and oblique refused",
+      "Short physical span/OD and coincident support refused",
+      "Branched, cyclic, disconnected route and non-support attachment refused",
+      "Explicit construction from origin/axis/length, never drawing coordinates",
+      "Layout only canonical identity; physical length and attachment change stale and reset evidence",
+      "Strict draft schema rejects result injection and missing rows",
+      "Exact digest, CSV signed displacement, no engineering LOF"
+    ],
+    "frequency": 16.667091042422705,
+    "oracleHz": 16.667073857866804,
+    "residual": 1.3431623018687186e-12,
+    "convergence": 0.00024321574627224975,
+    "engineeringLof": null,
+    "engineeringQualified": false
+  },
+  "existing_ei_mechanism_numeric": {
+    "runnable": [
+      "FIT",
+      "FIP",
+      "AIV",
+      "TRANS",
+      "CAV_FLASH",
+      "TW",
+      "SBC"
+    ],
+    "referenceOnly": [
+      "MECH",
+      "REC",
+      "RS"
+    ],
+    "fixtures": 54,
+    "boundaryChecks": 9
+  },
+  "public_uxml_source": {
+    "sha256": "1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70b1088d95c",
+    "commit": "e9a4d6435b65b82a540c14cddf46aeeea669c25e",
+    "path": "tests/fixtures/uxml-cii/WT01_C2.uxml"
+  },
+  "evidence_hashes": {
+    "cv03-final2-bench/summary.json": "d40f0df260e51d74b0388782afa723b67fdeae5366d07c5e18a3b27af07dfab6",
+    "cv03-final2-bench/CV03-FIT-2SPAN-WET.receipt.json": "6445ac89fe8e7e7fec32905de5fd41930ad0918c5853ff19d5a0b866fac9a0f3",
+    "cv03-final2-bench/CV03-FIT-2SPAN-WET.validation.json": "e7b22d5a752666d4ec2b3c03d3759458a4280c6f28f309d1be9783996adaa502",
+    "cv03-final2-bench/CV03-FIT-FIXED-FIXED.receipt.json": "8b7c182356b805c7f2bc8127b6e6f977fed1798be41d7d490f7b999af94a648e",
+    "cv03-final2-bench/CV03-FIT-FIXED-FIXED.validation.json": "a08404ceeaeac240ea355dfe9c3487879cb1689252f6c66ae050629ef63b78f3",
+    "cv03-final2-bench/CV03-FIT-CANTILEVER.receipt.json": "11eccef089435336d468c9e8819d27ee446d7ba57e0290b408a0be1546b04529",
+    "cv03-final2-bench/CV03-FIT-CANTILEVER.validation.json": "e1dd66ddbb8cd7755edd6744919ef263822038cef64fb6b89b0163e3a69ac631",
+    "cv03-final2-bench/CV03-FIT-PIN-PIN.receipt.json": "8dce1f14bd60b0ae17c1b9559f5afb626639662eafb6da77bdb6a820ee779bb5",
+    "cv03-final2-bench/CV03-FIT-PIN-PIN.validation.json": "46688ad2bc54580e8a870f8f688929796979df39906abb69c1febee39f97925e",
+    "cv03-final2-bench/support-comparison.json": "880d04439663514d4efe6888caf0ae25a8eaea29de6c7798ba0a7098d17826c2",
+    "cv03-final2-bench/FIT-network-validation.png": "13a784f87728bda7cf6785f3902a0960fb4fa08e32944f1e2f04ee34657c72f3",
+    "cv03-final2-bench/CV03-FIT-2SPAN-DRY.receipt.json": "beb40ad7bf2cbc58ef8e7366b8e2cef99ec37133a26a80435ba8f2e91f67efe3",
+    "cv03-final2-bench/CV03-FIT-2SPAN-DRY.validation.json": "d250ae165cc7333333f5467cb5edb3a259fc4a54571ebd7757028cf8aac80ae8",
+    "cv03-final2-quick/summary.json": "870c871f28c3f8a1e28172065bbe2369d6225cfbad4c410a79b590e998090c86",
+    "cv03-final2-quick/split-3-5.receipt.json": "e7f826ee7100ba924441c9836661e2c1fdcb966ba3ef792e0f09a84e39c96d5e",
+    "cv03-final2-quick/wet-two-span.receipt.json": "a67ccb0774967fddbdc8777b2fb3bfd8593e9ff26b5bf1c31395595f611ad320",
+    "cv03-final2-quick/dry-two-span.receipt.json": "5f144993bb16e5397b80c04b395b44959c8a845d52553ab5f7914952fd8b41fe",
+    "cv03-final2-quick/dry-fixed.receipt.json": "2846e38dceb544a2262a652a91b8aeb43035d12d636880f8e727954fb4aabbcd",
+    "cv03-final2-quick/dry-cantilever.receipt.json": "c4a1776632408b2d050b519f920b49c5944b20a1757e975bbab8fd3008ae9582",
+    "cv03-final2-quick/dry-pin.receipt.json": "e8898cbfa95ae2a7a61193462b9044cb64cf83db525c3dd1ecb86fa9aaa9d760"
+  },
+  "engineering_qualified": false
+}

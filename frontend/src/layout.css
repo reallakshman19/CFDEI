@@ -581,3 +581,67 @@ input[type="file"] { width: 100%; }
 
 /* Direct diagnostic input regions; actual model boundaries stay read-only. */
 [data-diagnostic-target]:focus-visible > path,[data-diagnostic-target]:focus-visible > rect,[data-diagnostic-target]:focus-visible > ellipse,[data-diagnostic-target]:focus-visible > circle,[data-diagnostic-target]:hover > path:last-of-type,[data-diagnostic-target]:hover > rect,[data-diagnostic-target]:hover > ellipse,[data-diagnostic-target]:hover > circle{stroke:#f2b65d;stroke-width:3px}
+
+/* CV-02 common desktop workbench and presentation-only viewport controls. */
+.cv-viewport-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:5px 0 7px}
+.cv-viewport-tools button{padding:5px 8px;font-size:12px;white-space:nowrap;min-height:28px}
+.cv-viewport-tools button[aria-pressed=true]{background:#075985;border-color:#7dd3fc}
+.cv-viewport-tools output{font-size:12px;color:#cbd5e1;padding-inline:4px}
+svg[data-pan-mode=yes]{cursor:grab;touch-action:none;user-select:none}
+svg[data-pan-mode=yes]:active{cursor:grabbing}
+.cv-method-class{display:inline-block;font-size:11px;font-weight:600;color:#a5dcff;white-space:normal}
+.cv-mechanism-caption{display:none}
+@media(min-width:1150px){
+ .cv-mechanism-workbench{display:grid;grid-template-columns:168px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:6px 12px;align-items:start}
+ .cv-mechanism-workbench>.mechanism-tabs{grid-column:1;grid-row:1/span 4;position:sticky;top:8px;display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;margin-top:0;padding:6px;border:1px solid #334155;border-radius:7px;background:#111a29;max-height:calc(100vh - 16px);overflow:auto}
+ .cv-mechanism-workbench>.mechanism-tabs button{margin:0;text-align:left;padding:8px;font-size:12px;font-weight:600}
+ .cv-mechanism-workbench>.mechanism-tabs button[aria-selected=true]{outline:1px solid #7dd3fc;outline-offset:-1px}
+ .cv-mechanism-workbench>.mechanism-tabs .reference-tab{opacity:.8}
+ .cv-mechanism-workbench>.mechanism-tabs .advanced-tab{margin:2px 0 0}
+ .cv-mechanism-caption{display:block;color:#b8cbdc;font-size:10px;line-height:1.3;margin-top:3px;font-weight:400;overflow-wrap:anywhere}
+ .cv-mechanism-caption span{color:#e9c67d}
+ .cv-mechanism-workbench>:not(.mechanism-tabs){grid-column:2;min-width:0}
+ .cv-mechanism-workbench>.local-entry{margin:0;padding:5px 8px;gap:4px 8px;min-height:40px}
+ .cv-mechanism-workbench>.local-entry h2{font-size:13px;margin:0}
+ .cv-mechanism-workbench>.local-entry p{display:none}
+ .cv-mechanism-workbench>.local-entry .local-actions button{padding:5px 8px;font-size:12px}
+ .cv-mechanism-workbench>.r14-library-entry{margin:0;padding:4px 8px;font-size:12px}
+ .cv-mechanism-workbench [role=tabpanel]>.local-actions{margin:0 0 4px}
+ .cv-mechanism-workbench [role=tabpanel]>.local-workbench,.cv-mechanism-workbench [role=tabpanel]>div>.local-workbench{margin-top:4px}
+ .cv-mechanism-workbench .r13-method-header{gap:5px}
+ .cv-mechanism-workbench .case-action-row{padding:5px 8px;margin:5px 0}
+ .cv-mechanism-workbench .case-action-row button{padding:5px 8px}
+ .cv-mechanism-workbench .fit-workspace-grid,.cv-mechanism-workbench .r15-workspace-grid{grid-template-columns:minmax(0,1.55fr) minmax(300px,.95fr);gap:10px}
+ .cv-mechanism-workbench .fit-input-inspector{max-height:calc(100vh - 260px);overflow:auto}
+ .cv-mechanism-workbench .fit-scalar-canvas,.cv-mechanism-workbench .r15-visual-pane{min-width:0}
+ .cv-mechanism-workbench .v0-layout{grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr)}
+ .cv-mechanism-workbench .r15-diagram{max-height:460px}
+}
+@media(min-width:1150px){
+ .desktop-shell>.shell-services .offline-delivery>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px}
+ .desktop-shell>.shell-services .offline-delivery p{margin:0}
+ .desktop-shell>.shell-services .offline-delivery details[open]{flex-basis:100%}
+ .desktop-shell>.shell-services .offline-delivery{padding:5px 10px;gap:5px 10px}
+ .cv-mechanism-workbench .case-identity-row{margin-bottom:4px;gap:7px}
+ .cv-mechanism-workbench .case-status-line{gap:5px;align-items:center}
+ .cv-mechanism-workbench .case-status-line .case-decision{padding:4px 6px;gap:4px 8px}
+ .cv-mechanism-workbench .case-action-row+.local-actions{margin:5px 0}
+ .cv-mechanism-workbench .local-workbench:not(.local-entry){padding:10px}
+}
+@media(min-width:1300px){
+ .desktop-shell.cv-static-shell{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+ .desktop-shell.cv-static-shell>*{grid-column:1/-1}
+ .desktop-shell.cv-static-shell>header{grid-column:1;grid-row:1;min-width:0}
+ .desktop-shell.cv-static-shell>header h1{font-size:20px!important}
+ .desktop-shell.cv-static-shell>header>div:first-child>div{display:none}
+ .desktop-shell.cv-static-shell>nav.primary-nav{grid-column:2;grid-row:1;align-self:center;margin:0}
+ .desktop-shell.cv-static-shell .shell-services{margin:0}
+ .cv-mechanism-workbench{grid-template-columns:168px minmax(0,1fr) 194px}
+ .cv-mechanism-workbench>:not(.mechanism-tabs){grid-column:2/4}
+ .cv-mechanism-workbench>.local-entry{grid-column:2;grid-row:1}
+ .cv-mechanism-workbench>.local-entry>div:first-child{display:none}
+ .cv-mechanism-workbench>.local-entry .local-actions{flex:1;justify-content:flex-start;gap:5px}
+ .cv-mechanism-workbench>.local-entry .local-file{flex:1 1 210px;max-width:280px}
+ .cv-mechanism-workbench>.r14-library-entry:not([open]){grid-column:3;grid-row:1;align-self:center}
+ .cv-mechanism-workbench>.r14-library-entry[open]{grid-column:2/4}
+}

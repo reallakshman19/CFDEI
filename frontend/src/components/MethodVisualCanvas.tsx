@@ -1,3 +1,4 @@
+import {EngineeringCanvasViewport} from "./SvgEngineeringCanvas";
 import {useEffect,useMemo,useRef,useState,type KeyboardEvent,type ReactNode,type RefObject} from 'react';
 import type {Field} from '../engineering/profiles';
 import type {Method} from '../engineering/runner';
@@ -100,7 +101,7 @@ export default function MethodVisualCanvas({method,fields,values,engineeringUnit
  return <div className="r15-visual-pane" data-method-visual={method}>
   <div className="canvas-caption"><strong>{def.title}</strong><span>Input schematic · not to scale</span></div><p className="r15-visual-sub">{def.sub}</p>
   {isProcessMethod(method)&&hasAdoption&&effectiveOverlay&&<section className="engineering-receipt" aria-label="Reviewed property overlay in process visual" data-process-overlay><strong>Reviewed fluid properties active</strong><p>Diagram shows retained manual values. Current calculation uses the explicitly reviewed effective fields below; editing the case removes the overlay.</p><ul>{Object.entries(effectiveOverlay).map(([key,v])=><li key={key}>{field(key)?.label??key}: manual {String(values[key]??'not entered')} → effective {String(v??'not entered')} (canonical case units)</li>)}</ul></section>}
-  <svg viewBox="0 0 520 247" role="group" aria-label={def.title+' interactive schematic'} className="r15-diagram">
+  <EngineeringCanvasViewport workspace="method" fitView={{x:0,y:0,width:520,height:247}} labels={{zoomIn:"Zoom method diagram in",zoomOut:"Zoom method diagram out",fit:"Fit method diagram",left:"Pan method diagram left",right:"Pan method diagram right",up:"Pan method diagram up",down:"Pan method diagram down"}} label={def.title+' interactive schematic'} className="r15-diagram">
    <rect x="1" y="1" width="518" height="245" rx="7" className="canvas-sheet"/>
    {isProcessMethod(method)?<ProcessVisualDiagram method={method} values={values} engineeringUnits={engineeringUnits} hot={hot}/>:isDiagnosticMethod(method)?<DiagnosticVisualDiagram method={method} values={values} hot={hot} areaHot={areaHot}/>:method==='FIP_EI'?<><rect x="35" y="145" width="450" height="55" className="r15-pipe"/><rect x="230" y="52" width="62" height="95" className="r15-pipe"/><line x1="227" y1="52" x2="295" y2="52" className="r15-boundary-fixed"/><path d="M45 172H207 M310 172H470" className="r15-centerline"/>{num("velocity_m_s")!>0&&<path d="M110 166l12 6-12 6 M399 166l12 6-12 6" className="r15-flow"/>}
      {hot('length_m',314,100,'Branch length')}{hot('diameter_m',72,94,'Branch ID')}{hot('main_id_m',50,221,'Main ID')}{hot('velocity_m_s',310,221,'Main velocity')}
@@ -114,7 +115,7 @@ export default function MethodVisualCanvas({method,fields,values,engineeringUnit
      {Number.isFinite(num('tip_force_n'))&&num('tip_force_n')!==0&&<path d={num('tip_force_n')!>0?'M461 55V100l-6 -10m6 10 6 -10':'M461 170V125l-6 10m6 -10 6 10'} className="r15-force"><title>Signed entered tip force, schematic positive down</title></path>}
      <text x="260" y="29" textAnchor="middle" className="r15-axis">{geometryValid?'Profile follows entered diameter / step ratio':'Profile illustrative · incomplete or invalid dimensions'}</text>
     </>}
-  </svg>
+  </EngineeringCanvasViewport>
   {method==='DFG2D'&&<p data-dfg-visual-mode={runMode??"reference"} className="engineering-receipt">{runMode==='preview'?"Diagnostic preview inputs · not a reference verdict":"Reference-mode inputs · only explicit benchmark comparison establishes a verdict"}</p>}
   {isDiagnosticMethod(method)&&<DiagnosticPreview method={method} values={values}/>}
   {isProcessMethod(method)&&<ProcessReadouts method={method} values={values} result={result} engineeringUnits={engineeringUnits}/>}

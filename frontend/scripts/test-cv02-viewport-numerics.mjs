@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {fitCanvasView,zoomCanvas,panCanvas,DEFAULT_CANVAS_VIEW,validateView} from '../src/workspace/canvasViewport.ts';
+import {syntheticGraph,networkEngineeringKey,networkLayoutKey,previewGraphEdit,startGraphHistory,commitGraphPreview,undoGraph,redoGraph,isNetworkReceiptCurrent} from '../src/workspace/networkDocument.ts';
+let checks=0;const check=f=>{f();checks++};
+const d=syntheticGraph("CV02-SYNTHETIC-LAYOUT"),key=networkEngineeringKey(d),layout=networkLayoutKey(d),binding={documentId:d.documentId,engineeringRevision:d.engineeringRevision,engineeringKey:key,status:"completed"};
+const fit=fitCanvasView(d.nodes.map(n=>n.position));const center=v=>[v.x+v.width/2,v.y+v.height/2];
+check(()=>assert.deepEqual(fitCanvasView([]),DEFAULT_CANVAS_VIEW));
+for(const f of [.25,.5,.8,1,1.25,2,4])check(()=>{const next=zoomCanvas(fit,f);assert.ok(Math.abs(center(next)[0]-center(fit)[0])<1e-10);assert.ok(Math.abs(center(next)[1]-center(fit)[1])<1e-10);assert.equal(networkEngineeringKey(d),key);assert.equal(networkLayoutKey(d),layout)});
+for(const [dx,dy] of [[10,0],[-10,0],[0,10],[0,-10],[1.25,-3.6],[1000,-1000]])check(()=>{const next=panCanvas(fit,dx,dy);assert.equal(next.width,fit.width);assert.equal(next.height,fit.height);assert.deepEqual(next,{...fit,x:fit.x+dx,y:fit.y+dy});assert.equal(networkEngineeringKey(d),key)});
+for(const f of [0,-1,NaN,Infinity])check(()=>assert.throws(()=>zoomCanvas(fit,f)));
+for(const [dx,dy] of [[NaN,0],[Infinity,0],[0,NaN],[0,-Infinity]])check(()=>assert.throws(()=>panCanvas(fit,dx,dy)));
+for(const v of [{...fit,width:0},{...fit,height:-1},{...fit,x:NaN},{...fit,y:Infinity}])check(()=>assert.throws(()=>validateView(v)));
+check(()=>{const view=fitCanvasView([{x:-600,y:100},{x:2000,y:-200}]);for(const p of [{x:-600,y:100},{x:2000,y:-200}])assert.ok(p.x>=view.x&&p.x<=view.x+view.width&&p.y>=view.y&&p.y<=view.y+view.height)});
+check(()=>{assert.throws(()=>fitCanvasView([{x:NaN,y:0}]))});
+check(()=>{let h=startGraphHistory(d);const p=previewGraphEdit(d,{kind:"move-node",id:"RV-1",position:{x:123,y:456}});assert.equal(p.scope,"presentation");h=commitGraphPreview(h,p);assert.ok(isNetworkReceiptCurrent(h.document,binding));h=undoGraph(h);assert.ok(isNetworkReceiptCurrent(h.document,binding));h=redoGraph(h);assert.ok(isNetworkReceiptCurrent(h.document,binding));});
+check(()=>{let h=startGraphHistory(d);h=commitGraphPreview(h,previewGraphEdit(d,{kind:"set-length",id:"E-1",lengthM:15}));assert.ok(!isNetworkReceiptCurrent(h.document,binding));h=undoGraph(h);assert.ok(!isNetworkReceiptCurrent(h.document,binding));});
+console.log(JSON.stringify({checks,scope:"Presentation viewport and graph authority controls; no numerical method change",engineKey:key,layoutKey:layout},null,2));

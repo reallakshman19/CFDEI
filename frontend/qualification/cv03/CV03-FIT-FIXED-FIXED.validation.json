@@ -1,0 +1,557 @@
+{
+  "schema": "CFDEI-fit-modal-validation/1",
+  "benchmark_id": "CV03-FIT-FIXED-FIXED",
+  "case_id": "FITNET-8c646315-afe9-44e9-b72c-a8caf9f2b045",
+  "operating_case_id": "CV03-FIT-FIXED-FIXED",
+  "run_id": "RUN-01276827-c7ec-4a03-bce7-d58cfb5e0894",
+  "method_class": "FEA \u00b7 1D Euler\u2013Bernoulli beam FEM",
+  "method_revision": "CFDEI-fit-network-modal-receipt/1 \u00b7 existing kernel",
+  "source": "Independent closed-form uniform Euler\u2013Bernoulli beam frequency using declared analytical geometry; synthetic controlled inputs, not plant or code evidence",
+  "formula": "f = beta\u00b2/(2\u03c0 L\u00b2) sqrt(EI/m); two equal continuous spans use the antisymmetric sine mode with intermediate displacement zero",
+  "expected_inputs": {
+    "schema": "CFDEI-fit-network-modal/1",
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "FITNET-8c646315-afe9-44e9-b72c-a8caf9f2b045",
+      "engineeringRevision": 0,
+      "nodes": [
+        {
+          "id": "N0",
+          "kind": "boundary",
+          "label": "Start"
+        },
+        {
+          "id": "N1",
+          "kind": "junction",
+          "label": "Continuous joint"
+        },
+        {
+          "id": "N2",
+          "kind": "boundary",
+          "label": "End"
+        }
+      ],
+      "edges": [
+        {
+          "id": "E1",
+          "from": "N0",
+          "to": "N1",
+          "label": "Span 1",
+          "lengthM": 4
+        },
+        {
+          "id": "E2",
+          "from": "N1",
+          "to": "N2",
+          "label": "Span 2",
+          "lengthM": 4
+        }
+      ],
+      "attachments": [
+        {
+          "id": "S0",
+          "hostEdgeId": "E1",
+          "stationM": 0,
+          "kind": "support-reference",
+          "label": "Left clamp"
+        },
+        {
+          "id": "S2",
+          "hostEdgeId": "E2",
+          "stationM": 4,
+          "kind": "support-reference",
+          "label": "Right clamp"
+        }
+      ]
+    },
+    "caseId": "CV03-FIT-FIXED-FIXED",
+    "frame": "TEST global XYZ metres",
+    "plane": [
+      "0",
+      "1",
+      "0"
+    ],
+    "planeBasis": "Synthetic independent SI benchmark; not plant data",
+    "properties": {
+      "od": {
+        "value": "0.1",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      "wall": {
+        "value": "0.005",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      "young": {
+        "value": "200000000000",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      "density": {
+        "value": "7850",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      "fluidDensity": {
+        "value": "",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      }
+    },
+    "mass": "dry",
+    "massBasis": "Synthetic independent SI benchmark; not plant data",
+    "coords": [
+      {
+        "id": "N0",
+        "xyz": [
+          "0",
+          "0",
+          "0"
+        ],
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      {
+        "id": "N1",
+        "xyz": [
+          "4",
+          "0",
+          "0"
+        ],
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      {
+        "id": "N2",
+        "xyz": [
+          "8",
+          "0",
+          "0"
+        ],
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      }
+    ],
+    "edges": [
+      {
+        "id": "E1",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      {
+        "id": "E2",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      }
+    ],
+    "restraints": [
+      {
+        "id": "S0",
+        "condition": "clamp",
+        "stiffness": "",
+        "basis": "Synthetic independent SI benchmark; not plant data",
+        "engaged": true
+      },
+      {
+        "id": "S2",
+        "condition": "clamp",
+        "stiffness": "",
+        "basis": "Synthetic independent SI benchmark; not plant data",
+        "engaged": true
+      }
+    ],
+    "reviewed": true
+  },
+  "actual_inputs": {
+    "schema": "CFDEI-fit-network-modal/1",
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "FITNET-8c646315-afe9-44e9-b72c-a8caf9f2b045",
+      "engineeringRevision": 0,
+      "nodes": [
+        {
+          "id": "N0",
+          "kind": "boundary",
+          "label": "Start"
+        },
+        {
+          "id": "N1",
+          "kind": "junction",
+          "label": "Continuous joint"
+        },
+        {
+          "id": "N2",
+          "kind": "boundary",
+          "label": "End"
+        }
+      ],
+      "edges": [
+        {
+          "id": "E1",
+          "from": "N0",
+          "to": "N1",
+          "label": "Span 1",
+          "lengthM": 4
+        },
+        {
+          "id": "E2",
+          "from": "N1",
+          "to": "N2",
+          "label": "Span 2",
+          "lengthM": 4
+        }
+      ],
+      "attachments": [
+        {
+          "id": "S0",
+          "hostEdgeId": "E1",
+          "stationM": 0,
+          "kind": "support-reference",
+          "label": "Left clamp"
+        },
+        {
+          "id": "S2",
+          "hostEdgeId": "E2",
+          "stationM": 4,
+          "kind": "support-reference",
+          "label": "Right clamp"
+        }
+      ]
+    },
+    "caseId": "CV03-FIT-FIXED-FIXED",
+    "frame": "TEST global XYZ metres",
+    "plane": [
+      "0",
+      "1",
+      "0"
+    ],
+    "planeBasis": "Synthetic independent SI benchmark; not plant data",
+    "properties": {
+      "od": {
+        "value": "0.1",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      "wall": {
+        "value": "0.005",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      "young": {
+        "value": "200000000000",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      "density": {
+        "value": "7850",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      "fluidDensity": {
+        "value": "",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      }
+    },
+    "mass": "dry",
+    "massBasis": "Synthetic independent SI benchmark; not plant data",
+    "coords": [
+      {
+        "id": "N0",
+        "xyz": [
+          "0",
+          "0",
+          "0"
+        ],
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      {
+        "id": "N1",
+        "xyz": [
+          "4",
+          "0",
+          "0"
+        ],
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      {
+        "id": "N2",
+        "xyz": [
+          "8",
+          "0",
+          "0"
+        ],
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      }
+    ],
+    "edges": [
+      {
+        "id": "E1",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      },
+      {
+        "id": "E2",
+        "basis": "Synthetic independent SI benchmark; not plant data"
+      }
+    ],
+    "restraints": [
+      {
+        "id": "S0",
+        "condition": "clamp",
+        "stiffness": "",
+        "basis": "Synthetic independent SI benchmark; not plant data",
+        "engaged": true
+      },
+      {
+        "id": "S2",
+        "condition": "clamp",
+        "stiffness": "",
+        "basis": "Synthetic independent SI benchmark; not plant data",
+        "engaged": true
+      }
+    ],
+    "reviewed": true
+  },
+  "receipt": {
+    "schema": "CFDEI-fit-network-modal-receipt/1",
+    "canonicalInput": "{\"schema\":\"CFDEI-fit-network-modal/1\",\"graph\":{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"FITNET-8c646315-afe9-44e9-b72c-a8caf9f2b045\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"N0\",\"kind\":\"boundary\",\"label\":\"Start\"},{\"id\":\"N1\",\"kind\":\"junction\",\"label\":\"Continuous joint\"},{\"id\":\"N2\",\"kind\":\"boundary\",\"label\":\"End\"}],\"edges\":[{\"id\":\"E1\",\"from\":\"N0\",\"to\":\"N1\",\"label\":\"Span 1\",\"lengthM\":4},{\"id\":\"E2\",\"from\":\"N1\",\"to\":\"N2\",\"label\":\"Span 2\",\"lengthM\":4}],\"attachments\":[{\"id\":\"S0\",\"hostEdgeId\":\"E1\",\"stationM\":0,\"kind\":\"support-reference\",\"label\":\"Left clamp\"},{\"id\":\"S2\",\"hostEdgeId\":\"E2\",\"stationM\":4,\"kind\":\"support-reference\",\"label\":\"Right clamp\"}]},\"caseId\":\"CV03-FIT-FIXED-FIXED\",\"frame\":\"TEST global XYZ metres\",\"plane\":[\"0\",\"1\",\"0\"],\"planeBasis\":\"Synthetic independent SI benchmark; not plant data\",\"properties\":{\"od\":{\"value\":\"0.1\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"wall\":{\"value\":\"0.005\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"young\":{\"value\":\"200000000000\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"density\":{\"value\":\"7850\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},\"fluidDensity\":{\"value\":\"\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"}},\"mass\":\"dry\",\"massBasis\":\"Synthetic independent SI benchmark; not plant data\",\"coords\":[{\"id\":\"N0\",\"xyz\":[\"0\",\"0\",\"0\"],\"basis\":\"Synthetic independent SI benchmark; not plant data\"},{\"id\":\"N1\",\"xyz\":[\"4\",\"0\",\"0\"],\"basis\":\"Synthetic independent SI benchmark; not plant data\"},{\"id\":\"N2\",\"xyz\":[\"8\",\"0\",\"0\"],\"basis\":\"Synthetic independent SI benchmark; not plant data\"}],\"edges\":[{\"id\":\"E1\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"},{\"id\":\"E2\",\"basis\":\"Synthetic independent SI benchmark; not plant data\"}],\"restraints\":[{\"id\":\"S0\",\"condition\":\"clamp\",\"stiffness\":\"\",\"basis\":\"Synthetic independent SI benchmark; not plant data\",\"engaged\":true},{\"id\":\"S2\",\"condition\":\"clamp\",\"stiffness\":\"\",\"basis\":\"Synthetic independent SI benchmark; not plant data\",\"engaged\":true}],\"reviewed\":true}",
+    "inputSha256": "f9e296dd74aba590403b352da09b479a6387f514492a1c06a16f773fa7097890",
+    "resultSha256": "5edae17a4412a38c495523e5d335e58c1dddc8a0e7c4c7cff70f1b522ccd0c35",
+    "result": {
+      "scope": "Uniform continuous straight multi-span Euler\u2013Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",
+      "frame": "TEST global XYZ metres",
+      "lengthM": 8,
+      "tangent": {
+        "x": 1,
+        "y": 0,
+        "z": 0
+      },
+      "plane": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "stations": [
+        {
+          "nodeId": "N0",
+          "stationM": 0,
+          "xyz": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "nodeId": "N1",
+          "stationM": 4,
+          "xyz": {
+            "x": 4,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "nodeId": "N2",
+          "stationM": 8,
+          "xyz": {
+            "x": 8,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ],
+      "restraints": [
+        {
+          "id": "S0",
+          "stationM": 0,
+          "condition": "clamp",
+          "basis": "Synthetic independent SI benchmark; not plant data"
+        },
+        {
+          "id": "S2",
+          "stationM": 8,
+          "condition": "clamp",
+          "basis": "Synthetic independent SI benchmark; not plant data"
+        }
+      ],
+      "solution": {
+        "solverRevision": "FIT-pipe-EB/1",
+        "modeHz": 9.445599575949716,
+        "section": {
+          "idM": 0.09000000000000001,
+          "areaM2": 0.0014922565104551519,
+          "inertiaM4": 1.68811517745239e-06
+        },
+        "mass": {
+          "metalKgM": 11.714213607072942,
+          "fluidKgM": 0,
+          "totalKgM": 11.714213607072942
+        },
+        "mesh": [
+          {
+            "elements": 8,
+            "freeDofs": 14,
+            "modeHz": 9.446393714740971,
+            "residual": 1.2780481399094049e-14,
+            "sweeps": 9,
+            "nodesM": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "normalizedDisplacement": [
+              0,
+              0.17756515266050527,
+              0.5434838285561031,
+              0.8712531736861304,
+              1,
+              0.8712531736861295,
+              0.5434838285561022,
+              0.17756515266050488,
+              0
+            ]
+          },
+          {
+            "elements": 16,
+            "freeDofs": 30,
+            "modeHz": 9.445646478225743,
+            "residual": 1.3690556230254318e-13,
+            "sweeps": 12,
+            "nodesM": [
+              0,
+              0.5,
+              1,
+              1.5,
+              2,
+              2.5,
+              3,
+              3.5,
+              4,
+              4.5,
+              5,
+              5.5,
+              6,
+              6.5,
+              7,
+              7.5,
+              8
+            ],
+            "normalizedDisplacement": [
+              0,
+              0.049703187047988207,
+              0.17756517540755049,
+              0.35216161055723244,
+              0.543483859302668,
+              0.7242343619165118,
+              0.871253185874022,
+              0.9668691006731804,
+              1,
+              0.9668691006731669,
+              0.871253185873998,
+              0.7242343619164827,
+              0.5434838593026404,
+              0.3521616105572119,
+              0.17756517540753916,
+              0.04970318704798481,
+              0
+            ]
+          },
+          {
+            "elements": 32,
+            "freeDofs": 62,
+            "modeHz": 9.445599575949716,
+            "residual": 3.0422710570586253e-12,
+            "sweeps": 13,
+            "nodesM": [
+              0,
+              0.25,
+              0.5,
+              0.75,
+              1,
+              1.25,
+              1.5,
+              1.75,
+              2,
+              2.25,
+              2.5,
+              2.75,
+              3,
+              3.25,
+              3.5,
+              3.75,
+              4,
+              4.25,
+              4.5,
+              4.75,
+              5,
+              5.25,
+              5.5,
+              5.75,
+              6,
+              6.25,
+              6.5,
+              6.75,
+              7,
+              7.25,
+              7.5,
+              7.75,
+              8
+            ],
+            "normalizedDisplacement": [
+              0,
+              0.013091523027995438,
+              0.04970318719268645,
+              0.1058482314152611,
+              0.1775651757816256,
+              0.2609443085763081,
+              0.3521616110650869,
+              0.44751825632833775,
+              0.5434838597982358,
+              0.6367417192148387,
+              0.7242343622844616,
+              0.8032078223547456,
+              0.8712531860694337,
+              0.9263441016347007,
+              0.9668691007271953,
+              0.9916577692864779,
+              1,
+              0.9916577692864257,
+              0.9668691007270949,
+              0.9263441016345604,
+              0.8712531860692639,
+              0.8032078223545597,
+              0.7242343622842704,
+              0.6367417192146518,
+              0.5434838597980617,
+              0.447518256328184,
+              0.3521616110649592,
+              0.2609443085762095,
+              0.17756517578155637,
+              0.10584823141521882,
+              0.04970318719266617,
+              0.013091523027989986,
+              0
+            ]
+          }
+        ],
+        "residual": 3.0422710570586253e-12,
+        "convergence": 7.91090918922276e-05,
+        "warnings": [
+          "Uniform straight circular Euler\u2013Bernoulli bending in one selected plane. No shear/rotary inertia, axial load, pressure stress, local support compliance, damping, gap/contact, preload, friction, elbows, branches or coupled fluid response."
+        ]
+      },
+      "engineeringLof": null,
+      "engineeringQualified": false,
+      "designAuthority": false
+    },
+    "engineeringQualified": false
+  },
+  "status": "REFERENCE_MATCH",
+  "comparison": {
+    "quantity": "First transverse natural frequency",
+    "unit": "Hz",
+    "expected": 9.445596445710025,
+    "actual": 9.445599575949716,
+    "signedError": 3.1302396905630303e-06,
+    "absoluteError": 3.1302396905630303e-06,
+    "relativeError": 3.3139672105986636e-07,
+    "absoluteTolerance": 0.00018891192891420052,
+    "relativeTolerance": 2e-05
+  },
+  "warnings": [
+    "Analytical frequency control only; engineering LOF, stress, fatigue and 3D frame qualification remain unassessed."
+  ],
+  "engineering_qualified": false
+}
