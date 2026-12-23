@@ -1,0 +1,2496 @@
+{
+  "line_id": "prototype-tw-mobile",
+  "case_type": "thermowell_viv_fsi",
+  "run_kind": "LIVE_SOLVER",
+  "static_tip_mean_mm": [
+    -0.00526582874714899,
+    -1.3184276079103205e-07,
+    -7.723937230379165e-06
+  ],
+  "native_supported_fs_hz": 16333.197223356288,
+  "native_window_rms_uy_mm": 6.370357431897509e-07,
+  "observed_peak_tip_resultant_mm": 0.07446348571350833,
+  "observed_native_rows": 98,
+  "analysis_window_s": [
+    0.001040816,
+    0.006
+  ],
+  "fs_hz": 2000.0,
+  "lowpass_cutoff_hz": 800.0,
+  "spectral_resolution_hz": null,
+  "spectrum_status": "UNRESOLVED",
+  "spectrum_reason": "Insufficient common history after burn-in",
+  "spectrum": null,
+  "coupling_observations": {
+    "status": "OBSERVED",
+    "windows": 98,
+    "last_time_s": 0.006,
+    "fluid_peak_force_n": 2308.8834724519834,
+    "net_force_residual_n": 9.999999960041972e-13,
+    "force_basis": "Native preCICE accepted window total loads, N; printed watch-integral precision",
+    "work_balance_verified": false,
+    "fluid_work_j": null,
+    "solid_work_j": 0.003540387016344666,
+    "tip_response": {
+      "status": "FORCED_RESPONSE_OBSERVED",
+      "samples": 98,
+      "duration_s": 0.006,
+      "dt_s": 6.122449000000012e-05,
+      "frequency_bin_hz": 166.66666611111077,
+      "axes": [
+        {
+          "axis": "x",
+          "peak_displacement_m": 7.446348529411764e-05,
+          "rms_displacement_m": 4.7406431862908614e-05,
+          "dominant_response_hz": 499.9999983333323,
+          "dominant_force_hz": 166.66666611111077,
+          "cycles_at_response_peak": 3.0,
+          "spectral_amplitude_m": 6.68009622206029e-05
+        },
+        {
+          "axis": "y",
+          "peak_displacement_m": 1.3864229411764704e-09,
+          "rms_displacement_m": 5.96205195438814e-10,
+          "dominant_response_hz": 499.9999983333323,
+          "dominant_force_hz": 499.9999983333323,
+          "cycles_at_response_peak": 3.0,
+          "spectral_amplitude_m": 7.414739806570562e-10
+        },
+        {
+          "axis": "z",
+          "peak_displacement_m": 4.7688578235294e-08,
+          "rms_displacement_m": 1.4715902211341979e-08,
+          "dominant_response_hz": 4499.999984999991,
+          "dominant_force_hz": 166.66666611111077,
+          "cycles_at_response_peak": 27.0,
+          "spectral_amplitude_m": 8.899611690919212e-09
+        }
+      ],
+      "wet_modal_frequency_hz": null,
+      "basis": "Native accepted-window force and CCX tip response; detrended Hann FFT. Forced/startup peaks are not eigenfrequencies; wet modal identification needs free-decay or coupled eigenanalysis."
+    },
+    "nodal_observations": {
+      "status": "OBSERVED",
+      "windows": 98,
+      "direct_fluid_face_work": {
+        "status": "UNRESOLVED",
+        "reason": "Complete matching accepted force and native face-position windows required"
+      },
+      "fluid_face_work_estimate": {
+        "status": "RECONSTRUCTED",
+        "fluid_face_work_j": 0.003356826577882078,
+        "absolute_increment_work_j": 0.017391416579498307,
+        "topology": {
+          "faces": 144,
+          "nodes": 153,
+          "root_edges": 16,
+          "max_reference_centroid_error_m": 2.0000000001615947e-08,
+          "coordinate_tolerance_m": 1.0000000000000002e-06
+        },
+        "windows": 98,
+        "observations": [
+          {
+            "window": 1,
+            "cumulative_fluid_face_work_j": 0.003599937157388708
+          },
+          {
+            "window": 2,
+            "cumulative_fluid_face_work_j": 0.007167115402594208
+          },
+          {
+            "window": 3,
+            "cumulative_fluid_face_work_j": 0.0049362881365309285
+          },
+          {
+            "window": 4,
+            "cumulative_fluid_face_work_j": 0.005177277927180085
+          },
+          {
+            "window": 5,
+            "cumulative_fluid_face_work_j": 0.005267342969654536
+          },
+          {
+            "window": 6,
+            "cumulative_fluid_face_work_j": 0.005231550733217053
+          },
+          {
+            "window": 7,
+            "cumulative_fluid_face_work_j": 0.0052852853674364
+          },
+          {
+            "window": 8,
+            "cumulative_fluid_face_work_j": 0.005394082870718894
+          },
+          {
+            "window": 9,
+            "cumulative_fluid_face_work_j": 0.00531125976968024
+          },
+          {
+            "window": 10,
+            "cumulative_fluid_face_work_j": 0.00521237650306858
+          },
+          {
+            "window": 11,
+            "cumulative_fluid_face_work_j": 0.0051926616790809
+          },
+          {
+            "window": 12,
+            "cumulative_fluid_face_work_j": 0.005114429156855093
+          },
+          {
+            "window": 13,
+            "cumulative_fluid_face_work_j": 0.005016354392218105
+          },
+          {
+            "window": 14,
+            "cumulative_fluid_face_work_j": 0.004915490337028477
+          },
+          {
+            "window": 15,
+            "cumulative_fluid_face_work_j": 0.004688901056561337
+          },
+          {
+            "window": 16,
+            "cumulative_fluid_face_work_j": 0.004510197367646376
+          },
+          {
+            "window": 17,
+            "cumulative_fluid_face_work_j": 0.00448451763428838
+          },
+          {
+            "window": 18,
+            "cumulative_fluid_face_work_j": 0.004448438253155701
+          },
+          {
+            "window": 19,
+            "cumulative_fluid_face_work_j": 0.004403368065420898
+          },
+          {
+            "window": 20,
+            "cumulative_fluid_face_work_j": 0.00437220121062174
+          },
+          {
+            "window": 21,
+            "cumulative_fluid_face_work_j": 0.00427521494987121
+          },
+          {
+            "window": 22,
+            "cumulative_fluid_face_work_j": 0.0042192541576499204
+          },
+          {
+            "window": 23,
+            "cumulative_fluid_face_work_j": 0.004266571391952166
+          },
+          {
+            "window": 24,
+            "cumulative_fluid_face_work_j": 0.004268096367977312
+          },
+          {
+            "window": 25,
+            "cumulative_fluid_face_work_j": 0.004254062764144096
+          },
+          {
+            "window": 26,
+            "cumulative_fluid_face_work_j": 0.004275768160625643
+          },
+          {
+            "window": 27,
+            "cumulative_fluid_face_work_j": 0.00424868323284064
+          },
+          {
+            "window": 28,
+            "cumulative_fluid_face_work_j": 0.004203826014814824
+          },
+          {
+            "window": 29,
+            "cumulative_fluid_face_work_j": 0.004184510640861442
+          },
+          {
+            "window": 30,
+            "cumulative_fluid_face_work_j": 0.004110537620763328
+          },
+          {
+            "window": 31,
+            "cumulative_fluid_face_work_j": 0.004063730908754112
+          },
+          {
+            "window": 32,
+            "cumulative_fluid_face_work_j": 0.0041073640245681015
+          },
+          {
+            "window": 33,
+            "cumulative_fluid_face_work_j": 0.004142007838121582
+          },
+          {
+            "window": 34,
+            "cumulative_fluid_face_work_j": 0.004154282224244747
+          },
+          {
+            "window": 35,
+            "cumulative_fluid_face_work_j": 0.004182517665013054
+          },
+          {
+            "window": 36,
+            "cumulative_fluid_face_work_j": 0.004184579728173483
+          },
+          {
+            "window": 37,
+            "cumulative_fluid_face_work_j": 0.004222961115650191
+          },
+          {
+            "window": 38,
+            "cumulative_fluid_face_work_j": 0.0043275288007665795
+          },
+          {
+            "window": 39,
+            "cumulative_fluid_face_work_j": 0.004396035984604054
+          },
+          {
+            "window": 40,
+            "cumulative_fluid_face_work_j": 0.00442142641096649
+          },
+          {
+            "window": 41,
+            "cumulative_fluid_face_work_j": 0.0044519435011213075
+          },
+          {
+            "window": 42,
+            "cumulative_fluid_face_work_j": 0.004450030353708578
+          },
+          {
+            "window": 43,
+            "cumulative_fluid_face_work_j": 0.004431904771610392
+          },
+          {
+            "window": 44,
+            "cumulative_fluid_face_work_j": 0.004405690111069399
+          },
+          {
+            "window": 45,
+            "cumulative_fluid_face_work_j": 0.004314548443678834
+          },
+          {
+            "window": 46,
+            "cumulative_fluid_face_work_j": 0.004202125351914257
+          },
+          {
+            "window": 47,
+            "cumulative_fluid_face_work_j": 0.004135376580703499
+          },
+          {
+            "window": 48,
+            "cumulative_fluid_face_work_j": 0.004074089987296276
+          },
+          {
+            "window": 49,
+            "cumulative_fluid_face_work_j": 0.004003549462732188
+          },
+          {
+            "window": 50,
+            "cumulative_fluid_face_work_j": 0.003930123914256704
+          },
+          {
+            "window": 51,
+            "cumulative_fluid_face_work_j": 0.0038318102352425335
+          },
+          {
+            "window": 52,
+            "cumulative_fluid_face_work_j": 0.0037591396414788205
+          },
+          {
+            "window": 53,
+            "cumulative_fluid_face_work_j": 0.0037560280742365004
+          },
+          {
+            "window": 54,
+            "cumulative_fluid_face_work_j": 0.003769574264246116
+          },
+          {
+            "window": 55,
+            "cumulative_fluid_face_work_j": 0.0037750669518998164
+          },
+          {
+            "window": 56,
+            "cumulative_fluid_face_work_j": 0.0037848567793999748
+          },
+          {
+            "window": 57,
+            "cumulative_fluid_face_work_j": 0.0037767847254225003
+          },
+          {
+            "window": 58,
+            "cumulative_fluid_face_work_j": 0.0037657023848192334
+          },
+          {
+            "window": 59,
+            "cumulative_fluid_face_work_j": 0.0037683932145143586
+          },
+          {
+            "window": 60,
+            "cumulative_fluid_face_work_j": 0.00375044271275657
+          },
+          {
+            "window": 61,
+            "cumulative_fluid_face_work_j": 0.0037234356636486545
+          },
+          {
+            "window": 62,
+            "cumulative_fluid_face_work_j": 0.003720542117245611
+          },
+          {
+            "window": 63,
+            "cumulative_fluid_face_work_j": 0.003717183043573793
+          },
+          {
+            "window": 64,
+            "cumulative_fluid_face_work_j": 0.00370589575832378
+          },
+          {
+            "window": 65,
+            "cumulative_fluid_face_work_j": 0.003697656462594197
+          },
+          {
+            "window": 66,
+            "cumulative_fluid_face_work_j": 0.0036857046936309324
+          },
+          {
+            "window": 67,
+            "cumulative_fluid_face_work_j": 0.003698734472475073
+          },
+          {
+            "window": 68,
+            "cumulative_fluid_face_work_j": 0.0037623220745606695
+          },
+          {
+            "window": 69,
+            "cumulative_fluid_face_work_j": 0.0038373103808830495
+          },
+          {
+            "window": 70,
+            "cumulative_fluid_face_work_j": 0.00390078290159807
+          },
+          {
+            "window": 71,
+            "cumulative_fluid_face_work_j": 0.003960940127201378
+          },
+          {
+            "window": 72,
+            "cumulative_fluid_face_work_j": 0.004011126240106604
+          },
+          {
+            "window": 73,
+            "cumulative_fluid_face_work_j": 0.004058034961311023
+          },
+          {
+            "window": 74,
+            "cumulative_fluid_face_work_j": 0.004103377301971649
+          },
+          {
+            "window": 75,
+            "cumulative_fluid_face_work_j": 0.0041135423635567
+          },
+          {
+            "window": 76,
+            "cumulative_fluid_face_work_j": 0.004086926084903599
+          },
+          {
+            "window": 77,
+            "cumulative_fluid_face_work_j": 0.004049686093877904
+          },
+          {
+            "window": 78,
+            "cumulative_fluid_face_work_j": 0.003999512455359392
+          },
+          {
+            "window": 79,
+            "cumulative_fluid_face_work_j": 0.003931464782586106
+          },
+          {
+            "window": 80,
+            "cumulative_fluid_face_work_j": 0.0038455591101973657
+          },
+          {
+            "window": 81,
+            "cumulative_fluid_face_work_j": 0.0037348803761580005
+          },
+          {
+            "window": 82,
+            "cumulative_fluid_face_work_j": 0.0036246471676014773
+          },
+          {
+            "window": 83,
+            "cumulative_fluid_face_work_j": 0.0035482470159536126
+          },
+          {
+            "window": 84,
+            "cumulative_fluid_face_work_j": 0.0034975132598428
+          },
+          {
+            "window": 85,
+            "cumulative_fluid_face_work_j": 0.003455978410459275
+          },
+          {
+            "window": 86,
+            "cumulative_fluid_face_work_j": 0.0034198565474076507
+          },
+          {
+            "window": 87,
+            "cumulative_fluid_face_work_j": 0.0033844057670058434
+          },
+          {
+            "window": 88,
+            "cumulative_fluid_face_work_j": 0.003361365996086471
+          },
+          {
+            "window": 89,
+            "cumulative_fluid_face_work_j": 0.0033626344660468905
+          },
+          {
+            "window": 90,
+            "cumulative_fluid_face_work_j": 0.0033708652019211107
+          },
+          {
+            "window": 91,
+            "cumulative_fluid_face_work_j": 0.0033741113046441957
+          },
+          {
+            "window": 92,
+            "cumulative_fluid_face_work_j": 0.003377284826427077
+          },
+          {
+            "window": 93,
+            "cumulative_fluid_face_work_j": 0.0033750591713033063
+          },
+          {
+            "window": 94,
+            "cumulative_fluid_face_work_j": 0.003365749284203295
+          },
+          {
+            "window": 95,
+            "cumulative_fluid_face_work_j": 0.0033547957687524743
+          },
+          {
+            "window": 96,
+            "cumulative_fluid_face_work_j": 0.0033411788273634948
+          },
+          {
+            "window": 97,
+            "cumulative_fluid_face_work_j": 0.0033365291167825484
+          },
+          {
+            "window": 98,
+            "cumulative_fluid_face_work_j": 0.003356826577882078
+          }
+        ],
+        "basis": "Native fluid nodal displacement; recovered quadrilateral area centroids; trapezoidal mapped face loads. Not direct native face-motion work.",
+        "relative_solid_fluid_work_difference": 0.05184756288370647
+      },
+      "max_force_residual_n": 0.0004561026041132207,
+      "solid_work_j": 0.003540387016344666,
+      "fluid_work_j": null,
+      "work_balance_verified": false,
+      "force_basis": "Sum of native mapped nodal/face total loads; no area weighting",
+      "work_basis": "Solid trapezoidal nodal load dot displacement increment; fluid-side reconstructed face-motion estimate separate from native directly measured work",
+      "observations": [
+        {
+          "window": 0,
+          "fluid_force_n": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "solid_force_n": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "residual_n": 0.0,
+          "relative_to_sum_face_load_magnitudes": null,
+          "cumulative_solid_work_j": 0.0
+        },
+        {
+          "window": 1,
+          "fluid_force_n": [
+            2308.600779882558,
+            0.0003170000056100797,
+            -36.116537803929006
+          ],
+          "solid_force_n": [
+            2308.6007498825575,
+            0.0002102601410298208,
+            -36.11653778336
+          ],
+          "residual_n": 0.00011087560214077145,
+          "relative_to_sum_face_load_magnitudes": 3.6056674727711176e-08,
+          "cumulative_solid_work_j": 0.003941945194465702
+        },
+        {
+          "window": 2,
+          "fluid_force_n": [
+            -1129.4716554354504,
+            0.0009200009974783541,
+            21.243698166899993
+          ],
+          "solid_force_n": [
+            -1129.4712604358504,
+            0.0006919575498918049,
+            21.243697124100006
+          ],
+          "residual_n": 0.0004561026041132207,
+          "relative_to_sum_face_load_magnitudes": 2.9530264635518126e-07,
+          "cumulative_solid_work_j": 0.0079405435641734
+        },
+        {
+          "window": 3,
+          "fluid_force_n": [
+            135.30810988000002,
+            3.800001700038358e-05,
+            -0.29763949938999973
+          ],
+          "solid_force_n": [
+            135.30813347999995,
+            1.9610703493668088e-05,
+            -0.2976394988599999
+          ],
+          "residual_n": 2.9918670566194783e-05,
+          "relative_to_sum_face_load_magnitudes": 1.7473555558066685e-07,
+          "cumulative_solid_work_j": 0.005250928233334257
+        },
+        {
+          "window": 4,
+          "fluid_force_n": [
+            25.086433755700007,
+            0.0001601001379996081,
+            -0.7475215546100004
+          ],
+          "solid_force_n": [
+            25.086458405600016,
+            0.00015856586398431958,
+            -0.7475220517700003
+          ],
+          "residual_n": 2.4702605839899117e-05,
+          "relative_to_sum_face_load_magnitudes": 5.036303497006443e-07,
+          "cumulative_solid_work_j": 0.005594147834585522
+        },
+        {
+          "window": 5,
+          "fluid_force_n": [
+            -21.236328670600006,
+            -0.0002333390659986223,
+            1.045577121527
+          ],
+          "solid_force_n": [
+            -21.2363673396,
+            -0.0002397847728115663,
+            1.0455779215099996
+          ],
+          "residual_n": 3.9210695858741924e-05,
+          "relative_to_sum_face_load_magnitudes": 5.347462261504847e-07,
+          "cumulative_solid_work_j": 0.005698996902915454
+        },
+        {
+          "window": 6,
+          "fluid_force_n": [
+            9.783659485999998,
+            0.00040066986999964804,
+            0.24782489221770004
+          ],
+          "solid_force_n": [
+            9.783655736,
+            0.00039553329347773473,
+            0.24782498594999994
+          ],
+          "residual_n": 6.360479863327638e-06,
+          "relative_to_sum_face_load_magnitudes": 1.4898767783195913e-07,
+          "cumulative_solid_work_j": 0.005644525647469812
+        },
+        {
+          "window": 7,
+          "fluid_force_n": [
+            26.58179128900001,
+            -0.00032462113399915615,
+            0.08392470865999997
+          ],
+          "solid_force_n": [
+            26.581812736999996,
+            -0.00032337968866601505,
+            0.083924867806
+          ],
+          "residual_n": 2.1484487832680924e-05,
+          "relative_to_sum_face_load_magnitudes": 4.676844983923218e-07,
+          "cumulative_solid_work_j": 0.005683100710027068
+        },
+        {
+          "window": 8,
+          "fluid_force_n": [
+            68.97044044399998,
+            7.449889899984602e-05,
+            -0.21348898614000003
+          ],
+          "solid_force_n": [
+            68.970457523,
+            6.461924319124388e-05,
+            -0.21348888150000003
+          ],
+          "residual_n": 1.9730960189598776e-05,
+          "relative_to_sum_face_load_magnitudes": 2.2355356180942952e-07,
+          "cumulative_solid_work_j": 0.0057936420112277755
+        },
+        {
+          "window": 9,
+          "fluid_force_n": [
+            62.609372761,
+            -0.0003000019599998828,
+            -0.77468976099
+          ],
+          "solid_force_n": [
+            62.609379649999994,
+            -0.0002871841396945841,
+            -0.7746897545999998
+          ],
+          "residual_n": 1.4551799857259395e-05,
+          "relative_to_sum_face_load_magnitudes": 1.8166524244116119e-07,
+          "cumulative_solid_work_j": 0.005715977628785386
+        },
+        {
+          "window": 10,
+          "fluid_force_n": [
+            15.017210969,
+            -0.00034775032500022895,
+            0.135202700053
+          ],
+          "solid_force_n": [
+            15.017201046999999,
+            -0.00035286729670864136,
+            0.135202625979
+          ],
+          "residual_n": 1.1164003334952784e-05,
+          "relative_to_sum_face_load_magnitudes": 2.5483123598628553e-07,
+          "cumulative_solid_work_j": 0.005624945415333398
+        },
+        {
+          "window": 11,
+          "fluid_force_n": [
+            -3.0065674530000006,
+            -0.00028511958629984235,
+            0.55149487698
+          ],
+          "solid_force_n": [
+            -3.0065691510000043,
+            -0.00027490869409713977,
+            0.5514948719310001
+          ],
+          "residual_n": 1.0351113422247094e-05,
+          "relative_to_sum_face_load_magnitudes": 2.0415316421085975e-07,
+          "cumulative_solid_work_j": 0.005617185398919597
+        },
+        {
+          "window": 12,
+          "fluid_force_n": [
+            6.9713536419999995,
+            -0.00015366020899940103,
+            0.3925755217800002
+          ],
+          "solid_force_n": [
+            6.971364797999999,
+            -0.00015170104300559094,
+            0.3925755244900002
+          ],
+          "residual_n": 1.1326723918274441e-05,
+          "relative_to_sum_face_load_magnitudes": 2.540558745802175e-07,
+          "cumulative_solid_work_j": 0.005524148599339227
+        },
+        {
+          "window": 13,
+          "fluid_force_n": [
+            22.09616189499999,
+            -0.0002043012000003258,
+            -0.30803540069999996
+          ],
+          "solid_force_n": [
+            22.096160781999995,
+            -0.0002029728441923341,
+            -0.3080354019600002
+          ],
+          "residual_n": 1.733003096273375e-06,
+          "relative_to_sum_face_load_magnitudes": 4.6956789565995764e-08,
+          "cumulative_solid_work_j": 0.005401733824050351
+        },
+        {
+          "window": 14,
+          "fluid_force_n": [
+            51.617770299,
+            -0.00022866210000063681,
+            -0.3785210612599998
+          ],
+          "solid_force_n": [
+            51.617747904,
+            -0.00022982205766323424,
+            -0.37852105520000007
+          ],
+          "residual_n": 2.242502092735922e-05,
+          "relative_to_sum_face_load_magnitudes": 3.261372738451914e-07,
+          "cumulative_solid_work_j": 0.0052700160967495205
+        },
+        {
+          "window": 15,
+          "fluid_force_n": [
+            52.036165303,
+            -0.00028118251600026296,
+            -0.271787418591
+          ],
+          "solid_force_n": [
+            52.036184027999994,
+            -0.00027655477237502405,
+            -0.2717876191299998
+          ],
+          "residual_n": 1.928942331514139e-05,
+          "relative_to_sum_face_load_magnitudes": 2.7884602570669687e-07,
+          "cumulative_solid_work_j": 0.005010258998323922
+        },
+        {
+          "window": 16,
+          "fluid_force_n": [
+            7.9071658000000005,
+            -0.00031466395800007485,
+            0.36976737162799994
+          ],
+          "solid_force_n": [
+            7.907170774000001,
+            -0.00031418317711463806,
+            0.36976757142999994
+          ],
+          "residual_n": 5.00117457226087e-06,
+          "relative_to_sum_face_load_magnitudes": 1.207892886440739e-07,
+          "cumulative_solid_work_j": 0.004812303268585187
+        },
+        {
+          "window": 17,
+          "fluid_force_n": [
+            -16.30838918120001,
+            -0.0002852926653004739,
+            0.3280066509600001
+          ],
+          "solid_force_n": [
+            -16.308376538000005,
+            -0.0002925452213442827,
+            0.32800665368000004
+          ],
+          "residual_n": 1.4575667495432686e-05,
+          "relative_to_sum_face_load_magnitudes": 2.679499887217285e-07,
+          "cumulative_solid_work_j": 0.0047954839563830055
+        },
+        {
+          "window": 18,
+          "fluid_force_n": [
+            -7.355446062999988,
+            -0.0002301109439999116,
+            0.5023252114383002
+          ],
+          "solid_force_n": [
+            -7.355445981999998,
+            -0.00023230971095030618,
+            0.50232521433
+          ],
+          "residual_n": 2.200260316968632e-06,
+          "relative_to_sum_face_load_magnitudes": 4.6987454741171803e-08,
+          "cumulative_solid_work_j": 0.004762575666790227
+        },
+        {
+          "window": 19,
+          "fluid_force_n": [
+            8.548423858000001,
+            -0.00014204075600095234,
+            0.20460168695400005
+          ],
+          "solid_force_n": [
+            8.548426919999999,
+            -0.00014138377652973735,
+            0.20460174670473008
+          ],
+          "residual_n": 3.1322573585782793e-06,
+          "relative_to_sum_face_load_magnitudes": 1.0406807940697749e-07,
+          "cumulative_solid_work_j": 0.004713331179832379
+        },
+        {
+          "window": 20,
+          "fluid_force_n": [
+            30.726285101999995,
+            -6.730914000024901e-06,
+            -0.18694284313000004
+          ],
+          "solid_force_n": [
+            30.726277113000013,
+            -1.3734416477295779e-05,
+            -0.18694276072700006
+          ],
+          "residual_n": 1.0624498008049287e-05,
+          "relative_to_sum_face_load_magnitudes": 1.9765949231450423e-07,
+          "cumulative_solid_work_j": 0.00466757425451353
+        },
+        {
+          "window": 21,
+          "fluid_force_n": [
+            31.756160462,
+            2.257384000482754e-06,
+            -0.3027724183270002
+          ],
+          "solid_force_n": [
+            31.756158074000005,
+            1.1844798238602344e-05,
+            -0.30277231741
+          ],
+          "residual_n": 9.880852189498973e-06,
+          "relative_to_sum_face_load_magnitudes": 1.7449644004450407e-07,
+          "cumulative_solid_work_j": 0.004549947752398849
+        },
+        {
+          "window": 22,
+          "fluid_force_n": [
+            -2.134160978000007,
+            1.926606000143133e-05,
+            0.5403383973799999
+          ],
+          "solid_force_n": [
+            -2.1341632970000006,
+            2.1341332058600056e-05,
+            0.5403384978399999
+          ],
+          "residual_n": 3.113616433371077e-06,
+          "relative_to_sum_face_load_magnitudes": 7.357022703146993e-08,
+          "cumulative_solid_work_j": 0.0044810468136350845
+        },
+        {
+          "window": 23,
+          "fluid_force_n": [
+            -28.34280315299999,
+            -0.00027525406000243613,
+            0.6990037855500001
+          ],
+          "solid_force_n": [
+            -28.342815552000015,
+            -0.0002710445794880556,
+            0.6990037832899997
+          ],
+          "residual_n": 1.309408007095236e-05,
+          "relative_to_sum_face_load_magnitudes": 2.0975589033355637e-07,
+          "cumulative_solid_work_j": 0.004535525050951108
+        },
+        {
+          "window": 24,
+          "fluid_force_n": [
+            -20.458989124000013,
+            3.0158010001155033e-05,
+            0.3565153355390002
+          ],
+          "solid_force_n": [
+            -20.458971785000006,
+            3.121027855863566e-05,
+            0.35651534855
+          ],
+          "residual_n": 1.7370905549989504e-05,
+          "relative_to_sum_face_load_magnitudes": 3.5283181184930063e-07,
+          "cumulative_solid_work_j": 0.004543964061307554
+        },
+        {
+          "window": 25,
+          "fluid_force_n": [
+            0.4098296170000018,
+            2.178821300051481e-05,
+            0.09742646308000004
+          ],
+          "solid_force_n": [
+            0.4098280870000005,
+            1.8640228092271763e-05,
+            0.09742660280000001
+          ],
+          "residual_n": 3.5028889027356923e-06,
+          "relative_to_sum_face_load_magnitudes": 1.2294029140466137e-07,
+          "cumulative_solid_work_j": 0.004535750978941081
+        },
+        {
+          "window": 26,
+          "fluid_force_n": [
+            18.121118475000003,
+            0.0003217671000001754,
+            0.122366840473
+          ],
+          "solid_force_n": [
+            18.121127875,
+            0.00032319730333845353,
+            0.12236680559
+          ],
+          "residual_n": 9.50824370430027e-06,
+          "relative_to_sum_face_load_magnitudes": 1.9771384384463908e-07,
+          "cumulative_solid_work_j": 0.004560635750611765
+        },
+        {
+          "window": 27,
+          "fluid_force_n": [
+            21.792272415000006,
+            0.00021591576200087614,
+            -0.12371326494999994
+          ],
+          "solid_force_n": [
+            21.792268925,
+            0.00020985247331011702,
+            -0.12371321316
+          ],
+          "residual_n": 6.996159804358104e-06,
+          "relative_to_sum_face_load_magnitudes": 1.3760075543506016e-07,
+          "cumulative_solid_work_j": 0.004531022532323922
+        },
+        {
+          "window": 28,
+          "fluid_force_n": [
+            -2.308337559000004,
+            0.00015585606010021062,
+            0.17220393100259992
+          ],
+          "solid_force_n": [
+            -2.3083398800000032,
+            0.0001574885003172648,
+            0.17220398867300007
+          ],
+          "residual_n": 2.838173344615574e-06,
+          "relative_to_sum_face_load_magnitudes": 8.130790342537208e-08,
+          "cumulative_solid_work_j": 0.0044788493236377225
+        },
+        {
+          "window": 29,
+          "fluid_force_n": [
+            -26.065071221000014,
+            6.85167900001532e-05,
+            0.5943983971440002
+          ],
+          "solid_force_n": [
+            -26.065055609999998,
+            7.583345099187362e-05,
+            0.5943983960599999
+          ],
+          "residual_n": 1.72405583073673e-05,
+          "relative_to_sum_face_load_magnitudes": 2.9803367187377876e-07,
+          "cumulative_solid_work_j": 0.004451991464060823
+        },
+        {
+          "window": 30,
+          "fluid_force_n": [
+            -18.026587039000002,
+            0.00016688446000048818,
+            0.4930096294400001
+          ],
+          "solid_force_n": [
+            -18.026584340000003,
+            0.00016532509182354792,
+            0.4930095265799999
+          ],
+          "residual_n": 3.1187834628533396e-06,
+          "relative_to_sum_face_load_magnitudes": 6.518074733763541e-08,
+          "cumulative_solid_work_j": 0.004365988200706807
+        },
+        {
+          "window": 31,
+          "fluid_force_n": [
+            4.795057323999999,
+            0.00033115829299995136,
+            -0.06593045757500003
+          ],
+          "solid_force_n": [
+            4.795056253000001,
+            0.00033000614766836184,
+            -0.06593045564300001
+          ],
+          "residual_n": 1.5730491389298696e-06,
+          "relative_to_sum_face_load_magnitudes": 6.349832438003348e-08,
+          "cumulative_solid_work_j": 0.004315259429880849
+        },
+        {
+          "window": 32,
+          "fluid_force_n": [
+            23.063204968,
+            0.0004307644339997252,
+            -0.25837648378629985
+          ],
+          "solid_force_n": [
+            23.063216940000004,
+            0.0004338957265285609,
+            -0.25837648987789996
+          ],
+          "residual_n": 1.2374724808192332e-05,
+          "relative_to_sum_face_load_magnitudes": 2.818722695466466e-07,
+          "cumulative_solid_work_j": 0.00436907278141579
+        },
+        {
+          "window": 33,
+          "fluid_force_n": [
+            27.041870396000004,
+            0.000283368994200138,
+            -0.12859616576200006
+          ],
+          "solid_force_n": [
+            27.041852795999997,
+            0.00028511015455757153,
+            -0.128596104735
+          ],
+          "residual_n": 1.7686021709861627e-05,
+          "relative_to_sum_face_load_magnitudes": 3.764095805212787e-07,
+          "cumulative_solid_work_j": 0.004418327354290106
+        },
+        {
+          "window": 34,
+          "fluid_force_n": [
+            9.262926430999999,
+            0.00016631698749883933,
+            0.08758986390820003
+          ],
+          "solid_force_n": [
+            9.262930291,
+            0.00016471479938369584,
+            0.08758989296000003
+          ],
+          "residual_n": 4.179407945424181e-06,
+          "relative_to_sum_face_load_magnitudes": 1.3464829814491013e-07,
+          "cumulative_solid_work_j": 0.004440385649050189
+        },
+        {
+          "window": 35,
+          "fluid_force_n": [
+            -10.174935465999994,
+            0.00010283885199992293,
+            0.21756967604529995
+          ],
+          "solid_force_n": [
+            -10.174947814999998,
+            0.00010529905991059001,
+            0.21756947507200003
+          ],
+          "residual_n": 1.2593284493233607e-05,
+          "relative_to_sum_face_load_magnitudes": 2.7867147286899523e-07,
+          "cumulative_solid_work_j": 0.0044704925776437076
+        },
+        {
+          "window": 36,
+          "fluid_force_n": [
+            -5.451420053999995,
+            0.00018742372499834514,
+            0.17346529256
+          ],
+          "solid_force_n": [
+            -5.451413260000001,
+            0.00018686731555975954,
+            0.17346524413
+          ],
+          "residual_n": 6.816918134667982e-06,
+          "relative_to_sum_face_load_magnitudes": 1.7196908984244886e-07,
+          "cumulative_solid_work_j": 0.004466254407367626
+        },
+        {
+          "window": 37,
+          "fluid_force_n": [
+            17.266604844999996,
+            0.00024089857340017784,
+            -0.08125902992999995
+          ],
+          "solid_force_n": [
+            17.266597896,
+            0.00023581173085951329,
+            -0.08125912147410001
+          ],
+          "residual_n": 8.612371816078282e-06,
+          "relative_to_sum_face_load_magnitudes": 2.6782070519448664e-07,
+          "cumulative_solid_work_j": 0.004503677075506012
+        },
+        {
+          "window": 38,
+          "fluid_force_n": [
+            34.740363933000005,
+            0.00020575356300004592,
+            -0.3863290451029999
+          ],
+          "solid_force_n": [
+            34.74037537200001,
+            0.0002075318275396407,
+            -0.38632914040000005
+          ],
+          "residual_n": 1.1576788302692451e-05,
+          "relative_to_sum_face_load_magnitudes": 2.3217145516188828e-07,
+          "cumulative_solid_work_j": 0.004621281852697928
+        },
+        {
+          "window": 39,
+          "fluid_force_n": [
+            36.49144307000002,
+            0.00017786775000073942,
+            -0.4483118538785671
+          ],
+          "solid_force_n": [
+            36.49142829099999,
+            0.00018284557351377624,
+            -0.44831175499999987
+          ],
+          "residual_n": 1.559510646495771e-05,
+          "relative_to_sum_face_load_magnitudes": 3.0388120891317344e-07,
+          "cumulative_solid_work_j": 0.004707314857875574
+        },
+        {
+          "window": 40,
+          "fluid_force_n": [
+            21.426960682999994,
+            1.9509380000851118e-05,
+            -0.09690735079000005
+          ],
+          "solid_force_n": [
+            21.426959555,
+            1.9728557666507392e-05,
+            -0.09690736713000002
+          ],
+          "residual_n": 1.1492127004426093e-06,
+          "relative_to_sum_face_load_magnitudes": 3.075911764867381e-08,
+          "cumulative_solid_work_j": 0.004746838857308482
+        },
+        {
+          "window": 41,
+          "fluid_force_n": [
+            3.0213163250000026,
+            -0.00011120926999902414,
+            0.21666933561999988
+          ],
+          "solid_force_n": [
+            3.0213240850000016,
+            -0.0001061103880324091,
+            0.21666963387000004
+          ],
+          "residual_n": 9.290056531417181e-06,
+          "relative_to_sum_face_load_magnitudes": 2.1383897913829638e-07,
+          "cumulative_solid_work_j": 0.0047849003625007125
+        },
+        {
+          "window": 42,
+          "fluid_force_n": [
+            3.7634670840000006,
+            -6.389809500070842e-05,
+            0.029127275539999987
+          ],
+          "solid_force_n": [
+            3.763466255000003,
+            -6.44914999080302e-05,
+            0.029127276980000012
+          ],
+          "residual_n": 1.0194961763296667e-06,
+          "relative_to_sum_face_load_magnitudes": 2.5220251423523426e-08,
+          "cumulative_solid_work_j": 0.004780217491359474
+        },
+        {
+          "window": 43,
+          "fluid_force_n": [
+            22.612498901,
+            -7.849835999865218e-05,
+            -0.2672674605869998
+          ],
+          "solid_force_n": [
+            22.612505931,
+            -8.26622920140279e-05,
+            -0.26726756513299993
+          ],
+          "residual_n": 8.171300981544133e-06,
+          "relative_to_sum_face_load_magnitudes": 2.1275185241312038e-07,
+          "cumulative_solid_work_j": 0.004752571647379337
+        },
+        {
+          "window": 44,
+          "fluid_force_n": [
+            37.41485561699998,
+            -5.339716400034472e-05,
+            -0.3256757683090001
+          ],
+          "solid_force_n": [
+            37.414844809,
+            -5.022159501688778e-05,
+            -0.3256758643000001
+          ],
+          "residual_n": 1.126527035440486e-05,
+          "relative_to_sum_face_load_magnitudes": 2.0788882038251714e-07,
+          "cumulative_solid_work_j": 0.004716005138241107
+        },
+        {
+          "window": 45,
+          "fluid_force_n": [
+            36.347105391999996,
+            -9.61776980004797e-05,
+            -0.28060207028900014
+          ],
+          "solid_force_n": [
+            36.34710182,
+            -0.00010627018995058793,
+            -0.2806020767000001
+          ],
+          "residual_n": 1.0705961836441865e-05,
+          "relative_to_sum_face_load_magnitudes": 2.0180626583969958e-07,
+          "cumulative_solid_work_j": 0.004612736209727288
+        },
+        {
+          "window": 46,
+          "fluid_force_n": [
+            20.759252242000002,
+            -0.0002354970860010408,
+            -0.13885536760999997
+          ],
+          "solid_force_n": [
+            20.75924610199999,
+            -0.0002358437810032785,
+            -0.13885531252000002
+          ],
+          "residual_n": 6.15002702948561e-06,
+          "relative_to_sum_face_load_magnitudes": 1.6066746519402008e-07,
+          "cumulative_solid_work_j": 0.0044905253750986505
+        },
+        {
+          "window": 47,
+          "fluid_force_n": [
+            2.621848473999999,
+            -0.00041459740999924555,
+            0.20520067119000007
+          ],
+          "solid_force_n": [
+            2.621853168999998,
+            -0.00042018497118884385,
+            0.20520071260000008
+          ],
+          "residual_n": 7.298327193694072e-06,
+          "relative_to_sum_face_load_magnitudes": 1.6561425168149193e-07,
+          "cumulative_solid_work_j": 0.004419527955924918
+        },
+        {
+          "window": 48,
+          "fluid_force_n": [
+            -0.43095664500000663,
+            -0.00038300659800116765,
+            0.2703086881190001
+          ],
+          "solid_force_n": [
+            -0.4309549700000058,
+            -0.00038105408388163593,
+            0.27030849274899993
+          ],
+          "residual_n": 2.579942989032613e-06,
+          "relative_to_sum_face_load_magnitudes": 5.6828144345739934e-08,
+          "cumulative_solid_work_j": 0.004353744684721864
+        },
+        {
+          "window": 49,
+          "fluid_force_n": [
+            13.936204901999997,
+            -0.00035320339999948824,
+            -0.03379120567
+          ],
+          "solid_force_n": [
+            13.936203304000001,
+            -0.00035052996317874426,
+            -0.033791182989999995
+          ],
+          "residual_n": 3.1147042881042366e-06,
+          "relative_to_sum_face_load_magnitudes": 8.616025585429244e-08,
+          "cumulative_solid_work_j": 0.0042726728435637734
+        },
+        {
+          "window": 50,
+          "fluid_force_n": [
+            26.80587411900001,
+            -0.00014759512900009916,
+            -0.2212846522589999
+          ],
+          "solid_force_n": [
+            26.805870958000003,
+            -0.0001486162961159026,
+            -0.22128475278939017
+          ],
+          "residual_n": 3.323373237254082e-06,
+          "relative_to_sum_face_load_magnitudes": 7.269078602931053e-08,
+          "cumulative_solid_work_j": 0.004183248014599841
+        },
+        {
+          "window": 51,
+          "fluid_force_n": [
+            24.101971211000006,
+            -0.0002894851880012681,
+            -0.043642300030999975
+          ],
+          "solid_force_n": [
+            24.10198284000001,
+            -0.0002961820328062999,
+            -0.043642300323999995
+          ],
+          "residual_n": 1.3419440059006179e-05,
+          "relative_to_sum_face_load_magnitudes": 2.940019656627938e-07,
+          "cumulative_solid_work_j": 0.004066384206094032
+        },
+        {
+          "window": 52,
+          "fluid_force_n": [
+            8.972576488,
+            -0.00026895140600034784,
+            0.19456733660299994
+          ],
+          "solid_force_n": [
+            8.972580386999999,
+            -0.00026331019499151854,
+            0.19456727581100008
+          ],
+          "residual_n": 6.8577808588481955e-06,
+          "relative_to_sum_face_load_magnitudes": 1.7190647454325292e-07,
+          "cumulative_solid_work_j": 0.00398200251864968
+        },
+        {
+          "window": 53,
+          "fluid_force_n": [
+            -7.659761834000006,
+            -0.000355078475400214,
+            0.3585736297500001
+          ],
+          "solid_force_n": [
+            -7.6597643170000005,
+            -0.0003504022804520592,
+            0.3585736298300001
+          ],
+          "residual_n": 5.2945338010102305e-06,
+          "relative_to_sum_face_load_magnitudes": 1.0984254702057273e-07,
+          "cumulative_solid_work_j": 0.003979117897568873
+        },
+        {
+          "window": 54,
+          "fluid_force_n": [
+            -11.828227587,
+            -0.0002939523340003275,
+            0.33237051172000026
+          ],
+          "solid_force_n": [
+            -11.828222569999992,
+            -0.00028830698032303363,
+            0.33237040958400005
+          ],
+          "residual_n": 7.55319395936481e-06,
+          "relative_to_sum_face_load_magnitudes": 1.5422933024095957e-07,
+          "cumulative_solid_work_j": 0.00399865791623225
+        },
+        {
+          "window": 55,
+          "fluid_force_n": [
+            0.8950415600000048,
+            -0.0001521579750001778,
+            0.197915561256
+          ],
+          "solid_force_n": [
+            0.8950431120000024,
+            -0.0001529009438253884,
+            0.19791552830999998
+          ],
+          "residual_n": 1.7209857950579696e-06,
+          "relative_to_sum_face_load_magnitudes": 4.519681116147253e-08,
+          "cumulative_solid_work_j": 0.004008198309941094
+        },
+        {
+          "window": 56,
+          "fluid_force_n": [
+            13.177308038999998,
+            -1.7288402001144898e-05,
+            0.026491481862999988
+          ],
+          "solid_force_n": [
+            13.177310570000001,
+            -1.833102039330262e-05,
+            0.026491452594
+          ],
+          "residual_n": 2.7374935256592815e-06,
+          "relative_to_sum_face_load_magnitudes": 6.569147170843418e-08,
+          "cumulative_solid_work_j": 0.004018377144837515
+        },
+        {
+          "window": 57,
+          "fluid_force_n": [
+            12.188841286999999,
+            2.6799461000856506e-05,
+            0.021465713131000014
+          ],
+          "solid_force_n": [
+            12.188839058,
+            2.6611549255525393e-05,
+            0.021465692759999995
+          ],
+          "residual_n": 2.2369995083326636e-06,
+          "relative_to_sum_face_load_magnitudes": 5.258127250561036e-08,
+          "cumulative_solid_work_j": 0.004006423187956192
+        },
+        {
+          "window": 58,
+          "fluid_force_n": [
+            -0.16467978299999914,
+            6.951637500064289e-05,
+            0.24121264403999979
+          ],
+          "solid_force_n": [
+            -0.1646801220000013,
+            6.74681851240665e-05,
+            0.24121288458
+          ],
+          "residual_n": 2.0899431245077766e-06,
+          "relative_to_sum_face_load_magnitudes": 5.032884726795689e-08,
+          "cumulative_solid_work_j": 0.003991001117189898
+        },
+        {
+          "window": 59,
+          "fluid_force_n": [
+            -13.423326428,
+            -4.9875259999235255e-05,
+            0.4444459411939001
+          ],
+          "solid_force_n": [
+            -13.423323544999992,
+            -5.256462816282323e-05,
+            0.44444594135000004
+          ],
+          "residual_n": 3.942637465909168e-06,
+          "relative_to_sum_face_load_magnitudes": 7.800004701687114e-08,
+          "cumulative_solid_work_j": 0.003991698435241832
+        },
+        {
+          "window": 60,
+          "fluid_force_n": [
+            -15.03419881300001,
+            1.7290216999657493e-05,
+            0.3456217573300001
+          ],
+          "solid_force_n": [
+            -15.034192762000002,
+            -7.995398634286318e-07,
+            0.34562185934
+          ],
+          "residual_n": 1.9075227666003403e-05,
+          "relative_to_sum_face_load_magnitudes": 3.935971185394619e-07,
+          "cumulative_solid_work_j": 0.003971896010340045
+        },
+        {
+          "window": 61,
+          "fluid_force_n": [
+            -2.0108120300000007,
+            0.00015654555240075894,
+            0.11182127329999998
+          ],
+          "solid_force_n": [
+            -2.0108123619999994,
+            0.00014768904560935264,
+            0.11182125074999996
+          ],
+          "residual_n": 8.862756063877637e-06,
+          "relative_to_sum_face_load_magnitudes": 2.527863178558859e-07,
+          "cumulative_solid_work_j": 0.00394383531952044
+        },
+        {
+          "window": 62,
+          "fluid_force_n": [
+            11.464767617999998,
+            0.000341644922999762,
+            -0.010110206439999997
+          ],
+          "solid_force_n": [
+            11.464763220719998,
+            0.0003435159998451065,
+            -0.010110203480000001
+          ],
+          "residual_n": 4.778808294791185e-06,
+          "relative_to_sum_face_load_magnitudes": 1.2294935923268347e-07,
+          "cumulative_solid_work_j": 0.003943762508485564
+        },
+        {
+          "window": 63,
+          "fluid_force_n": [
+            13.431770032000003,
+            0.0003724936630901815,
+            0.011585466409000005
+          ],
+          "solid_force_n": [
+            13.431763860999999,
+            0.0003673156492298266,
+            0.011585468879999998
+          ],
+          "residual_n": 8.055623793183166e-06,
+          "relative_to_sum_face_load_magnitudes": 2.003433059662579e-07,
+          "cumulative_solid_work_j": 0.003944040487856274
+        },
+        {
+          "window": 64,
+          "fluid_force_n": [
+            4.620524655999998,
+            0.0002691324059999923,
+            0.076201723914
+          ],
+          "solid_force_n": [
+            4.620525855999999,
+            0.0002741585962165184,
+            0.07620170322000006
+          ],
+          "residual_n": 5.1674961379780485e-06,
+          "relative_to_sum_face_load_magnitudes": 1.48753259966724e-07,
+          "cumulative_solid_work_j": 0.003934112247616115
+        },
+        {
+          "window": 65,
+          "fluid_force_n": [
+            -4.689916903000004,
+            0.00028263263200004746,
+            0.2097434558989
+          ],
+          "solid_force_n": [
+            -4.689919043000002,
+            0.00028719855613442596,
+            0.2097434269079
+          ],
+          "residual_n": 5.042628647118041e-06,
+          "relative_to_sum_face_load_magnitudes": 1.248093109059246e-07,
+          "cumulative_solid_work_j": 0.003924106768796584
+        },
+        {
+          "window": 66,
+          "fluid_force_n": [
+            -4.371938684999997,
+            0.00010301311829964688,
+            0.21220707420999999
+          ],
+          "solid_force_n": [
+            -4.371936502800007,
+            0.00010047829053244959,
+            0.21220697542000005
+          ],
+          "residual_n": 3.3462080138444965e-06,
+          "relative_to_sum_face_load_magnitudes": 8.337890283990687e-08,
+          "cumulative_solid_work_j": 0.003908155613829626
+        },
+        {
+          "window": 67,
+          "fluid_force_n": [
+            8.296189256999998,
+            0.00039516346289977106,
+            0.011442661878999998
+          ],
+          "solid_force_n": [
+            8.296187558000002,
+            0.00039706798213616593,
+            0.011442663099999997
+          ],
+          "residual_n": 2.5522139411489558e-06,
+          "relative_to_sum_face_load_magnitudes": 7.977288406101874e-08,
+          "cumulative_solid_work_j": 0.0039214110079472475
+        },
+        {
+          "window": 68,
+          "fluid_force_n": [
+            22.286919544,
+            0.00040621394799995707,
+            -0.201240008491
+          ],
+          "solid_force_n": [
+            22.286917773,
+            0.0004023322021468844,
+            -0.20124021257
+          ],
+          "residual_n": 4.271538377350507e-06,
+          "relative_to_sum_face_load_magnitudes": 1.084744944957294e-07,
+          "cumulative_solid_work_j": 0.003995169355176502
+        },
+        {
+          "window": 69,
+          "fluid_force_n": [
+            25.274095724999995,
+            0.0004261930360002497,
+            -0.19123587787000004
+          ],
+          "solid_force_n": [
+            25.274087955000002,
+            0.00042580020672172404,
+            -0.19123585954600003
+          ],
+          "residual_n": 7.77994540458463e-06,
+          "relative_to_sum_face_load_magnitudes": 1.8332815425059469e-07,
+          "cumulative_solid_work_j": 0.0040861488416938955
+        },
+        {
+          "window": 70,
+          "fluid_force_n": [
+            17.892533706999995,
+            0.00029529348489985147,
+            -0.04314871335199997
+          ],
+          "solid_force_n": [
+            17.892536428,
+            0.00029533683250681006,
+            -0.043148732899999986
+          ],
+          "residual_n": 2.721415471005302e-06,
+          "relative_to_sum_face_load_magnitudes": 7.256781665178343e-08,
+          "cumulative_solid_work_j": 0.004164631802462233
+        },
+        {
+          "window": 71,
+          "fluid_force_n": [
+            9.944116772999998,
+            0.00013043562900036387,
+            0.048849185579999996
+          ],
+          "solid_force_n": [
+            9.944119394000001,
+            0.00012847326862897138,
+            0.048849206449999995
+          ],
+          "residual_n": 3.2742838611680322e-06,
+          "relative_to_sum_face_load_magnitudes": 8.501994134911494e-08,
+          "cumulative_solid_work_j": 0.004235075135860404
+        },
+        {
+          "window": 72,
+          "fluid_force_n": [
+            9.996633745999999,
+            0.00012921745099975235,
+            0.01245416991
+          ],
+          "solid_force_n": [
+            9.996634614000003,
+            0.00012732969897155468,
+            0.012454171989999999
+          ],
+          "residual_n": 2.0777478321150655e-06,
+          "relative_to_sum_face_load_magnitudes": 5.3019591689521115e-08,
+          "cumulative_solid_work_j": 0.004289622172012362
+        },
+        {
+          "window": 73,
+          "fluid_force_n": [
+            20.108555323000004,
+            5.9598474000388535e-05,
+            -0.10586152162800004
+          ],
+          "solid_force_n": [
+            20.108552023999994,
+            5.7244262081360794e-05,
+            -0.10586154149999999
+          ],
+          "residual_n": 4.052913732421151e-06,
+          "relative_to_sum_face_load_magnitudes": 9.961109003826204e-08,
+          "cumulative_solid_work_j": 0.004338510034267357
+        },
+        {
+          "window": 74,
+          "fluid_force_n": [
+            31.613839074,
+            0.0002599987530006731,
+            -0.23805219849999998
+          ],
+          "solid_force_n": [
+            31.613829273,
+            0.00026138492055198564,
+            -0.23805230400999994
+          ],
+          "residual_n": 9.899100659071525e-06,
+          "relative_to_sum_face_load_magnitudes": 1.9869703582836976e-07,
+          "cumulative_solid_work_j": 0.004387123857343601
+        },
+        {
+          "window": 75,
+          "fluid_force_n": [
+            33.327716171,
+            6.353988699928093e-05,
+            -0.28481508451
+          ],
+          "solid_force_n": [
+            33.327705179,
+            6.96599771976529e-05,
+            -0.28481508137999995
+          ],
+          "residual_n": 1.2580921183793867e-05,
+          "relative_to_sum_face_load_magnitudes": 2.4400928809255453e-07,
+          "cumulative_solid_work_j": 0.004400369569980224
+        },
+        {
+          "window": 76,
+          "fluid_force_n": [
+            25.09919216300001,
+            6.854153470010893e-05,
+            -0.14529989422600004
+          ],
+          "solid_force_n": [
+            25.099185682999995,
+            6.891500167681538e-05,
+            -0.145299857392
+          ],
+          "residual_n": 6.490857763539901e-06,
+          "relative_to_sum_face_load_magnitudes": 1.4487088794863305e-07,
+          "cumulative_solid_work_j": 0.004374816497944018
+        },
+        {
+          "window": 77,
+          "fluid_force_n": [
+            15.824190026000002,
+            -0.00015161549700015708,
+            0.039978131280000016
+          ],
+          "solid_force_n": [
+            15.824189035999998,
+            -0.00015295011666767154,
+            0.03997814171999999
+          ],
+          "residual_n": 1.6617516835999762e-06,
+          "relative_to_sum_face_load_magnitudes": 3.748643625688812e-08,
+          "cumulative_solid_work_j": 0.004335900077473747
+        },
+        {
+          "window": 78,
+          "fluid_force_n": [
+            13.684158717,
+            -0.00016170334699935895,
+            0.05617303308000005
+          ],
+          "solid_force_n": [
+            13.684153815,
+            -0.00016709937045473566,
+            0.0561730312
+          ],
+          "residual_n": 7.290176724270867e-06,
+          "relative_to_sum_face_load_magnitudes": 1.619198943320912e-07,
+          "cumulative_solid_work_j": 0.004279116721837069
+        },
+        {
+          "window": 79,
+          "fluid_force_n": [
+            20.235264232000002,
+            -0.00014414174900179155,
+            -0.07433697914999998
+          ],
+          "solid_force_n": [
+            20.235261303999994,
+            -0.00014987705520983752,
+            -0.07433696816
+          ],
+          "residual_n": 6.439490828142964e-06,
+          "relative_to_sum_face_load_magnitudes": 1.4618384897406943e-07,
+          "cumulative_solid_work_j": 0.004199007183638384
+        },
+        {
+          "window": 80,
+          "fluid_force_n": [
+            28.382970734999997,
+            -0.0002259908599996363,
+            -0.141649061463
+          ],
+          "solid_force_n": [
+            28.38296221499999,
+            -0.00021894636474969583,
+            -0.14164913063999995
+          ],
+          "residual_n": 1.1055319937956367e-05,
+          "relative_to_sum_face_load_magnitudes": 2.2357883734287058e-07,
+          "cumulative_solid_work_j": 0.004097110461540835
+        },
+        {
+          "window": 81,
+          "fluid_force_n": [
+            28.252033666000003,
+            -0.00021365107099922953,
+            -0.08122116138
+          ],
+          "solid_force_n": [
+            28.252045795999994,
+            -0.00021225866056958352,
+            -0.08122117139999997
+          ],
+          "residual_n": 1.2209660396157303e-05,
+          "relative_to_sum_face_load_magnitudes": 2.412336138172907e-07,
+          "cumulative_solid_work_j": 0.003968843966141298
+        },
+        {
+          "window": 82,
+          "fluid_force_n": [
+            18.936746457999995,
+            -0.0002400910639991094,
+            0.048182756618999976
+          ],
+          "solid_force_n": [
+            18.936750757000002,
+            -0.00022572191196999726,
+            0.04818276428999999
+          ],
+          "residual_n": 1.4998466253079481e-05,
+          "relative_to_sum_face_load_magnitudes": 3.194822027239682e-07,
+          "cumulative_solid_work_j": 0.0038439273243570903
+        },
+        {
+          "window": 83,
+          "fluid_force_n": [
+            8.53374154,
+            -0.00039622143200064575,
+            0.20305683860399987
+          ],
+          "solid_force_n": [
+            8.533737018999998,
+            -0.0003941987223376991,
+            0.20305692868999997
+          ],
+          "residual_n": 4.953676501079217e-06,
+          "relative_to_sum_face_load_magnitudes": 9.905356525483195e-08,
+          "cumulative_solid_work_j": 0.0037587258351117004
+        },
+        {
+          "window": 84,
+          "fluid_force_n": [
+            4.665792405000006,
+            -0.0005058722690011036,
+            0.26519521052000006
+          ],
+          "solid_force_n": [
+            4.665784862999997,
+            -0.000498090370853584,
+            0.26519521084
+          ],
+          "residual_n": 1.0836960044647563e-05,
+          "relative_to_sum_face_load_magnitudes": 2.1269054110422074e-07,
+          "cumulative_solid_work_j": 0.003702603306728618
+        },
+        {
+          "window": 85,
+          "fluid_force_n": [
+            9.258721283999998,
+            -0.00045095266699912706,
+            0.17935126320900002
+          ],
+          "solid_force_n": [
+            9.258727486000002,
+            -0.0004515432496562289,
+            0.1793512839
+          ],
+          "residual_n": 6.2300898897042816e-06,
+          "relative_to_sum_face_load_magnitudes": 1.3382221360017983e-07,
+          "cumulative_solid_work_j": 0.0036553630685862413
+        },
+        {
+          "window": 86,
+          "fluid_force_n": [
+            15.753059743,
+            -0.00023373365899915372,
+            0.07588382721
+          ],
+          "solid_force_n": [
+            15.753055445999998,
+            -0.00022487718076312014,
+            0.07588381815999999
+          ],
+          "residual_n": 9.843855833227726e-06,
+          "relative_to_sum_face_load_magnitudes": 2.1418526971051258e-07,
+          "cumulative_solid_work_j": 0.0036117897525115967
+        },
+        {
+          "window": 87,
+          "fluid_force_n": [
+            15.457740646000001,
+            -0.0003029860890015369,
+            0.10218488947799997
+          ],
+          "solid_force_n": [
+            15.457743877,
+            -0.0003061607461645758,
+            0.10218487126999998
+          ],
+          "residual_n": 4.5296954233490835e-06,
+          "relative_to_sum_face_load_magnitudes": 9.443716105749345e-08,
+          "cumulative_solid_work_j": 0.003568258695450033
+        },
+        {
+          "window": 88,
+          "fluid_force_n": [
+            7.265708305000001,
+            -0.00019418956400167608,
+            0.2512660579499999
+          ],
+          "solid_force_n": [
+            7.265716393000003,
+            -0.00020098963031283559,
+            0.25126596033
+          ],
+          "residual_n": 1.0567221750369446e-05,
+          "relative_to_sum_face_load_magnitudes": 2.095956627248785e-07,
+          "cumulative_solid_work_j": 0.003539772986407173
+        },
+        {
+          "window": 89,
+          "fluid_force_n": [
+            -1.9970161009999923,
+            -0.0003026516941700211,
+            0.35586705939200003
+          ],
+          "solid_force_n": [
+            -1.9970156310000071,
+            -0.0002849566966172356,
+            0.3558669590500001
+          ],
+          "residual_n": 1.770152272817452e-05,
+          "relative_to_sum_face_load_magnitudes": 3.3156173812758565e-07,
+          "cumulative_solid_work_j": 0.003540179651117013
+        },
+        {
+          "window": 90,
+          "fluid_force_n": [
+            -4.791112209,
+            -0.0002454326749985747,
+            0.3324704866851003
+          ],
+          "solid_force_n": [
+            -4.791117181899999,
+            -0.00025474598205859727,
+            0.3324704868700001
+          ],
+          "residual_n": 1.0557813354664784e-05,
+          "relative_to_sum_face_load_magnitudes": 2.0136944299796805e-07,
+          "cumulative_solid_work_j": 0.003550023078349017
+        },
+        {
+          "window": 91,
+          "fluid_force_n": [
+            0.5455278589999965,
+            -0.00013413344500041308,
+            0.24155356813
+          ],
+          "solid_force_n": [
+            0.5455299679999991,
+            -0.0001290086543484578,
+            0.24155340030800004
+          ],
+          "residual_n": 5.544323625219075e-06,
+          "relative_to_sum_face_load_magnitudes": 1.1686034810414087e-07,
+          "cumulative_solid_work_j": 0.0035549034142813665
+        },
+        {
+          "window": 92,
+          "fluid_force_n": [
+            7.675624632,
+            -5.737507400009308e-05,
+            0.15552091601400003
+          ],
+          "solid_force_n": [
+            7.675624110999999,
+            -7.136391861742906e-05,
+            0.15552093725
+          ],
+          "residual_n": 1.3998559415031219e-05,
+          "relative_to_sum_face_load_magnitudes": 3.104709495274239e-07,
+          "cumulative_solid_work_j": 0.0035592555239199724
+        },
+        {
+          "window": 93,
+          "fluid_force_n": [
+            9.553051556,
+            3.509297600054039e-05,
+            0.12074928965900002
+          ],
+          "solid_force_n": [
+            9.553054153999998,
+            3.8034794062807555e-05,
+            0.12074922482999997
+          ],
+          "residual_n": 3.9253153123798206e-06,
+          "relative_to_sum_face_load_magnitudes": 8.65659059368995e-08,
+          "cumulative_solid_work_j": 0.003557402409148308
+        },
+        {
+          "window": 94,
+          "fluid_force_n": [
+            4.4261563499999905,
+            8.53709879992965e-05,
+            0.18100310642910003
+          ],
+          "solid_force_n": [
+            4.426159179999995,
+            9.109839710645719e-05,
+            0.181003149387
+          ],
+          "residual_n": 6.3885804749770925e-06,
+          "relative_to_sum_face_load_magnitudes": 1.3874756433473974e-07,
+          "cumulative_solid_work_j": 0.0035474749763210103
+        },
+        {
+          "window": 95,
+          "fluid_force_n": [
+            -1.6526729430000058,
+            4.56799689999704e-05,
+            0.26577240177699996
+          ],
+          "solid_force_n": [
+            -1.652673159000002,
+            4.434630287089305e-05,
+            0.26577230199999996
+          ],
+          "residual_n": 1.3547238803152684e-06,
+          "relative_to_sum_face_load_magnitudes": 2.8099932698310196e-08,
+          "cumulative_solid_work_j": 0.0035350864399888186
+        },
+        {
+          "window": 96,
+          "fluid_force_n": [
+            -1.8511288650000006,
+            0.00012922784400059423,
+            0.24064071051199995
+          ],
+          "solid_force_n": [
+            -1.8511298039999953,
+            0.0001430157838021486,
+            0.24064060992
+          ],
+          "residual_n": 1.3820243258050533e-05,
+          "relative_to_sum_face_load_magnitudes": 2.974335947781606e-07,
+          "cumulative_solid_work_j": 0.00351963645838895
+        },
+        {
+          "window": 97,
+          "fluid_force_n": [
+            4.9901261590000034,
+            0.0002935596450000244,
+            0.11202752822699995
+          ],
+          "solid_force_n": [
+            4.990120720000001,
+            0.0002868113517990256,
+            0.11202751769000002
+          ],
+          "residual_n": 8.667311762071085e-06,
+          "relative_to_sum_face_load_magnitudes": 2.1001435683260592e-07,
+          "cumulative_solid_work_j": 0.003515163030016243
+        },
+        {
+          "window": 98,
+          "fluid_force_n": [
+            13.463578573000001,
+            0.0003815794429995953,
+            0.008567256283999996
+          ],
+          "solid_force_n": [
+            13.463581254,
+            0.0003787415867496542,
+            0.008567257314999998
+          ],
+          "residual_n": 3.903996688984074e-06,
+          "relative_to_sum_face_load_magnitudes": 9.673195342203977e-08,
+          "cumulative_solid_work_j": 0.003540387016344666
+        }
+      ]
+    }
+  },
+  "response_time_history": {
+    "time_s": [
+      6.122449e-05,
+      0.000122449,
+      0.0001836735,
+      0.000244898,
+      0.0003061224,
+      0.0003673469,
+      0.0004285714,
+      0.0004897959,
+      0.0005510204,
+      0.0006122449,
+      0.0006734694,
+      0.0007346939,
+      0.0007959184,
+      0.0008571429,
+      0.0009183673,
+      0.0009795918,
+      0.001040816,
+      0.001102041,
+      0.001163265,
+      0.00122449,
+      0.001285714,
+      0.001346939,
+      0.001408163,
+      0.001469388,
+      0.001530612,
+      0.001591837,
+      0.001653061,
+      0.001714286,
+      0.00177551,
+      0.001836735,
+      0.001897959,
+      0.001959184,
+      0.002020408,
+      0.002081633,
+      0.002142857,
+      0.002204082,
+      0.002265306,
+      0.002326531,
+      0.002387755,
+      0.00244898,
+      0.002510204,
+      0.002571429,
+      0.002632653,
+      0.002693878,
+      0.002755102,
+      0.002816327,
+      0.002877551,
+      0.002938776,
+      0.003,
+      0.003061224,
+      0.003122449,
+      0.003183673,
+      0.003244898,
+      0.003306122,
+      0.003367347,
+      0.003428571,
+      0.003489796,
+      0.00355102,
+      0.003612245,
+      0.003673469,
+      0.003734694,
+      0.003795918,
+      0.003857143,
+      0.003918367,
+      0.003979592,
+      0.004040816,
+      0.004102041,
+      0.004163265,
+      0.00422449,
+      0.004285714,
+      0.004346939,
+      0.004408163,
+      0.004469388,
+      0.004530612,
+      0.004591837,
+      0.004653061,
+      0.004714286,
+      0.00477551,
+      0.004836735,
+      0.004897959,
+      0.004959184,
+      0.005020408,
+      0.005081633,
+      0.005142857,
+      0.005204082,
+      0.005265306,
+      0.005326531,
+      0.005387755,
+      0.00544898,
+      0.005510204,
+      0.005571429,
+      0.005632653,
+      0.005693878,
+      0.005755102,
+      0.005816327,
+      0.005877551,
+      0.005938776,
+      0.006
+    ],
+    "axes_mm": {
+      "ux_m": [
+        0.004536410470588235,
+        0.015924666470588236,
+        0.031563479411764704,
+        0.05002202705882351,
+        0.06346138352941177,
+        0.06658270000000001,
+        0.06627691,
+        0.0672211317647059,
+        0.06990385999999998,
+        0.07446348529411764,
+        0.0741091788235294,
+        0.06411476999999999,
+        0.04999894411764706,
+        0.03753216882352941,
+        0.028126787058823533,
+        0.02073455411764706,
+        0.011115708235294118,
+        -0.0046279478235294125,
+        -0.0227781405882353,
+        -0.03676984705882354,
+        -0.04521916823529412,
+        -0.04961828411764706,
+        -0.05346452,
+        -0.06020496823529413,
+        -0.06738611352941176,
+        -0.06951741647058823,
+        -0.06496196647058823,
+        -0.05599655588235295,
+        -0.046291805294117645,
+        -0.03888098411764706,
+        -0.03264556176470588,
+        -0.023203015882352938,
+        -0.00893438558823529,
+        0.007537711647058824,
+        0.02250269352941176,
+        0.033256595882352934,
+        0.04045996882352941,
+        0.04779398882352942,
+        0.05704615647058823,
+        0.06613265411764704,
+        0.07166453823529413,
+        0.07164293823529412,
+        0.06701930176470587,
+        0.061213812941176476,
+        0.05652918588235294,
+        0.05168904941176471,
+        0.043961959999999994,
+        0.03204390588235294,
+        0.017214535882352944,
+        0.0027978118823529415,
+        -0.008764432470588234,
+        -0.018172643529411767,
+        -0.027774001176470584,
+        -0.03872752647058823,
+        -0.049825947647058826,
+        -0.058278947647058835,
+        -0.06206087705882353,
+        -0.061880215882352936,
+        -0.060181956470588244,
+        -0.058456150588235285,
+        -0.056033531176470586,
+        -0.05090083764705882,
+        -0.04170242882352941,
+        -0.02941960588235295,
+        -0.016649418235294117,
+        -0.005217079058823528,
+        0.005100753647058824,
+        0.01582356941176471,
+        0.027938515294117647,
+        0.04051021352941177,
+        0.05119564764705883,
+        0.05831946352941176,
+        0.06216749470588237,
+        0.0643079505882353,
+        0.06590939176470588,
+        0.06651445764705884,
+        0.06444330352941176,
+        0.058572016470588226,
+        0.04955333352941176,
+        0.03925421705882354,
+        0.029175791764705885,
+        0.01934847882352941,
+        0.00866840617647059,
+        -0.0035897369411764706,
+        -0.016640419999999996,
+        -0.02863954470588235,
+        -0.03813382823529411,
+        -0.04506231117647059,
+        -0.05046359588235293,
+        -0.05515961117647059,
+        -0.0587225294117647,
+        -0.05981186294117647,
+        -0.05745840294117649,
+        -0.05197672058823529,
+        -0.04469684176470589,
+        -0.036799438823529415,
+        -0.028373873529411755,
+        -0.018649472352941177
+      ],
+      "uy_m": [
+        5.87084500000122e-10,
+        6.301528705882273e-09,
+        2.0345451764705976e-08,
+        3.863213794117654e-08,
+        6.709662117647075e-08,
+        1.0840342058823531e-07,
+        1.4724698235294117e-07,
+        1.776235705882353e-07,
+        2.0104419411764708e-07,
+        2.1289541764705885e-07,
+        2.086257852941176e-07,
+        1.8542944117647058e-07,
+        1.457504311764706e-07,
+        9.85559282352941e-08,
+        5.521306588235293e-08,
+        1.513478117647058e-08,
+        -3.856138941176463e-08,
+        -1.1689513129411761e-07,
+        -2.0833535255294125e-07,
+        -2.8231050882352946e-07,
+        -3.2505509470588244e-07,
+        -3.540861870588235e-07,
+        -3.821167323529412e-07,
+        -4.078021986470589e-07,
+        -4.2419808823529426e-07,
+        -4.1157641176470573e-07,
+        -3.559457764705883e-07,
+        -2.713758623529411e-07,
+        -1.8725992158823532e-07,
+        -1.1803373294117648e-07,
+        -5.070564470588237e-08,
+        3.758846647058824e-08,
+        1.5318810647058823e-07,
+        2.753925617647059e-07,
+        3.779642764705883e-07,
+        4.502815882352942e-07,
+        4.99365511764706e-07,
+        5.444425811764706e-07,
+        5.942446764705882e-07,
+        6.316863941176472e-07,
+        6.275803705882352e-07,
+        5.701285705882351e-07,
+        4.743179364705881e-07,
+        3.6739089882352936e-07,
+        2.695228670588235e-07,
+        1.729369935294118e-07,
+        5.3701983529411776e-08,
+        -9.655580529411765e-08,
+        -2.641925358823529e-07,
+        -4.1844538235294123e-07,
+        -5.325860247058823e-07,
+        -6.110048058823529e-07,
+        -6.773227352941177e-07,
+        -7.444733764705882e-07,
+        -8.027535176470587e-07,
+        -8.284356729411764e-07,
+        -8.010718182352941e-07,
+        -7.235373294117646e-07,
+        -6.229837235294116e-07,
+        -5.210216176470588e-07,
+        -4.149652688235293e-07,
+        -2.868250544117647e-07,
+        -1.221920688235294e-07,
+        7.043990117647059e-08,
+        2.6130968705882356e-07,
+        4.236629776470588e-07,
+        5.553537235294119e-07,
+        6.742574147058824e-07,
+        7.938826705882353e-07,
+        9.062642864705883e-07,
+        9.842850429411764e-07,
+        1.0063978352941179e-06,
+        9.782487770588237e-07,
+        9.222199764705882e-07,
+        8.495419882352939e-07,
+        7.522185535294119e-07,
+        6.159492235294116e-07,
+        4.3216283529411767e-07,
+        2.1070255499999998e-07,
+        -2.182055352941176e-08,
+        -2.4465963141176475e-07,
+        -4.621778397647059e-07,
+        -6.861750058823528e-07,
+        -9.088203417647061e-07,
+        -1.1078465705882353e-06,
+        -1.257495776470588e-06,
+        -1.3467317529411764e-06,
+        -1.3843564529411765e-06,
+        -1.3864229411764703e-06,
+        -1.361877311764706e-06,
+        -1.2958599411764704e-06,
+        -1.1688314058823528e-06,
+        -9.805606647058823e-07,
+        -7.453226894705884e-07,
+        -4.857953470588235e-07,
+        -2.1693656941176466e-07,
+        5.9306554705882344e-08,
+        3.3966784847058826e-07
+      ],
+      "uz_m": [
+        -2.496747276470588e-05,
+        -1.9806135882352943e-05,
+        2.785954647058823e-05,
+        9.761120882352907e-06,
+        -4.600628647058828e-05,
+        -2.4945696470588266e-05,
+        2.1797535294117722e-05,
+        -1.3497947058823533e-05,
+        -4.7688578235294005e-05,
+        -7.9002064117647e-06,
+        7.835598294117606e-06,
+        -2.9236738823529448e-05,
+        -2.864211470588232e-05,
+        1.56020658823529e-05,
+        1.0011829529411747e-05,
+        -2.6242891764705906e-05,
+        -7.00917064705883e-06,
+        2.3012777647058824e-05,
+        -3.8124326470588413e-06,
+        -2.742490999999997e-05,
+        -1.792086117647064e-06,
+        1.0382582941176441e-05,
+        -1.914031764705876e-05,
+        -2.4374144117647064e-05,
+        -4.1846241176467965e-07,
+        -8.447521999999873e-06,
+        -3.0042224705882256e-05,
+        -1.387944823529413e-05,
+        9.68770464705884e-06,
+        -5.5444648235294515e-06,
+        -1.9220150588235284e-05,
+        1.4231945882352573e-06,
+        1.0160028823529407e-05,
+        -9.052478411764706e-06,
+        -1.1928120588235342e-05,
+        5.010315529411739e-06,
+        -2.2631057058830189e-07,
+        -1.854647529411763e-05,
+        -1.3150034117647009e-05,
+        -4.037963294117682e-06,
+        -1.804569941176477e-05,
+        -2.6803558235294064e-05,
+        -1.124215352941182e-05,
+        -3.962861823529455e-06,
+        -1.6259725294117735e-05,
+        -1.5718938235294098e-05,
+        -7.86187411764688e-07,
+        -9.526928235294603e-07,
+        -9.621732764705875e-06,
+        -3.2155803529411816e-06,
+        5.054675764705894e-06,
+        -3.1261715882352953e-06,
+        -9.693629529411751e-06,
+        -2.8937701764706436e-06,
+        -3.6184056470588436e-06,
+        -1.5959869411764672e-05,
+        -1.7274573529411735e-05,
+        -7.874259470588244e-06,
+        -8.897719235294135e-06,
+        -1.5851374117646982e-05,
+        -1.1612428823529444e-05,
+        -4.84277070588234e-06,
+        -7.541309411764651e-06,
+        -8.198423647058854e-06,
+        -2.0468797058823565e-07,
+        2.130110823529414e-06,
+        -4.256375176470587e-06,
+        -4.8577109411764944e-06,
+        -6.744951176470412e-07,
+        -5.005667000000002e-06,
+        -1.293058058823529e-05,
+        -1.2345116470588322e-05,
+        -9.803776705882244e-06,
+        -1.4203549411764774e-05,
+        -1.7370177058823567e-05,
+        -1.3769104705882468e-05,
+        -1.2086909411764734e-05,
+        -1.4007453529411719e-05,
+        -1.0737829999999988e-05,
+        -4.19770011764709e-06,
+        -3.5719159411764867e-06,
+        -5.4536363529411785e-06,
+        -2.3382556470588238e-06,
+        4.735905000000004e-07,
+        -3.000471823529418e-06,
+        -6.445329705882374e-06,
+        -5.534546117647e-06,
+        -6.262906941176491e-06,
+        -1.0190708705882451e-05,
+        -1.1399017647058796e-05,
+        -1.0397058235294102e-05,
+        -1.2065719411764709e-05,
+        -1.3339554705882289e-05,
+        -9.762889235294066e-06,
+        -5.8633004705882395e-06,
+        -5.7979980000000345e-06,
+        -5.399902882352884e-06,
+        -2.32716241176472e-06
+      ]
+    }
+  },
+  "tip_peak_disp_mm": null,
+  "tip_rms_disp_mm": null,
+  "a_over_d": null,
+  "dominant_response_hz": null,
+  "root_dynamic_stress_mpa": null,
+  "endurance_limit_mpa": 165.0,
+  "fatigue_safety_factor": null,
+  "passed_fatigue": null,
+  "engineering_qualified": false,
+  "verdict": "Native transient observations only; a resolved PSD is not a wet eigenmode. Displacement-derived uniform cantilever stress proxy only when sufficient samples; no fatigue clearance. Verify actual root stress, material fatigue, fillet, damping, wet modes and coupled force/work balance."
+}

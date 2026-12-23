@@ -646,3 +646,7 @@ svg[data-pan-mode=yes]:active{cursor:grabbing}
  .cv-mechanism-workbench>.r14-library-entry:not([open]){grid-column:3;grid-row:1;align-self:center}
  .cv-mechanism-workbench>.r14-library-entry[open]{grid-column:2/4}
 }
+
+/* Keep native job identity readable at narrow viewports; never clip hashes. */
+[aria-label="Native packages"]{min-width:0}
+.native-job-identity{overflow-wrap:anywhere;word-break:normal;min-width:0;max-width:100%}

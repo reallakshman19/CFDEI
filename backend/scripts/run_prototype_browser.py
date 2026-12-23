@@ -62,7 +62,11 @@ def run(kind,output):
                 assert response.status==202,response.text()[:1000]
                 rec["job_id"]=response.json()["job_id"]
                 terminal=page.get_by_text("COMPLETED",exact=True).or_(page.get_by_text("FAILED",exact=True)).or_(page.get_by_text("CANCELLED",exact=True))
-                terminal.first.wait_for(timeout=900000)
+                # The real compressible circular-tee fixture reached 0.1443785/0.152 s
+                # after 1799 wall seconds on hosted CI. Allow each sequential FIP
+                # view 45 minutes without shortening the physical case or changing
+                # its mesh/time-step; other prototypes keep the 15-minute bound.
+                terminal.first.wait_for(timeout=2700000 if kind=="fip" else 900000)
                 assert page.get_by_text("COMPLETED",exact=True).is_visible(),terminal.first.inner_text()
                 page.get_by_role("button",name="Inspect Results & Download Packages").click()
                 page.get_by_text("LIVE_SOLVER",exact=True).wait_for(timeout=30000)
