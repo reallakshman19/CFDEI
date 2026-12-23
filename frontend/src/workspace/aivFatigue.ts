@@ -1,8 +1,8 @@
 // V4: EI T2.7 fatigue screening LOF at the declared branches and welded supports of one flare case.
-// Consumes the exact V3 point-power receipt; V2 and V3 receipts and schemas are unchanged.
+// Consumes the exact V3 point-power receipt; V2 and V3 results are not modified.
 import {aivFatigueLof,supportEquivalentMm,T27_LIMITS,type FatigueResult} from "../engineering/aivFatigueLof.ts";
 import {csvCell} from "../engineering/csvSafe.ts";
-import {calculatePointCandidate,type PointReceipt} from "./aivPointCandidate.ts";
+import {calculatePointCandidate,TEST_TRIM_CAUTION,usesTestTrim,type PointReceipt} from "./aivPointCandidate.ts";
 import {FLARE_LIMITS,points,sha256,type FlareDocument,type FlareReceipt} from "./flareNetwork.ts";
 import {validId} from "./networkDocument.ts";
 export const FATIGUE_PLAN_SCHEMA="CFDEI-aiv-fatigue-plan/2" as const,FATIGUE_RECEIPT_SCHEMA="CFDEI-aiv-fatigue-receipt/2" as const;
@@ -13,7 +13,7 @@ export const FATIGUE_WARNINGS=[
  "Welded supports use an owner-accepted equivalent-diameter rule that is not in the EI flowchart. It does not rate the support weld itself.",
  "Wall-thickness changes, full-encirclement supports and intrusive fittings are also AIV discontinuities but have no rule here.",
  "Added sound power from sonic flow at a downstream tee or size change is not detected. Declare it as its own source.",
- "Point sound power comes from the V3 candidate step and carries that step's review limits.",
+ "Point sound power comes from the step above, which is also screening only and carries its own review limits.",
 ] as const;
 export type Connection="unreviewed"|"weldolet"|"other-branch"|"support";
 export type Material="unreviewed"|"duplex"|"not-duplex";
@@ -73,7 +73,7 @@ export async function calculateFatigue(d:FlareDocument,source:FlareReceipt,r:Poi
  // Recompute the point step instead of trusting the supplied receipt.
  if(JSON.stringify(await calculatePointCandidate(d,source,r.plan))!==JSON.stringify(r))fail("Point receipt does not match the current source case");
  const rows=r.points.map((x):FatiguePoint=>{const row=p.rows.find(q=>q.pointId===x.pointId)!,id=r.plan.assessments.find(q=>q.pointId===x.pointId)!.mainInsideDiameterMm;
-  try{const {result,effectiveWallMm,equivalentOdMm}=assess(d,row,x.combinedPointPwlDb,id,x.reason);return {pointId:x.pointId,status:"assessed",reason:result.belowCutoff?"Below 155 dB: T2.7 assigns 0.29 without a fatigue-life calculation"+(result.lofAtCutoff!>=.5?". Caution: this connection would score "+result.lofAtCutoff!.toFixed(2)+" at 155 dB, so check the margin in the sound power":""):"T2.7 fatigue-life calculation"+(row.connection==="support"?" with the accepted support rule":""),pointPwlDb:x.combinedPointPwlDb,declaration:row,effectiveWallMm,equivalentOdMm,result,lof:result.lof};}
+  try{const {result,effectiveWallMm,equivalentOdMm}=assess(d,row,x.combinedPointPwlDb,id,x.reason);return {pointId:x.pointId,status:"assessed",reason:result.belowCutoff?"Below 155 dB: T2.7 assigns 0.29 without a fatigue-life calculation"+(result.lofAtCutoff!>=.5?". Caution: this connection would score "+result.lofAtCutoff!.toFixed(2)+" at 155 dB, so check the margin in the sound power":""):"T2.7 fatigue-life calculation"+(row.connection==="support"?" with the accepted support rule":"")+(usesTestTrim(x)?". "+TEST_TRIM_CAUTION:""),pointPwlDb:x.combinedPointPwlDb,declaration:row,effectiveWallMm,equivalentOdMm,result,lof:result.lof};}
   catch(e){return {pointId:x.pointId,status:"unassessed",reason:e instanceof Error?e.message:String(e),pointPwlDb:x.combinedPointPwlDb,declaration:row,effectiveWallMm:null,equivalentOdMm:null,result:null,lof:null};}});
  const missing=rows.filter(x=>x.lof===null).map(x=>x.pointId),complete=rows.length>0&&!missing.length&&p.allConnectionsDeclared;
  const canonicalInput=fatigueCanonical(p,r);
