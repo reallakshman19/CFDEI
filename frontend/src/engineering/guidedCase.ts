@@ -30,10 +30,14 @@ export function resultLabel(key:string){
   return (names[key]??(unit?key.slice(0,-unit[0].length):key).replace(/_/g," "))+(unit?" ("+unit[1]+")":"");
 }
 
+// Classification follows the implemented kernel, not the mechanism name.
 export const evidenceCategory:Record<Method,string>={
- FIT:"EI correlation",FIT_SUPPORT:"EI correlation",FIP_EI:"EI correlation",FIP:"Browser numerical model",BRANCH_ACOUSTIC:"Browser numerical model",
- TW_EI:"EI correlation",TW:"Browser numerical model",AIV:"EI correlation",TRANS:"Browser numerical model",CAV_FLASH:"EI correlation",SBC:"EI correlation / Browser numerical model",
- FLOW2D:"Browser numerical model",DFG2D:"Browser numerical model",ACOUSTIC2D:"Browser numerical model"
+ FIT:"Empirical correlation", FIT_SUPPORT:"Empirical classification", FIP_EI:"Empirical correlation + analytical estimate",
+ FIP:"Analytical transfer matrix / numerical root search", BRANCH_ACOUSTIC:"FEA · 1D acoustic FEM",
+ TW_EI:"Empirical / analytical screening", TW:"FEA · Euler–Bernoulli beam FEM",
+ AIV:"Empirical acoustic source correlation", TRANS:"Analytical · Joukowsky / lossless reflected wave",
+ CAV_FLASH:"Empirical / analytical pressure screening", SBC:"Empirical supplied scores + analytical Rayleigh cantilever",
+ FLOW2D:"FVM · 2D staggered MAC projection", DFG2D:"LBM · 2D lattice Boltzmann", ACOUSTIC2D:"FEA · 2D acoustic FEM"
 };
 export const methodLimit:Record<Method,string>={
  FIT:"Standard LOF and eligible advanced LOF are separate. Enter a measured or otherwise justified frequency; UXML supplies explicitly selected straight-span geometry. The separate local pipe modal solver requires an explicit operating scenario and frequency adoption.",

@@ -8,7 +8,7 @@ import {csvCell} from '../engineering/csvSafe.ts';
 export type State='CURRENT'|'STALE'|'READY'|'UNASSESSED'|'INVALID'|'RUNNING'|'INACTIVE';
 export type Quantity={key:string;value:number|string|boolean|null;unit:string|null;basis:string};
 export type Series={label:string;x:number[];y:number[];xUnit:string|null;yUnit:string|null;basis:string};
-export type Row={key:string;family:string;documentId:string;caseId:string;objectId:string;method:string;revision:string;scope:string;units:string;status:State;reason:string;selection?:Selection;attached:boolean;inputSha256:string|null;quantities:Quantity[];series:Series[];warnings:string[];inputs:unknown;raw:unknown|null;receiptStatus:'CURRENT'|'HISTORICAL'|'NONE';sourceHashes:string[]};
+export type Row={key:string;family:string;documentId:string;caseId:string;objectId:string;method:string;revision:string;scope:string;units:string;status:State;reason:string;selection?:Selection;attached:boolean;inputSha256:string|null;quantities:Quantity[];series:Series[];warnings:string[];inputs:unknown;draftInputs?:unknown;draftInputSha256?:string|null;draftSourceHashes?:string[];raw:unknown|null;receiptStatus:'CURRENT'|'HISTORICAL'|'NONE';sourceHashes:string[]};
 export type Bundle={owner:string;documentId:string;graph:NetworkDocument|null;rows:Row[]};
 const scalar=(x:unknown):x is number|string|boolean|null=>x===null||typeof x==='string'||typeof x==='boolean'||typeof x==='number'&&Number.isFinite(x);
 const plain=(x:unknown)=>x&&typeof x==='object'&&!Array.isArray(x)?x as Record<string,unknown>:{};

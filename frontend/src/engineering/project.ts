@@ -1,6 +1,7 @@
 import {thermowellLabel} from "./thermowellMethod.ts";
 import {csvCell} from './csvSafe.ts';
 import {readCatalogEvidence,type FieldEvidence} from '../workspace/catalogEvidence.ts';
+import {evidenceCategory,methodBasis,methodLimit} from "./guidedCase.ts";
 import {frequencyBasis} from "./workbenchPresentation.ts";
 import {assessmentPresentation,geometryLineage,newCaseContext,readCaseContext,referenceMatchLabel,type CaseContext} from "./casePresentation.ts";
 import type {FluidAdoption} from "./fluidAdoption.ts";
@@ -15,13 +16,13 @@ export const methodRevision="IR02-static-r1";
 export type RecordedRun={revision:string;mode:"preview"|"reference"|"unlabelled";completedSeconds:number;elapsedMs?:number};
 export type GeometryBinding={span:FitSpanSelection;stale:boolean};
 export type LocalDraft={method:Method;inputs:FieldValues;inputOrigin?:string;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun;geometryBinding?:GeometryBinding;modalForm?:ModalForm;caseContext?:CaseContext;catalogProvenance?:FieldEvidence[]};
-export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;fluid_evidence?:FluidAdoption;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>;case_context?:CaseContext;catalog_provenance?:FieldEvidence[];assessment?:ReturnType<typeof assessmentPresentation>;quantity_basis?:Record<string,string>};
+export type LocalProject={run_id?:string;run_state?:"CURRENT"|"HISTORICAL"|"NOT_RUN";schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;fluid_evidence?:FluidAdoption;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>;case_context?:CaseContext;catalog_provenance?:FieldEvidence[];assessment?:ReturnType<typeof assessmentPresentation>;quantity_basis?:Record<string,string>};
 export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark,run_mode?:"preview"|"reference"):LocalProject{
  const quantity_basis=Object.fromEntries(Object.keys(result?.values??{}).flatMap(k=>{const basis=frequencyBasis(method,k);return basis?[[k,basis+" (Hz)"]]:[];}));
  return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,...(Object.keys(quantity_basis).length?{quantity_basis}:{}),assessment:assessmentPresentation(method,result),benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
 }
 function benchmarkEvidence(b:Benchmark,result:EngineeringResult|null) {
- return {id:b.id,source:b.source,edition:b.edition,locator:b.locator,originId:b.originId,
+ return {id:b.id,source:b.source,edition:b.edition,locator:b.locator,originId:b.originId,reference_inputs:b.inputs,
    comparison_scope:"REFERENCE_REPRODUCTION_ONLY" as const,comparisons:benchmarkComparisons(b,result?.values).map(row=>({...row,reference_match:referenceMatchLabel(row.verdict)}))};
 }
 function readGeometryBinding(raw:unknown,inputs:FieldValues):GeometryBinding|undefined{
@@ -60,8 +61,8 @@ export function readProject(raw:string):LocalDraft{
   const catalogProvenance=["FIT","TW","TW_EI"].includes(p.method)?readCatalogEvidence(p.catalog_provenance,inputs,p.method):undefined;
   return {method:p.method,inputs,...(catalogProvenance?.length?{catalogProvenance}:{}),...(caseContext?{caseContext}:{}),...(p.fluid_evidence?{inputOrigin:"Imported manual inputs; historical fluid overlay not applied"}:{}),...(p.method==="FIT"&&p.modal_form?{modalForm:parseModalForm(p.modal_form)}:{}),...(geometryBinding?{geometryBinding}:{}),...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
 }
-export function resultCsv(p:LocalProject){
-  return [["section","key","value"],["case","method",p.method],["case","revision",p.revision],["case","status",p.status],
+export function resultCsv(p:LocalProject & {input_sha256?:string|null}){
+  return [["section","key","value"],["case","method",p.method],["case","revision",p.revision],["case","status",p.status],["case","run_id",p.run_id??""],["case","run_state",p.run_state??(p.result?"HISTORICAL":"NOT_RUN")],["case","input_sha256",p.input_sha256??""],["case","method_class",evidenceCategory[p.method]],["case","method_basis_detail",methodBasis[p.method]],
     ...(thermowellLabel(p.method)?[["case","method_basis",thermowellLabel(p.method)]]:[]),
     ["case","assessment_scope","SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY"],["case","engineering_qualified",false],
     ["case","screening_assessment",JSON.stringify(assessmentPresentation(p.method,p.result))],
@@ -90,6 +91,21 @@ export async function withDigest(p:LocalProject){
   const canonical=JSON.stringify({method:p.method,revision:p.revision,inputs:Object.fromEntries(Object.entries(p.inputs).sort(([a],[b])=>a.localeCompare(b))),...(p.effective_inputs&&p.modal_evidence?.application==="active"?{effective_inputs:Object.fromEntries(Object.entries(p.effective_inputs).sort(([a],[b])=>a.localeCompare(b))),modal_scenario:p.modal_evidence.receipt.scenario,modal_solver:p.modal_evidence.receipt.solverRevision}:{}),...(p.fluid_evidence?{fluid_evidence:p.fluid_evidence,effective_inputs:Object.fromEntries(Object.entries(p.effective_inputs??{}).sort(([a],[b])=>a.localeCompare(b)))}:{})});
   const bytes=new TextEncoder().encode(canonical);
   try{const hash=await crypto.subtle.digest("SHA-256",bytes);
-    return {...p,canonical_input:canonical,input_sha256:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("")};
-  }catch{return {...p,canonical_input:canonical,input_sha256:null};}
+    return withValidation(p,canonical,Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join(""));
+  }catch{return withValidation(p,canonical,null);}
+}
+
+
+// Validation is evidence from the exact calculated benchmark snapshot, not a
+// declaration of engineering applicability. Missing quantities remain unassessed.
+function withValidation(p:LocalProject,canonical:string,digest:string|null){
+ const methodClass=evidenceCategory[p.method],benchmark=p.benchmark;
+ const comparisons=benchmark?.comparisons??[];
+ const failures=comparisons.filter(c=>["Outside tolerance","Outside range","Different"].includes(c.verdict)).length;
+ const missing=comparisons.filter(c=>["Not run","Unavailable"].includes(c.verdict)).length;
+ const matched=comparisons.filter(c=>c.verdict==="Pass"&&c.reference!==null&&c.actual!==null).length;
+ const status=!benchmark?"NO_REFERENCE_SELECTED":!p.result?"NOT_RUN":failures?"REFERENCE_DISCREPANCY":missing?"REFERENCE_INCOMPLETE":!matched?"UNASSESSED":"REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE";
+ return {...p,canonical_input:canonical,input_sha256:digest,method_class:methodClass,method_basis:methodBasis[p.method],
+  validation_record:{schema:"CFDEI-benchmark-validation/1",case_id:p.case_context?.id??null,run_id:p.run_id??null,run_state:p.run_state??(p.result?"HISTORICAL":"NOT_RUN"),input_sha256:digest,method:p.method,method_class:methodClass,method_revision:p.revision,
+   method_limit:methodLimit[p.method],reference:benchmark??null,status,actual:p.result?.values??null,warnings:p.result?.warnings??[],engineering_qualified:false}};
 }

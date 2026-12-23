@@ -1,0 +1,2037 @@
+{
+  "schema": "CFDEI-CV01-qualification/1",
+  "base": "41b8d4fbefa242373716733d18109d87d073c6e1",
+  "scope": "Desktop headless Chromium 158 actual static build, local Worker execution, frozen and analytical references; not native or plant qualification",
+  "browser": {
+    "checks": [
+      {
+        "id": "EI-D2-FIT-RECYCLE-SUCTION-6IN",
+        "method_class": "Empirical correlation",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 5,
+        "case_id": "CASE-133560E6115E4B7E",
+        "run_id": "RUN-D657E647BB774960"
+      },
+      {
+        "id": "FIP-record-4",
+        "method_class": "Empirical correlation + analytical estimate",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 11,
+        "case_id": "CASE-192B4C8DA27342DD",
+        "run_id": "RUN-047A3A38B2624B7E"
+      },
+      {
+        "id": "TW-TT-001",
+        "method_class": "Empirical / analytical screening",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 7,
+        "case_id": "CASE-9C4BED2BBED64C62",
+        "run_id": "RUN-42540FD358FF4EB3"
+      },
+      {
+        "id": "EI08-AIV-D2-RELIEF",
+        "method_class": "Empirical acoustic source correlation",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 3,
+        "case_id": "CASE-C3AC837EC04C48DC",
+        "run_id": "RUN-AD460146A85F435B"
+      },
+      {
+        "id": "EI08-TRANS-D4",
+        "method_class": "Analytical \u00b7 Joukowsky / lossless reflected wave",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 3,
+        "case_id": "CASE-A7A52AF0050749B3",
+        "run_id": "RUN-8F831BA534BD4C27"
+      },
+      {
+        "id": "EI08-CAV-FLASH-1",
+        "method_class": "Empirical / analytical pressure screening",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 2,
+        "case_id": "CASE-8475D3E3567F4417",
+        "run_id": "RUN-F1127E2A951E4495"
+      },
+      {
+        "id": "EI08-SBC-D5",
+        "method_class": "Empirical supplied scores + analytical Rayleigh cantilever",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 2,
+        "case_id": "CASE-740FAB6C60674D75",
+        "run_id": "RUN-24A8A78115134FE4"
+      },
+      {
+        "id": "EI08-FIT-SUPPORT-L1",
+        "method_class": "Empirical classification",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 1,
+        "case_id": "CASE-A97CFDAF129B49D8",
+        "run_id": "RUN-1CED5E3EFD58466C"
+      },
+      {
+        "id": "FIP-QUARTER-WAVE",
+        "method_class": "Analytical transfer matrix / numerical root search",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 2,
+        "case_id": "CASE-FFB13FF04BF34B96",
+        "run_id": "RUN-5168BE3B42214518"
+      },
+      {
+        "id": "BRANCH-STAR",
+        "method_class": "FEA \u00b7 1D acoustic FEM",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 3,
+        "case_id": "CASE-42804BAF9C714912",
+        "run_id": "RUN-7667310981C64DB0"
+      },
+      {
+        "id": "TW-UNIFORM-BEAM",
+        "method_class": "FEA \u00b7 Euler\u2013Bernoulli beam FEM",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 2,
+        "case_id": "CASE-1C5C8794E0D540C0",
+        "run_id": "RUN-7B4740F029BE493B"
+      },
+      {
+        "id": "FLOW-POISEUILLE",
+        "method_class": "FVM \u00b7 2D staggered MAC projection",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 1,
+        "case_id": "CASE-5BF347FC9F4946ED",
+        "run_id": "RUN-066C0C0B661A400D"
+      },
+      {
+        "id": "ACOUSTIC-RECTANGLE",
+        "method_class": "FEA \u00b7 2D acoustic FEM",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 1,
+        "case_id": "CASE-A2ADCCA3E9DF4F18",
+        "run_id": "RUN-0726AB282B7641C7"
+      },
+      {
+        "id": "FIT-CUSTODY",
+        "sameInputDistinctCases": true,
+        "runIdDistinct": true,
+        "staleReceiptSeparate": true
+      },
+      {
+        "id": "NATIVE-TRANSFER",
+        "freshEqualsAfterOtherCase": true,
+        "reviewRequired": true,
+        "nativeExecution": false
+      }
+    ],
+    "downloads": 46,
+    "pageErrors": [],
+    "nativeSolverExecuted": false
+  },
+  "records": {
+    "ACOUSTIC-RECTANGLE": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-A2ADCCA3E9DF4F18",
+      "run_id": "RUN-0726AB282B7641C7",
+      "run_state": "CURRENT",
+      "input_sha256": "102ff4af7e34ea99c1193c9cd7f05e26c2e7c14232a25c2da555b35137a3c002",
+      "method": "ACOUSTIC2D",
+      "method_class": "FEA \u00b7 2D acoustic FEM",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "Advanced diagnostic; not a structural pipe mode.",
+      "reference": {
+        "id": "ACOUSTIC-RECTANGLE",
+        "source": "Analytical c/(4L)",
+        "reference_inputs": {
+          "nx": 12,
+          "ny": 4,
+          "lx_m": 1,
+          "ly_m": 0.1,
+          "sound_m_s": 340,
+          "tolerance": 1e-07,
+          "iterations": 100
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "fundamental_hz",
+            "unit": "Hz",
+            "basis": "Fixture",
+            "reference": 85,
+            "actual": 85.06056923893209,
+            "signedError": 0.06056923893208932,
+            "absoluteError": 0.06056923893208932,
+            "relativeError": 0.000712579281553992,
+            "limit": 1.7,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "active_cells": 48,
+        "solid_cells": 0,
+        "dx_m": 0.08333333333333333,
+        "dy_m": 0.025,
+        "fluid_area_m2": 0.1,
+        "aspect_ratio": 3.333333333333333,
+        "triangles": 96,
+        "free_nodes": 60,
+        "fundamental_hz": 85.06056923893209,
+        "eigen_residual": 5.536793195691683e-08,
+        "iterations": 8
+      },
+      "warnings": [
+        "2D acoustic eigenmode: pressure-release x=0; other walls rigid. No excitation amplitude or acoustic damping."
+      ],
+      "engineering_qualified": false
+    },
+    "BRANCH-STAR": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-42804BAF9C714912",
+      "run_id": "RUN-7667310981C64DB0",
+      "run_state": "CURRENT",
+      "input_sha256": "81ebd8faca6b237e690edf0844f42e8e07ac4c360ccdc043cc888766e028a0cf",
+      "method": "BRANCH_ACOUSTIC",
+      "method_class": "FEA \u00b7 1D acoustic FEM",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "Linear branch acoustic modes; not a pipe structural modal result.",
+      "reference": {
+        "id": "BRANCH-STAR",
+        "source": "Analytical symmetric and antisymmetric modes",
+        "reference_inputs": {
+          "graph_json": "{\n  \"nodes\": [\n    {\n      \"id\": \"J\",\n      \"condition\": \"junction\"\n    },\n    {\n      \"id\": \"A\",\n      \"condition\": \"open\"\n    },\n    {\n      \"id\": \"B\",\n      \"condition\": \"open\"\n    },\n    {\n      \"id\": \"C\",\n      \"condition\": \"open\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"from\": \"J\",\n      \"to\": \"A\",\n      \"length_m\": 1,\n      \"area_m2\": 0.01,\n      \"density_kg_m3\": 1.2,\n      \"sound_m_s\": 340,\n      \"elements\": 16\n    },\n    {\n      \"from\": \"J\",\n      \"to\": \"B\",\n      \"length_m\": 1,\n      \"area_m2\": 0.01,\n      \"density_kg_m3\": 1.2,\n      \"sound_m_s\": 340,\n      \"elements\": 16\n    },\n    {\n      \"from\": \"J\",\n      \"to\": \"C\",\n      \"length_m\": 1,\n      \"area_m2\": 0.01,\n      \"density_kg_m3\": 1.2,\n      \"sound_m_s\": 340,\n      \"elements\": 16\n    }\n  ]\n}",
+          "modes": 4,
+          "tolerance": 1e-12,
+          "sweeps": 80
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "fundamental_hz",
+            "unit": "Hz",
+            "basis": "Fixture",
+            "reference": 85,
+            "actual": 84.96586851772285,
+            "signedError": -0.034131482277146574,
+            "absoluteError": 0.034131482277146574,
+            "relativeError": -0.00040154685031937147,
+            "limit": 1.7,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "mode_2_hz",
+            "unit": "Hz",
+            "basis": "Fixture",
+            "reference": 170,
+            "actual": 169.72704681605543,
+            "signedError": -0.2729531839445656,
+            "absoluteError": 0.2729531839445656,
+            "relativeError": -0.0016056069643797975,
+            "limit": 3.4,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "mode_3_hz",
+            "unit": "Hz",
+            "basis": "Fixture",
+            "reference": 170,
+            "actual": 169.72704681605552,
+            "signedError": -0.2729531839444803,
+            "absoluteError": 0.2729531839444803,
+            "relativeError": -0.001605606964379296,
+            "limit": 3.4,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "nodes": 4,
+        "edges": 3,
+        "pressure_dofs": 46,
+        "zero_modes": 0,
+        "fundamental_hz": 84.96586851772285,
+        "maximum_eigen_residual": 1.3840185220133405e-10,
+        "sweeps": 10,
+        "mode_1_hz": 84.96586851772285,
+        "mode_2_hz": 169.72704681605543,
+        "mode_3_hz": 169.72704681605552,
+        "mode_4_hz": 254.07933779227446
+      },
+      "warnings": [
+        "Lossless metric-graph P1 pressure FEM, lumped acoustic mass, natural junction volume-flow conservation; frequency only, no lock-in or fatigue inference."
+      ],
+      "engineering_qualified": false
+    },
+    "EI-D2-FIT-RECYCLE-SUCTION-6IN": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-133560E6115E4B7E",
+      "run_id": "RUN-D657E647BB774960",
+      "run_state": "CURRENT",
+      "input_sha256": "cc8ae95c926636f5b23f9de2a4ff3d2601656db8d635a7be2d38f271e7c48c8f",
+      "method": "FIT",
+      "method_class": "Empirical correlation",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "Standard LOF and eligible advanced LOF are separate. Enter a measured or otherwise justified frequency; UXML supplies explicitly selected straight-span geometry. The separate local pipe modal solver requires an explicit operating scenario and frequency adoption.",
+      "reference": {
+        "id": "EI-D2-FIT-RECYCLE-SUCTION-6IN",
+        "source": "Inherited regression linked to EI Appendix D",
+        "edition": "EI AVIFF, 2008 (2nd edition)",
+        "locator": "EI08-STD pp.49\u201351; EI08-APP pp.177\u2013180",
+        "originId": "EI08-FIT-D2-06",
+        "reference_inputs": {
+          "units": "SI",
+          "phase": "gas",
+          "od_m": 0.1683,
+          "wall_m": 0.00711,
+          "span_m": 6.4,
+          "id_m": 0.1541,
+          "density_kg_m3": 18,
+          "viscosity_pa_s": 2e-05,
+          "mass_flow_kg_s": 14.856111111111112,
+          "source": "EI-D2-FIT-RECYCLE-SUCTION-6IN"
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "support",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": "medium_stiff",
+            "actual": "medium_stiff",
+            "signedError": null,
+            "absoluteError": null,
+            "relativeError": null,
+            "limit": null,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "rho_v2_pa",
+            "unit": "Pa",
+            "basis": "Fixture",
+            "reference": 35249.05310921036,
+            "actual": 35249.05310921036,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 0.03524905310921036,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "fv_pa",
+            "unit": "Pa",
+            "basis": "Fixture",
+            "reference": 18016.643513221254,
+            "actual": 18016.643513221254,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 0.018016643513221253,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "standard_lof",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": 0.27668688083478665,
+            "actual": 0.27668688083478665,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 2.7668688083478663e-07,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "standard_lof",
+            "unit": "",
+            "basis": "Published display",
+            "reference": 0.276,
+            "actual": 0.27668688083478665,
+            "signedError": 0.0006868808347866295,
+            "absoluteError": 0.0006868808347866295,
+            "relativeError": 0.0024886986767631504,
+            "limit": null,
+            "verdict": "Diagnostic",
+            "reference_match": "Diagnostic"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "support": "medium_stiff",
+        "area_m2": 0.018650700960548158,
+        "velocity_m_s": 44.252465787676336,
+        "mass_flow_kg_s": 14.856111111111112,
+        "rho_v2_pa": 35249.05310921036,
+        "reynolds": 6137374.48009283,
+        "fvf": 0.1414213562373095,
+        "d_over_t": 23.67088607594937,
+        "fv_pa": 18016.643513221254,
+        "standard_lof": 0.27668688083478665,
+        "advanced_fv_pa": null,
+        "advanced_lof": null,
+        "governing_lof": 0.27668688083478665,
+        "band": "LOW",
+        "governing_basis": "standard"
+      },
+      "warnings": [
+        "Reported ID rounded; flow area uses explicit reported ID."
+      ],
+      "engineering_qualified": false
+    },
+    "EI08-AIV-D2-RELIEF": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-C3AC837EC04C48DC",
+      "run_id": "RUN-AD460146A85F435B",
+      "run_state": "CURRENT",
+      "input_sha256": "ce0b7d01fbb8dd557a598dd258ef13dc71794ca9f5af8ac746c859226e7b2951",
+      "method": "AIV",
+      "method_class": "Empirical acoustic source correlation",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "Source sound power only; pipe response is not assessed.",
+      "reference": {
+        "id": "EI08-AIV-D2-RELIEF",
+        "source": "Stage 1 fixed-input evaluation of EI example",
+        "edition": "EI AVIFF, 2008 (2nd edition)",
+        "locator": "Appendix D.2.3, pp. 183-185",
+        "reference_inputs": {
+          "pressure_basis": "absolute",
+          "up_pa": 9900000,
+          "down_pa": 100000,
+          "mass_kg_s": 14.856111111111112,
+          "temperature_k": 410,
+          "molar_mass_kg_kmol": 21.75,
+          "sonic_factor": "nonsonic"
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "source_pwl_db",
+            "unit": "dB",
+            "basis": "Fixture",
+            "reference": 164.68326964253205,
+            "actual": 164.68326964253205,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 1e-05,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "lof",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": null,
+            "actual": null,
+            "signedError": null,
+            "absoluteError": null,
+            "relativeError": null,
+            "limit": null,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "source_pwl_db",
+            "unit": "dB",
+            "basis": "Published display",
+            "reference": 164.7,
+            "actual": 164.68326964253205,
+            "signedError": -0.016730357467935164,
+            "absoluteError": 0.016730357467935164,
+            "relativeError": -0.00010158079822668588,
+            "limit": null,
+            "verdict": "Diagnostic",
+            "reference_match": "Diagnostic"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "critical_ratio": null,
+        "p_up_abs_pa": 9900000,
+        "p_down_abs_pa": 100000,
+        "pressure_ratio": 0.010101010101010102,
+        "ideal_nozzle": null,
+        "source_pwl_db": 164.68326964253205,
+        "lof": null
+      },
+      "warnings": [
+        "The ideal nozzle pressure ratio and the EI gas-device source power are separate screening observables."
+      ],
+      "engineering_qualified": false
+    },
+    "EI08-CAV-FLASH-1": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-8475D3E3567F4417",
+      "run_id": "RUN-F1127E2A951E4495",
+      "run_state": "CURRENT",
+      "input_sha256": "bd0695387e7a5c30b12c9d8dd2f224f80aac6d7a7b16d8ecc0fe8093940ea39d",
+      "method": "CAV_FLASH",
+      "method_class": "Empirical / analytical pressure screening",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "Absolute pressure datum and entered valve-recovery evidence govern.",
+      "reference": {
+        "id": "EI08-CAV-FLASH-1",
+        "source": "Stage 1 EI decision control",
+        "edition": "EI AVIFF, 2008 (2nd edition)",
+        "locator": "T2.9, p. 69",
+        "reference_inputs": {
+          "p_up_abs_pa": 300000,
+          "p_down_abs_pa": 200000,
+          "p_vapor_pa": 100000,
+          "valve_fl": 0.6
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "lof",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": 0.7,
+            "actual": 0.7,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 7e-07,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "delta_pa",
+            "unit": "Pa",
+            "basis": "Fixture",
+            "reference": 73440,
+            "actual": 73440,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 0.07343999999999999,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "state": null,
+        "down_minus_vapor_pa": 100000,
+        "local_minus_vapor_pa": null,
+        "delta_pa": 73440,
+        "pressure_drop_over_delta": 1.3616557734204793,
+        "lof": 0.7,
+        "fatigue_life": null
+      },
+      "warnings": [
+        "Common absolute datum and vapor pressure at operating temperature are required. Use valve-specific recovery data for EI LOF."
+      ],
+      "engineering_qualified": false
+    },
+    "EI08-FIT-SUPPORT-L1": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-A97CFDAF129B49D8",
+      "run_id": "RUN-1CED5E3EFD58466C",
+      "run_state": "CURRENT",
+      "input_sha256": "a0f0bbbc7f3a61cc6e12ab9ce469565f65411f79b95fc3819f917046a55592ab",
+      "method": "FIT_SUPPORT",
+      "method_class": "Empirical classification",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "Span-based EI support class, not an explicit structural boundary condition.",
+      "reference": {
+        "id": "EI08-FIT-SUPPORT-L1",
+        "source": "Stage 1 independent EI boundary control",
+        "edition": "EI AVIFF, 2008 (2nd edition)",
+        "locator": "T2.2, pp. 48-53",
+        "reference_inputs": {
+          "od_mm": 100,
+          "span_m": 3.93284
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "support",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": "stiff",
+            "actual": "stiff",
+            "signedError": null,
+            "absoluteError": null,
+            "relativeError": null,
+            "limit": null,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "support": "stiff"
+      },
+      "warnings": [],
+      "engineering_qualified": false
+    },
+    "EI08-SBC-D5": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-740FAB6C60674D75",
+      "run_id": "RUN-24A8A78115134FE4",
+      "run_state": "CURRENT",
+      "input_sha256": "8f1c5794778111a95cea90834c3b9293e63c6cd22d178b4ab604ed1a9aa6d5dd",
+      "method": "SBC",
+      "method_class": "Empirical supplied scores + analytical Rayleigh cantilever",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "EI score and optional nominal cantilever response; not hotspot stress.",
+      "reference": {
+        "id": "EI08-SBC-D5",
+        "source": "EI worked example, supplied geometry and location scores",
+        "edition": "EI AVIFF, 2008 (2nd edition)",
+        "locator": "Appendix D.5, pp. 208-209",
+        "reference_inputs": {
+          "geometry_score": 0.66,
+          "location_score": 1,
+          "main_lof": 1
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "modifier",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": 0.66,
+            "actual": 0.66,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 1e-09,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "lof",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": 0.66,
+            "actual": 0.66,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 1e-09,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "modifier": 0.66,
+        "lof": 0.66,
+        "root_moment_nm": null,
+        "nominal_stress_pa": null,
+        "tip_displacement_m": null,
+        "first_rayleigh_hz": null,
+        "weld_hotspot_stress": null
+      },
+      "warnings": [
+        "Enter geometry and location scores from their applicable EI source. Cantilever stress is nominal section stress."
+      ],
+      "engineering_qualified": false
+    },
+    "EI08-TRANS-D4": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-A7A52AF0050749B3",
+      "run_id": "RUN-8F831BA534BD4C27",
+      "run_state": "CURRENT",
+      "input_sha256": "87f300915e7854c76e9ccf3443049b517242049a478a1ff7e91cc6588288ca2d",
+      "method": "TRANS",
+      "method_class": "Analytical \u00b7 Joukowsky / lossless reflected wave",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "Signed pressure change or reflected-wave bound; event and reservoir assumptions govern.",
+      "reference": {
+        "id": "EI08-TRANS-D4",
+        "source": "EI example fast bound, declared published wave speed",
+        "edition": "EI AVIFF, 2008 (2nd edition)",
+        "locator": "Appendix D.4.2, pp. 203-204",
+        "reference_inputs": {
+          "event": "fast_bound",
+          "density_kg_m3": 1000,
+          "wave_speed_m_s": 1293,
+          "delta_velocity_m_s": -2.9,
+          "pipe_id_m": 0.2545
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "joukowsky_dp_pa",
+            "unit": "Pa",
+            "basis": "Fixture",
+            "reference": 3749589,
+            "actual": 3749700,
+            "signedError": 111,
+            "absoluteError": 111,
+            "relativeError": 2.960324451559891e-05,
+            "limit": 18747.945,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "fast_force_n",
+            "unit": "N",
+            "basis": "Fixture",
+            "reference": 190700,
+            "actual": 190748.87159235807,
+            "signedError": 48.87159235807485,
+            "absoluteError": 48.87159235807485,
+            "relativeError": 0.0002562747370638429,
+            "limit": 953.5,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "adjusted_lof",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": null,
+            "actual": null,
+            "signedError": null,
+            "absoluteError": null,
+            "relativeError": null,
+            "limit": null,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "wave_speed_m_s": 1293,
+        "joukowsky_dp_pa": 3749700,
+        "fast_force_n": 190748.87159235807,
+        "adjusted_lof": null
+      },
+      "warnings": [
+        "Joukowsky pressure is the signed instantaneous change for a one-phase model. It does not determine closure-adjusted LOF."
+      ],
+      "engineering_qualified": false
+    },
+    "FIP-QUARTER-WAVE": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-FFB13FF04BF34B96",
+      "run_id": "RUN-5168BE3B42214518",
+      "run_state": "CURRENT",
+      "input_sha256": "b0967d37937bc6ea6e8137d161d4ff3e280a047196f172053a48e56df9c24c08",
+      "method": "FIP",
+      "method_class": "Analytical transfer matrix / numerical root search",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "1D acoustic pressure modes; not a structural modal result.",
+      "reference": {
+        "id": "FIP-QUARTER-WAVE",
+        "source": "Analytical c/(4L)",
+        "reference_inputs": {
+          "length_m": 1,
+          "diameter_m": 0.1128379167,
+          "sound_m_s": 340,
+          "density_kg_m3": 1.2,
+          "end_correction_m": 0,
+          "left": "open",
+          "right": "rigid",
+          "modes": 3
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "fundamental_hz",
+            "unit": "Hz",
+            "basis": "Fixture",
+            "reference": 85,
+            "actual": 85,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 1.7,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "second_mode_hz",
+            "unit": "Hz",
+            "basis": "Fixture",
+            "reference": 255,
+            "actual": 255,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 5.1000000000000005,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "fundamental_hz": 85,
+        "second_mode_hz": 255,
+        "excitation_hz": null,
+        "excitation_to_mode": null,
+        "travel_time_s": 0.0029411764705882353,
+        "mode_1_hz": 85,
+        "mode_2_hz": 255,
+        "mode_3_hz": 425
+      },
+      "warnings": [
+        "Lossless linear 1D acoustic modes; no automatic EI LOF, amplitude, damping or acoustic-fatigue estimate.",
+        "Supply measured/independently derived excitation Strouhal, velocity and throat diameter for frequency comparison."
+      ],
+      "engineering_qualified": false
+    },
+    "FIP-record-4": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-192B4C8DA27342DD",
+      "run_id": "RUN-047A3A38B2624B7E",
+      "run_state": "CURRENT",
+      "input_sha256": "8ca59720ad67d14ca4e9f1c6457ff0a0de933c3a85ebc135c427d340b548c253",
+      "method": "FIP_EI",
+      "method_class": "Empirical correlation + analytical estimate",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "EI pulsation screening and quarter-wave estimate; not a pipe structural frequency.",
+      "reference": {
+        "id": "FIP-record-4",
+        "source": "Inherited regression linked to EI Appendix D",
+        "edition": "EI AVIFF, 2008 (2nd edition)",
+        "locator": "EI08-APP pp.180\u2013183; EI08-STD pp.57\u201358",
+        "originId": "EI08-FIP-D2-1",
+        "reference_inputs": {
+          "density_kg_m3": 62,
+          "velocity_m_s": 9.2,
+          "viscosity_pa_s": 2e-05,
+          "sound_m_s": 456.47150240266603,
+          "main_id_m": 0.183,
+          "diameter_m": 0.183,
+          "length_m": 5.1
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "reynolds",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": 5219159.999999999,
+            "actual": 5219159.999999999,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 5.219159999999999,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "critical_diameter_m",
+            "unit": "m",
+            "basis": "Fixture",
+            "reference": 0.15576554078858618,
+            "actual": 0.15576554078858618,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 1.5576554078858616e-07,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "strouhal",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": 1.0432110804461359,
+            "actual": 1.0432110804461359,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 1.0432110804461358e-06,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "excitation_hz",
+            "unit": "Hz",
+            "basis": "Fixture",
+            "reference": 52.44558437215546,
+            "actual": 52.44558437215546,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 5.244558437215546e-05,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "acoustic_hz",
+            "unit": "Hz",
+            "basis": "Fixture",
+            "reference": 18.43786852842141,
+            "actual": 18.43786852842141,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 1.843786852842141e-05,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "frequency_ratio",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": 2.844449416227922,
+            "actual": 2.844449416227922,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 2.8444494162279217e-06,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "lof",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": 1,
+            "actual": 1,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 1e-06,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "acoustic_hz",
+            "unit": "Hz",
+            "basis": "Published display",
+            "reference": 18.4,
+            "actual": 18.43786852842141,
+            "signedError": 0.03786852842141286,
+            "absoluteError": 0.03786852842141286,
+            "relativeError": 0.0020580721968159166,
+            "limit": null,
+            "verdict": "Diagnostic",
+            "reference_match": "Diagnostic"
+          },
+          {
+            "key": "excitation_hz",
+            "unit": "Hz",
+            "basis": "Published display",
+            "reference": 52.2,
+            "actual": 52.44558437215546,
+            "signedError": 0.2455843721554558,
+            "absoluteError": 0.2455843721554558,
+            "relativeError": 0.0047046814589167775,
+            "limit": null,
+            "verdict": "Diagnostic",
+            "reference_match": "Diagnostic"
+          },
+          {
+            "key": "frequency_ratio",
+            "unit": "",
+            "basis": "Published display",
+            "reference": 2.83,
+            "actual": 2.844449416227922,
+            "signedError": 0.01444941622792184,
+            "absoluteError": 0.01444941622792184,
+            "relativeError": 0.005105800787251534,
+            "limit": null,
+            "verdict": "Diagnostic",
+            "reference_match": "Diagnostic"
+          },
+          {
+            "key": "lof",
+            "unit": "",
+            "basis": "Published display",
+            "reference": 1,
+            "actual": 1,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": null,
+            "verdict": "Diagnostic",
+            "reference_match": "Diagnostic"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "reynolds": 5219159.999999999,
+        "critical_diameter_m": 0.15576554078858618,
+        "acoustic_hz": 18.43786852842141,
+        "strouhal": 1.0432110804461359,
+        "excitation_hz": 52.44558437215546,
+        "frequency_ratio": 2.844449416227922,
+        "lof": 1,
+        "basis": "standard Reynolds"
+      },
+      "warnings": [
+        "EI 2008 T2.6 empirical screening for a simple closed-ended gas sidebranch; not a measured resonance or amplitude."
+      ],
+      "engineering_qualified": false
+    },
+    "FLOW-POISEUILLE": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-5BF347FC9F4946ED",
+      "run_id": "RUN-066C0C0B661A400D",
+      "run_state": "CURRENT",
+      "input_sha256": "5655d1c63e8c0cdedfe206a2c869138a89b24c97cd9fcd8b46274f23cccba7fa",
+      "method": "FLOW2D",
+      "method_class": "FVM \u00b7 2D staggered MAC projection",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "Advanced diagnostic; not a plant CFD result.",
+      "reference": {
+        "id": "FLOW-POISEUILLE",
+        "source": "Analytical pressure-driven channel mean G H\u00b2/(12 \u03bc)",
+        "reference_inputs": {
+          "nx": 8,
+          "ny": 12,
+          "lx_m": 1,
+          "ly_m": 0.1,
+          "geometry": "rectangle",
+          "density_kg_m3": 1000,
+          "viscosity_pa_s": 1,
+          "pressure_gradient_pa_m": 100,
+          "dt_s": 0.005,
+          "steps": 1500,
+          "tolerance": 1e-08,
+          "pressure_iterations": 300
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "mean_axial_velocity_m_s",
+            "unit": "m/s",
+            "basis": "Fixture",
+            "reference": 0.08333333333333336,
+            "actual": 0.08443884042899269,
+            "signedError": 0.0011055070956593332,
+            "absoluteError": 0.0011055070956593332,
+            "relativeError": 0.013266085147911996,
+            "limit": 0.0016666666666666672,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "active_cells": 96,
+        "solid_cells": 0,
+        "dx_m": 0.125,
+        "dy_m": 0.008333333333333333,
+        "fluid_area_m2": 0.1,
+        "aspect_ratio": 15,
+        "steps": 1500,
+        "time_s": 7.5,
+        "mean_axial_velocity_m_s": 0.08443884042899269,
+        "max_speed_m_s": 0.12491940326523714,
+        "max_divergence_s_inv": 0,
+        "max_convective_cfl": 0.004996760234111711,
+        "max_pressure_relative_residual": 0
+      },
+      "warnings": [
+        "2D periodic pressure-driven laminar model; staircase obstacle; no 3D turbulence, structural force or fatigue clearance."
+      ],
+      "engineering_qualified": false
+    },
+    "TW-TT-001": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-9C4BED2BBED64C62",
+      "run_id": "RUN-42540FD358FF4EB3",
+      "run_state": "CURRENT",
+      "input_sha256": "aac2ccd8b49572affec94470aed9548201174a9c803d3cc963b65dff56ef3142",
+      "method": "TW_EI",
+      "method_class": "Empirical / analytical screening",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "Historical EI screening with mounting basis; not ASME PTC 19.3.",
+      "reference": {
+        "id": "TW-TT-001",
+        "source": "Inherited regression linked to EI Appendix D",
+        "edition": "EI AVIFF, 2008 (2nd edition)",
+        "locator": "EI08-APP pp.186\u2013188; EI08-STD T4 p.85 ff",
+        "originId": "EI08-TW-D2",
+        "reference_inputs": {
+          "length_m": 0.225,
+          "root_od_m": 0.0265,
+          "tip_od_m": 0.018,
+          "bore_m": 0.008,
+          "young_pa": 207000000000,
+          "solid_density": 7850,
+          "density_kg_m3": 23,
+          "viscosity_pa_s": 1e-05,
+          "velocity_m_s": 7.26,
+          "shape": "tapered",
+          "parent_schedule": "below40",
+          "gussets": "no"
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "dry_structural_hz",
+            "unit": "Hz",
+            "basis": "Fixture",
+            "reference": 497.9262841098971,
+            "actual": 497.9262841098971,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 0.0004979262841098971,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "mounted_frequency_hz",
+            "unit": "Hz",
+            "basis": "Fixture",
+            "reference": 209.12903932615677,
+            "actual": 209.12903932615677,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 0.00020912903932615676,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "frequency_ratio",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": 0.4816478311816573,
+            "actual": 0.4816478311816573,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 4.816478311816573e-07,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "lof",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": 0.29,
+            "actual": 0.29,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": 2.9e-07,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "excitation_hz",
+            "unit": "Hz",
+            "basis": "Published display",
+            "reference": 100.8,
+            "actual": 100.72654822854693,
+            "signedError": -0.07345177145306536,
+            "absoluteError": 0.07345177145306536,
+            "relativeError": -0.0007286882088597754,
+            "limit": null,
+            "verdict": "Diagnostic",
+            "reference_match": "Diagnostic"
+          },
+          {
+            "key": "frequency_ratio",
+            "unit": "",
+            "basis": "Published display",
+            "reference": 0.48,
+            "actual": 0.4816478311816573,
+            "signedError": 0.0016478311816573443,
+            "absoluteError": 0.0016478311816573443,
+            "relativeError": 0.003432981628452801,
+            "limit": null,
+            "verdict": "Diagnostic",
+            "reference_match": "Diagnostic"
+          },
+          {
+            "key": "lof",
+            "unit": "",
+            "basis": "Published display",
+            "reference": 0.29,
+            "actual": 0.29,
+            "signedError": 0,
+            "absoluteError": 0,
+            "relativeError": 0,
+            "limit": null,
+            "verdict": "Diagnostic",
+            "reference_match": "Diagnostic"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "dry_structural_hz": 497.9262841098971,
+        "parent_wall_modifier": 0.42,
+        "mounted_frequency_hz": 209.12903932615677,
+        "reynolds": 300563.99999999994,
+        "strouhal": 0.2497352435418519,
+        "excitation_hz": 100.72654822854693,
+        "frequency_ratio": 0.4816478311816573,
+        "lof": 0.29
+      },
+      "warnings": [
+        "Historical EI T4 screening, not ASME PTC 19.3 TW-2016. No local stress, pressure, fatigue or actual coupled mode conclusion."
+      ],
+      "engineering_qualified": false
+    },
+    "TW-UNIFORM-BEAM": {
+      "schema": "CFDEI-benchmark-validation/1",
+      "case_id": "CASE-1C5C8794E0D540C0",
+      "run_id": "RUN-7B4740F029BE493B",
+      "run_state": "CURRENT",
+      "input_sha256": "ba3f7105b9220c47a2686850decc3f84ca26fdbc59661472d79cd6068ca8ae82",
+      "method": "TW",
+      "method_class": "FEA \u00b7 Euler\u2013Bernoulli beam FEM",
+      "method_revision": "IR02-static-r1",
+      "method_limit": "Mounted beam response with declared mass and mounting; not coupled native FSI.",
+      "reference": {
+        "id": "TW-UNIFORM-BEAM",
+        "source": "Analytical Euler\u2013Bernoulli uniform cantilever",
+        "reference_inputs": {
+          "geometry": "tapered",
+          "mounting": "fixed",
+          "length_m": 0.2,
+          "root_od_m": 0.02,
+          "tip_od_m": 0.02,
+          "bore_m": 0.006,
+          "young_pa": 200000000000,
+          "solid_density": 7800,
+          "sensor_mass_kg_m": 0,
+          "added_mass_kg_m": 0,
+          "elements": 16,
+          "tolerance": 1e-07,
+          "iterations": 100,
+          "tip_force_n": 10
+        },
+        "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+        "comparisons": [
+          {
+            "key": "fundamental_hz",
+            "unit": "Hz",
+            "basis": "Fixture",
+            "reference": 369.7956877418719,
+            "actual": 369.79573610886575,
+            "signedError": 4.836699383758969e-05,
+            "absoluteError": 4.836699383758969e-05,
+            "relativeError": 1.3079382870292216e-07,
+            "limit": 7.395913754837438,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          },
+          {
+            "key": "tip_deflection_m",
+            "unit": "m",
+            "basis": "Fixture",
+            "reference": 1.7115160059618413e-05,
+            "actual": 1.7115160059752505e-05,
+            "signedError": 1.3409209181393378e-16,
+            "absoluteError": 1.3409209181393378e-16,
+            "relativeError": 7.834696920557072e-12,
+            "limit": 3.423032011923683e-07,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          }
+        ]
+      },
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "actual": {
+        "fundamental_hz": 369.79573610886575,
+        "dry_frequency_hz": 369.79573610886575,
+        "wet_reduced_frequency_hz": null,
+        "eigen_residual": 5.753391091871481e-09,
+        "dry_eigen_residual": 5.753391091871481e-09,
+        "iterations": 6,
+        "tip_deflection_m": 1.7115160059752505e-05,
+        "root_moment_nm": 2,
+        "nominal_root_bending_pa": 2567274.0089427615,
+        "max_nominal_span_bending_pa": 2567274.0089427615,
+        "shedding_hz": null,
+        "frequency_ratio": null
+      },
+      "warnings": [
+        "Euler\u2013Bernoulli beam with explicit distributed/sensor/added mass and selected root constraint; excludes local fillet stress concentration, pressure and fatigue-code assessment."
+      ],
+      "engineering_qualified": false
+    }
+  },
+  "native_transfer_control": {
+    "fresh": {
+      "schema": "CFDEI-native-transfer-evidence/1",
+      "source": {
+        "line_id": "LINE-B",
+        "fluid_type": "gas",
+        "fluid_provenance": "Synthetic transfer control; NOT plant",
+        "density_kg_m3": 48.5,
+        "viscosity_pa_s": 1.45e-05,
+        "sound_speed_m_s": 415,
+        "velocity_m_s": 35,
+        "molar_mass_kg_kmol": 18.2,
+        "fit_lof": 0.7,
+        "fit_band": "HIGH",
+        "aiv_pwl_db": null,
+        "fip_lockin_risk": false,
+        "fip_quarter_wave_hz": null,
+        "tw_viv_risk": false,
+        "tw_freq_ratio": null,
+        "escalate_to_cfd": true,
+        "recommended_module": "elbow_fit_des",
+        "recommendation": "Synthetic UI test only",
+        "input_data": {
+          "pipe_id_m": 0.3048,
+          "press_bara": 65,
+          "temp_c": 45
+        }
+      },
+      "mapped": [
+        "Line ID",
+        "Pipe ID",
+        "Density",
+        "Dynamic viscosity",
+        "Inlet velocity"
+      ],
+      "unmapped": [
+        "Elbow radius",
+        "Plant coordinates / rotation",
+        "FEA node and force offset",
+        "Runtime / burn-in / sampling",
+        "Mesh and precursor / capture",
+        "Run intent (synthetic by default)"
+      ],
+      "request": {
+        "line_id": "LINE-B",
+        "case_type": "elbow_fit_des",
+        "pipe_id_m": 0.3048,
+        "bend_radius_d": 1.5,
+        "density_kg_m3": 48.5,
+        "viscosity_pa_s": 1.45e-05,
+        "inlet_velocity_m_s": 35,
+        "sim_duration_s": 2,
+        "mesh_profile": null,
+        "capture_interface_windows": false,
+        "burn_in_s": 0.4,
+        "target_fs_hz": 400,
+        "lowpass_cutoff_hz": 180,
+        "run_precursor_rans": true,
+        "plant_rotation_deg": {
+          "rx_deg": 0,
+          "ry_deg": 0,
+          "rz_deg": 0
+        },
+        "dead_leg_spec": null,
+        "thermowell_spec": null,
+        "stl_spool_spec": null,
+        "dry_run": true,
+        "bends": [
+          {
+            "bend_id": "ELB_01",
+            "patch_name": "elbow_01_wall",
+            "node_id": 1050,
+            "cof_r": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "reviewed": false,
+      "engineeringQualified": false
+    },
+    "after_prior": {
+      "schema": "CFDEI-native-transfer-evidence/1",
+      "source": {
+        "line_id": "LINE-B",
+        "fluid_type": "gas",
+        "fluid_provenance": "Synthetic transfer control; NOT plant",
+        "density_kg_m3": 48.5,
+        "viscosity_pa_s": 1.45e-05,
+        "sound_speed_m_s": 415,
+        "velocity_m_s": 35,
+        "molar_mass_kg_kmol": 18.2,
+        "fit_lof": 0.7,
+        "fit_band": "HIGH",
+        "aiv_pwl_db": null,
+        "fip_lockin_risk": false,
+        "fip_quarter_wave_hz": null,
+        "tw_viv_risk": false,
+        "tw_freq_ratio": null,
+        "escalate_to_cfd": true,
+        "recommended_module": "elbow_fit_des",
+        "recommendation": "Synthetic UI test only",
+        "input_data": {
+          "pipe_id_m": 0.3048,
+          "press_bara": 65,
+          "temp_c": 45
+        }
+      },
+      "mapped": [
+        "Line ID",
+        "Pipe ID",
+        "Density",
+        "Dynamic viscosity",
+        "Inlet velocity"
+      ],
+      "unmapped": [
+        "Elbow radius",
+        "Plant coordinates / rotation",
+        "FEA node and force offset",
+        "Runtime / burn-in / sampling",
+        "Mesh and precursor / capture",
+        "Run intent (synthetic by default)"
+      ],
+      "request": {
+        "line_id": "LINE-B",
+        "case_type": "elbow_fit_des",
+        "pipe_id_m": 0.3048,
+        "bend_radius_d": 1.5,
+        "density_kg_m3": 48.5,
+        "viscosity_pa_s": 1.45e-05,
+        "inlet_velocity_m_s": 35,
+        "sim_duration_s": 2,
+        "mesh_profile": null,
+        "capture_interface_windows": false,
+        "burn_in_s": 0.4,
+        "target_fs_hz": 400,
+        "lowpass_cutoff_hz": 180,
+        "run_precursor_rans": true,
+        "plant_rotation_deg": {
+          "rx_deg": 0,
+          "ry_deg": 0,
+          "rz_deg": 0
+        },
+        "dead_leg_spec": null,
+        "thermowell_spec": null,
+        "stl_spool_spec": null,
+        "dry_run": true,
+        "bends": [
+          {
+            "bend_id": "ELB_01",
+            "patch_name": "elbow_01_wall",
+            "node_id": 1050,
+            "cof_r": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "reviewed": false,
+      "engineeringQualified": false
+    }
+  },
+  "stale_result_control": {
+    "payload": {
+      "schema": "CFDEI-result-inventory-report/1",
+      "scope": "SELECTED",
+      "total": 1,
+      "selected": 1,
+      "counts": {
+        "CURRENT": 0,
+        "STALE": 1,
+        "READY": 0,
+        "UNASSESSED": 0,
+        "INVALID": 0,
+        "RUNNING": 0,
+        "INACTIVE": 0
+      },
+      "fullCounts": {
+        "CURRENT": 0,
+        "STALE": 1,
+        "READY": 0,
+        "UNASSESSED": 0,
+        "INVALID": 0,
+        "RUNNING": 0,
+        "INACTIVE": 0
+      },
+      "rows": [
+        {
+          "family": "FIT",
+          "documentId": "CASE-34952A0DBC4F439E",
+          "caseId": "CASE-34952A0DBC4F439E",
+          "objectId": "CASE-34952A0DBC4F439E",
+          "method": "FIT",
+          "revision": "IR02-static-r1",
+          "scope": "Existing local screening / bounded diagnostic only",
+          "units": "SI|standard",
+          "status": "STALE",
+          "reason": "",
+          "inputSha256": "cc8ae95c926636f5b23f9de2a4ff3d2601656db8d635a7be2d38f271e7c48c8f",
+          "quantities": [
+            {
+              "key": "support",
+              "value": "medium_stiff",
+              "unit": null,
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "area_m2",
+              "value": 0.018650700960548158,
+              "unit": null,
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "velocity_m_s",
+              "value": 44.252465787676336,
+              "unit": "m/s",
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "mass_flow_kg_s",
+              "value": 14.856111111111112,
+              "unit": "s",
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "rho_v2_pa",
+              "value": 35249.05310921036,
+              "unit": "Pa",
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "reynolds",
+              "value": 6137374.48009283,
+              "unit": null,
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "fvf",
+              "value": 0.1414213562373095,
+              "unit": null,
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "d_over_t",
+              "value": 23.67088607594937,
+              "unit": null,
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "fv_pa",
+              "value": 18016.643513221254,
+              "unit": "Pa",
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "standard_lof",
+              "value": 0.27668688083478665,
+              "unit": "1",
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "advanced_fv_pa",
+              "value": null,
+              "unit": "Pa",
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "advanced_lof",
+              "value": null,
+              "unit": "1",
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "governing_lof",
+              "value": 0.27668688083478665,
+              "unit": "1",
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "band",
+              "value": "LOW",
+              "unit": null,
+              "basis": "Existing local screening / bounded diagnostic only"
+            },
+            {
+              "key": "governing_basis",
+              "value": "standard",
+              "unit": null,
+              "basis": "Existing local screening / bounded diagnostic only"
+            }
+          ],
+          "series": [],
+          "warnings": [
+            "Reported ID rounded; flow area uses explicit reported ID."
+          ],
+          "inputs": {
+            "manual": {
+              "units": "SI",
+              "phase": "gas",
+              "od_m": 0.1683,
+              "wall_m": 0.00711,
+              "span_m": 6.4,
+              "id_m": 0.1541,
+              "density_kg_m3": 18,
+              "viscosity_pa_s": 2e-05,
+              "mass_flow_kg_s": 14.856111111111112,
+              "source": "EI-D2-FIT-RECYCLE-SUCTION-6IN"
+            },
+            "effective": null,
+            "geometry": null,
+            "catalog": null,
+            "fluid": null
+          },
+          "raw": {
+            "schema": "CFDEI-local-case/1",
+            "revision": "IR02-static-r1",
+            "method": "FIT",
+            "inputs": {
+              "units": "SI",
+              "phase": "gas",
+              "od_m": 0.1683,
+              "wall_m": 0.00711,
+              "span_m": 6.4,
+              "id_m": 0.1541,
+              "density_kg_m3": 18,
+              "viscosity_pa_s": 2e-05,
+              "mass_flow_kg_s": 14.856111111111112,
+              "source": "EI-D2-FIT-RECYCLE-SUCTION-6IN"
+            },
+            "result": {
+              "values": {
+                "support": "medium_stiff",
+                "area_m2": 0.018650700960548158,
+                "velocity_m_s": 44.252465787676336,
+                "mass_flow_kg_s": 14.856111111111112,
+                "rho_v2_pa": 35249.05310921036,
+                "reynolds": 6137374.48009283,
+                "fvf": 0.1414213562373095,
+                "d_over_t": 23.67088607594937,
+                "fv_pa": 18016.643513221254,
+                "standard_lof": 0.27668688083478665,
+                "advanced_fv_pa": null,
+                "advanced_lof": null,
+                "governing_lof": 0.27668688083478665,
+                "band": "LOW",
+                "governing_basis": "standard"
+              },
+              "warnings": [
+                "Reported ID rounded; flow area uses explicit reported ID."
+              ]
+            },
+            "status": "Calculated",
+            "error": "",
+            "elapsed_ms": 63.59999999997672,
+            "assessment": {
+              "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+              "engineering_qualified": false,
+              "current_result": true,
+              "lof_metric": "governing_lof",
+              "lof": 0.27668688083478665,
+              "lof_status": "SCORE_AVAILABLE"
+            },
+            "benchmark": {
+              "id": "EI-D2-FIT-RECYCLE-SUCTION-6IN",
+              "source": "Inherited regression linked to EI Appendix D",
+              "edition": "EI AVIFF, 2008 (2nd edition)",
+              "locator": "EI08-STD pp.49\u201351; EI08-APP pp.177\u2013180",
+              "originId": "EI08-FIT-D2-06",
+              "reference_inputs": {
+                "units": "SI",
+                "phase": "gas",
+                "od_m": 0.1683,
+                "wall_m": 0.00711,
+                "span_m": 6.4,
+                "id_m": 0.1541,
+                "density_kg_m3": 18,
+                "viscosity_pa_s": 2e-05,
+                "mass_flow_kg_s": 14.856111111111112,
+                "source": "EI-D2-FIT-RECYCLE-SUCTION-6IN"
+              },
+              "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+              "comparisons": [
+                {
+                  "key": "support",
+                  "unit": "",
+                  "basis": "Fixture",
+                  "reference": "medium_stiff",
+                  "actual": "medium_stiff",
+                  "signedError": null,
+                  "absoluteError": null,
+                  "relativeError": null,
+                  "limit": null,
+                  "verdict": "Pass",
+                  "reference_match": "Match"
+                },
+                {
+                  "key": "rho_v2_pa",
+                  "unit": "Pa",
+                  "basis": "Fixture",
+                  "reference": 35249.05310921036,
+                  "actual": 35249.05310921036,
+                  "signedError": 0,
+                  "absoluteError": 0,
+                  "relativeError": 0,
+                  "limit": 0.03524905310921036,
+                  "verdict": "Pass",
+                  "reference_match": "Match"
+                },
+                {
+                  "key": "fv_pa",
+                  "unit": "Pa",
+                  "basis": "Fixture",
+                  "reference": 18016.643513221254,
+                  "actual": 18016.643513221254,
+                  "signedError": 0,
+                  "absoluteError": 0,
+                  "relativeError": 0,
+                  "limit": 0.018016643513221253,
+                  "verdict": "Pass",
+                  "reference_match": "Match"
+                },
+                {
+                  "key": "standard_lof",
+                  "unit": "",
+                  "basis": "Fixture",
+                  "reference": 0.27668688083478665,
+                  "actual": 0.27668688083478665,
+                  "signedError": 0,
+                  "absoluteError": 0,
+                  "relativeError": 0,
+                  "limit": 2.7668688083478663e-07,
+                  "verdict": "Pass",
+                  "reference_match": "Match"
+                },
+                {
+                  "key": "standard_lof",
+                  "unit": "",
+                  "basis": "Published display",
+                  "reference": 0.276,
+                  "actual": 0.27668688083478665,
+                  "signedError": 0.0006868808347866295,
+                  "absoluteError": 0.0006868808347866295,
+                  "relativeError": 0.0024886986767631504,
+                  "limit": null,
+                  "verdict": "Diagnostic",
+                  "reference_match": "Diagnostic"
+                }
+              ]
+            },
+            "input_origin": "Reference benchmark",
+            "case_context": {
+              "id": "CASE-34952A0DBC4F439E",
+              "name": "",
+              "reference": {
+                "kind": "benchmark",
+                "id": "EI-D2-FIT-RECYCLE-SUCTION-6IN"
+              }
+            },
+            "run_id": "RUN-D920FDFBBFEF41CE",
+            "run_state": "CURRENT",
+            "modal_form": {
+              "revision": 0,
+              "tangent": [
+                "",
+                "",
+                ""
+              ],
+              "plane": [
+                "",
+                "",
+                ""
+              ],
+              "young": "",
+              "metalDensity": "",
+              "mass": "",
+              "fluidDensity": "",
+              "maxElements": 32,
+              "rows": [],
+              "engaged": false
+            },
+            "canonical_input": "{\"method\":\"FIT\",\"revision\":\"IR02-static-r1\",\"inputs\":{\"density_kg_m3\":18,\"id_m\":0.1541,\"mass_flow_kg_s\":14.856111111111112,\"od_m\":0.1683,\"phase\":\"gas\",\"source\":\"EI-D2-FIT-RECYCLE-SUCTION-6IN\",\"span_m\":6.4,\"units\":\"SI\",\"viscosity_pa_s\":0.00002,\"wall_m\":0.00711}}",
+            "input_sha256": "cc8ae95c926636f5b23f9de2a4ff3d2601656db8d635a7be2d38f271e7c48c8f",
+            "method_class": "Empirical correlation",
+            "method_basis": "EI 2008 correlation",
+            "validation_record": {
+              "schema": "CFDEI-benchmark-validation/1",
+              "case_id": "CASE-34952A0DBC4F439E",
+              "run_id": "RUN-D920FDFBBFEF41CE",
+              "run_state": "CURRENT",
+              "input_sha256": "cc8ae95c926636f5b23f9de2a4ff3d2601656db8d635a7be2d38f271e7c48c8f",
+              "method": "FIT",
+              "method_class": "Empirical correlation",
+              "method_revision": "IR02-static-r1",
+              "method_limit": "Standard LOF and eligible advanced LOF are separate. Enter a measured or otherwise justified frequency; UXML supplies explicitly selected straight-span geometry. The separate local pipe modal solver requires an explicit operating scenario and frequency adoption.",
+              "reference": {
+                "id": "EI-D2-FIT-RECYCLE-SUCTION-6IN",
+                "source": "Inherited regression linked to EI Appendix D",
+                "edition": "EI AVIFF, 2008 (2nd edition)",
+                "locator": "EI08-STD pp.49\u201351; EI08-APP pp.177\u2013180",
+                "originId": "EI08-FIT-D2-06",
+                "reference_inputs": {
+                  "units": "SI",
+                  "phase": "gas",
+                  "od_m": 0.1683,
+                  "wall_m": 0.00711,
+                  "span_m": 6.4,
+                  "id_m": 0.1541,
+                  "density_kg_m3": 18,
+                  "viscosity_pa_s": 2e-05,
+                  "mass_flow_kg_s": 14.856111111111112,
+                  "source": "EI-D2-FIT-RECYCLE-SUCTION-6IN"
+                },
+                "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+                "comparisons": [
+                  {
+                    "key": "support",
+                    "unit": "",
+                    "basis": "Fixture",
+                    "reference": "medium_stiff",
+                    "actual": "medium_stiff",
+                    "signedError": null,
+                    "absoluteError": null,
+                    "relativeError": null,
+                    "limit": null,
+                    "verdict": "Pass",
+                    "reference_match": "Match"
+                  },
+                  {
+                    "key": "rho_v2_pa",
+                    "unit": "Pa",
+                    "basis": "Fixture",
+                    "reference": 35249.05310921036,
+                    "actual": 35249.05310921036,
+                    "signedError": 0,
+                    "absoluteError": 0,
+                    "relativeError": 0,
+                    "limit": 0.03524905310921036,
+                    "verdict": "Pass",
+                    "reference_match": "Match"
+                  },
+                  {
+                    "key": "fv_pa",
+                    "unit": "Pa",
+                    "basis": "Fixture",
+                    "reference": 18016.643513221254,
+                    "actual": 18016.643513221254,
+                    "signedError": 0,
+                    "absoluteError": 0,
+                    "relativeError": 0,
+                    "limit": 0.018016643513221253,
+                    "verdict": "Pass",
+                    "reference_match": "Match"
+                  },
+                  {
+                    "key": "standard_lof",
+                    "unit": "",
+                    "basis": "Fixture",
+                    "reference": 0.27668688083478665,
+                    "actual": 0.27668688083478665,
+                    "signedError": 0,
+                    "absoluteError": 0,
+                    "relativeError": 0,
+                    "limit": 2.7668688083478663e-07,
+                    "verdict": "Pass",
+                    "reference_match": "Match"
+                  },
+                  {
+                    "key": "standard_lof",
+                    "unit": "",
+                    "basis": "Published display",
+                    "reference": 0.276,
+                    "actual": 0.27668688083478665,
+                    "signedError": 0.0006868808347866295,
+                    "absoluteError": 0.0006868808347866295,
+                    "relativeError": 0.0024886986767631504,
+                    "limit": null,
+                    "verdict": "Diagnostic",
+                    "reference_match": "Diagnostic"
+                  }
+                ]
+              },
+              "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+              "actual": {
+                "support": "medium_stiff",
+                "area_m2": 0.018650700960548158,
+                "velocity_m_s": 44.252465787676336,
+                "mass_flow_kg_s": 14.856111111111112,
+                "rho_v2_pa": 35249.05310921036,
+                "reynolds": 6137374.48009283,
+                "fvf": 0.1414213562373095,
+                "d_over_t": 23.67088607594937,
+                "fv_pa": 18016.643513221254,
+                "standard_lof": 0.27668688083478665,
+                "advanced_fv_pa": null,
+                "advanced_lof": null,
+                "governing_lof": 0.27668688083478665,
+                "band": "LOW",
+                "governing_basis": "standard"
+              },
+              "warnings": [
+                "Reported ID rounded; flow area uses explicit reported ID."
+              ],
+              "engineering_qualified": false
+            }
+          },
+          "key": "[\"FIT\",\"CASE-34952A0DBC4F439E\",\"CASE-34952A0DBC4F439E\",\"CASE-34952A0DBC4F439E\",\"FIT\"]",
+          "attached": true,
+          "receiptStatus": "HISTORICAL",
+          "sourceHashes": [],
+          "draftInputs": {
+            "manual": {
+              "units": "SI",
+              "phase": "gas",
+              "od_m": 0.1683,
+              "wall_m": 0.00711,
+              "span_m": 6.4,
+              "id_m": 0.1541,
+              "density_kg_m3": 18,
+              "viscosity_pa_s": 2e-05,
+              "mass_flow_kg_s": 14.856111111111112,
+              "source": "EI-D2-FIT-RECYCLE-SUCTION-6IN",
+              "velocity_m_s": "35"
+            },
+            "effective": null,
+            "geometry": null,
+            "catalog": null,
+            "fluid": null
+          },
+          "draftInputSha256": "827c1a7a45eca1dda75285bb32d7dca1041b5809c09857ec1249142d32f42272",
+          "draftSourceHashes": []
+        }
+      ],
+      "graphs": [],
+      "sources": [],
+      "missingOriginalSourceHashes": [],
+      "engineeringQualified": false,
+      "aggregateLof": null
+    },
+    "sha256": "5df1f34a8d12cb64ccee9ca10ce076b769bfe98d8efe613deba8ae21e37617c9"
+  },
+  "source_artifact_sha256": {
+    "ACOUSTIC-RECTANGLE.case.json": "3cc3af09db2da75216bd0ebfe0058c367cd5b86559875d8d1c092fc5f560e1a9",
+    "ACOUSTIC-RECTANGLE.csv": "65c087ffd9d1fcb3297761cbe95231300d2bdbd557ac71c44943371e92f388fc",
+    "ACOUSTIC-RECTANGLE.png": "5a854dd8f1b7ab1993e314a850873ac34913fafa1f4fdfee3196c5376910df5d",
+    "ACOUSTIC-RECTANGLE.validation.json": "944f03de983233cc8f1e441dd09f2de1b3e3acfa143242de1f748f8a60abbbe9",
+    "B-after-A-evidence.json": "0746fc52a82f970cc57f2aac9a7c4befdcbd2ddd0ddb80e45a6738f986b9f7c6",
+    "B-after-A.json": "5f4d4ba69c2883f2f9c88e3341306347e5896f0a6d908673ef3289f526812341",
+    "B-fresh-evidence.json": "0746fc52a82f970cc57f2aac9a7c4befdcbd2ddd0ddb80e45a6738f986b9f7c6",
+    "B-fresh.json": "5f4d4ba69c2883f2f9c88e3341306347e5896f0a6d908673ef3289f526812341",
+    "BRANCH-STAR.case.json": "29dea802e26eaedac033c2819676cd8d62406ac22704fe3d848a7a6610aba4d0",
+    "BRANCH-STAR.csv": "685b359a2e650b2430babcbd75d7b83d7fd84ddb808c391fe95e33112c6eac48",
+    "BRANCH-STAR.png": "7ea61bbd03af5db207f977f9a1cb0f900b24d2f1d7be42d5dd1c62a341c20466",
+    "BRANCH-STAR.validation.json": "ce10befe7f31224b7f8f1bf6104ea2dfcabbd256a79f34e260a51ee555f88fae",
+    "EI-D2-FIT-RECYCLE-SUCTION-6IN.case.json": "6c962223f8a196c7d8b923d2c07a5890ca34615324d9f2f64b4f8f971cd0e261",
+    "EI-D2-FIT-RECYCLE-SUCTION-6IN.csv": "ad481e054ed5b67555f44a8749324ee52b51b55b7213cd171de4b2d77c99b7c2",
+    "EI-D2-FIT-RECYCLE-SUCTION-6IN.png": "7578c06da2c3fb7fdb644340b2c1ea33420c0ae5c5d6b0a95ee5517519251a19",
+    "EI-D2-FIT-RECYCLE-SUCTION-6IN.validation.json": "8ac2816c5114f30a64ebaeb01fe2e95cafb8aa5736b82818b6bee1142b4a03e8",
+    "EI08-AIV-D2-RELIEF.case.json": "0bf16049824d36a8b4490907c2b2fe1631a62790e4e13da2fb7d91cecb84e8d7",
+    "EI08-AIV-D2-RELIEF.csv": "90083b60164b121c3f6105544e624cb71827496e8071a0c2af366ae7c357cac3",
+    "EI08-AIV-D2-RELIEF.png": "4a47c6fa1c9b8721469641ccef64475d38979078bb5ef41541ab167f8c1d5e14",
+    "EI08-AIV-D2-RELIEF.validation.json": "ff7a1714a780defd60c9ac6f1d0113498f9d2fe89b9fe764ae5e92ba4cdf7a3f",
+    "EI08-CAV-FLASH-1.case.json": "ab07fb5ed2a40f9c3ae9e3b079cba1b97877a12725b1ea110c02987ed6c810d4",
+    "EI08-CAV-FLASH-1.csv": "6e01e9c27c5373b4680446ff06bb9ef4b820f2c259a3111274a437764665adad",
+    "EI08-CAV-FLASH-1.png": "8bc3460fb54bf18192f963e9759544be090df92e48bacd4fec794979c665a43d",
+    "EI08-CAV-FLASH-1.validation.json": "810471dda834b958c5e37b84dbebc67ffd45aa8db07a30e12b9e005f9581af7b",
+    "EI08-FIT-SUPPORT-L1.case.json": "615c1f4b83be1bf7821c1522e225d51386fabd3ee390aaddc398c6cf274c401f",
+    "EI08-FIT-SUPPORT-L1.csv": "4a6838315cf222a4c260940c2dba0bad4f98b6263e699d57cc6b0f11bf8b5254",
+    "EI08-FIT-SUPPORT-L1.png": "586c03f24680ec6aba7994e5c0156a38fec26d720886dcbf624f458c88358d67",
+    "EI08-FIT-SUPPORT-L1.validation.json": "6124a6cf09f313272289e0791665ab6592c58ad0c7aa96858fbeb10fed28b4f2",
+    "EI08-SBC-D5.case.json": "5bb2d124ea284650da0c098b37e7f667153c26295a0499eaee75964e9e419a67",
+    "EI08-SBC-D5.csv": "362fcefd40e8215b80a5c10f61dae0958b53ac9e7fa2d0ffba8942202963f431",
+    "EI08-SBC-D5.png": "cc54fec2915e457f8d0cbd386e70273f0b70798e2edeb401b0e0d6b89a825ee5",
+    "EI08-SBC-D5.validation.json": "207035a188aac260bf7239b431638c8ba1da8e7b13e140ec9cea8b35df057e5f",
+    "EI08-TRANS-D4.case.json": "5586093cf0c44b36a16c7ed9d82df5cf62f837edbc2ad9faba76b96467b1623b",
+    "EI08-TRANS-D4.csv": "bde6910e13f8a3db89952e3ad79e638da4db8ee1901aa654f456523a1e362e31",
+    "EI08-TRANS-D4.png": "4fe21c939f5917fc649583b4b817bfb582e0c541bcb9e27f1160520f9725b02d",
+    "EI08-TRANS-D4.validation.json": "144b100eb4c27aeb9a9a5b99b2b5dd164602f25924f42f6b6e96460bed1fde78",
+    "FIP-QUARTER-WAVE.case.json": "236c58c02ee8a638ed9225c849b36792a55a850141cf44980c1e36ce2daae224",
+    "FIP-QUARTER-WAVE.csv": "e11551667ee22e1fda485b485c10506fc401d0d22f353f77e4f2eddca3340c05",
+    "FIP-QUARTER-WAVE.png": "c6913005a289030102d79012030f5adc607fbe06f3dcd18c0ef190681202c462",
+    "FIP-QUARTER-WAVE.validation.json": "6e64e62fa9c93aaf8afe8700569f6e445b9bda339ff5124d454d84aff6c2bbde",
+    "FIP-record-4.case.json": "b2167ff785faba0517192c5d01960d5844214684239d00391e65885db1fab8b1",
+    "FIP-record-4.csv": "a4a85f9196ee68c2f16588cf3188f695a7cfea0e8a48cd51ccd6605dab6eb453",
+    "FIP-record-4.png": "4b2adc0b4c186d4f41ee08a658d20326282ad7878d0f600fc024f879ecb3e7f5",
+    "FIP-record-4.validation.json": "671835661df3791b8dcd50f7048c3bb9832f6aa470a3589cae4142793bd41189",
+    "FLOW-POISEUILLE.case.json": "af5949a5ee2c5982fb79688204e8733c1089e08b54fac5fbc0ed1b95565f7074",
+    "FLOW-POISEUILLE.csv": "cc1470099d71565271ec1129c9d67a7208086f95d83d3ef6be435d067671f8d2",
+    "FLOW-POISEUILLE.png": "5a98ebf483e5cdc0392b73872ec676cfa67a78d0367ca558162fb9a600ed3051",
+    "FLOW-POISEUILLE.validation.json": "78b05e6f4404d70757339659683dd2b9ab6b153ad5d422c158512407749fba40",
+    "TW-TT-001.case.json": "5fe4fe1da2884e7c23e1f146a124168f9e235578b83a6bf544840a9122403d4b",
+    "TW-TT-001.csv": "ee7cb5be64fc117f680889d76e9278b1361bc00164a4d879b4f33162869b462c",
+    "TW-TT-001.png": "3f58a5454e6e8be89a97f5662023d40f86b4cd119c35c3d63f977baacc65b2f2",
+    "TW-TT-001.validation.json": "235f5f2d53e8c7cc76dc36300609e5293d3194231417635e26d41da8001a742e",
+    "TW-UNIFORM-BEAM.case.json": "8b4f7b719711ccd2b48c3a239d11a06cd8aa371c785db805956eb85d26602eba",
+    "TW-UNIFORM-BEAM.csv": "0b47436a061d8f608d5c35fe117dfe022d7c8a620cec4e9a72694a398a904afa",
+    "TW-UNIFORM-BEAM.png": "efcda73d30b971691ad7cc4068d998643dca3337300d4f6b4623109ed15bc76a",
+    "TW-UNIFORM-BEAM.validation.json": "1d61c713f6bb0da5f57d18628821979f87cbdf7fd2ee99921fa68ce1d2492c47",
+    "fit-distinct.case.json": "b15dbd042e88a0421d8de400749c9dd61d0dc24592dd0038d801820522816478",
+    "fit-distinct.csv": "92b3294370a6f3063841489c704fded628cb3a976080ab09c45f99659b733905",
+    "fit-stale-report.json": "25d0f2a31a57a723ce59d35c9a98fb29775e98b98bebc96c48e89073ec2263d3",
+    "summary.json": "770d96cabb9058995830058233b0904dbae62e42af68e9f656cba22cbb04693e"
+  },
+  "local_numeric": {
+    "verifiedMethods": 14,
+    "checks": [
+      {
+        "id": "EI-D2-FIT-RECYCLE-SUCTION-6IN",
+        "method": "FIT",
+        "methodClass": "Empirical correlation",
+        "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "referenceMetrics": 5
+      },
+      {
+        "id": "FIP-record-4",
+        "method": "FIP_EI",
+        "methodClass": "Empirical correlation + analytical estimate",
+        "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "referenceMetrics": 11
+      },
+      {
+        "id": "TW-TT-001",
+        "method": "TW_EI",
+        "methodClass": "Empirical / analytical screening",
+        "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "referenceMetrics": 7
+      },
+      {
+        "id": "EI08-AIV-D2-RELIEF",
+        "method": "AIV",
+        "methodClass": "Empirical acoustic source correlation",
+        "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "referenceMetrics": 3
+      },
+      {
+        "id": "EI08-TRANS-D4",
+        "method": "TRANS",
+        "methodClass": "Analytical \u00b7 Joukowsky / lossless reflected wave",
+        "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "referenceMetrics": 3
+      },
+      {
+        "id": "EI08-CAV-FLASH-1",
+        "method": "CAV_FLASH",
+        "methodClass": "Empirical / analytical pressure screening",
+        "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "referenceMetrics": 2
+      },
+      {
+        "id": "EI08-SBC-D5",
+        "method": "SBC",
+        "methodClass": "Empirical supplied scores + analytical Rayleigh cantilever",
+        "validationStatus": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "referenceMetrics": 2
+      },
+      {
+        "id": "CV01-SAME-INPUT-DIFFERENT-IDENTITIES",
+        "pass": true
+      },
+      {
+        "id": "CV01-STALE-RECEIPT-SEPARATE",
+        "pass": true
+      }
+    ],
+    "engineeringQualified": false
+  },
+  "unrun": [
+    "DFG full reference remains CV-09; no new numerical kernel or native solve; physical plant and human Windows acceptance not verified"
+  ]
+}
