@@ -1,0 +1,50 @@
+name: IR03-E4 actual work-conjugate map candidate
+on:
+  pull_request:
+    branches: [feat/ir03-e4-thermowell-reference]
+    paths: ['.github/workflows/ir03-e4-work-conjugate.yml']
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.head_ref == 'feat/ir03-e4-work-conjugate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dedicated validation adapter
+        run: |
+          mkdir -p evidence
+          set -o pipefail
+          docker build --progress=plain -f backend/Dockerfile.fsi_worker -t cfdei-fsi:e4base backend 2>&1 | tee evidence/build-base.log
+          docker build --progress=plain -f backend/Dockerfile.fsi_e4_node_candidate -t cfdei-fsi:e4-node backend 2>&1 | tee evidence/build-candidate.log
+      - name: Same coarse physical case, actual independent raw face and nodal work
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD/evidence:/evidence" -e CFDEI_CAPTURE_NATIVE_FACE_CENTRES=1 -e CFDEI_E4_NODE_FORCE_CANDIDATE=1 --entrypoint /bin/bash cfdei-fsi:e4-node -lc '
+            set +e; set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -eo pipefail
+            export PATH=/opt/cfdei-venv/bin:$PATH PYTHONPATH=/app LD_LIBRARY_PATH=/opt/precice-openfoam/lib:$LD_LIBRARY_PATH OMP_NUM_THREADS=1
+            python scripts/run_p4_coupled.py --level coarse --output /evidence/case --duration-s .006 --burn-in-s .001 --timeout 3600
+            python scripts/ir03_e4c/audit_candidate.py /evidence/case
+          ' 2>&1 | tee evidence/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir03-e4-work-conjugate-actual
+          path: |
+            evidence/*log
+            evidence/**/receipt.json
+            evidence/**/candidate_work_evidence.json
+            evidence/**/fixture.json
+            evidence/**/CASE_MODEL.json
+            evidence/**/log.*
+            evidence/**/precice-config.xml
+            evidence/**/preciceDict
+            evidence/**/native-face-centres/**
+            evidence/**/precice-exports/**
+            evidence/**/precice-*-watchintegral-*.log
+            evidence/**/precice-*-iterations.log
+            evidence/**/tip_displacement.csv
+          if-no-files-found: warn

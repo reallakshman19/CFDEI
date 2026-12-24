@@ -87,6 +87,12 @@ def native_tw(level,case,timeout,duration=.006,burn=.001,window_refinement=1):
             mesh_counts=dict(n_side=(4,6,8)[i],n_radial=(5,8,12)[i],n_axial=(8,12,16)[i],n_clear=(3,4,5)[i]),
             solid_counts=dict(n_axial=(8,12,16)[i],n_sector=(8,16,24)[i]),explicit_window_refinement=window_refinement)
         cfg=case/"precice-config.xml"
+        if os.environ.get("CFDEI_E4_NODE_FORCE_CANDIDATE")=="1":
+            from scripts.ir03_e4c.candidate_config import configure_candidate
+            configure_candidate(case)
+            meta["coupling"]="EXPERIMENTAL: same reference point space, affine RBF consistent/conservative pair, integrated FV loads scattered by reference face shape weights"
+            (case/"CASE_MODEL.json").write_text(json.dumps(meta,indent=2))
+
         (case/"fixture.json").write_text(json.dumps(dict(spec=spec,meta=meta),indent=2))
         fluid,solid=case/"Fluid",case/"Solid"
         run(["blockMesh","-case",str(fluid)],fluid,case/"log.blockMesh")
