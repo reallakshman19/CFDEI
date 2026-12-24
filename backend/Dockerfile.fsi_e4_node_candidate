@@ -1,0 +1,11 @@
+# Dedicated validation-only image; production solver image unchanged.
+FROM cfdei-fsi:e4base
+COPY scripts/ir03_e4c/patch_node_force.py scripts/ir03_e4c/patch_raw_force_observer.py scripts/ir03_e4/patch_accepted_face_centres.py /tmp/
+RUN cd /opt/adapter-src/openfoam && \
+    test "$(git rev-parse HEAD)" = 0801887b958f3101389cb719838dc8fc864d5369 && \
+    /opt/cfdei-venv/bin/python /tmp/patch_node_force.py FSI/Force.C && \
+    /opt/cfdei-venv/bin/python /tmp/patch_accepted_face_centres.py Adapter.C && \
+    /opt/cfdei-venv/bin/python /tmp/patch_raw_force_observer.py Adapter.C && \
+    source /usr/lib/openfoam/openfoam2512/etc/bashrc && \
+    export WM_NCOMPPROCS=2 PRECICE_OPENFOAM_TARGET_DIR=/opt/precice-openfoam/lib && \
+    ./Allwmake && test -s /opt/precice-openfoam/lib/libpreciceAdapterFunctionObject.so
