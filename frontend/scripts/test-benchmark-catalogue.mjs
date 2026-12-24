@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {benchmarks,benchmarkInputs,referenceDifference} from "../src/engineering/benchmarks.ts";
+import {benchmarks,benchmarkInputs,referenceDifference,benchmarkComparisons} from "../src/engineering/benchmarks.ts";
 import {nativeBenchmarks} from "../src/engineering/nativeBenchmarks.ts";
 import {run} from "../src/engineering/runner.ts";
 const frozen=JSON.parse(fs.readFileSync(new URL("../tests/ir-reference-fixtures.json",import.meta.url))).fixtures;
@@ -9,7 +9,7 @@ function check(id,fn){try{records.push({id,status:"PASS",actual:fn()});}catch(e)
 function near(actual,expected,tol=1e-6){assert.ok(typeof actual==="number"&&Math.abs(actual-expected)<=tol*Math.max(Math.abs(expected),1e-12),actual+" vs "+expected);}
 check("C1-corpus-identity",()=>{
  const entries=frozen.filter(x=>x.method!=="SUPPORT");
- assert.equal(entries.length,26);assert.equal(benchmarks.length,67);assert.equal(new Set(benchmarks.map(b=>b.id)).size,67);for(const id of ["IR03-MECH-SIGNED","IR03-REC-ALIAS-UNRESOLVED","IR03-SBC-DRY-FIXED"]){const b=benchmarks.find(x=>x.id===id);assert.ok(b);const result=run(b.method,benchmarkInputs(b)).values;for(const [key,value] of Object.entries(b.expected)){if(typeof value==="number")assert.ok(Math.abs(result[key]-value)<=Math.max(1e-9,1e-6*Math.abs(value)));else assert.equal(result[key],value);}}
+ assert.equal(entries.length,26);assert.equal(benchmarks.length,73);assert.equal(new Set(benchmarks.map(b=>b.id)).size,73);for(const id of ["IR03-MECH-SIGNED","IR03-REC-ALIAS-UNRESOLVED","IR03-SBC-DRY-FIXED"]){const b=benchmarks.find(x=>x.id===id);assert.ok(b);const result=run(b.method,benchmarkInputs(b)).values;for(const [key,value] of Object.entries(b.expected)){if(typeof value==="number")assert.ok(Math.abs(result[key]-value)<=Math.max(1e-9,1e-6*Math.abs(value)));else assert.equal(result[key],value);}}
  for(const x of entries){const b=benchmarks.find(c=>c.id===x.id);assert.ok(b);assert.deepEqual(b.inputs,{...(x.method==="FIT"?{units:"SI"}:{}),...x.input});assert.deepEqual(b.expected,x.expected);}
  return {loadable:entries.length,diagnostic:frozen.find(x=>x.method==="SUPPORT").id};
 });
@@ -17,6 +17,9 @@ for(const x of frozen.filter(x=>x.method!=="SUPPORT"))check("C2-"+x.id,()=>{
  const b=benchmarks.find(c=>c.id===x.id);const actual=run(b.method,benchmarkInputs(b)).values;
  for(const [k,v] of Object.entries(x.expected)){if(typeof v==="number")near(actual[k],v);else assert.equal(actual[k],v);}
  return {expected:x.expected,actual};
+});
+for(const b of benchmarks.filter(b=>b.id.startsWith("IR03-E2-")))check("E2-"+b.id,()=>{
+ const values=run(b.method,benchmarkInputs(b)).values,metrics=benchmarkComparisons(b,values);assert.ok(metrics.every(x=>x.verdict==="Pass"),JSON.stringify(metrics));return {method:b.method,metrics};
 });
 check("C3-DFG-prefill",()=>{
  const entries=benchmarks.filter(x=>x.method==="DFG2D");assert.equal(entries.length,18);

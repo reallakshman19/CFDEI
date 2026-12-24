@@ -1,0 +1,45 @@
+name: IR03-E browser numerical controls
+on:
+  pull_request:
+    branches: [feat/cv-shared-canvas-validation]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/ir03-e2-browser-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feat/ir03-e-numerical-qualification'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CFDEI_DESKTOP_ONLY: '1'
+      CFDEI_BROWSER_EVIDENCE: browser-evidence/ir03-e2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: mkdir -p browser-evidence/ir03-e2 && node --experimental-strip-types scripts/test-ir03-e1-dfg-audit.mjs > browser-evidence/ir03-e2/dfg-audit.json
+      - run: node --experimental-strip-types scripts/run-ir03-e2-analytic.mjs browser-evidence/ir03-e2/analytical.json > browser-evidence/ir03-e2/analytic-summary.json
+      - run: node --experimental-strip-types scripts/test-benchmark-catalogue.mjs > browser-evidence/ir03-e2/catalogue.json
+      - run: npm run build:pages
+      - run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium
+      - name: Execute real Chromium reference and catalogue journeys
+        run: |
+          npm run preview -- --base /CFDEI/ --host 127.0.0.1 --port 4173 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:4173/CFDEI/ >/dev/null && break; sleep 1; done
+          node --experimental-strip-types scripts/test-ir03-e2-browser.mjs
+          node --experimental-strip-types scripts/test-benchmark-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir03-e2-verification
+          path: frontend/browser-evidence/ir03-e2

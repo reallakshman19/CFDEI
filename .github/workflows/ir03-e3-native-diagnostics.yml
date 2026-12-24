@@ -1,0 +1,74 @@
+name: IR03-E3 actual native fixed-step convergence and forced response
+on:
+  pull_request:
+    branches: [feat/cv-shared-canvas-validation]
+    paths:
+      - 'backend/scripts/run_p3c_convergence.py'
+      - '.github/workflows/ir03-e3-native-diagnostics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feat/ir03-e-numerical-qualification'
+    runs-on: ubuntu-latest
+    timeout-minutes: 210
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          # Three common fixed dt/mesh levels. The first pass uses the full
+          # spatial series plus two additional times at the fine level, rather
+          # than repeatedly running a failed coarse cross-combination.
+          - {geometry: elbow, level: coarse, dt: '0.0001', forcing: ''}
+          - {geometry: elbow, level: medium, dt: '0.0001', forcing: ''}
+          - {geometry: elbow, level: fine, dt: '0.0001', forcing: ''}
+          - {geometry: elbow, level: fine, dt: '0.00005', forcing: ''}
+          - {geometry: elbow, level: fine, dt: '0.000025', forcing: ''}
+          - {geometry: circular-tee, level: coarse, dt: '0.000006', forcing: ''}
+          - {geometry: circular-tee, level: medium, dt: '0.000006', forcing: ''}
+          - {geometry: circular-tee, level: fine, dt: '0.000006', forcing: ''}
+          - {geometry: circular-tee, level: fine, dt: '0.000003', forcing: ''}
+          - {geometry: circular-tee, level: fine, dt: '0.0000015', forcing: ''}
+          - {geometry: circular-tee, level: medium, dt: '0.000006', forcing: '0.8'}
+          - {geometry: circular-tee, level: medium, dt: '0.000006', forcing: '1.0'}
+          - {geometry: circular-tee, level: medium, dt: '0.000006', forcing: '1.2'}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build actual OpenFOAM v2512 worker
+        run: docker build -f backend/Dockerfile.cfd_worker --build-arg OPENFOAM_TAG=2512@sha256:c00f5e69cb3e8f6b89a28d4768420511cdaebdac31ebbf2fb836ca4d7c572c14 -t cfdei-cfd:ir03-e3 backend
+      - name: Execute actual native solver; preserve raw histories
+        env:
+          GEOMETRY: ${{ matrix.geometry }}
+          LEVEL: ${{ matrix.level }}
+          FIXED_DT: ${{ matrix.dt }}
+          EXCITATION: ${{ matrix.forcing }}
+        run: |
+          mkdir -p e3-evidence
+          set -o pipefail
+          docker run --rm -v "$PWD/e3-evidence:/evidence" -e GEOMETRY -e LEVEL -e FIXED_DT -e EXCITATION --entrypoint /bin/bash cfdei-cfd:ir03-e3 -lc '
+            set +e
+            set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -eo pipefail
+            args=(--geometry "$GEOMETRY" --level "$LEVEL" --explicit-dt-s "$FIXED_DT" --output /evidence/case --ranks 2 --timeout 11500)
+            if [ "$GEOMETRY" = circular-tee ]; then args+=(--probe-fractions 0.15,0.5,0.85); fi
+            if [ -n "$EXCITATION" ]; then args+=(--excitation-ratio "$EXCITATION"); fi
+            PYTHONPATH=/app python3 scripts/test_ir03_e3_control.py
+            PYTHONPATH=/app python3 scripts/run_p3c_convergence.py "${args[@]}"
+          ' 2>&1 | tee e3-evidence/launcher.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir03-e3-${{ matrix.geometry }}-${{ matrix.level }}-${{ matrix.dt }}-${{ matrix.forcing }}
+          path: |
+            e3-evidence/launcher.log
+            e3-evidence/**/receipt.json
+            e3-evidence/**/fixture.json
+            e3-evidence/**/CASE_MODEL.json
+            e3-evidence/**/log.*
+            e3-evidence/**/postProcessing/**
+            e3-evidence/**/system/**
+            e3-evidence/**/0/**
+          if-no-files-found: warn
