@@ -15,3 +15,15 @@ export function lastLiftCycle(t:number[],lift:number[],drag:number[],pressure:nu
  const extrema=(v:number[])=>{const s=v.slice(a,b+1),min=Math.min(...s),max=Math.max(...s);return {min,max,midrange:(min+max)/2};};
  return {start:t[a],end:t[b],period:t[b]-t[a],samples:b-a+1,drag:extrema(drag),lift:extrema(lift),pressure:extrema(pressure)};
 }
+
+/** Published 2D-2 phase convention: two successive lift maxima, then half period.
+ * Piecewise linear pressure interpolation at actual timestamps; no time-mean substitute.
+ */
+export function lastLiftPeakPhase(t:number[],lift:number[],pressure:number[]){
+ if(t.length<5||lift.length!==t.length||pressure.length!==t.length||t.some((v,i)=>!Number.isFinite(v)||(i>0&&v<=t[i-1]))||lift.some(v=>!Number.isFinite(v))||pressure.some(v=>!Number.isFinite(v)))return null;
+ const maxima:number[]=[];for(let i=1;i<t.length-1;i++)if(lift[i]>lift[i-1]&&lift[i]>=lift[i+1])maxima.push(i);
+ if(maxima.length<2)return null;
+ const a=maxima[maxima.length-2],b=maxima[maxima.length-1];if(b-a<4)return null;
+ const target=(t[a]+t[b])/2;let j=a;while(j<b-1&&t[j+1]<target)j++;
+ return {start:t[a],end:t[b],target,pressure:pressure[j]+(pressure[j+1]-pressure[j])*(target-t[j])/(t[j+1]-t[j]),samples:b-a+1};
+}
