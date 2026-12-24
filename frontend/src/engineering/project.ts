@@ -108,7 +108,8 @@ function withValidation(p:LocalProject,canonical:string,digest:string|null,build
  const failures=comparisons.filter(c=>["Outside tolerance","Outside range","Different"].includes(c.verdict)).length;
  const missing=comparisons.filter(c=>["Not run","Unavailable"].includes(c.verdict)).length;
  const matched=comparisons.filter(c=>c.verdict==="Pass"&&c.reference!==null&&c.actual!==null).length;
- const status=!benchmark?"NO_REFERENCE_SELECTED":!p.result?"NOT_RUN":failures?"REFERENCE_DISCREPANCY":missing?"REFERENCE_INCOMPLETE":!matched?"UNASSESSED":"REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE";
+ const auditUnresolved=p.method==="DFG2D"&&p.result?.values.audit_reference_readiness!==undefined&&p.result.values.audit_reference_readiness!=="READY_FOR_COMPARISON";
+ const status=!benchmark?"NO_REFERENCE_SELECTED":!p.result?"NOT_RUN":auditUnresolved?"REFERENCE_INCOMPLETE":failures?"REFERENCE_DISCREPANCY":missing?"REFERENCE_INCOMPLETE":!matched?"UNASSESSED":"REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE";
  return {...p,canonical_input:canonical,input_sha256:digest,build_evidence:build,build_evidence_scope:"EXPORT_BUILD_WORKER_ASSET_BYTES_NOT_SOLVER_ATTESTATION",method_class:methodClass,method_basis:methodBasis[p.method],
   validation_record:{schema:"CFDEI-benchmark-validation/1",case_id:p.case_context?.id??null,run_id:p.run_id??null,run_state:p.run_state??(p.result?"HISTORICAL":"NOT_RUN"),input_sha256:digest,method:p.method,method_class:methodClass,method_revision:p.revision,build_evidence:build,build_evidence_scope:"EXPORT_BUILD_WORKER_ASSET_BYTES_NOT_SOLVER_ATTESTATION",
    method_limit:methodLimit[p.method],reference:benchmark??null,status,actual:p.result?.values??null,warnings:p.result?.warnings??[],engineering_qualified:false}};
