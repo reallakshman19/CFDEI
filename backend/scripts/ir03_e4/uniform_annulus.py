@@ -44,13 +44,15 @@ def meshes(level):
     meta=dict(level=level,nz=nz,nt=nt,nr=nr,free_annular_tip=True,geometry='UNIFORM_POLYGON_ANNULUS',length_m=L,outer_radius_m=RO,inner_radius_m=RI,young_pa=E,density_kg_m3=RHO,poisson=POISSON,load_n=LOAD,polygon_area_m2=area,polygon_I_m4=I,nominal_circle_area_m2=circle_A,nominal_circle_I_m4=circle_I,analytical_polygon_EB_hz=f,analytical_polygon_EB_deflection_m=u,analytical_polygon_mass_kg=area*L*RHO,nominal_circle_EB_hz=1.875104068711961**2/(2*math.pi*L**2)*math.sqrt(E*circle_I/(RHO*circle_A)),tip_node_count=len(w),element_count=len(elements),node_count=len(nodes),min_corner_determinant_m3=min(dets),resultant_force_n=sum(LOAD*v for v in w.values()))
     return nodes,elements,w,list(range(1,(nr+1)*nt+1)),meta
 
-def deck(level):
+def deck(level,element="C3D8"):
+    if element not in ("C3D8","C3D8I"):raise ValueError("Explicit dry element option invalid")
     nodes,els,w,fix,meta=meshes(level)
     def nset(name,ids):
         ids=list(ids);return f'*NSET,NSET={name}\n'+'\n'.join(','.join(map(str,ids[i:i+12])) for i in range(0,len(ids),12))+'\n'
-    base='** IR03-E4 independent dry matched uniform open annulus, SI units\n*NODE\n'+'\n'.join(f'{i},'+','.join(f'{v:.14g}' for v in p) for i,p in enumerate(nodes,1))+'\n*ELEMENT,TYPE=C3D8,ELSET=EALL\n'+'\n'.join(f'{i},'+','.join(map(str,e)) for i,e in enumerate(els,1))+'\n'+nset('NFIX',fix)+nset('NTIP',w)+f'*MATERIAL,NAME=MAT\n*ELASTIC\n{E:.12g},{POISSON}\n*DENSITY\n{RHO}\n*SOLID SECTION,ELSET=EALL,MATERIAL=MAT\n*BOUNDARY\nNFIX,1,3\n'
+    base='** IR03-E4 independent dry matched uniform open annulus, SI units\n*NODE\n'+'\n'.join(f'{i},'+','.join(f'{v:.14g}' for v in p) for i,p in enumerate(nodes,1))+f'\n*ELEMENT,TYPE={element},ELSET=EALL\n'+'\n'.join(f'{i},'+','.join(map(str,e)) for i,e in enumerate(els,1))+'\n'+nset('NFIX',fix)+nset('NTIP',w)+f'*MATERIAL,NAME=MAT\n*ELASTIC\n{E:.12g},{POISSON}\n*DENSITY\n{RHO}\n*SOLID SECTION,ELSET=EALL,MATERIAL=MAT\n*BOUNDARY\nNFIX,1,3\n'
     modal=base+'*STEP\n*FREQUENCY\n6\n*END STEP\n'
     static=base+'*STEP\n*STATIC\n*CLOAD\n'+'\n'.join(f'{n},1,{LOAD*v:.14g}' for n,v in w.items())+'\n*NODE PRINT,NSET=NTIP\nU\n*NODE PRINT,NSET=NFIX\nRF\n*END STEP\n'
+    meta["element_formulation"]=element
     return modal,static,w,fix,meta
 
 def parse_frequency(text):
@@ -84,10 +86,10 @@ def parse_nodes(text,label,nset,ids):
     if set(rows)!=expected or not all(np.isfinite(v).all() for v in rows.values()):raise ValueError('Incomplete native node set')
     return rows
 
-def run(level,output,timeout):
+def run(level,output,timeout,element="C3D8"):
     output=output.resolve();output.mkdir(parents=True,exist_ok=False);rec={'level':level,'engineering_qualified':False,'status':'FAIL'}
     try:
-        md,sd,w,fix,meta=deck(level);(output/'annulus_modal.inp').write_text(md);(output/'annulus_static.inp').write_text(sd);rec['fixture']=meta
+        md,sd,w,fix,meta=deck(level,element);(output/'annulus_modal.inp').write_text(md);(output/'annulus_static.inp').write_text(sd);rec['fixture']=meta
         for mode in ('modal','static'):
             with (output/f'log.{mode}').open('wb') as log:subprocess.run(['ccx','-i','annulus_'+mode],cwd=output,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=timeout)
         freq=parse_frequency((output/'annulus_modal.dat').read_text());txt=(output/'annulus_static.dat').read_text();disp=parse_nodes(txt,'displacements','NTIP',w);forces=parse_nodes(txt,'forces','NFIX',fix)
@@ -96,7 +98,7 @@ def run(level,output,timeout):
     finally:(output/'receipt.json').write_text(json.dumps(rec,indent=2))
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--level',choices=LEVELS,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--timeout',type=int,default=1800);p.add_argument('--prepare-only',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--level',choices=LEVELS,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--timeout',type=int,default=1800);p.add_argument('--prepare-only',action='store_true');p.add_argument('--element',choices=('C3D8','C3D8I'),default='C3D8');a=p.parse_args()
     if a.prepare_only:
-        a.output.mkdir(parents=True,exist_ok=True);md,sd,w,fix,meta=deck(a.level);(a.output/'annulus_modal.inp').write_text(md);(a.output/'annulus_static.inp').write_text(sd);(a.output/'fixture.json').write_text(json.dumps(meta,indent=2));print(json.dumps(meta))
-    else:run(a.level,a.output,a.timeout)
+        a.output.mkdir(parents=True,exist_ok=True);md,sd,w,fix,meta=deck(a.level,a.element);(a.output/'annulus_modal.inp').write_text(md);(a.output/'annulus_static.inp').write_text(sd);(a.output/'fixture.json').write_text(json.dumps(meta,indent=2));print(json.dumps(meta))
+    else:run(a.level,a.output,a.timeout,a.element)

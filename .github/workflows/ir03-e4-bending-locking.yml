@@ -1,0 +1,34 @@
+name: IR03-E4 dry incompatible-mode locking control
+on:
+  pull_request:
+    branches: [feat/ir03-e4-thermowell-reference]
+    paths:
+      - 'backend/scripts/ir03_e4/uniform_annulus.py'
+      - '.github/workflows/ir03-e4-bending-locking.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dry:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feat/ir03-e4-bending-locking'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [coarse, medium, fine]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends calculix-ccx=2.21-1build1
+          python -m pip install numpy==2.5.5
+          mkdir -p evidence && dpkg-query -W calculix-ccx | tee evidence/native-version.txt
+      - name: Actual matched dry C3D8I result (no change to nodes/load)
+        run: python backend/scripts/ir03_e4/uniform_annulus.py --element C3D8I --level ${{ matrix.level }} --output evidence/dry-${{ matrix.level }} --timeout 3000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir03-e4-c3d8i-${{ matrix.level }}
+          path: evidence
