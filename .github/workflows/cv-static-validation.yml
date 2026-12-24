@@ -31,7 +31,7 @@ jobs:
       - name: Source and analytical numerical controls
         run: |
           mkdir -p browser-evidence/cv-validation/numerical
-          for f in test-cv01-custody-numerics test-cv02-viewport-numerics test-cv03-fit-benchmarks test-cv04-fip-benchmarks test-cv05-aiv-graph test-cv06-tw-sbc-numerics test-cv07-process-refs test-cv08-dynamics test-v10-results-numerics test-v14-slug-numerics; do
+          for f in test-cv01-custody-numerics test-cv02-viewport-numerics test-cv03-fit-benchmarks test-cv04-fip-benchmarks test-cv05-aiv-graph test-cv06-tw-sbc-numerics test-cv07-process-refs test-cv08-dynamics test-v10-results-numerics test-v14-slug-numerics test-ir03-ab-numerics test-ir03-c-numerics; do
             node --experimental-strip-types scripts/"$f".mjs > "browser-evidence/cv-validation/numerical/$f.json"
           done
       - run: npm run build:pages
@@ -46,7 +46,7 @@ jobs:
             curl --fail --silent "$CFDEI_TEST_URL" >/dev/null && break
             sleep 1
           done
-          for f in test-cv01-custody-browser test-cv02-viewport-browser test-cv03-fit-benchmark-browser test-cv03-fit-quick-browser test-cv04-fip-browser test-cv05-aiv-browser test-cv05-aiv-quick-browser test-cv06-tw-sbc-browser test-cv07-process-browser test-cv08-dynamics-browser test-cv09-inventory-browser test-cv10-integrated-browser test-cv10-fit-plane-browser test-cv10-native-mobile-results; do
+          for f in test-cv01-custody-browser test-cv02-viewport-browser test-cv03-fit-benchmark-browser test-cv03-fit-quick-browser test-cv04-fip-browser test-cv05-aiv-browser test-cv05-aiv-quick-browser test-cv06-tw-sbc-browser test-cv07-process-browser test-cv08-dynamics-browser test-cv09-inventory-browser test-cv10-integrated-browser test-cv10-fit-plane-browser test-cv10-native-mobile-results test-ir03-c-browser; do
             CFDEI_BROWSER_EVIDENCE="browser-evidence/cv-validation/$f" node scripts/"$f".mjs
           done
           # A full-duration coarse DFG reference, not a preview; its comparison

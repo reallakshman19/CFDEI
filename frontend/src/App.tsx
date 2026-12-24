@@ -1,3 +1,4 @@
+import {exactRequestDigest,buildEvidence} from "./engineering/buildEvidence";
 import {ResultHubProvider} from './components/ResultHubContext';
 import { OfflineDelivery, useOnlineStatus } from "./components/OfflineDelivery";
 import type { StlInfo, SpoolInput } from "./components/StlSpoolControls";
@@ -123,7 +124,8 @@ function MainApp() {
   const [twTipThickness,setTwTipThickness]=useState(.003);
   const [twSectors,setTwSectors]=useState("");const [twAxial,setTwAxial]=useState("");
   const [twMaterial,setTwMaterial]=useState({bore_id_m:.0066,fillet_radius_m:0,youngs_modulus_pa:1.93e11,solid_density_kg_m3:8000,poisson_ratio:.30,structural_damping_ratio:.0005,sensor_density_kg_m3:2707.1,endurance_limit_mpa:165});
-  const [submittedMesh,setSubmittedMesh]=useState<{jobId:string;requestJson:string}|null>(null);
+  const [submittedMesh,setSubmittedMesh]=useState<{jobId:string;requestJson:string;requestSha256:string|null;acceptedSpecSha256:string|null;transferSourceSha256:string|null;build:Awaited<ReturnType<typeof buildEvidence>>}|null>(null);
+  const launchingNative=useRef(false);
   const [jobId, setJobId] = useState<string | null>(null);
   const [reportState, setReportState] = useState<{jobId:string; data:any}|null>(null);
   const reportData=reportState?.jobId===jobId?reportState.data:null;
@@ -285,6 +287,9 @@ function MainApp() {
     setDlGeometry("square_surrogate");setDlCells(8);setDlProbeFractions("");setDlEdge("sharp");
     setDlPressure(6.5e6);setDlTemperature(318.15);setDlMolarMass(18.2);setDlChamfer(.015);
     setTwTipThickness(.003);setTwSectors("");setTwAxial("");
+    setDlBranchId(.102);setDlBranchLen(1.4);setDlSoundSpeed(415);
+    setTwLen(.24);setTwRootOd(.026);setTwTipOd(.016);setTwMaterial({bore_id_m:.0066,fillet_radius_m:0,youngs_modulus_pa:1.93e11,solid_density_kg_m3:8000,poisson_ratio:.30,structural_damping_ratio:.0005,sensor_density_kg_m3:2707.1,endurance_limit_mpa:165});
+    setStl(null);setStlFile(null);setSpoolInput(null);externalStlGeneration.current++;setExternalStl(null);setExternalSpool(null);setExternalStlReading(false);setExternalStlError("");
     const mapped=["Line ID","Pipe ID","Density","Dynamic viscosity","Inlet velocity"];
     const unmapped=["Elbow radius","Plant coordinates / rotation","FEA node and force offset","Runtime / burn-in / sampling","Mesh and precursor / capture","Run intent (synthetic by default)"];
     const input=row.input_data;
@@ -379,15 +384,17 @@ function MainApp() {
       const nodes=[nodeId,...spoolInput.additional_walls.map(b=>b.node_id)];
       if(new Set(nodes).size!==nodes.length){setError("Assign distinct FEA nodes to the selected wall regions.");return;}
     }
-    if(!backendReady||preflight?.issues.length||transferNeedsReview)return;
+    if(!backendReady||preflight?.issues.length||transferNeedsReview||launchingNative.current)return;
+    launchingNative.current=true;
     try {
+    const requestSha256=await exactRequestDigest(requestJson),transferSourceSha256=transferBasis?await exactRequestDigest(JSON.stringify(transferBasis.source)):null,build=await buildEvidence();
     const res = await call(`/jobs/des`, {method:"POST",headers:{"Content-Type":"application/json"},body:requestJson});
     const data = await res.json();
     setJobId(data.job_id);
-    setSubmittedMesh({jobId:data.job_id,requestJson});
+    setSubmittedMesh({jobId:data.job_id,requestJson,requestSha256,acceptedSpecSha256:typeof data.accepted_spec_sha256==="string"?data.accepted_spec_sha256:null,transferSourceSha256,build});
     refreshHistory();
     setTab("monitor");
-    }catch(e){setError(String(e));}
+    }catch(e){setError(String(e));}finally{launchingNative.current=false;}
   }
   async function reprocessLoads(settings:ReprocessInput) {
     if (!jobId) return;
@@ -578,7 +585,7 @@ function MainApp() {
           {!externalBuilder&&!backendReady&&nativeLaunchControls}
           {caseType==="elbow_fit_des"&&<p><button onClick={openLocalFit}>Open browser FIT geometry &amp; supports</button> · {externalBuilder?"Browser UXML import is local to FIT. Native request is an explicit separate geometry assumption.":"Browser UXML import is local to FIT; legacy XML upload uses the connected backend."}</p>}
           {externalBuilder&&<p className="method-note">Review the line identifier, fluid inputs and geometry after switching families. Shared fields are retained, not automatically inferred from a different case.</p>}
-          <>{transferBasis&&<section className="result-section" aria-label="Native transfer evidence"><h3>Screening transfer · {transferBasis.lineId}</h3><p>Mapped screening fields: {transferBasis.mapped.join("; ")}.</p><p>Not provided by screening; fresh example draft values require engineering review: {transferBasis.unmapped.join("; ")}. No previous builder values retained.</p><label><input type="checkbox" checked={!transferNeedsReview} onChange={e=>setReviewedTransferRequest(e.target.checked?requestJson:"")}/> I reviewed the exact current native request, including unmapped assumptions.</label><p>Draft JSON export remains available; any request edit requires renewed review.</p><button onClick={()=>saveJson("cfdei-native-transfer-evidence.json",{schema:"CFDEI-native-transfer-evidence/1",source:transferBasis.source,mapped:transferBasis.mapped,unmapped:transferBasis.unmapped,request:currentRequest,reviewed:!transferNeedsReview,engineeringQualified:false})}>Export native transfer evidence JSON</button></section>}</>
+          <>{transferBasis&&<section className="result-section" aria-label="Native transfer evidence"><h3>Screening transfer · {transferBasis.lineId}</h3><p>Mapped screening fields: {transferBasis.mapped.join("; ")}.</p><p>Not provided by screening; fresh example draft values require engineering review: {transferBasis.unmapped.join("; ")}. No previous builder values retained.</p><label><input type="checkbox" checked={!transferNeedsReview} onChange={e=>setReviewedTransferRequest(e.target.checked?requestJson:"")}/> I reviewed the exact current native request, including unmapped assumptions.</label><p>Draft JSON export remains available; any request edit requires renewed review.</p><button onClick={async()=>saveJson("cfdei-native-transfer-evidence.json",{schema:"CFDEI-native-transfer-evidence/1",source:transferBasis.source,source_sha256:await exactRequestDigest(JSON.stringify(transferBasis.source)),mapped:transferBasis.mapped,unmapped:transferBasis.unmapped,request:currentRequest,request_json:requestJson,request_sha256:await exactRequestDigest(requestJson),build_evidence:await buildEvidence(),reviewed:!transferNeedsReview,engineeringQualified:false})}>Export native transfer evidence JSON</button></section>}</>
           <NativeBenchmarkPicker key={externalBuilder?caseType:"connected"} loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark} external={externalBuilder}/>
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlReading&&<p role="status">Checking local STL surface…</p>}
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlError&&<p role="alert" data-external-stl-error>{externalStlError}</p>}
@@ -664,7 +671,7 @@ function MainApp() {
       {nativeMode&&tab === "monitor" && (
         <section style={cardStyle} className="native-workspace" aria-label="Native compute monitor">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <h2 style={{ margin: 0 }}>Native compute monitor {jobId ? `— ${jobId}` : ""}</h2>
+            <h2 style={{ margin: 0 }}>Native compute monitor {jobId ? `— ${jobId}` : ""}</h2>{submittedMesh?.jobId===jobId&&<div className="native-job-custody"><p>Submitted request SHA-256: <code>{submittedMesh.requestSha256??"not available"}</code>; immutable submitted job, not current builder draft.</p><button onClick={()=>saveJson("cfdei-native-submission-receipt.json",{schema:"CFDEI-native-submission-receipt/1",job_id:submittedMesh.jobId,request_json:submittedMesh.requestJson,request_sha256:submittedMesh.requestSha256,accepted_spec_sha256:submittedMesh.acceptedSpecSha256,transfer_source_sha256:submittedMesh.transferSourceSha256,build_evidence:submittedMesh.build,engineeringQualified:false})}>Export native submission receipt JSON</button></div>}
             <div style={{ display: "flex", gap: 8 }}>
               {jobsList.length > 0 && (
                 <select aria-label="Native job" value={jobId || ""} onChange={(e) => setJobId(e.target.value)} style={{ padding: 6, borderRadius: 6 }}>

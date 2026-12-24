@@ -10,9 +10,9 @@ export type Field=typeof fields[number];export type Triple=[string,string,string
 type Evidence={value:string;basis:string};
 export type Coord={id:string;xyz:Triple;basis:string};
 export type EdgeReview={id:string;basis:string};
-export type Restraint={id:string;condition:""|"pin"|"clamp"|"spring";stiffness:string;basis:string;engaged:boolean};
+export type Restraint={id:string;condition:""|"pin"|"clamp"|"spring";stiffness:string;basis:string;engaged:boolean;direction?:Triple};
 export type NetworkModalDraft={schema:"CFDEI-fit-network-modal/1";graph:NetworkDocument;caseId:string;frame:string;plane:Triple;planeBasis:string;properties:Record<Field,Evidence>;mass:""|"dry"|"filled";massBasis:string;coords:Coord[];edges:EdgeReview[];restraints:Restraint[];reviewed:boolean};
-export type NetworkModalResult={scope:string;frame:string;lengthM:number;tangent:Vector;plane:Vector;stations:{nodeId:string;stationM:number;xyz:Vector}[];restraints:{id:string;stationM:number;condition:string;stiffnessNPerM?:number;basis:string}[];solution:ModalSolution;engineeringLof:null;engineeringQualified:false;designAuthority:false};
+export type NetworkModalResult={scope:string;frame:string;lengthM:number;tangent:Vector;plane:Vector;stations:{nodeId:string;stationM:number;xyz:Vector}[];directionProjection?:{id:string;declaredCondition:string;direction?:Vector;cosine?:number;effectiveCondition:string;effectiveStiffnessNPerM?:number;basis:string}[];restraints:{id:string;stationM:number;condition:string;stiffnessNPerM?:number;basis:string}[];solution:ModalSolution;engineeringLof:null;engineeringQualified:false;designAuthority:false};
 export type NetworkModalReceipt={schema:"CFDEI-fit-network-modal-receipt/1";canonicalInput:string;inputSha256:string;resultSha256:string;result:NetworkModalResult;engineeringQualified:false};
 const fail=(s:string):never=>{throw Error(s)};
 const rec=(x:unknown,ks:readonly string[])=>{if(!x||typeof x!=="object"||Array.isArray(x)||Object.keys(x).some(k=>!ks.includes(k)))fail("Unexpected network modal draft fields");return x as Record<string,unknown>};
@@ -41,7 +41,7 @@ export function readFitNetwork(raw:unknown):NetworkModalDraft{
  if(!Array.isArray(r.coords)||!Array.isArray(r.edges)||!Array.isArray(r.restraints)||r.coords.length!==graph.nodes.length||r.edges.length!==graph.edges.length||r.restraints.length!==graph.attachments.length)fail("Evidence inventory must match graph");
  const coords=(r.coords as unknown[]).map(x=>{const a=rec(x,["id","xyz","basis"]);return {id:txt(a.id),xyz:triple(a.xyz),basis:txt(a.basis)}});
  const edges=(r.edges as unknown[]).map(x=>{const a=rec(x,["id","basis"]);return {id:txt(a.id),basis:txt(a.basis)}});
- const restraints=(r.restraints as unknown[]).map(x=>{const a=rec(x,["id","condition","stiffness","basis","engaged"]);if(!["","pin","clamp","spring"].includes(String(a.condition)))fail("Unsupported restraint condition");return {id:txt(a.id),condition:a.condition as Restraint["condition"],stiffness:txt(a.stiffness),basis:txt(a.basis),engaged:bool(a.engaged)}});
+ const restraints=(r.restraints as unknown[]).map(x=>{const a=rec(x,["id","condition","stiffness","basis","engaged","direction"]);if(!["","pin","clamp","spring"].includes(String(a.condition)))fail("Unsupported restraint condition");return {id:txt(a.id),condition:a.condition as Restraint["condition"],stiffness:txt(a.stiffness),basis:txt(a.basis),engaged:bool(a.engaged),...(a.direction!==undefined?{direction:triple(a.direction)}:{})}});
  for(const [rows,entities] of [[coords,graph.nodes],[edges,graph.edges],[restraints,graph.attachments]] as const){if(new Set(rows.map(x=>x.id)).size!==rows.length||rows.some(x=>!entities.some(e=>e.id===x.id)))fail("Duplicate or missing graph evidence identity");}
  return {schema:"CFDEI-fit-network-modal/1",graph,caseId:txt(r.caseId),frame:txt(r.frame),plane:triple(r.plane),planeBasis:txt(r.planeBasis),properties,mass:r.mass as NetworkModalDraft["mass"],massBasis:txt(r.massBasis),coords,edges,restraints,reviewed:bool(r.reviewed)};
 }
@@ -83,16 +83,35 @@ export function prepareFitNetwork(raw:NetworkModalDraft){
  const dx=minus(coords.get(route[0]!.to)!,coords.get(route[0]!.from)!),firstLength=norm(dx);if(firstLength<=0)fail("Coincident physical endpoints");const tangent=scale(dx,1/firstLength),plane=unit(vector(d.plane,"Bending plane"),"Bending plane");if(Math.abs(dot(tangent,plane))>1e-7)fail("Transverse plane must be perpendicular to straight axis");
  let L=0;const stations=[{nodeId:route[0]!.from,stationM:0,xyz:coords.get(route[0]!.from)!}],starts=new Map<string,number>();
  for(const e of route){basis(d.edges.find(x=>x.id===e.id)!.basis,e.id+" straight continuity");const diff=minus(coords.get(e.to)!,coords.get(e.from)!),len=norm(diff);if(Math.abs(len-e.lengthM!)>1e-7*Math.max(1,e.lengthM!))fail(e.id+" physical endpoint separation contradicts declared edge length");if(len<=0||norm(minus(scale(diff,1/len),tangent))>1e-7)fail(e.id+" bend, reversal or oblique axis unsupported; one collinear route only");starts.set(e.id,L);L+=e.lengthM!;stations.push({nodeId:e.to,stationM:L,xyz:coords.get(e.to)!});}
- const restraintsSI:ModalRestraint[]=d.graph.attachments.map(a=>{const r=d.restraints.find(x=>x.id===a.id)!;if(!r.engaged||!r.condition)fail(a.id+" explicitly review equivalent bilateral engagement and condition");basis(r.basis,a.id+" operating restraint");if(r.condition!=="spring"&&r.stiffness.trim())fail(a.id+" only a spring has explicit stiffness");const k=r.condition==="spring"?number(r.stiffness,a.id+" stiffness"):undefined;return {id:a.id,stationM:starts.get(a.hostEdgeId)!+a.stationM,condition:r.condition as ModalRestraint["condition"],stiffnessNPerM:k,basis:r.basis,source:"manual"};});
+ const projections:{id:string;declaredCondition:string;direction?:Vector;cosine?:number;effectiveCondition:string;effectiveStiffnessNPerM?:number;basis:string}[]=[];
+ const restraintsSI:ModalRestraint[]=d.graph.attachments.map(a=>{
+  const r=d.restraints.find(x=>x.id===a.id)!;if(!r.engaged||!r.condition)fail(a.id+" explicitly review equivalent bilateral engagement and condition");
+  basis(r.basis,a.id+" operating restraint");if(r.condition!=="spring"&&r.stiffness.trim())fail(a.id+" only a spring has explicit stiffness");
+  let condition=r.condition as ModalRestraint["condition"],k=r.condition==="spring"?number(r.stiffness,a.id+" stiffness"):undefined;
+  if(k!==undefined&&k<0)fail(a.id+" stiffness must be nonnegative");
+  let direction:Vector|undefined,cosine:number|undefined;
+  if(r.direction){
+   direction=unit(vector(r.direction,a.id+" declared restraint direction"),a.id+" restraint direction");
+   if(Math.abs(dot(tangent,direction))>1e-7)fail(a.id+" restraint direction must be transverse; axial coupling unsupported");
+   cosine=dot(plane,direction);
+   if(condition==="clamp")fail(a.id+" directional rotational clamp unsupported; independently declare selected-plane clamp or use translational restriction");
+   if(condition==="pin"){
+    if(Math.abs(cosine)<1e-7){condition="spring";k=0;}
+    else if(Math.abs(Math.abs(cosine)-1)>1e-7)fail(a.id+" oblique rigid restraint couples bending planes; use verified 3D model or explicit equivalent");
+   }else k=k!*cosine*cosine;
+  }
+  projections.push({id:a.id,declaredCondition:r.condition,...(direction?{direction,cosine}:{}),effectiveCondition:condition,...(k!==undefined?{effectiveStiffnessNPerM:k}:{}),basis:r.basis});
+  return {id:a.id,stationM:starts.get(a.hostEdgeId)!+a.stationM,condition,stiffnessNPerM:k,basis:r.basis,source:"manual"};
+ });
  // Short physical unsupported intervals are excluded for this EB prototype.
  const boundaries=[0,...restraintsSI.filter(r=>r.condition!=="spring"||r.stiffnessNPerM!>0).map(r=>r.stationM).filter(x=>x>0&&x<L),L].sort((a,b)=>a-b);
  if(boundaries.slice(1).some((s,i)=>s-boundaries[i]!<10*v.od))fail("Unsupported span/OD < 10; shear/rotary inertia may matter");
  const scenario:ModalScenario={schema:"CFDEI-pipe-modal-scenario/1",geometryId:d.graph.documentId,geometryRevision:d.graph.engineeringRevision,scenarioRevision:d.graph.engineeringRevision,span:{segmentId:"continuous-reviewed-route",startStationM:0,endStationM:L,lengthM:L,tangent},plane,sectionSI:{odM:v.od,wallM:v.wall},materialSI:{youngPa:v.young,metalDensityKgM3:v.density},massBasis:d.mass==="dry"?{kind:"dry"}:{kind:"filled",fluidDensityKgM3:v.fluidDensity},restraintsSI,mesh:{maxElements:32},engagement:"explicit-equivalent-bilateral"};
- validateScenario(scenario);return {d,scenario,stations};
+ validateScenario(scenario);return {d,scenario,stations,projections};
 }
 export function calculateFitNetwork(d:NetworkModalDraft,progress?:(completed:number,total:number)=>void):NetworkModalResult{
  const p=prepareFitNetwork(d),s=p.scenario,solution=pipeModes(s,progress);
- return {scope:"Uniform continuous straight multi-span Euler–Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",frame:p.d.frame,lengthM:s.span.lengthM,tangent:s.span.tangent,plane:s.plane,stations:p.stations,restraints:s.restraintsSI.map(({source,...r})=>r),solution,engineeringLof:null,engineeringQualified:false,designAuthority:false};
+ return {scope:"Uniform continuous straight multi-span Euler–Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",frame:p.d.frame,lengthM:s.span.lengthM,tangent:s.span.tangent,plane:s.plane,stations:p.stations,directionProjection:p.projections,restraints:s.restraintsSI.map(({source,...r})=>r),solution,engineeringLof:null,engineeringQualified:false,designAuthority:false};
 }
 async function hash(x:string){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(x)))).map(b=>b.toString(16).padStart(2,"0")).join("")}
 export async function makeFitNetworkReceipt(d:NetworkModalDraft,progress?:(completed:number,total:number)=>void):Promise<NetworkModalReceipt>{const canonicalInput=fitNetworkKey(d),result=calculateFitNetwork(d,progress);return {schema:"CFDEI-fit-network-modal-receipt/1",canonicalInput,inputSha256:await hash(canonicalInput),resultSha256:await hash(JSON.stringify(result)),result,engineeringQualified:false}}

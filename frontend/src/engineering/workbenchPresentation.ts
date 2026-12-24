@@ -28,10 +28,11 @@ export function fieldRequirement(method:Method,f:Field,v:FieldValues):Requiremen
   if(k==="reference_pa")return conditional("Needed for comparing gauge pressures on an absolute datum.");
   if(["mass_kg_s","temperature_k","molar_mass_kg_kmol","sonic_factor"].includes(k))return conditional("Needed together for gas-device source power; pressure comparison is separate.");
  }
+ if(method==="TRANS"&&["initial_p_abs_pa","p_vapor_pa"].includes(k))return conditional("Declare absolute and vapour state for one-phase applicability; reflected model requires initial pressure.");
  if(method==="CAV_FLASH"&&k==="valve_fl")return conditional("Needed for EI LOF; pressure observations can still be reported.");
  if(method==="SBC"){
   if(["geometry_score","location_score","main_lof"].includes(k))return conditional("All three EI inputs are needed for the LOF score.");
-  if(["od_m","id_m","length_m","young_pa","density_kg_m3","tip_mass_kg","tip_force_n"].includes(k))return conditional("All seven cantilever inputs are needed if this optional model is requested.");
+  if(["od_m","id_m","length_m","young_pa","density_kg_m3","tip_mass_kg","tip_force_n","root_constraint"].includes(k))return conditional("Explicit fixed root and all seven cantilever inputs are needed if this optional model is requested.");
  }
  if(method==="TW"&&["root_translation_n_m","root_rotation_nm_rad","sensor_point_location_m","reduced_length_m"].includes(k))return required("Required for the selected beam configuration.");
  if(method==="TW_EI"&&k==="reduced_length_m")return conditional("Needed for assessing the stepped profile.");
@@ -78,7 +79,7 @@ export function engineeringResultValue(key:string,value:unknown):string|undefine
 export function frequencyBasis(method:Method,key:string):string|undefined {
  if(key==="fundamental_hz"){
   if(["FIP","BRANCH_ACOUSTIC","ACOUSTIC2D"].includes(method))return "Acoustic eigenfrequency";
-  if(method==="TW")return "Structural bending frequency";
+  if(method==="TW"||method==="SBC")return "Structural bending frequency";
  }
  if(key==="acoustic_hz")return "Acoustic quarter-wave frequency";
  if(key==="mounted_frequency_hz")return "Historical EI mounted structural frequency";

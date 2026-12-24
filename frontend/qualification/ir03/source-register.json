@@ -1,0 +1,16 @@
+{
+  "schema":"CFDEI-IR03-source-register/1",
+  "authority":"NOT_ENGINEERING_QUALIFIED",
+  "status":"Source evidence held; no source interpolation or tolerance adjustment",
+  "held":[
+    {"method":"FIT/FIP/AIV/TW/SBC/TRANS/CAV","source":"Exact authorized EI AVIFF edition/errata/tables","status":"NOT_RECEIVED"},
+    {"method":"TW","source":"ASME PTC 19.3 TW authorized exact edition/clauses and independent physical benchmark","status":"NOT_RECEIVED"},
+    {"method":"FIP","case":"D.2.2 PSV","status":"SOURCE_DISCREPANCY"},
+    {"method":"AIV","case":"D.2.3 FLM1","status":"SOURCE_DISCREPANCY"},
+    {"method":"SBC","case":"D.7 Type 3","status":"SOURCE_DISCREPANCY_HELD"},
+    {"method":"TRANS","case":"D.4.2 closure","status":"SOURCE_PUBLISHED_CONFLICT_NOT_COMPARED"},
+    {"method":"CAV","case":"B1/B5 property and temperature basis","status":"NOT_RECEIVED"},
+    {"method":"DFG/native","case":"Original benchmark intervals, phase, storage-aware mass and matched mesh/time/work","status":"IR03-E_PENDING_UNQUALIFIED"},
+    {"method":"All physical plant applications","source":"Independent plant geometry, operating conditions and measurements","status":"NOT_RECEIVED"}
+  ]
+}

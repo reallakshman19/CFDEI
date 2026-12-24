@@ -1,3 +1,4 @@
+import {measureUniqueRoute} from "../workspace/networkMeasure";
 import {keptNote,saveSlot,useDraftEditor} from '../workspace/draftRegistry';
 import {useResultHub} from './ResultHubContext';
 import {useEffect,useLayoutEffect,useId,useRef,useState} from "react";
@@ -22,6 +23,7 @@ type GraphProps={inventoryFamily?:string;variant?:"generic"|"flare"|"acoustic"|"
 // "Candidate <power>" or "Candidate <power> · LOF <value>"; the LOF gets its own line above.
 function PointLabel({text}:{text:string}){const [power,lof]=text.split(" · ");return <>{lof&&<tspan x="0" dy="-13" className="v4-lof">{lof} </tspan>}<tspan x="0" dy={lof?13:undefined}>Candidate </tspan><tspan x="0" dy="13">{power.replace(/^Candidate /,"")}</tspan></>;}
 export default function NetworkFoundationPanel({inventoryFamily,variant="generic",initialDocument,onDocumentChange,onSelectionChange,onPreviewChange,validateGraph,renderInspector,highlightEdges=[],groupEdges=[],groupNodes=[],nodeAnnotation,contextActions}:GraphProps={}){
+ const [measureFrom,setMeasureFrom]=useState(""),[measureTo,setMeasureTo]=useState(""),[quietLabels,setQuietLabels]=useState(false);
  const flare=variant==="flare",acoustic=variant==="acoustic",sbc=variant==="sbc",cav=variant==="cavitation",transient=variant==="transient"||cav,fitModal=variant==="fit-modal";
  const [history,setHistory]=useState(()=>startGraphHistory(initialDocument??emptyNetworkDocument(newId()))),d=history.document;
  const [savedKey,setSavedKey]=useState(""),[pending,setPending]=useState<GraphPreview|null>(null),[selection,setSelection]=useState<Selection|null>(null),[tool,setTool]=useState<Tool>("select");
@@ -38,6 +40,17 @@ export default function NetworkFoundationPanel({inventoryFamily,variant="generic
  const lofOverlay=candidateOverlay&&[...d.nodes,...d.attachments].some(x=>/ · LOF \d/.test(nodeAnnotation?.(x.id)??""));
  function resetTools(){setMenu(null);setTool("select");setOrigin(null);drag.current=null;}
  function select(s:Selection|null,doc=d){setSelection(s);const e=displaySelection(doc,s);if(s?.kind==="node"&&e)setNodeRole((e as NetworkNode).kind);setDraftLabel(e?.label??"");setDraftLength(s?.kind==="edge"&&e?numberText((e as NetworkEdge).lengthM):"");setDraftStation(s?.kind==="attachment"&&e?String((e as NetworkAttachment).stationM):"");setDraftX(s?.kind==="node"&&e?String((e as NetworkNode).position.x):"");setDraftY(s?.kind==="node"&&e?String((e as NetworkNode).position.y):"");setSplitStation("");}
+ function cycleNearby(){
+  if(!selection)return;
+  const anchor=selectedNode?.position??(selectedAttachment?edgePoint(d,d.edges.find(e=>e.id===selectedAttachment.hostEdgeId)!,selectedAttachment.stationM):selectedEdge?(()=>{const a=d.nodes.find(n=>n.id===selectedEdge.from)!.position,b=d.nodes.find(n=>n.id===selectedEdge.to)!.position;return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}})():null);
+  if(!anchor)return;
+  const radius=Math.max(view.width,view.height)*.025;
+  const distance=(q:Point)=>Math.hypot(anchor.x-q.x,anchor.y-q.y);
+  const edgeDistance=(e:NetworkEdge)=>{const a=d.nodes.find(n=>n.id===e.from)!.position,b=d.nodes.find(n=>n.id===e.to)!.position,dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?Math.min(1,Math.max(0,((anchor.x-a.x)*dx+(anchor.y-a.y)*dy)/l)):0;return distance({x:a.x+t*dx,y:a.y+t*dy});};
+  const hits:Selection[]=[...d.nodes.filter(n=>distance(n.position)<=radius).map(n=>({kind:"node" as const,id:n.id})),...d.attachments.filter(a=>distance(edgePoint(d,d.edges.find(e=>e.id===a.hostEdgeId)!,a.stationM))<=radius).map(a=>({kind:"attachment" as const,id:a.id})),...d.edges.filter(e=>edgeDistance(e)<=radius).map(e=>({kind:"edge" as const,id:e.id}))];
+  const i=hits.findIndex(h=>same(selection,h));if(hits.length<2||i<0){setMessage("No overlapping drawing objects at selected location; use exact entity list.");return;}
+  const next=hits[(i+1)%hits.length];select(next);setMessage("Drawing hit "+(hits.indexOf(next)+1)+"/"+hits.length+": "+next.kind+" "+next.id+". No physical edit.");
+ }
  function fail(e:unknown){setProblem(e instanceof Error?e.message:String(e));}
  function rememberFocus(){priorFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;}
  function restoreFocus(){restoreRequested.current=true;}
@@ -126,7 +139,7 @@ export default function NetworkFoundationPanel({inventoryFamily,variant="generic
   {replacement&&<div className="v0-preview" role="alert"><b>{replacement.description}?</b><p>Replaces this separate graph draft only. Export or cancel if you need its unsaved edits. Legacy calculations and project revisions are untouched.</p><button onClick={replace}>Confirm replacement</button> <button ref={cancelRef} onClick={cancel}>Cancel replacement</button></div>}
   <div className="v0-tools" aria-label="Graph editing tools">
    {(["select","add","connect","move",...(!acoustic?["attach" as const]:[])] as const).map(t=><button key={t} disabled={locked} aria-pressed={tool===t} onClick={()=>chooseTool(t)}>{({select:"Select",add:"Add node",connect:"Connect",move:"Move drawing",attach:"Place attachment"})[t]}</button>)}
-   <button disabled={locked||!history.undo.length} onClick={()=>traverseHistory(false)}>Undo</button><button disabled={locked||!history.redo.length} onClick={()=>traverseHistory(true)}>Redo</button>
+   <button disabled={locked||!history.undo.length} onClick={()=>traverseHistory(false)}>Undo</button><button disabled={locked||!history.redo.length} onClick={()=>traverseHistory(true)}>Redo</button><button disabled={locked||!selection} onClick={cycleNearby}>Cycle nearby drawing objects</button><label><input type="checkbox" checked={quietLabels} onChange={e=>setQuietLabels(e.target.checked)}/> Declutter nonselected labels</label>
    <label>Node kind<select aria-label="Graph node kind" value={kind} disabled={locked} onChange={e=>setKind(e.target.value as NodeKind)}>{NODE_KINDS.map(k=><option key={k} value={k}>{flare?flareRole[k]:k}</option>)}</select></label>
    {!acoustic&&<><label>Attachment kind<select aria-label="Graph attachment kind" value={attachKind} disabled={locked} onChange={e=>setAttachKind(e.target.value as AttachmentKind)}>{ATTACHMENT_KINDS.map(k=><option key={k}>{k}</option>)}</select></label>
    <label>Snap (m)<input aria-label="Graph snap metres" value={snap} inputMode="decimal" disabled={locked} onChange={e=>setSnap(e.target.value)}/></label></>}
@@ -135,7 +148,7 @@ export default function NetworkFoundationPanel({inventoryFamily,variant="generic
   {pending&&<div className="v0-preview" role="status" data-v0-preview-scope={pending.scope}><b>{pending.scope==="engineering"?"Engineering draft preview":"Presentation-only preview"}: {pending.description}</b><p>Affected IDs: {pending.affected.join(", ")}. {pending.scope==="engineering"?"New engineering revision on apply; previous graph evidence would become stale.":"Engineering revision and key will be unchanged."}</p><button onClick={apply}>Apply graph edit</button> <button ref={cancelRef} onClick={cancel}>Cancel graph edit</button></div>}
   {problem&&<p className="local-warnings" role="alert">{problem}</p>}{message&&<p role="status" className="v0-message">{message}</p>}
   <div className="v0-layout">
-   <div className="v0-canvas-panel">
+   <div className={"v0-canvas-panel"+(quietLabels?" v0-quiet-labels":"")}>
     <EngineeringCanvasViewport fitView={fitCanvasView(display.nodes.map(n=>n.position))} onViewChange={setView} workspace={flare?"flare":"network"} view={view} label={flare?"Flare network authoring SVG":acoustic?"Acoustic network authoring SVG":sbc?"SBC topology authoring SVG":cav?"Cavitation network authoring SVG":fitModal?"FIT modal route authoring SVG":transient?"Transient reach authoring SVG":"Network authoring SVG"} onPoint={clickCanvas} onPointerRelease={endDrag} onPointerCancel={()=>{drag.current=null;skipClick.current=false;}}>
      <defs><pattern id={markerId+"grid"} width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0 H0 V40" fill="none" stroke="#27364b" strokeWidth=".6"/></pattern><marker id={markerId+"arrow"} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#7dd3fc"/></marker></defs>
      <rect x={view.x} y={view.y} width={view.width} height={view.height} fill={"url(#"+markerId+"grid)"}/>
@@ -157,6 +170,7 @@ export default function NetworkFoundationPanel({inventoryFamily,variant="generic
    </div>
    <aside className="v0-inspector" aria-label="Network entity inspector">
     <h3>Entity inspector</h3>
+    <details><summary>Physical route measurement</summary><label>From node<select aria-label="Measure from node" value={measureFrom} onChange={e=>setMeasureFrom(e.target.value)}><option value="">Select node</option>{d.nodes.map(n=><option key={n.id} value={n.id}>{n.id}</option>)}</select></label><label>To node<select aria-label="Measure to node" value={measureTo} onChange={e=>setMeasureTo(e.target.value)}><option value="">Select node</option>{d.nodes.map(n=><option key={n.id} value={n.id}>{n.id}</option>)}</select></label>{(()=>{const m=measureUniqueRoute(d,measureFrom,measureTo);return <p role="status" data-physical-measure={m.status}>{m.lengthM===null?"Not measured":m.lengthM.toPrecision(8)+" m"} · {m.edges.join(" → ")} · {m.detail}</p>})()}</details>
     <label>Select graph object<select aria-label="Select graph object" disabled={locked} value={selection?selection.kind+":"+selection.id:""} onChange={e=>{const v=e.target.value;if(!v){select(null);return;}const at=v.indexOf(":");select({kind:v.slice(0,at) as Selection["kind"],id:v.slice(at+1)});}}><option value="">Select object</option>{d.nodes.map(n=><option key={n.id} value={"node:"+n.id}>Node · {n.id} · {n.label}</option>)}{d.edges.map(e=><option key={e.id} value={"edge:"+e.id}>Edge · {e.id} · {e.from} → {e.to}</option>)}{d.attachments.map(a=><option key={a.id} value={"attachment:"+a.id}>Attachment · {a.id}</option>)}</select></label>
     {selected&&<div className="v0-inspector-fields"><p><b>{selected.id}</b> · {selection?.kind}</p><label>Label<input aria-label="Graph entity label" value={draftLabel} onChange={e=>setDraftLabel(e.target.value)} disabled={locked}/></label><button disabled={locked||!draftLabel.trim()||draftLabel===selected.label} onClick={()=>prepare({kind:"set-label",selection:selection!,label:draftLabel})}>Preview label</button>
      {selected.source?<p className="v0-source">Source SHA256 {selected.source.sha256}<br/>Revision {selected.source.revision}<br/>Locator {selected.source.locator} · retained reference only</p>:<p>Manual draft · no verified geometry or operating basis.</p>}

@@ -650,3 +650,7 @@ svg[data-pan-mode=yes]:active{cursor:grabbing}
 /* Keep native job identity readable at narrow viewports; never clip hashes. */
 [aria-label="Native packages"]{min-width:0}
 .native-job-identity{overflow-wrap:anywhere;word-break:normal;min-width:0;max-width:100%}
+
+/* Read-only dense diagram assistance; never changes canonical geometry. */
+.v0-quiet-labels [data-network-entity]:not(.v0-selected):not(:hover):not(:focus) > text { visibility: hidden; }
+.native-job-custody { min-width: 0; overflow-wrap: anywhere; }

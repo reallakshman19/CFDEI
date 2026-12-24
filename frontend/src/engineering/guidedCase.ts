@@ -39,7 +39,7 @@ export const evidenceCategory:Record<Method,string>={
  FIP:"Analytical transfer matrix / numerical root search", BRANCH_ACOUSTIC:"FEA · 1D acoustic FEM",
  TW_EI:"Empirical / analytical screening", TW:"FEA · Euler–Bernoulli beam FEM",
  AIV:"Empirical acoustic source correlation", TRANS:"Analytical · Joukowsky / lossless reflected wave",
- CAV_FLASH:"Empirical / analytical pressure screening", SBC:"Empirical supplied scores + analytical Rayleigh cantilever",
+ CAV_FLASH:"Empirical / analytical pressure screening", SBC:"Empirical supplied scores + analytical uniform cantilever eigenvalue",
  FLOW2D:"FVM · 2D staggered MAC projection", DFG2D:"LBM · 2D lattice Boltzmann", ACOUSTIC2D:"FEA · 2D acoustic FEM"
 };
 export const methodLimit:Record<Method,string>={
@@ -50,6 +50,6 @@ export const methodLimit:Record<Method,string>={
  FIP:"1D acoustic pressure modes; not a structural modal result.",BRANCH_ACOUSTIC:"Linear branch acoustic modes; not a pipe structural modal result.",
  TW_EI:"Historical EI screening with mounting basis; not ASME PTC 19.3.",TW:"Mounted beam response with declared mass and mounting; not coupled native FSI.",
  AIV:"Source sound power only; pipe response is not assessed.",TRANS:"Signed pressure change or reflected-wave bound; event and reservoir assumptions govern.",
- CAV_FLASH:"Absolute pressure datum and entered valve-recovery evidence govern.",SBC:"EI score and optional nominal cantilever response; not hotspot stress.",
+ CAV_FLASH:"Absolute pressure datum and entered valve-recovery evidence govern.",SBC:"Unqualified EI score and explicitly fixed uniform cantilever; exact eigenvalue and separate historical Rayleigh; not hotspot stress.",
  FLOW2D:"Advanced diagnostic; not a plant CFD result.",DFG2D:"Advanced diagnostic; preview is not a benchmark verdict.",ACOUSTIC2D:"Advanced diagnostic; not a structural pipe mode."
 };

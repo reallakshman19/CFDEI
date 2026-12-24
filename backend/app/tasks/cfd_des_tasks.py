@@ -22,6 +22,7 @@ from app.services.storage_s3 import upload_artifact_to_s3
 from app.services.thermowell_builder import build_thermowell_viv_case
 from app.services.calculix_history import extract_tip_displacement
 from app.services.viv_post import analyze_thermowell_viv, synthesize_viv_displacement
+from app.services.spec_custody import canonical_solver_spec, solver_spec_sha256
 
 
 TIME_RE = re.compile(r"^Time = ([0-9.eE+-]+)")
@@ -88,6 +89,8 @@ def run_openfoam_des(self, job_id: str, spec: dict) -> dict:
     if ownership is None:
         return {"job_id": job_id, "stage": "DUPLICATE_OR_TERMINAL"}
     spec, owner = ownership  # never trust the duplicate broker message payload
+    admitted_spec_text = canonical_solver_spec(spec)
+    admitted_spec_sha256 = solver_spec_sha256(spec)
     case_type = spec["case_type"]
     dry_run = bool(spec["dry_run"])
     end_time = float(spec["sim_duration_s"])
@@ -223,7 +226,9 @@ def run_openfoam_des(self, job_id: str, spec: dict) -> dict:
         run_kind = "SYNTHETIC_REGRESSION" if dry_run else "LIVE_SOLVER"
         artifacts["summary"]["run_kind"] = run_kind
         (case_dir / "RUN_PROVENANCE.json").write_text(json.dumps({"job_id": job_id, "run_kind": run_kind,
-            "engineering_qualified": False, "mesh_qa": qa_metrics}, indent=2))
+            "engineering_qualified": False, "mesh_qa": qa_metrics,
+            "admitted_spec_sha256": admitted_spec_sha256, "executed_spec_sha256": solver_spec_sha256(spec),
+            "admitted_spec": json.loads(admitted_spec_text), "executed_spec": spec}, indent=2))
         # Persist provenance inside the report, not only the API wrapper.
         for name in ("psd_spectra.json", "fip_spl_report.json", "viv_fatigue_report.json"):
             report = case_dir / "exports" / name

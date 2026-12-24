@@ -11,7 +11,7 @@ const cases=[
  ["TRANS","TRANS","opening",{event:"fast_bound",density_kg_m3:900,wave_speed_m_s:1200,delta_velocity_m_s:1,pipe_id_m:.1},"joukowsky_dp_pa",-1080000],
  ["CAV/FLASH","CAV_FLASH","recovery",{p_up_abs_pa:1e6,p_down_abs_pa:200000,p_vapor_pa:50000,valve_fl:.9},"delta_pa",.9**2*(1e6-.96*50000)],
  ["CAV/FLASH","CAV_FLASH","no-cav",{p_up_abs_pa:1e6,p_down_abs_pa:600000,p_vapor_pa:50000,valve_fl:.9},"lof",0],
- ["SBC","SBC","supplied",{geometry_score:.7,location_score:.8,main_lof:.4},"lof",.568],["SBC","SBC","nominal",{od_m:.02,id_m:.014,length_m:.3,young_pa:2e11,density_kg_m3:7800,tip_mass_kg:0,tip_force_n:-5},"nominal_stress_pa",-5*.3*.02/(2*(Math.PI*(.02**4-.014**4)/64))],
+ ["SBC","SBC","supplied",{geometry_score:.7,location_score:.8,main_lof:.4},"lof",.568],["SBC","SBC","nominal",{root_constraint:"fixed",od_m:.02,id_m:.014,length_m:.3,young_pa:2e11,density_kg_m3:7800,tip_mass_kg:0,tip_force_n:-5},"nominal_stress_pa",-5*.3*.02/(2*(Math.PI*(.02**4-.014**4)/64))],
  ["MECH","MECH","force-static",{excitation:"force",mass_kg:20,stiffness_n_m:2000,damping_ratio:0,excitation_hz:0,force_n:10},"absolute_displacement_m",.005],
  ["MECH","MECH","undamped",{excitation:"force",mass_kg:20,stiffness_n_m:2000,damping_ratio:0,excitation_hz:10/(2*Math.PI),force_n:10},"response_status","UNDAMPED_RESONANCE_UNASSESSED"],
  ["REC","REC","second-order",{waveform_basis:"pressure_deviation",pressure_samples_pa:"0,200,0,-200,0,200,0,-200",period_s:.25,shaft_rpm:480,acoustic_boundary:"not_assessed"},"dominant_frequency_hz",8],

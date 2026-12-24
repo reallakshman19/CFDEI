@@ -1,0 +1,264 @@
+{
+  "results": [
+    {
+      "axis": [
+        "1",
+        "0",
+        "0"
+      ],
+      "plane": [
+        "0",
+        "1",
+        "0"
+      ],
+      "label": "orthogonal",
+      "expected": 2.438014073493,
+      "actual": 2.4380142307312953,
+      "projection": {
+        "id": "S1",
+        "declaredCondition": "pin",
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "cosine": 0,
+        "effectiveCondition": "spring",
+        "effectiveStiffnessNPerM": 0,
+        "basis": "Explicit fixed independent uniform model; explicit local-Y bilateral equivalent at station 6 m"
+      }
+    },
+    {
+      "axis": [
+        "1",
+        "0",
+        "0"
+      ],
+      "plane": [
+        "0",
+        "1",
+        "0"
+      ],
+      "label": "parallel",
+      "expected": 9.752056293972,
+      "actual": 9.752066348811836,
+      "projection": {
+        "id": "S1",
+        "declaredCondition": "pin",
+        "direction": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "cosine": 1,
+        "effectiveCondition": "pin",
+        "basis": "Explicit fixed independent uniform model; explicit local-Y bilateral equivalent at station 6 m"
+      }
+    },
+    {
+      "axis": [
+        "1",
+        "0",
+        "0"
+      ],
+      "plane": [
+        "0",
+        "1",
+        "0"
+      ],
+      "label": "orthogonal spring",
+      "expected": 2.438014073493,
+      "actual": 2.4380142307312953,
+      "projection": {
+        "id": "S1",
+        "declaredCondition": "spring",
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "cosine": 0,
+        "effectiveCondition": "spring",
+        "effectiveStiffnessNPerM": 0,
+        "basis": "Explicit fixed independent uniform model; explicit local-Y bilateral equivalent at station 6 m"
+      }
+    },
+    {
+      "axis": [
+        "0",
+        "1",
+        "0"
+      ],
+      "plane": [
+        "0",
+        "0",
+        "1"
+      ],
+      "label": "orthogonal",
+      "expected": 2.438014073493,
+      "actual": 2.4380142307312953,
+      "projection": {
+        "id": "S1",
+        "declaredCondition": "pin",
+        "direction": {
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        "cosine": 0,
+        "effectiveCondition": "spring",
+        "effectiveStiffnessNPerM": 0,
+        "basis": "Explicit fixed independent uniform model; explicit local-Y bilateral equivalent at station 6 m"
+      }
+    },
+    {
+      "axis": [
+        "0",
+        "1",
+        "0"
+      ],
+      "plane": [
+        "0",
+        "0",
+        "1"
+      ],
+      "label": "parallel",
+      "expected": 9.752056293972,
+      "actual": 9.752066348811836,
+      "projection": {
+        "id": "S1",
+        "declaredCondition": "pin",
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "cosine": 1,
+        "effectiveCondition": "pin",
+        "basis": "Explicit fixed independent uniform model; explicit local-Y bilateral equivalent at station 6 m"
+      }
+    },
+    {
+      "axis": [
+        "0",
+        "1",
+        "0"
+      ],
+      "plane": [
+        "0",
+        "0",
+        "1"
+      ],
+      "label": "orthogonal spring",
+      "expected": 2.438014073493,
+      "actual": 2.4380142307312953,
+      "projection": {
+        "id": "S1",
+        "declaredCondition": "spring",
+        "direction": {
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        "cosine": 0,
+        "effectiveCondition": "spring",
+        "effectiveStiffnessNPerM": 0,
+        "basis": "Explicit fixed independent uniform model; explicit local-Y bilateral equivalent at station 6 m"
+      }
+    },
+    {
+      "axis": [
+        "0",
+        "0",
+        "1"
+      ],
+      "plane": [
+        "1",
+        "0",
+        "0"
+      ],
+      "label": "orthogonal",
+      "expected": 2.438014073493,
+      "actual": 2.4380142307312953,
+      "projection": {
+        "id": "S1",
+        "declaredCondition": "pin",
+        "direction": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "cosine": 0,
+        "effectiveCondition": "spring",
+        "effectiveStiffnessNPerM": 0,
+        "basis": "Explicit fixed independent uniform model; explicit local-Y bilateral equivalent at station 6 m"
+      }
+    },
+    {
+      "axis": [
+        "0",
+        "0",
+        "1"
+      ],
+      "plane": [
+        "1",
+        "0",
+        "0"
+      ],
+      "label": "parallel",
+      "expected": 9.752056293972,
+      "actual": 9.752066348811836,
+      "projection": {
+        "id": "S1",
+        "declaredCondition": "pin",
+        "direction": {
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        "cosine": 1,
+        "effectiveCondition": "pin",
+        "basis": "Explicit fixed independent uniform model; explicit local-Y bilateral equivalent at station 6 m"
+      }
+    },
+    {
+      "axis": [
+        "0",
+        "0",
+        "1"
+      ],
+      "plane": [
+        "1",
+        "0",
+        "0"
+      ],
+      "label": "orthogonal spring",
+      "expected": 2.438014073493,
+      "actual": 2.4380142307312953,
+      "projection": {
+        "id": "S1",
+        "declaredCondition": "spring",
+        "direction": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "cosine": 0,
+        "effectiveCondition": "spring",
+        "effectiveStiffnessNPerM": 0,
+        "basis": "Explicit fixed independent uniform model; explicit local-Y bilateral equivalent at station 6 m"
+      }
+    }
+  ],
+  "physicalMeasure": {
+    "status": "MEASURED",
+    "lengthM": 12,
+    "edges": [
+      "E1",
+      "E2"
+    ],
+    "detail": "Sum of declared physical centreline edge lengths, not screen distance."
+  },
+  "refusals": 6,
+  "scope": "Explicit single-plane directional projection; no 3D coupling or plant qualification"
+}
