@@ -1,7 +1,7 @@
 name: IR03-E3 actual native fixed-step convergence and forced response
 on:
-  push:
-    branches: [feat/ir03-e-numerical-qualification]
+  pull_request:
+    branches: [feat/cv-shared-canvas-validation]
     paths:
       - 'backend/scripts/run_p3c_convergence.py'
       - '.github/workflows/ir03-e3-native-diagnostics.yml'
@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   native:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feat/ir03-e-numerical-qualification'
     runs-on: ubuntu-latest
     timeout-minutes: 210
     strategy:

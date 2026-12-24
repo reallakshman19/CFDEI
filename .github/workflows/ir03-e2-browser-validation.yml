@@ -1,7 +1,7 @@
 name: IR03-E browser numerical controls
 on:
-  push:
-    branches: [feat/ir03-e-numerical-qualification]
+  pull_request:
+    branches: [feat/cv-shared-canvas-validation]
     paths:
       - 'frontend/**'
       - '.github/workflows/ir03-e2-browser-validation.yml'
@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   browser:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feat/ir03-e-numerical-qualification'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
