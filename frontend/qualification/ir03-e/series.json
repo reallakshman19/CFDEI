@@ -58,7 +58,7 @@
             "mach": 0.18052779544691486,
             "strouhal": null
           },
-          "receipt_sha256": "35727c1c8c545cd5556d3b10c2bedaf06b1e9d2ce64ef0182afc2575bc86b835",
+          "receipt_sha256": "840c3d0842c4b8e452da552f7ae2fcadde5a1828f54fad319f793a2881691b10",
           "history": {
             "requested_end_s": 25,
             "actual_end_s": 25,
@@ -79,7 +79,7 @@
             "mach": 0.09550430557118264,
             "strouhal": null
           },
-          "receipt_sha256": "e97550e756de320ddcd5310589238341acdea8efeda26e0a1b0dfc4cbb13d540",
+          "receipt_sha256": "88cba1d86795fecfe7f852e471f287076bf089976580e16948d74f5e612f75f0",
           "history": {
             "requested_end_s": 25,
             "actual_end_s": 25,
@@ -100,7 +100,7 @@
             "mach": 0.0504344458901306,
             "strouhal": null
           },
-          "receipt_sha256": "3f1fd8bf7bed6b320e834f292f575e936f0c70785e96e30c688c1d71e4349153",
+          "receipt_sha256": "185e3208755f7ab4193d22d7958e117d11fe7af61f01efbb72064f128572053d",
           "history": {
             "requested_end_s": 25,
             "actual_end_s": 25,
@@ -121,7 +121,7 @@
             "mach": 0.3384920807307098,
             "strouhal": null
           },
-          "receipt_sha256": "c0d3aa2aaaefd3253c0f33391d35f3e1bd4e2cdc6cc2ba690c1743e80cfd328a",
+          "receipt_sha256": "3d775ef334b144cdd64ddfe1aaf12ca99c84f06ab608f2facbd5b12474f8c0e7",
           "history": {
             "requested_end_s": 25,
             "actual_end_s": 25,
@@ -142,7 +142,7 @@
             "mach": 0.17998014315486582,
             "strouhal": null
           },
-          "receipt_sha256": "dffc6ce49eeee7165dedfae034ae673624b44fa846c0f42dc3f10be53321f27a",
+          "receipt_sha256": "4d1798c323e29d7dd98706b4f04aa60a022be9f1c8e4ada6fce6f30d2b32ba64",
           "history": {
             "requested_end_s": 25,
             "actual_end_s": 25,
@@ -163,7 +163,7 @@
             "mach": 0.0959851387419066,
             "strouhal": null
           },
-          "receipt_sha256": "cbd9ddd5b1381607bdec2d71940ee0125a0cc5d4bd849b17fdbfbb95982d2556",
+          "receipt_sha256": "f3a2e1133916db601608b8f1669741192f7fb7dae4427e63621a8706f2cf2039",
           "history": {
             "requested_end_s": 25,
             "actual_end_s": 25,
@@ -184,7 +184,7 @@
             "mach": 0.4920522623443021,
             "strouhal": null
           },
-          "receipt_sha256": "0f7615d845fc07b7dc61df25de7694bf58be1c509509bcd032e0b379518547f9",
+          "receipt_sha256": "135e07987fc9164d513537dc630a8a45bc486243b3767a85203a7f4d231f82ac",
           "history": {
             "requested_end_s": 25,
             "actual_end_s": 25,
@@ -196,17 +196,43 @@
           "id": "IR03-E1-DFG-20-N30-DT0.001",
           "mesh": 30,
           "step_s": 0.001,
-          "status": "NOT_RUN_OR_PENDING",
-          "actual": {},
-          "receipt_sha256": null
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 5.74785941116631,
+            "lift": 0.010688818747690822,
+            "pressure": 0.11999737125152676,
+            "mass_residual": 0.0001948497081614379,
+            "mach": 0.2603694197591811,
+            "strouhal": null
+          },
+          "receipt_sha256": "8c6b918c65c54a91564ca565192b4ab7bd428125fbb5ed503efd5d60019136ce",
+          "history": {
+            "requested_end_s": 25,
+            "actual_end_s": 25,
+            "measured_periods": 0,
+            "physical_window_start_s": 20
+          }
         },
         {
           "id": "IR03-E1-DFG-20-N30-DT0.0005",
           "mesh": 30,
           "step_s": 0.0005,
-          "status": "NOT_RUN_OR_PENDING",
-          "actual": {},
-          "receipt_sha256": null
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 5.62388305234494,
+            "lift": 0.010572046228618792,
+            "pressure": 0.11729467099656313,
+            "mass_residual": 0.00022839426366596806,
+            "mach": 0.13877694704259044,
+            "strouhal": null
+          },
+          "receipt_sha256": "af52b9f646fd88083916fadcc935fd1759c790d552694cbc1e0be83376152772",
+          "history": {
+            "requested_end_s": 25,
+            "actual_end_s": 25,
+            "measured_periods": 0,
+            "physical_window_start_s": 20
+          }
         }
       ]
     },
@@ -273,7 +299,7 @@
             "mach": 0.2051605390425194,
             "strouhal": 0.30602771661533235
           },
-          "receipt_sha256": "e3231ee8dc2327ee1c433501c04a86c923e0975f93ff368964cb2546b91fc6c0",
+          "receipt_sha256": "4b24718dd6903cbe97219cd1fb86e49788da3f025c032655ac1c7b1c692308c2",
           "history": {
             "requested_end_s": 30,
             "actual_end_s": 30,
@@ -332,7 +358,7 @@
             "mach": 0.10683364983625405,
             "strouhal": 0.3055869051512361
           },
-          "receipt_sha256": "5c74dc4bfa02b905c33bae3fd5b93c091821f930b555090544dc5d8de19bc328",
+          "receipt_sha256": "9c66c060e186a5fe7d0f943f3dcf83d5749888fd93f38af7688b2ffe43d1ea18",
           "history": {
             "requested_end_s": 30,
             "actual_end_s": 30,
@@ -391,7 +417,7 @@
             "mach": 0.05342119793182891,
             "strouhal": 0.30544959623310897
           },
-          "receipt_sha256": "6533957c2d075a89062d8d2499e37a74dc0add8ae88eb5c86bc885c768e06743",
+          "receipt_sha256": "1f00708ccbec81705ed2d8dcbc3646bce0fa7e99c1753a22192152e702e540ef",
           "history": {
             "requested_end_s": 30,
             "actual_end_s": 30,
@@ -441,49 +467,355 @@
           "id": "IR03-E1-DFG-100-N20-DT0.0004",
           "mesh": 20,
           "step_s": 0.0004,
-          "status": "NOT_RUN_OR_PENDING",
-          "actual": {},
-          "receipt_sha256": null
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 3.3441599846159713,
+            "lift": 0.9888783398564799,
+            "pressure": 2.5007789184971463,
+            "mass_residual": 0.0036197392071671266,
+            "mach": 0.39445617111072184,
+            "strouhal": 0.3032897226579484
+          },
+          "receipt_sha256": "2d310f90ebe81a2a34cb3ac5fea3e4f9ae65a5c361e64351ab19dd470a5cc629",
+          "history": {
+            "requested_end_s": 30,
+            "actual_end_s": 30,
+            "measured_periods": 14,
+            "physical_window_start_s": 25
+          },
+          "rawClock": {
+            "strouhal": 0.3030303030303046,
+            "pressure": 2.50136383781972
+          },
+          "refined_cycles": [
+            {
+              "start_s": 29.183847313855534,
+              "end_s": 29.513577616797154,
+              "period_s": 0.32973030294161987,
+              "raw_period_s": 0.33000000000000185,
+              "pressure_half_pa": 2.50068962822045,
+              "raw_pressure_half_pa": 2.5009890705283273,
+              "half_time_s": 29.348712465326344,
+              "lift_max": 0.9888783398564799,
+              "drag_max": 3.3439024498400576,
+              "samples": 166,
+              "peak_shift_s": [
+                -0.0001526861444678883,
+                -0.0004223832028501515
+              ]
+            },
+            {
+              "start_s": 29.513577616797154,
+              "end_s": 29.843295350466555,
+              "period_s": 0.32971773366940127,
+              "raw_period_s": 0.3299999999999983,
+              "pressure_half_pa": 2.5007789184971463,
+              "raw_pressure_half_pa": 2.50136383781972,
+              "half_time_s": 29.678436483631856,
+              "lift_max": 0.9888783398564799,
+              "drag_max": 3.3441599846159713,
+              "samples": 166,
+              "peak_shift_s": [
+                -0.0004223832028501515,
+                -0.000704649533445855
+              ]
+            }
+          ]
         },
         {
           "id": "IR03-E1-DFG-100-N20-DT0.0002",
           "mesh": 20,
           "step_s": 0.0002,
-          "status": "NOT_RUN_OR_PENDING",
-          "actual": {},
-          "receipt_sha256": null
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 3.2748721645011765,
+            "lift": 0.9398268015029965,
+            "pressure": 2.447818833707205,
+            "mass_residual": 0.003375339816928887,
+            "mach": 0.20953958966713818,
+            "strouhal": 0.30152471026068894
+          },
+          "receipt_sha256": "ece38d1b89b23311a39678f2a7d582ab45c4e0ae9c45029f10a155c8fbe2f6ba",
+          "history": {
+            "requested_end_s": 30,
+            "actual_end_s": 30,
+            "measured_periods": 14,
+            "physical_window_start_s": 25
+          },
+          "rawClock": {
+            "strouhal": 0.3012048192771078,
+            "pressure": 2.4470280743906407
+          },
+          "refined_cycles": [
+            {
+              "start_s": 29.027148677319154,
+              "end_s": 29.358797260442913,
+              "period_s": 0.33164858312375856,
+              "raw_period_s": 0.3299999999999983,
+              "pressure_half_pa": 2.447827159921721,
+              "raw_pressure_half_pa": 2.4478618291337573,
+              "half_time_s": 29.192972968881033,
+              "lift_max": 0.9398268015029965,
+              "drag_max": 3.274913981597606,
+              "samples": 166,
+              "peak_shift_s": [
+                -0.0008513226808483269,
+                0.0007972604429114136
+              ]
+            },
+            {
+              "start_s": 29.358797260442913,
+              "end_s": 29.69044503787894,
+              "period_s": 0.3316477774360287,
+              "raw_period_s": 0.33200000000000074,
+              "pressure_half_pa": 2.447818833707205,
+              "raw_pressure_half_pa": 2.4470280743906407,
+              "half_time_s": 29.52462114916093,
+              "lift_max": 0.9398268015029965,
+              "drag_max": 3.2748721645011765,
+              "samples": 167,
+              "peak_shift_s": [
+                0.0007972604429114136,
+                0.0004450378789406622
+              ]
+            }
+          ]
         },
         {
           "id": "IR03-E1-DFG-100-N20-DT0.0001",
           "mesh": 20,
           "step_s": 0.0001,
-          "status": "NOT_RUN_OR_PENDING",
-          "actual": {},
-          "receipt_sha256": null
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 3.2544508275361,
+            "lift": 0.9289187753112405,
+            "pressure": 2.4351541234223566,
+            "mass_residual": 0.0032758852361171884,
+            "mach": 0.11077292935670063,
+            "strouhal": 0.3011541832505244
+          },
+          "receipt_sha256": "0a50e405adcb9f4841db9824353d983ee2dbf16444f40bdca97926006b583ebb",
+          "history": {
+            "requested_end_s": 30,
+            "actual_end_s": 30,
+            "measured_periods": 14,
+            "physical_window_start_s": 25
+          },
+          "rawClock": {
+            "strouhal": 0.3012048192771078,
+            "pressure": 2.434994952767259
+          },
+          "refined_cycles": [
+            {
+              "start_s": 29.058111519971476,
+              "end_s": 29.39012212709125,
+              "period_s": 0.3320106071197735,
+              "raw_period_s": 0.33200000000000074,
+              "pressure_half_pa": 2.435133776348201,
+              "raw_pressure_half_pa": 2.435009286648563,
+              "half_time_s": 29.22411682353136,
+              "lift_max": 0.9289187753112405,
+              "drag_max": 3.2544809295249437,
+              "samples": 167,
+              "peak_shift_s": [
+                0.00011151997147623996,
+                0.00012212709124907205
+              ]
+            },
+            {
+              "start_s": 29.39012212709125,
+              "end_s": 29.72217794952959,
+              "period_s": 0.33205582243834186,
+              "raw_period_s": 0.33200000000000074,
+              "pressure_half_pa": 2.4351541234223566,
+              "raw_pressure_half_pa": 2.434994952767259,
+              "half_time_s": 29.55615003831042,
+              "lift_max": 0.9289187753112405,
+              "drag_max": 3.2544508275361,
+              "samples": 167,
+              "peak_shift_s": [
+                0.00012212709124907205,
+                0.0001779495295915944
+              ]
+            }
+          ]
         },
         {
           "id": "IR03-E1-DFG-100-N30-DT0.0004",
           "mesh": 30,
           "step_s": 0.0004,
-          "status": "NOT_RUN_OR_PENDING",
-          "actual": {},
-          "receipt_sha256": null
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 3.571247609281734,
+            "lift": 1.2297344467388862,
+            "pressure": 2.709757882369181,
+            "mass_residual": 0.0009081655441795024,
+            "mach": 0.5693180130483659,
+            "strouhal": 0.30689083495253744
+          },
+          "receipt_sha256": "707138b4b18a8c18c150b94784592ec78822d4a2097493c8b4b69c1a19316b8e",
+          "history": {
+            "requested_end_s": 30,
+            "actual_end_s": 30,
+            "measured_periods": 14,
+            "physical_window_start_s": 25
+          },
+          "rawClock": {
+            "strouhal": 0.3067484662576683,
+            "pressure": 2.7097383629223577
+          },
+          "refined_cycles": [
+            {
+              "start_s": 29.18525433648605,
+              "end_s": 29.511101922772234,
+              "period_s": 0.3258475862861836,
+              "raw_period_s": 0.3260000000000005,
+              "pressure_half_pa": 2.708842099152586,
+              "raw_pressure_half_pa": 2.7094611137123112,
+              "half_time_s": 29.34817812962914,
+              "lift_max": 1.2297165532181265,
+              "drag_max": 3.5692870922341893,
+              "samples": 164,
+              "peak_shift_s": [
+                -0.0007456635139486982,
+                -0.0008980772277674591
+              ]
+            },
+            {
+              "start_s": 29.511101922772234,
+              "end_s": 29.83695068920889,
+              "period_s": 0.32584876643665694,
+              "raw_period_s": 0.3240000000000016,
+              "pressure_half_pa": 2.709757882369181,
+              "raw_pressure_half_pa": 2.7097383629223577,
+              "half_time_s": 29.674026305990562,
+              "lift_max": 1.2297344467388862,
+              "drag_max": 3.571247609281734,
+              "samples": 163,
+              "peak_shift_s": [
+                -0.0008980772277674591,
+                0.0009506892088881668
+              ]
+            }
+          ]
         },
         {
           "id": "IR03-E1-DFG-100-N30-DT0.0002",
           "mesh": 30,
           "step_s": 0.0002,
-          "status": "NOT_RUN_OR_PENDING",
-          "actual": {},
-          "receipt_sha256": null
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 3.333093250772485,
+            "lift": 1.0474432765456025,
+            "pressure": 2.5314529699597412,
+            "mass_residual": 0.0005722795452571994,
+            "mach": 0.3026774380086834,
+            "strouhal": 0.302339739074191
+          },
+          "receipt_sha256": "252dea5fceae6f162f25b543a778353206eaf3812ba30b912a21ce13d1d73b87",
+          "history": {
+            "requested_end_s": 30,
+            "actual_end_s": 30,
+            "measured_periods": 14,
+            "physical_window_start_s": 25
+          },
+          "rawClock": {
+            "strouhal": 0.3030303030303046,
+            "pressure": 2.5307263499854913
+          },
+          "refined_cycles": [
+            {
+              "start_s": 29.277458015151026,
+              "end_s": 29.608194187909646,
+              "period_s": 0.3307361727586198,
+              "raw_period_s": 0.3299999999999983,
+              "pressure_half_pa": 2.5316326538783973,
+              "raw_pressure_half_pa": 2.5318477081328763,
+              "half_time_s": 29.442826101530336,
+              "lift_max": 1.0474268766343549,
+              "drag_max": 3.3333768124739334,
+              "samples": 166,
+              "peak_shift_s": [
+                -0.0005419848489755397,
+                0.00019418790964640179
+              ]
+            },
+            {
+              "start_s": 29.608194187909646,
+              "end_s": 29.938947929730734,
+              "period_s": 0.33075374182108774,
+              "raw_period_s": 0.33000000000000185,
+              "pressure_half_pa": 2.5314529699597412,
+              "raw_pressure_half_pa": 2.5307263499854913,
+              "half_time_s": 29.77357105882019,
+              "lift_max": 1.0474432765456025,
+              "drag_max": 3.333093250772485,
+              "samples": 166,
+              "peak_shift_s": [
+                0.00019418790964640179,
+                0.0009479297307310887
+              ]
+            }
+          ]
         },
         {
           "id": "IR03-E1-DFG-100-N30-DT0.0001",
           "mesh": 30,
           "step_s": 0.0001,
-          "status": "NOT_RUN_OR_PENDING",
-          "actual": {},
-          "receipt_sha256": null
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 3.2764341697242396,
+            "lift": 1.0064870480761063,
+            "pressure": 2.488778413818984,
+            "mass_residual": 0.00042714562908065777,
+            "mach": 0.16097842978770105,
+            "strouhal": 0.3013312424022441
+          },
+          "receipt_sha256": "400a6d9e539bc67bcfcda380da42d1780ccaff016d11b725f211ea2ca46a6cfa",
+          "history": {
+            "requested_end_s": 30,
+            "actual_end_s": 30,
+            "measured_periods": 14,
+            "physical_window_start_s": 25
+          },
+          "rawClock": {
+            "strouhal": 0.3012048192771078,
+            "pressure": 2.4880024130744283
+          },
+          "refined_cycles": [
+            {
+              "start_s": 29.040848959103542,
+              "end_s": 29.3727166359201,
+              "period_s": 0.3318676768165574,
+              "raw_period_s": 0.3319999999999972,
+              "pressure_half_pa": 2.488783646421598,
+              "raw_pressure_half_pa": 2.4878425893746394,
+              "half_time_s": 29.20678279751182,
+              "lift_max": 1.0064870480761063,
+              "drag_max": 3.2764777830451566,
+              "samples": 167,
+              "peak_shift_s": [
+                0.0008489591035396862,
+                0.0007166359200991673
+              ]
+            },
+            {
+              "start_s": 29.3727166359201,
+              "end_s": 29.70457734575818,
+              "period_s": 0.33186070983808236,
+              "raw_period_s": 0.33200000000000074,
+              "pressure_half_pa": 2.488778413818984,
+              "raw_pressure_half_pa": 2.4880024130744283,
+              "half_time_s": 29.53864699083914,
+              "lift_max": 1.0064870480761063,
+              "drag_max": 3.2764341697242396,
+              "samples": 167,
+              "peak_shift_s": [
+                0.0007166359200991673,
+                0.0005773457581795105
+              ]
+            }
+          ]
         }
       ]
     },

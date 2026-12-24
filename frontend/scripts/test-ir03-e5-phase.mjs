@@ -4,3 +4,8 @@ assert.ok(receipts[0].legacySt<.295);assert.ok(receipts[1].legacyPressure>2.50);
 import {benchmarks} from '../src/engineering/benchmarks.ts';import series from '../qualification/ir03-e/series.json' with {type:'json'};
 assert.equal(series.schema,'CFDEI-convergence-registry/1');assert.equal(benchmarks.length,114);assert.equal(series.groups.length,9);
 for(const g of series.groups)for(const row of g.rows){const b=benchmarks.find(b=>b.id===row.id);assert.ok(b&&b.method===g.method,`${row.id}: missing exact method benchmark`);if(!row.receipt_sha256){assert.deepEqual(row.actual,{});assert.equal(row.status,'NOT_RUN_OR_PENDING');}else assert.match(row.receipt_sha256,/^[a-f0-9]{64}$/);}
+
+// Complete actual archived matrix; all cases must remain truthful about source bounds.
+for(const g of series.groups.filter(g=>g.method==='DFG2D')){
+ assert.equal(g.rows.length,9);for(const row of g.rows){assert.ok(row.receipt_sha256&&row.history.actual_end_s>=row.history.requested_end_s-1e-8);assert.equal(row.status,'REFERENCE_DISCREPANCY');assert.ok(Object.entries(g.metrics).some(([k,m])=>m.range&&typeof row.actual[k]==='number'&&(row.actual[k]<m.range[0]||row.actual[k]>m.range[1])));assert.ok(row.actual.mass_residual<=.005);}
+}
