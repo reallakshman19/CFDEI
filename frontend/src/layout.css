@@ -337,8 +337,8 @@ input[type="file"] { width: 100%; }
 .local-entry .local-file input{min-width:0;padding:5px}
 .r13-method-header{grid-template-columns:minmax(180px,1fr) minmax(210px,1.4fr) minmax(170px,1fr);align-items:center;gap:8px}
 .r13-method-header>h2{font-size:17px;margin:0!important}
-.benchmark-chooser{border:1px solid #475569;border-radius:5px;padding:7px 9px;min-width:0;color:#c6deef;font-size:13px}
-.benchmark-chooser summary{cursor:pointer}
+.benchmark-chooser,.verification-chooser{border:1px solid #475569;border-radius:5px;padding:7px 9px;min-width:0;color:#c6deef;font-size:13px}
+.benchmark-chooser summary,.verification-chooser summary{cursor:pointer}
 .benchmark-chooser[open]{grid-column:1/-1}.benchmark-chooser[open] .benchmark-controls{margin-top:7px}
 .r13-method-header>label{display:flex;flex-direction:row;align-items:center;gap:7px}
 .fit-canvas-pane .uxml-panel h3{font-size:15px;margin:2px 0 6px}

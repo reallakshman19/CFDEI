@@ -52,6 +52,7 @@ function download(filename:string,content:string,type:string){
 type Scope={id:string;title:string;methods:readonly Method[];cases:readonly Benchmark[]};
 type Snapshot={runId?:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;
  selectedBenchmark:string;loadedId?:string;status:string;mode?:"preview"|"reference";recordedRun?:LocalDraft["recordedRun"];historySource?:"Imported"|"Recorded"|"Saved";inputOrigin?:string;geometryBinding?:GeometryBinding;fitFrequencyManual?:boolean;modalForm?:ModalForm;modalApplied?:boolean;fluidApplied?:boolean;caseContext?:CaseContext;catalogProvenance?:FieldEvidence[]};
+const VerificationSeriesPanel=lazy(()=>import("./VerificationSeriesPanel"));
 const interrupted="Previous browser run interrupted; inputs retained";
 function contextFromDraft(saved:CaseContext|undefined,benchmarkId?:string,binding?:GeometryBinding):CaseContext{
  let c:CaseContext|undefined;try{c=readCaseContext(saved);}catch{/* Retain inputs, not invalid UI metadata. */}
@@ -82,6 +83,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
  const [initial]=useState(()=>draft||entryFocus==="inputs"||namedWorkspace?null:readDraft(scope,initialMethod));
  // A fresh entry is a temporary workspace. Only Save case replaces the
  // existing autosave slot; abandoning the panel leaves the previous draft intact.
+ const [verificationOpen,setVerificationOpen]=useState(false);
  const [temporary,setTemporary]=useState(Boolean(temporaryDraft||!draft&&entryFocus==="inputs"));
  const [confirmReplace,setConfirmReplace]=useState(false);
  const [method,setMethod]=useState<Method|null>(initialMethod),[values,setValues]=useState<FieldValues>(initial?.inputs??draft?.inputs??{});
@@ -173,7 +175,8 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
  const visibleCases=cases.filter(b=>allowed.includes(b.method));
  const exactBenchmark=visibleCases.find(b=>b.id.toLowerCase()===benchmarkTerm);
  const matchingCases=exactBenchmark?[exactBenchmark]:visibleCases.filter(b=>!benchmarkTerm||[b.id,b.label,b.method,b.source,b.edition,b.locator].join(" ").toLowerCase().includes(benchmarkTerm));
- function loadBenchmark(){const b=matchingCases.find(x=>x.id===selectedBenchmark);if(!b)return;setMethod(b.method);edit(benchmarkInputs(b));setCaseContext({...newCaseContext(),reference:{kind:"benchmark",id:b.id}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference benchmark");setMode("reference");setLoadedBenchmark(b);setBenchmarkOpen(false);setStatus("Benchmark inputs loaded; calculate to compare");requestAnimationFrame(()=>calculateControl.current?.focus({preventScroll:true}));}
+ function loadBenchmark(){const b=matchingCases.find(x=>x.id===selectedBenchmark);if(b)applyBenchmark(b);}
+ function applyBenchmark(b:Benchmark){if(!allowed.includes(b.method))return;setSelectedBenchmark(b.id);setMethod(b.method);edit(benchmarkInputs(b));setCaseContext({...newCaseContext(),reference:{kind:"benchmark",id:b.id}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference benchmark");setMode("reference");setLoadedBenchmark(b);setBenchmarkOpen(false);setStatus("Benchmark inputs loaded; calculate to compare");requestAnimationFrame(()=>calculateControl.current?.focus({preventScroll:true}));}
  const plan=(()=>{
    if(method!=="DFG2D")return null;
    try{return dfgPlan(readDfgInputs(values));}catch{return null;}
@@ -285,6 +288,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
   <div className="case-selectors r13-method-header"><h2>{scope?.title??"Advanced Diagnostics · all methods"}</h2><label><span className="method-label">Method</span><select ref={methodControl} aria-label="Local method" value={method??""} onChange={e=>choose(e.target.value as Method||null)}>{!scope&&<option value="">Choose method</option>}{allowed.map(m=><option key={m} value={m}>{profiles[m].title}</option>)}</select></label>
   <details className="benchmark-chooser" open={benchmarkOpen} onToggle={e=>setBenchmarkOpen(e.currentTarget.open)}><summary>Frozen reference benchmarks</summary><div className="benchmark-controls benchmark-search"><label>Find reference benchmark<input aria-label="Search reference benchmarks" value={benchmarkSearch} placeholder="Name, ID or source" onChange={e=>{setBenchmarkSearch(e.target.value);setSelectedBenchmark("");}}/></label><label>Benchmark<select ref={benchmarkControl} aria-label="Local benchmark" value={selectedBenchmark} onChange={e=>setSelectedBenchmark(e.target.value)}><option value="">Choose a benchmark</option>{allowed.filter(m=>matchingCases.some(b=>b.method===m)).map(m=><optgroup key={m} label={profiles[m].title}>{matchingCases.filter(b=>b.method===m).map(b=><option key={b.id} value={b.id} title={b.source}>{b.label} · {b.id}</option>)}</optgroup>)}</select></label><button onClick={loadBenchmark} disabled={!matchingCases.some(b=>b.id===selectedBenchmark)}>Load benchmark</button>{benchmarkSearch&&<p data-benchmark-search-count>{matchingCases.length} matching reference cases</p>}{matchingCases.some(b=>b.id===selectedBenchmark)&&<p className="field-hint" data-selected-benchmark-source>Selected source: {matchingCases.find(b=>b.id===selectedBenchmark)?.source}. Load explicitly to reproduce the reference.</p>}</div></details></div>
 
+  {method&&["DFG2D","FLOW2D","ACOUSTIC2D","TW"].includes(method)&&<details className="verification-chooser" open={verificationOpen} onToggle={e=>setVerificationOpen(e.currentTarget.open)}><summary>Recorded convergence and verification</summary>{verificationOpen&&<Suspense fallback={<p role="status">Loading archived verification series…</p>}><VerificationSeriesPanel method={method} cases={visibleCases} onLoad={applyBenchmark}/></Suspense>}</details>}
   {method&&p&&<div className="case-action-row" aria-label="Current case controls">
     <div className="case-identity-row"><div><strong data-workbench-case-id>{caseContext.id}</strong><span className="case-tag">{profiles[method].title}</span></div>
       <label className="case-name-field">Case name<input aria-label="Case name" maxLength={120} placeholder="Optional engineer name" value={caseContext.name} onChange={e=>setCaseContext(c=>({...c,name:e.target.value.replace(/[\u0000-\u001f\u007f]/g,"")}))}/></label>

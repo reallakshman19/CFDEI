@@ -1,0 +1,1023 @@
+{
+  "schema": "CFDEI-convergence-registry/1",
+  "basis": "Exact developer receipts; no claims from pending cases",
+  "groups": [
+    {
+      "id": "DFG-20",
+      "method": "DFG2D",
+      "methodClass": "LBM · D2Q9 TRT",
+      "title": "DFG Re 20: matched physical time steps",
+      "source": "Schäfer–Turek 1996 Tables 3–4",
+      "sourceUrl": "https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf",
+      "metrics": {
+        "drag": {
+          "label": "Drag coefficient mean",
+          "range": [
+            5.57,
+            5.59
+          ]
+        },
+        "lift": {
+          "label": "Lift coefficient mean",
+          "range": [
+            0.0104,
+            0.011
+          ]
+        },
+        "pressure": {
+          "label": "Pressure difference (Pa)",
+          "range": [
+            0.1172,
+            0.1176
+          ]
+        },
+        "mass_residual": {
+          "label": "Storage-aware residual (fraction)",
+          "range": [
+            0,
+            0.005
+          ]
+        },
+        "mach": {
+          "label": "Peak lattice Mach",
+          "range": null
+        }
+      },
+      "scope": "Development receipt, not live result. Full refinement and history readiness must be evaluated; no recirculation separatrix, general CFD or source authority. Missing cases remain unassessed.",
+      "rows": [
+        {
+          "id": "IR03-E1-DFG-20-N10-DT0.002",
+          "mesh": 10,
+          "step_s": 0.002,
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 5.689309880005063,
+            "lift": 0.011669953609671116,
+            "pressure": 0.11484362137210231,
+            "mass_residual": 0.0037122586921560616,
+            "mach": 0.18052779544691486,
+            "strouhal": null
+          },
+          "receipt_sha256": "35727c1c8c545cd5556d3b10c2bedaf06b1e9d2ce64ef0182afc2575bc86b835",
+          "history": {
+            "requested_end_s": 25,
+            "actual_end_s": 25,
+            "measured_periods": 0,
+            "physical_window_start_s": 20
+          }
+        },
+        {
+          "id": "IR03-E1-DFG-20-N10-DT0.001",
+          "mesh": 10,
+          "step_s": 0.001,
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 5.63581822561238,
+            "lift": 0.011535099914582413,
+            "pressure": 0.11366822315341024,
+            "mass_residual": 0.0037022828550812847,
+            "mach": 0.09550430557118264,
+            "strouhal": null
+          },
+          "receipt_sha256": "e97550e756de320ddcd5310589238341acdea8efeda26e0a1b0dfc4cbb13d540",
+          "history": {
+            "requested_end_s": 25,
+            "actual_end_s": 25,
+            "measured_periods": 0,
+            "physical_window_start_s": 20
+          }
+        },
+        {
+          "id": "IR03-E1-DFG-20-N10-DT0.0005",
+          "mesh": 10,
+          "step_s": 0.0005,
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 5.62454890784034,
+            "lift": 0.011496042654270905,
+            "pressure": 0.11342269644586288,
+            "mass_residual": 0.0037024664039593744,
+            "mach": 0.0504344458901306,
+            "strouhal": null
+          },
+          "receipt_sha256": "3f1fd8bf7bed6b320e834f292f575e936f0c70785e96e30c688c1d71e4349153",
+          "history": {
+            "requested_end_s": 25,
+            "actual_end_s": 25,
+            "measured_periods": 0,
+            "physical_window_start_s": 20
+          }
+        },
+        {
+          "id": "IR03-E1-DFG-20-N20-DT0.002",
+          "mesh": 20,
+          "step_s": 0.002,
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 5.895896425367058,
+            "lift": 0.011153985052388127,
+            "pressure": 0.12223398801934078,
+            "mass_residual": 0.000382845976788221,
+            "mach": 0.3384920807307098,
+            "strouhal": null
+          },
+          "receipt_sha256": "c0d3aa2aaaefd3253c0f33391d35f3e1bd4e2cdc6cc2ba690c1743e80cfd328a",
+          "history": {
+            "requested_end_s": 25,
+            "actual_end_s": 25,
+            "measured_periods": 0,
+            "physical_window_start_s": 20
+          }
+        },
+        {
+          "id": "IR03-E1-DFG-20-N20-DT0.001",
+          "mesh": 20,
+          "step_s": 0.001,
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 5.663376228804936,
+            "lift": 0.010859090744483432,
+            "pressure": 0.11712440505669776,
+            "mass_residual": 0.00044097714036395224,
+            "mach": 0.17998014315486582,
+            "strouhal": null
+          },
+          "receipt_sha256": "dffc6ce49eeee7165dedfae034ae673624b44fa846c0f42dc3f10be53321f27a",
+          "history": {
+            "requested_end_s": 25,
+            "actual_end_s": 25,
+            "measured_periods": 0,
+            "physical_window_start_s": 20
+          }
+        },
+        {
+          "id": "IR03-E1-DFG-20-N20-DT0.0005",
+          "mesh": 20,
+          "step_s": 0.0005,
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 5.608898814827878,
+            "lift": 0.010780398970032176,
+            "pressure": 0.11596852702084551,
+            "mass_residual": 0.0004693753317480824,
+            "mach": 0.0959851387419066,
+            "strouhal": null
+          },
+          "receipt_sha256": "cbd9ddd5b1381607bdec2d71940ee0125a0cc5d4bd849b17fdbfbb95982d2556",
+          "history": {
+            "requested_end_s": 25,
+            "actual_end_s": 25,
+            "measured_periods": 0,
+            "physical_window_start_s": 20
+          }
+        },
+        {
+          "id": "IR03-E1-DFG-20-N30-DT0.002",
+          "mesh": 30,
+          "step_s": 0.002,
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 6.313389561294652,
+            "lift": 0.011230475624150898,
+            "pressure": 0.13258625280660394,
+            "mass_residual": 0.00012843088377692365,
+            "mach": 0.4920522623443021,
+            "strouhal": null
+          },
+          "receipt_sha256": "0f7615d845fc07b7dc61df25de7694bf58be1c509509bcd032e0b379518547f9",
+          "history": {
+            "requested_end_s": 25,
+            "actual_end_s": 25,
+            "measured_periods": 0,
+            "physical_window_start_s": 20
+          }
+        },
+        {
+          "id": "IR03-E1-DFG-20-N30-DT0.001",
+          "mesh": 30,
+          "step_s": 0.001,
+          "status": "NOT_RUN_OR_PENDING",
+          "actual": {},
+          "receipt_sha256": null
+        },
+        {
+          "id": "IR03-E1-DFG-20-N30-DT0.0005",
+          "mesh": 30,
+          "step_s": 0.0005,
+          "status": "NOT_RUN_OR_PENDING",
+          "actual": {},
+          "receipt_sha256": null
+        }
+      ]
+    },
+    {
+      "id": "DFG-100",
+      "method": "DFG2D",
+      "methodClass": "LBM · D2Q9 TRT",
+      "title": "DFG Re 100: matched physical time steps",
+      "source": "Schäfer–Turek 1996 Tables 3–4",
+      "sourceUrl": "https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf",
+      "metrics": {
+        "drag": {
+          "label": "Last-cycle maximum drag",
+          "range": [
+            3.22,
+            3.24
+          ]
+        },
+        "lift": {
+          "label": "Last-cycle maximum lift",
+          "range": [
+            0.99,
+            1.01
+          ]
+        },
+        "pressure": {
+          "label": "Half lift-cycle pressure difference (Pa)",
+          "range": [
+            2.46,
+            2.5
+          ]
+        },
+        "strouhal": {
+          "label": "Last-cycle Strouhal number",
+          "range": [
+            0.295,
+            0.305
+          ]
+        },
+        "mass_residual": {
+          "label": "Storage-aware residual (fraction)",
+          "range": [
+            0,
+            0.005
+          ]
+        },
+        "mach": {
+          "label": "Peak lattice Mach",
+          "range": null
+        }
+      },
+      "scope": "Development receipt, not live result. Full refinement and history readiness must be evaluated; no recirculation separatrix, general CFD or source authority. Missing cases remain unassessed.",
+      "rows": [
+        {
+          "id": "IR03-E1-DFG-100-N10-DT0.0004",
+          "mesh": 10,
+          "step_s": 0.0004,
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 3.1096949746434555,
+            "lift": 0.6614842718214138,
+            "pressure": 2.336270285350761,
+            "mass_residual": 0.004564456757392949,
+            "mach": 0.2051605390425194,
+            "strouhal": 0.30602771661533235
+          },
+          "receipt_sha256": "e3231ee8dc2327ee1c433501c04a86c923e0975f93ff368964cb2546b91fc6c0",
+          "history": {
+            "requested_end_s": 30,
+            "actual_end_s": 30,
+            "measured_periods": 14,
+            "physical_window_start_s": 25
+          },
+          "rawClock": {
+            "strouhal": 0.30487804878048835,
+            "pressure": 2.3362570496782267
+          },
+          "refined_cycles": [
+            {
+              "start_s": 29.28286250083381,
+              "end_s": 29.60963912442044,
+              "period_s": 0.3267766235866283,
+              "raw_period_s": 0.32800000000000296,
+              "pressure_half_pa": 2.336260700305062,
+              "raw_pressure_half_pa": 2.3361191218505364,
+              "half_time_s": 29.446250812627127,
+              "lift_max": 0.6615018620396738,
+              "drag_max": 3.1096654288434467,
+              "samples": 165,
+              "peak_shift_s": [
+                0.0008625008338102384,
+                -0.00036087557956220896
+              ]
+            },
+            {
+              "start_s": 29.60963912442044,
+              "end_s": 29.936406912338477,
+              "period_s": 0.32676778791803684,
+              "raw_period_s": 0.32599999999999696,
+              "pressure_half_pa": 2.336270285350761,
+              "raw_pressure_half_pa": 2.3362570496782267,
+              "half_time_s": 29.773023018379458,
+              "lift_max": 0.6614842718214138,
+              "drag_max": 3.1096949746434555,
+              "samples": 164,
+              "peak_shift_s": [
+                -0.00036087557956220896,
+                0.000406912338475892
+              ]
+            }
+          ]
+        },
+        {
+          "id": "IR03-E1-DFG-100-N10-DT0.0002",
+          "mesh": 10,
+          "step_s": 0.0002,
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 3.0988570566002864,
+            "lift": 0.6559629317880065,
+            "pressure": 2.325772088752893,
+            "mass_residual": 0.0046978922964355015,
+            "mach": 0.10683364983625405,
+            "strouhal": 0.3055869051512361
+          },
+          "receipt_sha256": "5c74dc4bfa02b905c33bae3fd5b93c091821f930b555090544dc5d8de19bc328",
+          "history": {
+            "requested_end_s": 30,
+            "actual_end_s": 30,
+            "measured_periods": 14,
+            "physical_window_start_s": 25
+          },
+          "rawClock": {
+            "strouhal": 0.30487804878048835,
+            "pressure": 2.325586910772588
+          },
+          "refined_cycles": [
+            {
+              "start_s": 29.322504944481555,
+              "end_s": 29.649733341367597,
+              "period_s": 0.3272283968860421,
+              "raw_period_s": 0.3279999999999994,
+              "pressure_half_pa": 2.3257908844932085,
+              "raw_pressure_half_pa": 2.325729290064695,
+              "half_time_s": 29.486119142924576,
+              "lift_max": 0.6559717704896292,
+              "drag_max": 3.0986655381043287,
+              "samples": 165,
+              "peak_shift_s": [
+                0.0005049444815535224,
+                -0.00026665863240599527
+              ]
+            },
+            {
+              "start_s": 29.649733341367597,
+              "end_s": 29.97697249433624,
+              "period_s": 0.3272391529686445,
+              "raw_period_s": 0.3260000000000005,
+              "pressure_half_pa": 2.325772088752893,
+              "raw_pressure_half_pa": 2.325586910772588,
+              "half_time_s": 29.81335291785192,
+              "lift_max": 0.6559629317880065,
+              "drag_max": 3.0988570566002864,
+              "samples": 164,
+              "peak_shift_s": [
+                -0.00026665863240599527,
+                0.0009724943362394983
+              ]
+            }
+          ]
+        },
+        {
+          "id": "IR03-E1-DFG-100-N10-DT0.0001",
+          "mesh": 10,
+          "step_s": 0.0001,
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "drag": 3.0933792612810036,
+            "lift": 0.6535312323154127,
+            "pressure": 2.3201164988391616,
+            "mass_residual": 0.00477045473432861,
+            "mach": 0.05342119793182891,
+            "strouhal": 0.30544959623310897
+          },
+          "receipt_sha256": "6533957c2d075a89062d8d2499e37a74dc0add8ae88eb5c86bc885c768e06743",
+          "history": {
+            "requested_end_s": 30,
+            "actual_end_s": 30,
+            "measured_periods": 14,
+            "physical_window_start_s": 25
+          },
+          "rawClock": {
+            "strouhal": 0.3067484662576683,
+            "pressure": 2.3199311735488948
+          },
+          "refined_cycles": [
+            {
+              "start_s": 29.333289381354287,
+              "end_s": 29.660710598255854,
+              "period_s": 0.3274212169015662,
+              "raw_period_s": 0.3260000000000005,
+              "pressure_half_pa": 2.319068959704389,
+              "raw_pressure_half_pa": 2.3190689632327874,
+              "half_time_s": 29.49699998980507,
+              "lift_max": 0.6535291133806257,
+              "drag_max": 3.0935381193793563,
+              "samples": 164,
+              "peak_shift_s": [
+                -0.0007106186457123517,
+                0.0007105982558537789
+              ]
+            },
+            {
+              "start_s": 29.660710598255854,
+              "end_s": 29.98809685521356,
+              "period_s": 0.3273862569577055,
+              "raw_period_s": 0.32800000000000296,
+              "pressure_half_pa": 2.3201164988391616,
+              "raw_pressure_half_pa": 2.3199311735488948,
+              "half_time_s": 29.824403726734708,
+              "lift_max": 0.6535312323154127,
+              "drag_max": 3.0933792612810036,
+              "samples": 165,
+              "peak_shift_s": [
+                0.0007105982558537789,
+                0.00009685521355456758
+              ]
+            }
+          ]
+        },
+        {
+          "id": "IR03-E1-DFG-100-N20-DT0.0004",
+          "mesh": 20,
+          "step_s": 0.0004,
+          "status": "NOT_RUN_OR_PENDING",
+          "actual": {},
+          "receipt_sha256": null
+        },
+        {
+          "id": "IR03-E1-DFG-100-N20-DT0.0002",
+          "mesh": 20,
+          "step_s": 0.0002,
+          "status": "NOT_RUN_OR_PENDING",
+          "actual": {},
+          "receipt_sha256": null
+        },
+        {
+          "id": "IR03-E1-DFG-100-N20-DT0.0001",
+          "mesh": 20,
+          "step_s": 0.0001,
+          "status": "NOT_RUN_OR_PENDING",
+          "actual": {},
+          "receipt_sha256": null
+        },
+        {
+          "id": "IR03-E1-DFG-100-N30-DT0.0004",
+          "mesh": 30,
+          "step_s": 0.0004,
+          "status": "NOT_RUN_OR_PENDING",
+          "actual": {},
+          "receipt_sha256": null
+        },
+        {
+          "id": "IR03-E1-DFG-100-N30-DT0.0002",
+          "mesh": 30,
+          "step_s": 0.0002,
+          "status": "NOT_RUN_OR_PENDING",
+          "actual": {},
+          "receipt_sha256": null
+        },
+        {
+          "id": "IR03-E1-DFG-100-N30-DT0.0001",
+          "mesh": 30,
+          "step_s": 0.0001,
+          "status": "NOT_RUN_OR_PENDING",
+          "actual": {},
+          "receipt_sha256": null
+        }
+      ]
+    },
+    {
+      "id": "FVM-TRANSIENT",
+      "method": "FLOW2D",
+      "methodClass": "FVM · MAC projection",
+      "title": "Poiseuille startup: independent transient mean and profile",
+      "source": "Independent analytical sine-series solution",
+      "sourceUrl": null,
+      "metrics": {
+        "mean": {
+          "label": "Mean axial velocity (m/s)",
+          "range": [
+            0.4124721718732682,
+            0.42930777072523835
+          ]
+        },
+        "error": {
+          "label": "Mean relative error",
+          "range": [
+            0,
+            0.02
+          ]
+        },
+        "profile": {
+          "label": "Peak-normalized profile error",
+          "range": [
+            0,
+            0.02
+          ]
+        },
+        "divergence": {
+          "label": "Max divergence (1/s)",
+          "range": [
+            0,
+            1e-8
+          ]
+        }
+      },
+      "scope": "Matched 0.01 s startup in a plane channel; no obstacle-force qualification.",
+      "rows": [
+        {
+          "mesh": 8,
+          "step_s": 0.00002,
+          "id": "IR03-E2-REFINE-FVM-N8-DT0.00002",
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "mean": 0.43260093561785845,
+            "error": 0.027824289285046135,
+            "profile": 0.018252575036817112,
+            "divergence": 0
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "mesh": 8,
+          "step_s": 0.00001,
+          "id": "IR03-E2-REFINE-FVM-N8-DT0.00001",
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "mean": 0.43246438879520205,
+            "error": 0.027499865250339647,
+            "profile": 0.018184882456866194,
+            "divergence": 0
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "mesh": 8,
+          "step_s": 0.000005,
+          "id": "IR03-E2-REFINE-FVM-N8-DT0.000005",
+          "status": "REFERENCE_DISCREPANCY",
+          "actual": {
+            "mean": 0.4323961599412054,
+            "error": 0.027337759097546228,
+            "profile": 0.01815105804902736,
+            "divergence": 0
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "mesh": 12,
+          "step_s": 0.00002,
+          "id": "IR03-E2-REFINE-FVM-N12-DT0.00002",
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "mean": 0.42627091104901,
+            "error": 0.012784670856248261,
+            "profile": 0.008407482713289489,
+            "divergence": 0
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "mesh": 12,
+          "step_s": 0.00001,
+          "id": "IR03-E2-REFINE-FVM-N12-DT0.00001",
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "mean": 0.42613585017341116,
+            "error": 0.012463777309695194,
+            "profile": 0.008362895532171665,
+            "divergence": 0
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "mesh": 12,
+          "step_s": 0.000005,
+          "id": "IR03-E2-REFINE-FVM-N12-DT0.000005",
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "mean": 0.42606836372870405,
+            "error": 0.012303435060392403,
+            "profile": 0.008340616391605693,
+            "divergence": 0
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "mesh": 16,
+          "step_s": 0.00002,
+          "id": "IR03-E2-REFINE-FVM-N16-DT0.00002",
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "mean": 0.4240391787094355,
+            "error": 0.007482258131408824,
+            "profile": 0.004824341085884014,
+            "divergence": 0
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "mesh": 16,
+          "step_s": 0.00001,
+          "id": "IR03-E2-REFINE-FVM-N16-DT0.00001",
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "mean": 0.4239046358738614,
+            "error": 0.007162595405402779,
+            "profile": 0.004791041201873807,
+            "divergence": 0
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "mesh": 16,
+          "step_s": 0.000005,
+          "id": "IR03-E2-FVM-STARTUP-FORWARD",
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "mean": 0.4238374082475922,
+            "error": 0.007002868087449159,
+            "profile": 0.004774402054906641,
+            "divergence": 0
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        }
+      ]
+    },
+    {
+      "id": "ACOUSTIC-1-0.1",
+      "method": "ACOUSTIC2D",
+      "methodClass": "FEA · 2D acoustic P1",
+      "title": "Release/rigid cavity 1 × 0.1 m",
+      "source": "Independent c/(4L) eigenfrequency",
+      "sourceUrl": null,
+      "metrics": {
+        "frequency": {
+          "label": "Fundamental frequency (Hz)",
+          "range": [
+            83.3,
+            86.7
+          ]
+        },
+        "error": {
+          "label": "Relative frequency error",
+          "range": [
+            0,
+            0.02
+          ]
+        }
+      },
+      "scope": "Pressure eigenmode only; no excitation amplitude.",
+      "rows": [
+        {
+          "id": "IR03-E2-REFINE-ACOUSTIC-1-0.1-N4",
+          "mesh": 4,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 85.54669244170692,
+            "error": 0.006431675784787337
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-REFINE-ACOUSTIC-1-0.1-N8",
+          "mesh": 8,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 85.13655254214828,
+            "error": 0.0016065004958621184
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-REFINE-ACOUSTIC-1-0.1-N16",
+          "mesh": 16,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 85.03413413768102,
+            "error": 0.000401578090364965
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        }
+      ]
+    },
+    {
+      "id": "ACOUSTIC-0.7-0.63",
+      "method": "ACOUSTIC2D",
+      "methodClass": "FEA · 2D acoustic P1",
+      "title": "Release/rigid cavity 0.7 × 0.63 m",
+      "source": "Independent c/(4L) eigenfrequency",
+      "sourceUrl": null,
+      "metrics": {
+        "frequency": {
+          "label": "Fundamental frequency (Hz)",
+          "range": [
+            122.50000000000001,
+            127.50000000000001
+          ]
+        },
+        "error": {
+          "label": "Relative frequency error",
+          "range": [
+            0,
+            0.02
+          ]
+        }
+      },
+      "scope": "Pressure eigenmode only; no excitation amplitude.",
+      "rows": [
+        {
+          "id": "IR03-E2-REFINE-ACOUSTIC-0.7-0.63-N4",
+          "mesh": 4,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 125.78201827931893,
+            "error": 0.006256146234551351
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-REFINE-ACOUSTIC-0.7-0.63-N8",
+          "mesh": 8,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 125.19900690560726,
+            "error": 0.001592055244857988
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-REFINE-ACOUSTIC-0.7-0.63-N16",
+          "mesh": 16,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 125.0500603766248,
+            "error": 0.00040048301299827925
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        }
+      ]
+    },
+    {
+      "id": "ACOUSTIC-1.4-1.8",
+      "method": "ACOUSTIC2D",
+      "methodClass": "FEA · 2D acoustic P1",
+      "title": "Release/rigid cavity 1.4 × 1.8 m",
+      "source": "Independent c/(4L) eigenfrequency",
+      "sourceUrl": null,
+      "metrics": {
+        "frequency": {
+          "label": "Fundamental frequency (Hz)",
+          "range": [
+            52.50000000000001,
+            54.642857142857146
+          ]
+        },
+        "error": {
+          "label": "Relative frequency error",
+          "range": [
+            0,
+            0.02
+          ]
+        }
+      },
+      "scope": "Pressure eigenmode only; no excitation amplitude.",
+      "rows": [
+        {
+          "id": "IR03-E2-REFINE-ACOUSTIC-1.4-1.8-N4",
+          "mesh": 4,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 53.902568118648205,
+            "error": 0.006181271548099725
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-REFINE-ACOUSTIC-1.4-1.8-N8",
+          "mesh": 8,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 53.65637505898892,
+            "error": 0.0015856677677930974
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-ACOUSTIC-WIDE",
+          "mesh": 16,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 53.592856365764966,
+            "error": 0.0003999854942792732
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        }
+      ]
+    },
+    {
+      "id": "BEAM-WET",
+      "method": "TW",
+      "methodClass": "FEA · Euler–Bernoulli FEM",
+      "title": "Uniform beam: declared distributed added mass",
+      "source": "Independent dry/wet uniform beam formula",
+      "sourceUrl": null,
+      "metrics": {
+        "frequency": {
+          "label": "Reduced wet frequency (Hz)",
+          "range": [
+            124.18484766354781,
+            126.69363246483162
+          ]
+        },
+        "error": {
+          "label": "Relative frequency error",
+          "range": [
+            0,
+            0.01
+          ]
+        },
+        "deflection": {
+          "label": "Signed tip deflection (m)",
+          "range": null
+        }
+      },
+      "scope": "Prescribed added mass, not coupled hydrodynamic wet-mode qualification.",
+      "rows": [
+        {
+          "id": "IR03-E2-REFINE-TW-WET-N4",
+          "mesh": 4,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 125.44334294032245,
+            "error": 0.00003270807548446918,
+            "deflection": -0.00023018432187313362
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-REFINE-TW-WET-N8",
+          "mesh": 8,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 125.43950135545023,
+            "error": 0.0000020830105506118527,
+            "deflection": -0.000230184321873205
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-TW-DISTRIBUTED-WET",
+          "mesh": 16,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 125.43925647134634,
+            "error": 1.3079764046219753e-7,
+            "deflection": -0.00023018432187087027
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        }
+      ]
+    },
+    {
+      "id": "BEAM-DRY",
+      "method": "TW",
+      "methodClass": "FEA · Euler–Bernoulli FEM",
+      "title": "Uniform dry beam: distributed sensor mass",
+      "source": "Independent fixed uniform beam formula",
+      "sourceUrl": null,
+      "metrics": {
+        "frequency": {
+          "label": "Dry frequency (Hz)",
+          "range": [
+            137.32120046718507,
+            140.0953661331888
+          ]
+        },
+        "error": {
+          "label": "Relative frequency error",
+          "range": [
+            0,
+            0.01
+          ]
+        },
+        "deflection": {
+          "label": "Signed tip deflection (m)",
+          "range": null
+        }
+      },
+      "scope": "Ideal slender beam; no 3D fillet or native pressure claim.",
+      "rows": [
+        {
+          "id": "IR03-E2-REFINE-TW-DRY-N4",
+          "mesh": 4,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 138.71282018118453,
+            "error": 0.000032708075463472215,
+            "deflection": -0.00023018432187313362
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-REFINE-TW-DRY-N8",
+          "mesh": 8,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 138.70857223098534,
+            "error": 0.0000020830104124320413,
+            "deflection": -0.000230184321873205
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-REFINE-TW-DRY-N16",
+          "mesh": 16,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "frequency": 138.7083014429705,
+            "error": 1.30798126416754e-7,
+            "deflection": -0.00023018432187087027
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        }
+      ]
+    },
+    {
+      "id": "BEAM-STEPPED",
+      "method": "TW",
+      "methodClass": "FEA · Euler–Bernoulli FEM",
+      "title": "Stepped beam: independent spring/static compliance",
+      "source": "Independent Castigliano compliance with two root springs",
+      "sourceUrl": null,
+      "metrics": {
+        "deflection": {
+          "label": "Signed tip deflection (m)",
+          "range": [
+            -0.0013246243866536268,
+            -0.0012983942007792975
+          ]
+        },
+        "error": {
+          "label": "Relative static deflection error",
+          "range": [
+            0,
+            0.01
+          ]
+        }
+      },
+      "scope": "Static compliance only; frequency not independently assessed.",
+      "rows": [
+        {
+          "id": "IR03-E2-REFINE-TW-STEPPED-N4",
+          "mesh": 4,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "deflection": -0.0013115092937166077,
+            "error": 1.1094083148678824e-13
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-REFINE-TW-STEPPED-N8",
+          "mesh": 8,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "deflection": -0.001311509293714854,
+            "error": 1.2261359259404197e-12
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        },
+        {
+          "id": "IR03-E2-TW-STEPPED-SPRINGS",
+          "mesh": 16,
+          "step_s": null,
+          "status": "EXECUTED_SCOPE_NOT_QUALIFIED",
+          "actual": {
+            "deflection": -0.0013115092936910823,
+            "error": 1.9351652280983076e-11
+          },
+          "receipt_sha256": "9c43a19bf8d38a6d9334e562d19f9875da8ba9741ae8bfa6ae162fb10ea23215"
+        }
+      ]
+    }
+  ]
+}
