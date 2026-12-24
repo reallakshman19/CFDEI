@@ -1,0 +1,45 @@
+name: IR03-E1 durable raw receipt replay
+on:
+  pull_request:
+    branches: [feat/ir03-e1-matched-audit]
+    paths: ['.github/workflows/ir03-e1-custody-replay.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.head_ref == 'feat/ir03-e1-custody-replay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {re: 20, n: 10, dt: '0.002', mode: settled, wall: BFL, count: 1}
+          - {re: 20, n: 10, dt: '0.001', mode: settled, wall: BFL, count: 1}
+          - {re: 20, n: 10, dt: '0.0005', mode: settled, wall: BFL, count: 1}
+          - {re: 20, n: 20, dt: '0.002', mode: settled, wall: BFL, count: 1}
+          - {re: 20, n: 20, dt: '0.001', mode: settled, wall: BFL, count: 1}
+          - {re: 20, n: 20, dt: '0.0005', mode: settled, wall: BFL, count: 1}
+          - {re: 20, n: 30, dt: '0.002', mode: settled, wall: BFL, count: 1}
+          - {re: 100, n: 10, dt: '0.0004', mode: settled, wall: BFL, count: 1}
+          - {re: 100, n: 10, dt: '0.0002', mode: settled, wall: BFL, count: 1}
+          - {re: 100, n: 10, dt: '0.0001', mode: settled, wall: BFL, count: 1}
+          - {re: 100, n: 20, dt: '0.0004', mode: settled, wall: BFL, count: 1}
+          - {re: 20, n: 10, dt: '0.002', mode: settled, wall: BFL_REST_CORRECTION, count: 1}
+          - {re: 20, n: '', dt: '', mode: startup, wall: BFL, count: 9}
+          - {re: 100, n: '', dt: '', mode: startup, wall: BFL, count: 9}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Replay exact solver and original matched physical horizon, archive native histories
+        working-directory: frontend
+        run: |
+          node --experimental-strip-types scripts/run-ir03-e1-dfg-matrix.mjs ../evidence ${{ matrix.mode }} ${{ matrix.re }} ${{ matrix.wall }} '${{ matrix.n }}' '${{ matrix.dt }}'
+          node -e "const fs=require('fs');const f=fs.readdirSync('../evidence').filter(x=>x.endsWith('-${{ matrix.wall }}.json'));if(f.length!==${{ matrix.count }})throw Error('Missing completed receipts');for(const n of f){const r=JSON.parse(fs.readFileSync('../evidence/'+n));if(!r.series||!r.values)throw Error('Incomplete actual receipt')}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-${{ matrix.mode }}-Re${{ matrix.re }}-N${{ matrix.n }}-dt${{ matrix.dt }}-${{ matrix.wall }}
+          path: evidence/
+          if-no-files-found: error
