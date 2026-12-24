@@ -266,7 +266,7 @@
           ]
         },
         "strouhal": {
-          "label": "Last-cycle Strouhal number",
+          "label": "Refined peak-to-peak Strouhal number",
           "range": [
             0.295,
             0.305
@@ -306,10 +306,6 @@
             "measured_periods": 14,
             "physical_window_start_s": 25
           },
-          "rawClock": {
-            "strouhal": 0.30487804878048835,
-            "pressure": 2.3362570496782267
-          },
           "refined_cycles": [
             {
               "start_s": 29.28286250083381,
@@ -343,7 +339,14 @@
                 0.000406912338475892
               ]
             }
-          ]
+          ],
+          "clockBasis": {
+            "legacyMinToMinStrouhal": 0.30487804878048835,
+            "samePeakRawStrouhal": 0.3067484662576716,
+            "samePeakRawPressurePa": 2.3362570496782267,
+            "refinedPeakStrouhal": 0.30602771661533235,
+            "refinedPeakPressurePa": 2.336270285350761
+          }
         },
         {
           "id": "IR03-E1-DFG-100-N10-DT0.0002",
@@ -364,10 +367,6 @@
             "actual_end_s": 30,
             "measured_periods": 14,
             "physical_window_start_s": 25
-          },
-          "rawClock": {
-            "strouhal": 0.30487804878048835,
-            "pressure": 2.325586910772588
           },
           "refined_cycles": [
             {
@@ -402,7 +401,14 @@
                 0.0009724943362394983
               ]
             }
-          ]
+          ],
+          "clockBasis": {
+            "legacyMinToMinStrouhal": 0.30487804878048835,
+            "samePeakRawStrouhal": 0.3067484662576683,
+            "samePeakRawPressurePa": 2.325586910772588,
+            "refinedPeakStrouhal": 0.3055869051512361,
+            "refinedPeakPressurePa": 2.325772088752893
+          }
         },
         {
           "id": "IR03-E1-DFG-100-N10-DT0.0001",
@@ -423,10 +429,6 @@
             "actual_end_s": 30,
             "measured_periods": 14,
             "physical_window_start_s": 25
-          },
-          "rawClock": {
-            "strouhal": 0.3067484662576683,
-            "pressure": 2.3199311735488948
           },
           "refined_cycles": [
             {
@@ -461,7 +463,14 @@
                 0.00009685521355456758
               ]
             }
-          ]
+          ],
+          "clockBasis": {
+            "legacyMinToMinStrouhal": 0.3067484662576683,
+            "samePeakRawStrouhal": 0.3048780487804851,
+            "samePeakRawPressurePa": 2.3199311735488948,
+            "refinedPeakStrouhal": 0.30544959623310897,
+            "refinedPeakPressurePa": 2.3201164988391616
+          }
         },
         {
           "id": "IR03-E1-DFG-100-N20-DT0.0004",
@@ -482,10 +491,6 @@
             "actual_end_s": 30,
             "measured_periods": 14,
             "physical_window_start_s": 25
-          },
-          "rawClock": {
-            "strouhal": 0.3030303030303046,
-            "pressure": 2.50136383781972
           },
           "refined_cycles": [
             {
@@ -520,7 +525,14 @@
                 -0.000704649533445855
               ]
             }
-          ]
+          ],
+          "clockBasis": {
+            "legacyMinToMinStrouhal": 0.3030303030303046,
+            "samePeakRawStrouhal": 0.3030303030303046,
+            "samePeakRawPressurePa": 2.50136383781972,
+            "refinedPeakStrouhal": 0.3032897226579484,
+            "refinedPeakPressurePa": 2.5007789184971463
+          }
         },
         {
           "id": "IR03-E1-DFG-100-N20-DT0.0002",
@@ -541,10 +553,6 @@
             "actual_end_s": 30,
             "measured_periods": 14,
             "physical_window_start_s": 25
-          },
-          "rawClock": {
-            "strouhal": 0.3012048192771078,
-            "pressure": 2.4470280743906407
           },
           "refined_cycles": [
             {
@@ -579,7 +587,14 @@
                 0.0004450378789406622
               ]
             }
-          ]
+          ],
+          "clockBasis": {
+            "legacyMinToMinStrouhal": 0.3012048192771078,
+            "samePeakRawStrouhal": 0.3012048192771078,
+            "samePeakRawPressurePa": 2.4470280743906407,
+            "refinedPeakStrouhal": 0.30152471026068894,
+            "refinedPeakPressurePa": 2.447818833707205
+          }
         },
         {
           "id": "IR03-E1-DFG-100-N20-DT0.0001",
@@ -600,10 +615,6 @@
             "actual_end_s": 30,
             "measured_periods": 14,
             "physical_window_start_s": 25
-          },
-          "rawClock": {
-            "strouhal": 0.3012048192771078,
-            "pressure": 2.434994952767259
           },
           "refined_cycles": [
             {
@@ -638,7 +649,14 @@
                 0.0001779495295915944
               ]
             }
-          ]
+          ],
+          "clockBasis": {
+            "legacyMinToMinStrouhal": 0.3012048192771078,
+            "samePeakRawStrouhal": 0.3012048192771078,
+            "samePeakRawPressurePa": 2.434994952767259,
+            "refinedPeakStrouhal": 0.3011541832505244,
+            "refinedPeakPressurePa": 2.4351541234223566
+          }
         },
         {
           "id": "IR03-E1-DFG-100-N30-DT0.0004",
@@ -659,10 +677,6 @@
             "actual_end_s": 30,
             "measured_periods": 14,
             "physical_window_start_s": 25
-          },
-          "rawClock": {
-            "strouhal": 0.3067484662576683,
-            "pressure": 2.7097383629223577
           },
           "refined_cycles": [
             {
@@ -697,7 +711,14 @@
                 0.0009506892088881668
               ]
             }
-          ]
+          ],
+          "clockBasis": {
+            "legacyMinToMinStrouhal": 0.3067484662576683,
+            "samePeakRawStrouhal": 0.30864197530864046,
+            "samePeakRawPressurePa": 2.7097383629223577,
+            "refinedPeakStrouhal": 0.30689083495253744,
+            "refinedPeakPressurePa": 2.709757882369181
+          }
         },
         {
           "id": "IR03-E1-DFG-100-N30-DT0.0002",
@@ -718,10 +739,6 @@
             "actual_end_s": 30,
             "measured_periods": 14,
             "physical_window_start_s": 25
-          },
-          "rawClock": {
-            "strouhal": 0.3030303030303046,
-            "pressure": 2.5307263499854913
           },
           "refined_cycles": [
             {
@@ -756,7 +773,14 @@
                 0.0009479297307310887
               ]
             }
-          ]
+          ],
+          "clockBasis": {
+            "legacyMinToMinStrouhal": 0.3030303030303046,
+            "samePeakRawStrouhal": 0.3030303030303014,
+            "samePeakRawPressurePa": 2.5307263499854913,
+            "refinedPeakStrouhal": 0.302339739074191,
+            "refinedPeakPressurePa": 2.5314529699597412
+          }
         },
         {
           "id": "IR03-E1-DFG-100-N30-DT0.0001",
@@ -777,10 +801,6 @@
             "actual_end_s": 30,
             "measured_periods": 14,
             "physical_window_start_s": 25
-          },
-          "rawClock": {
-            "strouhal": 0.3012048192771078,
-            "pressure": 2.4880024130744283
           },
           "refined_cycles": [
             {
@@ -815,7 +835,14 @@
                 0.0005773457581795105
               ]
             }
-          ]
+          ],
+          "clockBasis": {
+            "legacyMinToMinStrouhal": 0.3012048192771078,
+            "samePeakRawStrouhal": 0.3012048192771078,
+            "samePeakRawPressurePa": 2.4880024130744283,
+            "refinedPeakStrouhal": 0.3013312424022441,
+            "refinedPeakPressurePa": 2.488778413818984
+          }
         }
       ]
     },

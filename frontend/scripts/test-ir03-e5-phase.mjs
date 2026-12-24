@@ -9,3 +9,7 @@ for(const g of series.groups)for(const row of g.rows){const b=benchmarks.find(b=
 for(const g of series.groups.filter(g=>g.method==='DFG2D')){
  assert.equal(g.rows.length,9);for(const row of g.rows){assert.ok(row.receipt_sha256&&row.history.actual_end_s>=row.history.requested_end_s-1e-8);assert.equal(row.status,'REFERENCE_DISCREPANCY');assert.ok(Object.entries(g.metrics).some(([k,m])=>m.range&&typeof row.actual[k]==='number'&&(row.actual[k]<m.range[0]||row.actual[k]>m.range[1])));assert.ok(row.actual.mass_residual<=.005);}
 }
+
+// Archived Re100 raw legacy and raw same-peak clocks are not interchangeable.
+const re100=series.groups.find(g=>g.id==='DFG-100');for(const r of re100.rows){const c=r.refined_cycles[1],b=r.clockBasis;assert.ok(!('rawClock' in r));assert.equal(b.samePeakRawStrouhal,.1/c.raw_period_s);assert.equal(b.samePeakRawPressurePa,c.raw_pressure_half_pa);assert.equal(b.refinedPeakStrouhal,r.actual.strouhal);assert.equal(b.refinedPeakPressurePa,r.actual.pressure);}
+const inRange=v=>v>=.295&&v<=.305;const first=re100.rows[0].clockBasis,third=re100.rows[2].clockBasis;assert.ok(inRange(first.legacyMinToMinStrouhal)&&!inRange(first.samePeakRawStrouhal)&&!inRange(first.refinedPeakStrouhal));assert.ok(!inRange(third.legacyMinToMinStrouhal)&&inRange(third.samePeakRawStrouhal)&&!inRange(third.refinedPeakStrouhal));
