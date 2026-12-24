@@ -13,7 +13,7 @@ from app.services.mesh_profiles import resolve_profile
 TEMPLATES=Path(__file__).resolve().parent.parent/"templates"
 
 
-def build_thermowell_viv_case(case_dir:Path,spec:dict,mpi_procs:int=4,*,mesh_counts=None,solid_counts=None):
+def build_thermowell_viv_case(case_dir:Path,spec:dict,mpi_procs:int=4,*,mesh_counts=None,solid_counts=None,explicit_window_refinement=1):
     fluid,solid=case_dir/"Fluid",case_dir/"Solid"
     for sub in (fluid/"0",fluid/"constant",fluid/"system",solid):sub.mkdir(parents=True,exist_ok=True)
     tw=spec.get("thermowell_spec") or {}
@@ -37,7 +37,8 @@ def build_thermowell_viv_case(case_dir:Path,spec:dict,mpi_procs:int=4,*,mesh_cou
     max_dt=min(1/(45*fref),.4/float(spec["target_fs_hz"]),ic["delta_t"],.3*tip/(8*u))
     sim_t=float(spec["sim_duration_s"])
     # Exact integer number of time windows, shared by both participants.
-    windows=math.ceil(sim_t/max_dt)
+    if explicit_window_refinement not in (1,2,4):raise ValueError("Experimental window refinement must be 1, 2 or 4")
+    windows=math.ceil(sim_t/max_dt)*explicit_window_refinement
     delta_t=sim_t/windows
     mesh_counts=mesh_counts or resolve_profile(spec,"tw-fluid")
     solid_counts=dict(solid_counts or resolve_profile(spec,"tw-solid") or {})
@@ -73,5 +74,6 @@ def build_thermowell_viv_case(case_dir:Path,spec:dict,mpi_procs:int=4,*,mesh_cou
                 limitations=["Area-equivalent square channel; no circular pipe confinement",
                  "No fillet or internal sensor contact model","Rayleigh mass damping calibrated to prescreen frequency",
                  "Wet mode, work balance and adapter runtime must be verified independently"])
+    if explicit_window_refinement!=1:result["explicit_window_refinement"]=explicit_window_refinement
     (case_dir/"CASE_MODEL.json").write_text(json.dumps(result,indent=2))
     return result

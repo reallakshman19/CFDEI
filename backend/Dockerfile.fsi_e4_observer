@@ -1,0 +1,10 @@
+# Only the E4 validation workflow uses the observer, never the production worker.
+ARG FSI_BASE=cfdei-fsi:e4base
+FROM ${FSI_BASE}
+COPY scripts/ir03_e4/patch_accepted_face_centres.py /tmp/patch_accepted_face_centres.py
+RUN cd /opt/adapter-src/openfoam && \
+    test "$(git rev-parse HEAD)" = 0801887b958f3101389cb719838dc8fc864d5369 && \
+    /opt/cfdei-venv/bin/python /tmp/patch_accepted_face_centres.py Adapter.C && \
+    source /usr/lib/openfoam/openfoam2512/etc/bashrc && \
+    export WM_NCOMPPROCS=2 PRECICE_OPENFOAM_TARGET_DIR=/opt/precice-openfoam/lib && \
+    ./Allwmake && test -s /opt/precice-openfoam/lib/libpreciceAdapterFunctionObject.so

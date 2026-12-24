@@ -1,0 +1,136 @@
+name: IR03-E4 native dry geometry and accepted-interface work
+on:
+  pull_request:
+    branches: [feat/ir03-e-numerical-qualification]
+    paths:
+      - 'backend/scripts/ir03_e4/**'
+      - 'backend/scripts/run_p4_coupled.py'
+      - 'backend/app/services/thermowell_builder.py'
+      - 'backend/Dockerfile.fsi_e4_observer'
+      - '.github/workflows/ir03-e4-thermowell-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dry-geometry:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feat/ir03-e4-thermowell-reference'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [coarse, medium, fine]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends calculix-ccx
+          python -m pip install numpy==2.5.5 scipy==1.17.0
+          mkdir -p evidence && dpkg-query -W calculix-ccx | tee evidence/native-version.txt
+      - name: Actual matched uniform annulus solver
+        run: |
+          PYTHONPATH=backend python backend/scripts/ir03_e4/test_contract.py
+          python backend/scripts/ir03_e4/uniform_annulus.py --level ${{ matrix.level }} --output evidence/dry-${{ matrix.level }} --timeout 3000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir03-e4-dry-${{ matrix.level }}
+          path: evidence
+  observer-smoke:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feat/ir03-e4-thermowell-reference'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pinned native adapters plus validation-only accepted face observer
+        run: |
+          mkdir -p evidence
+          set -o pipefail
+          docker build --progress=plain -f backend/Dockerfile.fsi_worker -t cfdei-fsi:e4base backend 2>&1 | tee evidence/build-base.log
+          docker build --progress=plain -f backend/Dockerfile.fsi_e4_observer -t cfdei-fsi:e4-observer backend 2>&1 | tee evidence/build-observer.log
+      - name: Actual coupled accepted-window observer smoke
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD/evidence:/evidence" -e CFDEI_CAPTURE_NATIVE_FACE_CENTRES=1 --entrypoint /bin/bash cfdei-fsi:e4-observer -lc '
+            set +e; set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -eo pipefail
+            export PATH=/opt/cfdei-venv/bin:$PATH PYTHONPATH=/app LD_LIBRARY_PATH=/opt/precice-openfoam/lib:$LD_LIBRARY_PATH OMP_NUM_THREADS=1
+            python scripts/ir03_e4/test_contract.py
+            python scripts/run_p4_coupled.py --level coarse --output /evidence/case --duration-s .006 --burn-in-s .001 --timeout 1800
+            python scripts/ir03_e4/work_audit.py /evidence/case
+            python -c "import json; r=json.load(open(\"/evidence/case/direct_work_evidence.json\")); assert r[\"status\"]!=\"UNRESOLVED\",r"
+          ' 2>&1 | tee evidence/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir03-e4-accepted-observer-smoke
+          path: |
+            evidence/*log
+            evidence/**/receipt.json
+            evidence/**/direct_work_evidence.json
+            evidence/**/fixture.json
+            evidence/**/CASE_MODEL.json
+            evidence/**/log.*
+            evidence/**/native-face-centres/**
+            evidence/**/precice-exports/**
+            evidence/**/precice-*-watchintegral-*.log
+            evidence/**/precice-*-iterations.log
+            evidence/**/tip_displacement.csv
+          if-no-files-found: warn
+  coupled-refinement:
+    needs: observer-smoke
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feat/ir03-e4-thermowell-reference'
+    runs-on: ubuntu-latest
+    timeout-minutes: 210
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {level: coarse, refinement: 1}
+          - {level: medium, refinement: 1}
+          - {level: fine, refinement: 1}
+          - {level: fine, refinement: 2}
+          - {level: fine, refinement: 4}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native accepted-window observer
+        run: |
+          mkdir -p evidence
+          set -o pipefail
+          docker build --progress=plain -f backend/Dockerfile.fsi_worker -t cfdei-fsi:e4base backend 2>&1 | tee evidence/build-base.log
+          docker build --progress=plain -f backend/Dockerfile.fsi_e4_observer -t cfdei-fsi:e4-observer backend 2>&1 | tee evidence/build-observer.log
+      - name: Execute actual coupled refinement
+        env:
+          LEVEL: ${{ matrix.level }}
+          REFINEMENT: ${{ matrix.refinement }}
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD/evidence:/evidence" -e CFDEI_CAPTURE_NATIVE_FACE_CENTRES=1 -e LEVEL -e REFINEMENT --entrypoint /bin/bash cfdei-fsi:e4-observer -lc '
+            set +e; set +u
+            source /usr/lib/openfoam/openfoam2512/etc/bashrc
+            set -eo pipefail
+            export PATH=/opt/cfdei-venv/bin:$PATH PYTHONPATH=/app LD_LIBRARY_PATH=/opt/precice-openfoam/lib:$LD_LIBRARY_PATH OMP_NUM_THREADS=1
+            python scripts/run_p4_coupled.py --level "$LEVEL" --output /evidence/case --duration-s .030 --burn-in-s .005 --window-refinement "$REFINEMENT" --timeout 9500
+            python scripts/ir03_e4/work_audit.py /evidence/case
+            python -c "import json; r=json.load(open(\"/evidence/case/direct_work_evidence.json\")); assert r[\"status\"]!=\"UNRESOLVED\",r"
+          ' 2>&1 | tee evidence/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir03-e4-coupled-${{ matrix.level }}-dt-${{ matrix.refinement }}
+          path: |
+            evidence/*log
+            evidence/**/receipt.json
+            evidence/**/direct_work_evidence.json
+            evidence/**/fixture.json
+            evidence/**/CASE_MODEL.json
+            evidence/**/log.*
+            evidence/**/native-face-centres/**
+            evidence/**/precice-exports/**
+            evidence/**/precice-*-watchintegral-*.log
+            evidence/**/precice-*-iterations.log
+            evidence/**/tip_displacement.csv
+          if-no-files-found: warn
