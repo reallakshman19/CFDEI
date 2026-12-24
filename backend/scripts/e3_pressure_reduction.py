@@ -84,6 +84,62 @@ def read_native_probes(path, expected_xyz):
     if len(np.unique(actual,axis=0))!=len(expected):raise ValueError("Duplicate native probe locations")
     return validate_rows(data,path)
 
+
+def experimental_probe_coherence(fluct, fs, nominal_hz, cutoff):
+    """E3-specific acoustic diagnostic, not a source criterion or lock-in proof.
+
+    Preserve the original four-cycle cross-spectrum as a coarse-bin diagnostic.
+    Report a band-resolved estimate only for sufficient resolution, three
+    non-overlapping segment lengths, and majority in-band full-window power
+    in BOTH probes. The 50% criterion is declared developer diagnostic scope,
+    not an EI acceptance limit. No prescribed source fit is changed.
+    """
+    from scipy.signal import coherence, csd, welch
+    v=np.asarray(fluct,dtype=float)
+    old=pressure_probe_coherence(v,fs,nominal_hz,cutoff)
+    lo,hi=.88*nominal_hz,1.12*nominal_hz
+    old["interpretation"]="Four-cycle coarse-bin diagnostic only; bin centre is not evidence of nominal-band signal."
+    for p in old.get("pairs",[]):
+        if p["status"]=="OBSERVED": p["status"]="COARSE_BIN_ONLY"
+    n=max(16,math.ceil(12*fs/nominal_hz))
+    df=fs/n
+    out=dict(status="UNRESOLVED",samples=len(v),segment_samples=n,segment_duration_s=n/fs,
+             bin_width_hz=df,nonoverlap_segment_count=len(v)//n,
+             nominal_band_hz=[lo,hi],minimum_full_window_band_power_fraction=.5,
+             phase_convention="Other probe phase relative to reference, angle(conj(reference)*other), degrees",
+             coarse_bin_diagnostic=old,pairs=[],engineering_qualified=False,
+             interpretation="Band-resolved cross-spectrum diagnostic only; spontaneous lock-in and plant qualification remain unverified.")
+    if v.shape[1]<2 or len(v)//n<3 or df>.12*nominal_hz or cutoff<=hi:
+        out["reason"]="Insufficient independent segment lengths, frequency resolution, probe count or retained bandwidth"
+        return out
+    powers=[pressure_window_diagnostics(v[:,j],fs,nominal_hz,cutoff)["full"] for j in range(v.shape[1])]
+    out["full_window_probe_band_power_fraction"]=[p["nominal_band_energy_fraction"] for p in powers]
+    out["full_window_probe_global_peak_hz"]=[p["global_peak_hz"] for p in powers]
+    for j in range(1,v.shape[1]):
+        a,b=powers[0],powers[j]
+        pair=dict(reference_probe=0,other_probe=j,status="UNRESOLVED",
+                  reference_band_power_fraction=a["nominal_band_energy_fraction"],
+                  other_band_power_fraction=b["nominal_band_energy_fraction"])
+        out["pairs"].append(pair)
+        if any(p["nominal_band_energy_fraction"] is None or p["nominal_band_energy_fraction"]<.5 or
+               p["global_peak_hz"] is None or not lo<=p["global_peak_hz"]<=hi for p in (a,b)):
+            pair["reason"]="Both probes must have a dominant, resolved full-window in-band signal; no nominal coherence inferred"
+            continue
+        f,c=coherence(v[:,0],v[:,j],fs=fs,nperseg=n,noverlap=n//2)
+        _,z=csd(v[:,0],v[:,j],fs=fs,nperseg=n,noverlap=n//2)
+        _,pa=welch(v[:,0],fs=fs,nperseg=n,noverlap=n//2)
+        _,pb=welch(v[:,j],fs=fs,nperseg=n,noverlap=n//2)
+        valid=np.flatnonzero((f>=lo)&(f<=hi)&np.isfinite(c)&np.isfinite(z)&(pa>0)&(pb>0))
+        if len(valid)<2:
+            pair["reason"]="Fewer than two supported nominal-band spectral bins"
+            continue
+        i=valid[np.argmax((pa[valid]/pa.sum())*(pb[valid]/pb.sum()))]
+        pair.update(status="BAND_DIAGNOSTIC",frequency_hz=float(f[i]),coherence=float(c[i]),phase_deg=float(np.angle(z[i],deg=True)),
+                    reference_segment_bin_power_fraction=float(pa[i]/pa.sum()),other_segment_bin_power_fraction=float(pb[i]/pb.sum()))
+    if any(p["status"]=="BAND_DIAGNOSTIC" for p in out["pairs"]):out["status"]="DIAGNOSTIC"
+    return out
+
+
 def reduce_pressure_case(case,spec,meta,receipt,period,explicit_dt_s,excitation_ratio=None):
     expected=meta["pressure_probe_xyz"]
     pressure=read_restarts(case/"postProcessing"/"deadlegProbes","p",lambda p:read_native_probes(p,expected))
@@ -93,7 +149,7 @@ def reduce_pressure_case(case,spec,meta,receipt,period,explicit_dt_s,excitation_
     compared=exact_window(pressure,spec["burn_in_s"],spec["sim_duration_s"]) if explicit_dt_s is not None else pressure
     _,[(_,fluct,_)] = resample_histories([compared],spec["burn_in_s"],spec["target_fs_hz"],spec["lowpass_cutoff_hz"])
     receipt["acoustic_windows"]=pressure_window_diagnostics(fluct[:,0],spec["target_fs_hz"],1/period,spec["lowpass_cutoff_hz"])
-    receipt["probe_coherence"]=pressure_probe_coherence(fluct,spec["target_fs_hz"],1/period,spec["lowpass_cutoff_hz"])
+    receipt["probe_coherence"]=experimental_probe_coherence(fluct,spec["target_fs_hz"],1/period,spec["lowpass_cutoff_hz"])
     final_time=float(pressure[-1,0])
     if excitation_ratio is not None:
         receipt["synchronous_pressure_fit"]=synchronous_pressure(pressure,receipt["prescribed_inlet"]["frequency_hz"],spec["burn_in_s"],min(final_time,spec["sim_duration_s"]))
