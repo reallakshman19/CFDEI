@@ -1,0 +1,57 @@
+name: IR03 E3 exact timeout evidence extraction
+on:
+  push:
+    branches: [evidence/ir03-e3-final-timeout]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Fetch exact existing archive and independently verify checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/reallakshman19/CFDEI/actions/artifacts/17757624552/zip > native.zip
+          echo '147910a78bf2c220e7504f00313bd94e53ad0b00d27249110b95819e16cab7f9  native.zip' | sha256sum -c
+          mkdir evidence
+          python - <<'PY'
+          import zipfile, json, re, hashlib
+          from pathlib import Path, PurePosixPath
+          z=zipfile.ZipFile('native.zip')
+          names=z.namelist()
+          p=Path('evidence')
+          records=[]
+          for name in names:
+              i=z.getinfo(name)
+              records.append({'name':name,'bytes':i.file_size,'crc32':format(i.CRC,'08x')})
+              b=PurePosixPath(name).name
+              if b in ('receipt.json','fixture.json','CASE_MODEL.json','launcher.log') or '/system/' in name:
+                  if i.file_size < 1000000 and not i.is_dir():
+                      out=p/'custody'/name
+                      out.parent.mkdir(parents=True,exist_ok=True)
+                      out.write_bytes(z.read(i))
+          logs=[n for n in names if n.endswith('/log.rhoPimpleFoam') or n=='log.rhoPimpleFoam']
+          if len(logs)!=1: raise RuntimeError(f'Expected one native log: {logs}')
+          b=z.read(logs[0]); s=b.decode(errors='replace')
+          times=re.findall(r'^Time = ([^\n\r]+)',s,re.M)
+          summary={'artifact_id':17757624552,'run_id':51512136574,'job_id':159195822484,
+            'archive_sha256':hashlib.sha256(Path('native.zip').read_bytes()).hexdigest(),
+            'native_log_path':logs[0],'native_log_sha256':hashlib.sha256(b).hexdigest(),
+            'native_log_bytes':len(b),'time_rows':len(times),'last_time':times[-1] if times else None,
+            'normal_end':bool(re.search(r'^End\s*$',s,re.M)),
+            'finalising_parallel_run': 'Finalising parallel run' in s,
+            'note':'Timeout receipt requires incomplete status regardless of last reported clock. No solver or reduction rerun.'}
+          (p/'native-summary.json').write_text(json.dumps(summary,indent=2))
+          (p/'native-tail.log').write_text('\n'.join(s.splitlines()[-100:])+'\n')
+          (p/'archive-members.json').write_text(json.dumps(records,indent=2))
+          print(json.dumps(summary,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ir03-e3-final-timeout-narrow
+          path: evidence/
+          if-no-files-found: error
