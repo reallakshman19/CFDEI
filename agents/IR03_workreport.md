@@ -1,10 +1,10 @@
 # CFDEI IR03-A–D corrective campaign
 Owner approved 24 Dec 07:38 Muscat. Parent exact remote head 34e4984f53ce323b783c97b7a85922083e7ec792, draft PR #5. No merge, deployment, release, paid API, engineering qualification or solver-default change.
 
-- [ ] IR03-A — domain validity and source-only authority, including D4.2.
-- [ ] IR03-B — signed mechanics/phases, REC timebase and alias status, SBC explicit restraint/mass/model.
-- [ ] IR03-C — verified directional FIT projection, shared canvas physical query/selection.
-- [ ] IR03-D — native custody and method manifest, traceable benchmark registry.
+- [x] IR03-A — domain validity and source-only authority, including D4.2.
+- [x] IR03-B — signed mechanics/phases, REC timebase and alias status, SBC explicit restraint/mass/model.
+- [x] IR03-C — verified directional FIT projection, shared canvas physical query/selection.
+- [ ] IR03-D — native custody and method manifest, traceable benchmark registry (implementation complete; hosted matrix pending).
 - [ ] Exact-head browser/CI evidence; private review originals not published.
 - IR03-E separate: DFG/native numerical convergence remains explicitly unqualified.
 
@@ -28,3 +28,8 @@ IR03 report: independently observed 20 fresh scalar journeys, 40 viewport action
 - CI prior 328fa62 Pages cold gate failed measured initial JS 555,601 bytes (500,000-byte limit). Root causes: early manifest/compiled worker fetch on an unsolved draft, plus initial modal/support/reference bundle. Keep build verification after actual results/explicit request; embed worker hash list in the versioned offline shell (actual bytes still verified); defer modal control loading until opened or valid existing modal state, lazy support/reference panels. Actual five cold runs all 484,306 bytes, no threshold relaxation, no initial worker fetch. Actual modal original WT01 fixture and synthetic selected-plane flow passed using real Chromium, plus explicit frequency adoption/stale/cancel checks. No Windows human trial.
 - REC high-order peak visual issue: 64 samples at 128 Hz, 50 Hz peak 1,000 Pa. Old plot omitted bins 21–32 (ended at 40 Hz). Full 32 visible bins to 64 Hz, highlighted peak and physical-source ambiguity label; actual declared-bandlimited browser case matches 50 Hz, 1,000 Pa and zero ideal-mode separation. Long CSV list now compact editable count, acquisition fields visible and signed MECH canvas edit accepted. No kernel adjustment to fix a plot.
 - Core A–D browser replays: 20 fresh scalar journeys, 27 graph quick route executions (FIT 6, FIP 6, AIV 6, SBC 3, TRANS/CAV 6), 3 physical-vector FIT modal runs and 4 additional original plane cases, 9 same-session synthetic transfer draft checks across native methods, plus reference and inventory replays. These are development replays; source-held cases, new independent holdouts and physical validation remain separate.
+
+## Exact-head 8386297 hosted follow-up (24 Dec)
+- Five inherited/dedicated workflows green; Pages passed cold-load gate and all preceding desktop journeys through the local/follow-on suites, then failed on outdated benchmark picker count (65 expected, 68 including placeholder). The next test cascaded because the fixture was not loaded. Browser check now compares the full published catalogue ID set, explicitly checks 67 distinct entries, and the second test loads its own fixture. Local exact production build: 9/9 benchmark browser journeys, 8/8 static-first, real WT01 offline and modal worker, offline install profile, plant batch and fluid adoption passed. No production code, physics, benchmark tolerance or CI threshold changed.
+- Actual native thermowell A/B/A passed at 8386297 (workflow 51505956019, artifact 17736506308, SHA-256 7c15e80825e7a7f055259bafa1678ded5423de9e49016700bbdf61dcd81f72f3). Three distinct job IDs, A request and normalized spec hashes repeat exactly, B differs; API accepted and worker admitted/executed spec hashes match in all three. Real OpenFOAM-preCICE fluid and CalculiX solid logs finish in every case; independent mesh QA passed 3040/10128/3040 cells. Short synthetic custody fixtures, not physical convergence or full thermowell qualification. FIT/FIP and fresh exact-head gates remain pending.
+- Completed all ten remaining Pages browser scripts locally after the stale picker failure: benchmark 9/9, static-first 8/8, WT01 offline, pilot profile, plant batch, fluid adoption, native bundle (12 exports, 198 deck files; no actual solver runs in this suite), raw history (26,921 parity values), P0 (12 round trips), P1 (14 routing and 15 focus witnesses). The latter three were rerun with the same hosted Jinja2/Pydantic dependency versions and pinned WT01 bytes.
