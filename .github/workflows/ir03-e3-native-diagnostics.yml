@@ -1,4 +1,4 @@
-name: IR03-E3 actual native convergence and forced response
+name: IR03-E3 actual native fixed-step convergence and forced response
 on:
   push:
     branches: [feat/ir03-e-numerical-qualification]
