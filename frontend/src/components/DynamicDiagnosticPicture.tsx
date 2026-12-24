@@ -14,7 +14,12 @@ export function DynamicDiagnosticPicture({method,values,result,hot}:{method:"MEC
  <text x="260" y="25" textAnchor="middle" className="r15-axis">Declared pressure data and ideal acoustic comparison</text>
  <rect x="30" y="55" width="150" height="62" className="r15-parent"/><path d="M52 86h90m-45-20v40" stroke="currentColor" fill="none"/><rect x="180" y="74" width="290" height="27" className="r15-pipe"/>
  {hot("pressure_samples_pa",15,126,"Pressure samples")}{hot("period_s",15,164,"Period")}{hot("shaft_rpm",15,201,"RPM")}{hot("acoustic_boundary",263,42,"Acoustic boundary")}{hot("length_m",325,118,"Ideal length")}{hot("sound_m_s",325,149,"Sound speed")}
- {s&&<g><line x1="185" y1="230" x2="510" y2="230" stroke="currentColor"/>{s.y.slice(0,20).map((v,i)=><rect key={i} x={190+i*310/Math.min(s.y.length,20)} y={230-42*v/max} width={Math.min(15,285/Math.min(s.y.length,20))} height={42*v/max} fill="#38bdf8"/>)}<text x="185" y="186" className="r15-axis">Computed harmonic peaks</text></g>}
+ {s&&<g data-rec-spectrum="complete" aria-label="Complete sampled harmonic spectrum through highest resolved bin">
+ <line x1="185" y1="230" x2="510" y2="230" stroke="currentColor"/>
+ {s.y.map((v,i)=>{const bin=s.x[i],range=Math.max(...s.x,1),slot=310/s.y.length,peak=result?.values.dominant_frequency_hz===bin;return <rect key={i} data-rec-spectrum-bin={bin} data-rec-peak={peak?"yes":undefined} x={190+(bin/range)*310-slot} y={230-42*v/max} width={Math.max(.6,Math.min(15,slot*.8))} height={42*v/max} fill={peak?"#fbbf24":"#38bdf8"}><title>{bin.toPrecision(5)} Hz · {v.toPrecision(5)} Pa sampled peak</title></rect>})}
+ <text x="185" y="186" className="r15-axis">Sampled peaks · {s.y.length} bins · 0–{Math.max(...s.x).toPrecision(4)} Hz</text>
+ {typeof result?.values.dominant_frequency_hz==="number"&&<text x="185" y="242" className="r15-axis" data-rec-dominant-label>Peak {result.values.dominant_frequency_hz.toPrecision(5)} Hz · {Number(result.values.dominant_peak_pa).toPrecision(5)} Pa{result.values.source_frequency_hz===null?" · source ambiguous":""}</text>}
+ </g>}
  </>:<>
  <text x="260" y="26" textAnchor="middle" className="r15-axis">Measured order / modal frequency proximity only</text>
  <circle cx="100" cy="94" r="40" className="r15-parent"/><path d="M100 58v72M64 94h72M75 69l50 50M75 119l50-50" stroke="currentColor" fill="none"/>

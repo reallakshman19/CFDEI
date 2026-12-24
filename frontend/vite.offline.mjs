@@ -54,7 +54,8 @@ export function offlinePages(){
       const kitHash=/nativeKitSha256="([a-f0-9]{64})"/.exec(kitSource)?.[1];
       if(!kitHash||!entries.some(([name,digest])=>name==="assets/cfdei-native-kit/kit.json"&&digest===kitHash))throw Error("Missing or invalid pinned R7 native kit; run npm run build:pages.");
       const version=sha256(JSON.stringify({entries,shell,workerTemplate})).slice(0,20);
-      const index=shell.replace("</head>",`  <meta name="cfdei-offline-build" content="${version}" />\n    <meta name="theme-color" content="#0f172a" />\n    <link rel="manifest" href="${config.base}cfdei.webmanifest" />\n  </head>`);
+      const workerHashes=encodeURIComponent(JSON.stringify(Object.fromEntries(entries.filter(([file])=>/^assets\/worker-.*\.js$/.test(file)))));
+      const index=shell.replace("</head>",`  <meta name="cfdei-offline-build" content="${version}" />\n    <meta name="cfdei-worker-hashes" content="${workerHashes}" />\n    <meta name="theme-color" content="#0f172a" />\n    <link rel="manifest" href="${config.base}cfdei.webmanifest" />\n  </head>`);
       await writeFile(shellFile,index);
       entries.unshift(["index.html",sha256(index)]);
       const worker=workerTemplate.replace("/*__CFDEI_OFFLINE_CONFIG__*/ {}",JSON.stringify({version,base:config.base,entries}));

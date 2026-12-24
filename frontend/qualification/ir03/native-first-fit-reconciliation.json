@@ -1,0 +1,18 @@
+{
+  "prior_head": "fd38a6f9eb5bbeb13c957eca0d76b6ec602f43a5",
+  "workflow_run": 51504081101,
+  "artifact_id": 17734612902,
+  "actual_fit_first_run": {
+    "job_id": "job_552696e3a54c477e8160f5686a2000a1",
+    "mesh_qa_passed": true,
+    "actual_solver_log_end": true,
+    "browser_request_sha256": "709d85b25b27fa10974a4baefbaa3932b39f78c28f5112cf6eef2fc30afb806b",
+    "browser_request_bytes_match": true,
+    "api_admitted_sha256": "e8eeb2b3889d35ef5d30f8f9b0afce2781d9dddff63ccfe423af0acf7360d5b1",
+    "worker_admitted_sha256": "e8eeb2b3889d35ef5d30f8f9b0afce2781d9dddff63ccfe423af0acf7360d5b1",
+    "worker_executed_sha256": "e8eeb2b3889d35ef5d30f8f9b0afce2781d9dddff63ccfe423af0acf7360d5b1",
+    "exact_spec_hash_match": true
+  },
+  "failed_test_selector": "exact button name omitted visible arrow suffix; actual worker completed, no claim of complete A/B/A sequence",
+  "production_solver_changed": false
+}

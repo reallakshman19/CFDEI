@@ -61,7 +61,38 @@
     "fresh_native_transfer_drafts": 9,
     "fresh_scalar_cases": 20,
     "physical_projection_modal_runs": 3,
-    "additional_graph_quick_replay": "awaiting final local record"
+    "additional_graph_quick_replay": "27 actual graph quick route executions completed in preceding exact solver build; final UI/cold follow-up separately replayed."
   },
-  "hosted_fd38a6f_correction": "Pages CI failed hardcoded catalogue count 64 vs 67; corrected exact count and explicit three new benchmarks independently executed. Original fixtures unchanged. API spec hash moved before dispatch; no numerical native change."
+  "hosted_fd38a6f_correction": "Pages CI failed hardcoded catalogue count 64 vs 67; corrected exact count and explicit three new benchmarks independently executed. Original fixtures unchanged. API spec hash moved before dispatch; no numerical native change.",
+  "cold_browser": {
+    "initialJsBytesPriorHosted": 555601,
+    "budgetBytesUnchanged": 500000,
+    "fiveActualColdRunsBytes": [
+      484306,
+      484306,
+      484306,
+      484306,
+      484306
+    ],
+    "status": "PASS_LOCAL",
+    "human_trial": false
+  },
+  "REC_full_spectrum": {
+    "sampling_Hz": 128,
+    "samples": 64,
+    "frequency_Hz": 50,
+    "peak_Pa": 1000,
+    "visible_bins": 32,
+    "max_bin_Hz": 64,
+    "status": "PASS_LOCAL",
+    "source": "synthetic declared-bandwidth diagnostic; not plant measurement"
+  },
+  "native_first_A": {
+    "workflow_run": 51504081101,
+    "artifact_id": 17734612902,
+    "actual_first_FIT_solve_passed": true,
+    "admitted_executed_request_custody_verified": true,
+    "A_B_A_complete": false,
+    "reason": "Exact button selector lacked visible arrow; fixed."
+  }
 }

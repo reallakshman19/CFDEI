@@ -10,10 +10,12 @@ export async function buildEvidence():Promise<BuildEvidence>{
   const fallback:BuildEvidence={status:"NOT_AVAILABLE",buildVersion:version,workers:[]};
   try{
    const root=new URL(import.meta.env.BASE_URL,location.origin);
-   const r=await fetch(new URL("cfdei-offline-build.json",root));if(!r.ok)return fallback;
-   const m=await r.json() as {version:string;entries:Record<string,string>};
-   if(m.version!==version)return {...fallback,status:"MANIFEST_MISMATCH"};
-   const workers=Object.entries(m.entries).filter(([k,v])=>/^assets\/worker-[A-Za-z0-9_-]+\.js$/.test(k)&&/^[a-f0-9]{64}$/.test(v));
+   // Build-time emitted hash list is embedded in the versioned offline shell,
+   // avoiding a second manifest fetch and preserving true cached offline use.
+   const encoded=document.querySelector<HTMLMetaElement>('meta[name="cfdei-worker-hashes"]')?.content;
+   if(!encoded)return fallback;
+   const entries=JSON.parse(decodeURIComponent(encoded)) as Record<string,string>;
+   const workers=Object.entries(entries).filter(([k,v])=>/^assets\/worker-[A-Za-z0-9_-]+\.js$/.test(k)&&/^[a-f0-9]{64}$/.test(v));
    if(!workers.length)return fallback;
    const out:{asset:string;sha256:string}[]=[];
    for(const [asset,expected] of workers){const file=await fetch(new URL(asset,root));if(!file.ok)return fallback;const sha256=await shaTextBytes(await file.arrayBuffer());if(sha256!==expected)return {...fallback,status:"MANIFEST_MISMATCH"};out.push({asset,sha256});}

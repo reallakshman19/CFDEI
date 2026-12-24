@@ -73,7 +73,7 @@ def run(kind,out):
                 assert proof["job_id"]==job and proof["request_sha256"]==entry["request_sha256"] and proof["accepted_spec_sha256"]==entry["accepted_spec_sha256"]
                 terminal=page.get_by_text("COMPLETED",exact=True).or_(page.get_by_text("FAILED",exact=True)).or_(page.get_by_text("CANCELLED",exact=True))
                 terminal.first.wait_for(timeout=3600000 if kind=="fip" else 1200000);assert page.get_by_text("COMPLETED",exact=True).is_visible(),terminal.first.inner_text()
-                button("Inspect Results & Download Packages").click();page.get_by_text("LIVE_SOLVER",exact=True).wait_for(timeout=30000)
+                page.get_by_role("button",name="Inspect Results & Download Packages").click();page.get_by_text("LIVE_SOLVER",exact=True).wait_for(timeout=30000)
                 report=json.loads(download(report_label,out/f"{label}-report.json").read_text());assert report["run_kind"]=="LIVE_SOLVER"
                 zpath=download("Download Full OpenFOAM/preCICE Case (.zip)",out/f"{label}-raw.zip")
                 with zipfile.ZipFile(zpath) as z:

@@ -93,7 +93,7 @@ export function meshCsv(r:EngineeringResult){
 export async function withDigest(p:LocalProject){
   const canonical=JSON.stringify({method:p.method,revision:p.revision,inputs:Object.fromEntries(Object.entries(p.inputs).sort(([a],[b])=>a.localeCompare(b))),...(p.effective_inputs&&p.modal_evidence?.application==="active"?{effective_inputs:Object.fromEntries(Object.entries(p.effective_inputs).sort(([a],[b])=>a.localeCompare(b))),modal_scenario:p.modal_evidence.receipt.scenario,modal_solver:p.modal_evidence.receipt.solverRevision}:{}),...(p.fluid_evidence?{fluid_evidence:p.fluid_evidence,effective_inputs:Object.fromEntries(Object.entries(p.effective_inputs??{}).sort(([a],[b])=>a.localeCompare(b)))}:{})});
   const bytes=new TextEncoder().encode(canonical);
-  const build=p.build_evidence??(p.run_state==="HISTORICAL"?{status:"NOT_AVAILABLE" as const,buildVersion:null,workers:[]}:await buildEvidence());
+  const build=p.build_evidence??(!p.result||p.run_state==="HISTORICAL"?{status:"NOT_AVAILABLE" as const,buildVersion:null,workers:[]}:await buildEvidence());
   try{const hash=await crypto.subtle.digest("SHA-256",bytes);
     return withValidation(p,canonical,Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join(""),build);
   }catch{return withValidation(p,canonical,null,build);}

@@ -1,5 +1,5 @@
 import {useLocalInventory,useResultHub} from './ResultHubContext';
-import {lazy,Suspense,useEffect,useMemo,useRef,useState,useId} from "react";
+import {lazy,Suspense,useEffect,useMemo,useRef,useState,useId,type ComponentProps} from "react";
 import {usePreparedCaseExport} from "../hooks/usePreparedCaseExport";
 import {beginBrowserRun} from "../engineering/browserRuns";
 import {methods,type Method} from "../engineering/runner";
@@ -12,17 +12,17 @@ import {project,readProject,resultCsv,meshCsv,methodRevision,methodRevisionFor,t
 import {type EngineeringResult,type FieldValues} from "../engineering/values";
 import {GeometrySupports} from "./GeometrySupports";
 import {FitScalarCanvas} from "./FitScalarCanvas";
-import {FitModalPanel} from "./FitModalPanel";
+
 import {parseModalForm,buildModalScenario,modalSpanBasis,currentReceipt,type ModalForm} from "../engineering/modal/scenario";
 import type {ModalReceipt} from "../engineering/modal/pipeModes";
-import {SupportReferencePanel} from "./SupportReferencePanel";
+
 import type {ImportedGeometry} from "../engineering/uxml/parse";
 import type {FitSpanSelection} from "../engineering/uxml/edit";
 import {LocalResult} from "./LocalResult";
 import {benchmarks,benchmarkInputs,type Benchmark} from "../engineering/benchmarks";
 import {FluidPropertyPanel} from "./FluidPropertyPanel";
 import {FLUID_METHODS,type FluidAdoption} from "../engineering/fluidAdoption";
-import {BenchmarkComparison} from "./BenchmarkComparison";
+
 import {CaseDecision,CaseProvenance} from "./CaseReviewSummary";
 import {fieldRequirement,namedErrorField,inputDisplayUnit,displayUnitLabel,displayValue} from "../engineering/workbenchPresentation";
 import {DisplayNumberInput} from "./DisplayNumberInput";
@@ -31,6 +31,17 @@ import type {Catalog} from "../workspace/catalog";
 import {readCatalogEvidence,type FieldEvidence} from "../workspace/catalogEvidence";
 import type {VisualMethod} from "./MethodVisualCanvas";
 const MethodVisualCanvas=lazy(()=>import("./MethodVisualCanvas"));
+const FitModalPanel=lazy(()=>import("./FitModalPanel").then(m=>({default:m.FitModalPanel})));
+// The collapsed modal section is not part of the cold scalar calculation payload.
+// The same accessible details/summary opens it by pointer, keyboard or Jump-to-review.
+function DeferredFitModalPanel(props:ComponentProps<typeof FitModalPanel>){
+ const [load,setLoad]=useState(()=>Boolean(props.applied||props.receipt||props.form.rows.length));
+ if(!load)return <details className="connected-section fit-modal" aria-label="FIT pipe-span modal solver" onToggle={e=>{if(e.currentTarget.open)setLoad(true)}}><summary>Pipe-span modal solver (local FIT)</summary><p role="status">Loading reviewed modal controls…</p></details>;
+ return <Suspense fallback={<details open className="connected-section fit-modal" aria-label="FIT pipe-span modal solver"><summary>Pipe-span modal solver (local FIT)</summary><p role="status">Loading reviewed modal controls…</p></details>}><FitModalPanel {...props} initialOpen/></Suspense>;
+}
+
+const SupportReferencePanel=lazy(()=>import("./SupportReferencePanel").then(m=>({default:m.SupportReferencePanel})));
+const BenchmarkComparison=lazy(()=>import("./BenchmarkComparison").then(m=>({default:m.BenchmarkComparison})));
 const visualMethods:readonly Method[]=["FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC","AIV","TRANS","CAV_FLASH","FIT_SUPPORT","FLOW2D","DFG2D","ACOUSTIC2D","MECH","REC","RS"];
 const CatalogSchedulePanel=lazy(()=>import("./CatalogSchedulePanel"));
 const TwParentCatalogPanel=lazy(()=>import("./TwParentCatalogPanel"));
@@ -339,7 +350,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
     <p className="method-note">{methodLimit[method]} Field badges explain the selected basis; existing worker validation determines assessed, unassessed or invalid results.</p>
     {p&&<details className="case-provenance-details"><summary>Case identity, input source and reference lineage</summary><CaseProvenance p={p} showInputBasis={false}/></details>}
     {method==="FIT"&&hasEntryImport&&<>
-      <div id={fieldId+"-modal"} className="case-review-target" tabIndex={-1}><FitModalPanel key={modalSession} form={modalForm} engineeringUnits={engineeringUnits} basis={modalBasis} scenario={modalBuild.scenario} scenarioError={modalBuild.error} receipt={modalReceipt} current={modalCurrent} applied={activeModal} fitRunning={running}
+      <div id={fieldId+"-modal"} className="case-review-target" tabIndex={-1}><DeferredFitModalPanel key={modalSession} form={modalForm} engineeringUnits={engineeringUnits} basis={modalBasis} scenario={modalBuild.scenario} scenarioError={modalBuild.error} receipt={modalReceipt} current={modalCurrent} applied={activeModal} fitRunning={running}
         onForm={next=>{invalidateAppliedModal("Modal scenario edited; model frequency removed. Recalculate FIT or rerun modes");setModalForm(next);}}
         onReceipt={next=>{invalidateAppliedModal("Modal rerun supersedes earlier evidence; model frequency removed");setModalReceipt(next);}}
         onBusy={setModalBusy}
@@ -347,7 +358,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
         onRemove={()=>invalidateAppliedModal("Model frequency removed; calculate with retained manual/measured input")}/></div>
       {activeModal&&<p className="engineering-receipt" data-fit-model-frequency={modalReceipt!.solution!.modeHz}>Effective FIT frequency: {modalReceipt!.solution!.modeHz.toPrecision(7)} Hz · verified pipe modal run. Manual Hz/rpm fields are retained but not used while model adoption is active.</p>}
     </>}
-    {hasEntryImport&&method!=="FIT"&&["FIT_SUPPORT","FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC","AIV","TRANS","CAV_FLASH"].includes(method)&&<SupportReferencePanel namedWorkspace={namedWorkspace} geometry={sharedGeometry??null} onChange={onSharedGeometryChange} modalEvidence={sharedFitObservation} method={method}/>}
+    {hasEntryImport&&method!=="FIT"&&["FIT_SUPPORT","FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC","AIV","TRANS","CAV_FLASH"].includes(method)&&<Suspense fallback={<p role="status">Loading source support review…</p>}><SupportReferencePanel namedWorkspace={namedWorkspace} geometry={sharedGeometry??null} onChange={onSharedGeometryChange} modalEvidence={sharedFitObservation} method={method}/></Suspense>}
     {FLUID_METHODS.includes(method)&&<div id={fieldId+"-fluid"} className="case-review-target" tabIndex={-1}><FluidPropertyPanel key={fluidEpoch} method={method} values={values} active={fluidAdoption} disabled={running||modalBusy} onApply={a=>{if(busy.current||modalBusy)return;setFluidAdoption(a);setLoadedBenchmark(null);setResult(null);setElapsed(undefined);setTiming({});setRenderStarted(null);setHistory(undefined);setStatus("Reviewed pure-fluid properties applied; calculate locally to use them");}} onRemove={removeFluid}/></div>}
     {fluidAdoption&&<p className="engineering-receipt" data-fluid-active>Active pure-fluid property overlay: {fluidAdoption.receipt.input.fluid} · {fluidAdoption.receipt.input.T_K} K · {fluidAdoption.receipt.input.P_MPa_abs} MPa abs. Manual input fields are retained; effective fields: {Object.entries(fluidAdoption.applied).map(([k,v])=>k+" = "+(typeof v==="number"?v.toPrecision(8):v)).join("; ")}. Editing any case input removes this overlay.</p>}
     {method==="DFG2D"&&<section aria-label="DFG run plan">
@@ -369,7 +380,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
     {history.elapsedMs!==undefined&&" · "+history.elapsedMs.toFixed(1)+" ms recorded elapsed"}</p>}
   {result&&method==="DFG2D"&&<p data-dfg-receipt>{mode==="preview"?"Diagnostic preview":"Reference run"} · server-free · {methodRevision} · requested {values.duration_s} s · completed {result.values.time_s} s · {result.values.steps} steps</p>}
   {!method&&<p role="status" data-local-status>{status}</p>}
-  {loadedBenchmark&&mode!=="preview"&&<><BenchmarkComparison benchmark={loadedBenchmark} result={visibleResult}/><button disabled={!preparedExport.value} onClick={()=>preparedExport.value&&download("cfdei-validation-record.json",JSON.stringify(preparedExport.value.validation_record,null,2),"application/json")}>Export validation record JSON</button></>}
+  {loadedBenchmark&&mode!=="preview"&&<><Suspense fallback={<p role="status">Loading reference comparison…</p>}><BenchmarkComparison benchmark={loadedBenchmark} result={visibleResult}/></Suspense><button disabled={!preparedExport.value} onClick={()=>preparedExport.value&&download("cfdei-validation-record.json",JSON.stringify(preparedExport.value.validation_record,null,2),"application/json")}>Export validation record JSON</button></>}
   {visibleResult&&method&&<section className="case-review-target" id={fieldId+"-result"} tabIndex={-1}><LocalResult result={visibleResult} method={method} hideMesh={methodCanvas&&["FLOW2D","DFG2D","ACOUSTIC2D"].includes(method)}/></section>}
   {method&&<section aria-label="Case files"><h3>Case files</h3><div className="local-actions">
       <button disabled={!preparedExport.value} onClick={()=>{if(preparedExport.value)download("cfdei-local-case.json",JSON.stringify(preparedExport.value,null,2),"application/json");}}>Export JSON</button>{preparedExport.error&&<span role="alert">Case JSON preparation failed: {preparedExport.error}</span>}
