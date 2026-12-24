@@ -1,3 +1,4 @@
+import {exactRequestDigest,buildEvidence} from "./engineering/buildEvidence";
 import {ResultHubProvider} from './components/ResultHubContext';
 import { OfflineDelivery, useOnlineStatus } from "./components/OfflineDelivery";
 import type { StlInfo, SpoolInput } from "./components/StlSpoolControls";
@@ -85,6 +86,8 @@ function MainApp() {
   // Builder State (supports all 3 physics modules)
   const [caseType, setCaseType] = useState<CaseType>("elbow_fit_des");
   const [nativeBenchmarkLoaded,setNativeBenchmarkLoaded]=useState("");
+  const [transferBasis,setTransferBasis]=useState<{lineId:string;mapped:string[];unmapped:string[];source:ScreeningResult}|null>(null);
+  const [reviewedTransferRequest,setReviewedTransferRequest]=useState("");
   const [lineId, setLineId] = useState("12-PG-1042-A1A");
   const [pipeIdM, setPipeIdM] = useState(0.3048);
   const [bendRadiusD, setBendRadiusD] = useState(1.5);
@@ -121,7 +124,8 @@ function MainApp() {
   const [twTipThickness,setTwTipThickness]=useState(.003);
   const [twSectors,setTwSectors]=useState("");const [twAxial,setTwAxial]=useState("");
   const [twMaterial,setTwMaterial]=useState({bore_id_m:.0066,fillet_radius_m:0,youngs_modulus_pa:1.93e11,solid_density_kg_m3:8000,poisson_ratio:.30,structural_damping_ratio:.0005,sensor_density_kg_m3:2707.1,endurance_limit_mpa:165});
-  const [submittedMesh,setSubmittedMesh]=useState<{jobId:string;requestJson:string}|null>(null);
+  const [submittedMesh,setSubmittedMesh]=useState<{jobId:string;requestJson:string;requestSha256:string|null;acceptedSpecSha256:string|null;transferSourceSha256:string|null;build:Awaited<ReturnType<typeof buildEvidence>>}|null>(null);
+  const launchingNative=useRef(false);
   const [jobId, setJobId] = useState<string | null>(null);
   const [reportState, setReportState] = useState<{jobId:string; data:any}|null>(null);
   const reportData=reportState?.jobId===jobId?reportState.data:null;
@@ -272,9 +276,31 @@ function MainApp() {
     catch(err){setError(String(err));}
   }
   function escalateToBuilder(row: ScreeningResult) {
-    setNativeBenchmarkLoaded("");
     if (!canTransfer(row) || !row.input_data) return;
+    setNativeBenchmarkLoaded("");
+    // Each transfer starts from the declared example defaults, never the previous
+    // job. Unmapped values are draft assumptions, not screening-row information.
+    setReviewedTransferRequest("");
+    setBendRadiusD(1.5);setRzDeg(0);setNodeId(1050);setCofR([0,0,0]);
+    setSimDuration(2);setBurnIn(.4);setTargetFs(400);setCutoffHz(180);
+    setMeshProfile("");setRunPrecursor(true);setDryRun(true);setCaptureWindows(false);
+    setDlGeometry("square_surrogate");setDlCells(8);setDlProbeFractions("");setDlEdge("sharp");
+    setDlPressure(6.5e6);setDlTemperature(318.15);setDlMolarMass(18.2);setDlChamfer(.015);
+    setTwTipThickness(.003);setTwSectors("");setTwAxial("");
+    setDlBranchId(.102);setDlBranchLen(1.4);setDlSoundSpeed(415);
+    setTwLen(.24);setTwRootOd(.026);setTwTipOd(.016);setTwMaterial({bore_id_m:.0066,fillet_radius_m:0,youngs_modulus_pa:1.93e11,solid_density_kg_m3:8000,poisson_ratio:.30,structural_damping_ratio:.0005,sensor_density_kg_m3:2707.1,endurance_limit_mpa:165});
+    setStl(null);setStlFile(null);setSpoolInput(null);externalStlGeneration.current++;setExternalStl(null);setExternalSpool(null);setExternalStlReading(false);setExternalStlError("");
+    const mapped=["Line ID","Pipe ID","Density","Dynamic viscosity","Inlet velocity"];
+    const unmapped=["Elbow radius","Plant coordinates / rotation","FEA node and force offset","Runtime / burn-in / sampling","Mesh and precursor / capture","Run intent (synthetic by default)"];
     const input=row.input_data;
+    if(row.recommended_module==="deadleg_fip_les"){
+      mapped.push("Branch ID / length","Operating pressure / temperature","Molar mass","Sound speed");
+      unmapped.push("Branch junction / edge, cells, probe fractions");
+    } else if(row.recommended_module==="thermowell_viv_fsi"){
+      mapped.push("Insertion length / root / tip / bore","Fillet radius / modulus / density / damping / sensor density");
+      unmapped.push("Tip thickness / Poisson ratio / endurance limit / mesh sectors");
+    }
+    setTransferBasis({lineId:row.line_id,mapped,unmapped,source:structuredClone(row)});
     if(input.press_bara!=null)setDlPressure(input.press_bara*1e5); if(input.temp_c!=null)setDlTemperature(input.temp_c+273.15);
     if(row.molar_mass_kg_kmol!=null)setDlMolarMass(row.molar_mass_kg_kmol);
     setLineId(row.line_id); setPipeIdM(input.pipe_id_m);
@@ -284,7 +310,7 @@ function MainApp() {
       setCaseType("deadleg_fip_les"); setDlBranchId(input.dead_leg_id_m!); setDlBranchLen(input.dead_leg_length_m!);
     } else if (row.recommended_module === "thermowell_viv_fsi") {
       setCaseType("thermowell_viv_fsi"); setTwLen(input.tw_insertion_length_m!); setTwRootOd(input.tw_root_od_m!); setTwTipOd(input.tw_tip_od_m!);
-      setTwMaterial(m=>({...m,bore_id_m:input.tw_bore_id_m??m.bore_id_m,fillet_radius_m:input.tw_fillet_radius_m??m.fillet_radius_m,youngs_modulus_pa:input.tw_youngs_modulus_pa??m.youngs_modulus_pa,solid_density_kg_m3:input.tw_solid_density_kg_m3??m.solid_density_kg_m3,structural_damping_ratio:input.tw_damping_ratio??m.structural_damping_ratio,sensor_density_kg_m3:input.tw_sensor_density_kg_m3??m.sensor_density_kg_m3}));
+      setTwMaterial({bore_id_m:input.tw_bore_id_m!,fillet_radius_m:input.tw_fillet_radius_m!,youngs_modulus_pa:input.tw_youngs_modulus_pa!,solid_density_kg_m3:input.tw_solid_density_kg_m3!,structural_damping_ratio:input.tw_damping_ratio!,sensor_density_kg_m3:input.tw_sensor_density_kg_m3!,poisson_ratio:.30,endurance_limit_mpa:165});
     } else setCaseType("elbow_fit_des");
     setExternalBuilder(false);setTab("builder");
   }
@@ -301,6 +327,7 @@ function MainApp() {
     setLocalEntry(n=>n+1);setTab("local");
   }
   function loadNativeBenchmark(b:NativeBenchmark){
+    setTransferBasis(null);setReviewedTransferRequest("");
     setCaseType(b.kind);setLineId(b.id);setPipeIdM(b.pipeId);setDensity(b.density);setViscosity(b.viscosity);setVelocity(b.velocity);
     setSimDuration(b.duration);setBurnIn(b.burn);setTargetFs(b.fs);setCutoffHz(b.cutoff);setMeshProfile(b.mesh);
     setRunPrecursor(b.precursor);setDryRun(false);setNodeId(1050);setRzDeg(0);setCofR([0,0,0]);setCaptureWindows(b.kind==="thermowell_viv_fsi");setError(null);
@@ -348,6 +375,7 @@ function MainApp() {
       };}
   const currentRequest=nativeRequest();
   const requestJson=JSON.stringify(currentRequest);
+  const transferNeedsReview=!!transferBasis&&reviewedTransferRequest!==requestJson;
   const preflight=tab==="builder"?nativePreflight(currentRequest):null;
   async function launchJob() {
     setReportState(null);setError(null);
@@ -356,15 +384,17 @@ function MainApp() {
       const nodes=[nodeId,...spoolInput.additional_walls.map(b=>b.node_id)];
       if(new Set(nodes).size!==nodes.length){setError("Assign distinct FEA nodes to the selected wall regions.");return;}
     }
-    if(!backendReady||preflight?.issues.length)return;
+    if(!backendReady||preflight?.issues.length||transferNeedsReview||launchingNative.current)return;
+    launchingNative.current=true;
     try {
+    const requestSha256=await exactRequestDigest(requestJson),transferSourceSha256=transferBasis?await exactRequestDigest(JSON.stringify(transferBasis.source)):null,build=await buildEvidence();
     const res = await call(`/jobs/des`, {method:"POST",headers:{"Content-Type":"application/json"},body:requestJson});
     const data = await res.json();
     setJobId(data.job_id);
-    setSubmittedMesh({jobId:data.job_id,requestJson});
+    setSubmittedMesh({jobId:data.job_id,requestJson,requestSha256,acceptedSpecSha256:typeof data.accepted_spec_sha256==="string"?data.accepted_spec_sha256:null,transferSourceSha256,build});
     refreshHistory();
     setTab("monitor");
-    }catch(e){setError(String(e));}
+    }catch(e){setError(String(e));}finally{launchingNative.current=false;}
   }
   async function reprocessLoads(settings:ReprocessInput) {
     if (!jobId) return;
@@ -428,19 +458,19 @@ function MainApp() {
       {label}
     </button>
   );
-  const nativeLaunchControls=<div className="native-launch-card"><p id="native-launch-reason" data-launch-reason role="status">{!backendReady?`Not ready to launch: ${apiStatus}. Export the editable request or open connection settings.`:preflight?.issues.length?"Not ready to launch: resolve geometry/mesh preflight issues.":caseType==="stl_spool_des"&&(!stl||!spoolInput)?"Not ready to launch: define STL and region mappings.":dryRun?"Ready: Synthetic fixture (no solver/mesh QA).":"Ready: Native worker (connected solver execution)."}</p><p className="native-run-intent" data-native-run-intent>{dryRun?"Selected intent: Synthetic regression; no solver or mesh QA.":"Selected intent: connected native solver; requires backend and preflight."}</p>
+  const nativeLaunchControls=<div className="native-launch-card"><p id="native-launch-reason" data-launch-reason role="status">{!backendReady?`Not ready to launch: ${apiStatus}. Export the editable request or open connection settings.`:transferNeedsReview?"Not ready to launch: review transferred and unmapped native assumptions.":preflight?.issues.length?"Not ready to launch: resolve geometry/mesh preflight issues.":caseType==="stl_spool_des"&&(!stl||!spoolInput)?"Not ready to launch: define STL and region mappings.":dryRun?"Ready: Synthetic fixture (no solver/mesh QA).":"Ready: Native worker (connected solver execution)."}</p><p className="native-run-intent" data-native-run-intent>{dryRun?"Selected intent: Synthetic regression; no solver or mesh QA.":"Selected intent: connected native solver; requires backend and preflight."}</p>
           {caseType==="stl_spool_des"&&(!stl||!spoolInput)&&<p data-stl-draft-state="incomplete">STL request export is an incomplete native draft (no qualified fluid volume or region mappings). A connected native upload and explicit mapping are required before launch.</p>}
           {!backendReady&&<button onClick={connectionSettings}>Open connection settings</button>}
           <div className="local-actions"><button onClick={()=>saveJson("cfdei-native-case.json",currentRequest)}>Export native case JSON</button>
           <button
-            aria-describedby="native-launch-reason" disabled={!backendReady||Boolean(preflight?.issues.length)||(caseType==="stl_spool_des"&&(!stl||!spoolInput))}
+            aria-describedby="native-launch-reason" disabled={!backendReady||transferNeedsReview||Boolean(preflight?.issues.length)||(caseType==="stl_spool_des"&&(!stl||!spoolInput))}
             onClick={launchJob}
             className="native-launch-button"
           >
             Launch Solver Job
           </button></div></div>;
   return (
-    <main className="desktop-shell" style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1380, margin: "0 auto", padding: "1rem" }}>
+    <main className={"desktop-shell"+(!nativeMode?" cv-static-shell":"")} style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1800, margin: "0 auto", padding: "1rem" }}>
       <a className="workspace-skip" href="#current-workspace" onClick={e=>{e.preventDefault();const target=document.getElementById("current-workspace");target?.focus();target?.scrollIntoView({block:"start"});}}>Skip to current workspace</a>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
@@ -555,6 +585,7 @@ function MainApp() {
           {!externalBuilder&&!backendReady&&nativeLaunchControls}
           {caseType==="elbow_fit_des"&&<p><button onClick={openLocalFit}>Open browser FIT geometry &amp; supports</button> · {externalBuilder?"Browser UXML import is local to FIT. Native request is an explicit separate geometry assumption.":"Browser UXML import is local to FIT; legacy XML upload uses the connected backend."}</p>}
           {externalBuilder&&<p className="method-note">Review the line identifier, fluid inputs and geometry after switching families. Shared fields are retained, not automatically inferred from a different case.</p>}
+          <>{transferBasis&&<section className="result-section" aria-label="Native transfer evidence"><h3>Screening transfer · {transferBasis.lineId}</h3><p>Mapped screening fields: {transferBasis.mapped.join("; ")}.</p><p>Not provided by screening; fresh example draft values require engineering review: {transferBasis.unmapped.join("; ")}. No previous builder values retained.</p><label><input type="checkbox" checked={!transferNeedsReview} onChange={e=>setReviewedTransferRequest(e.target.checked?requestJson:"")}/> I reviewed the exact current native request, including unmapped assumptions.</label><p>Draft JSON export remains available; any request edit requires renewed review.</p><button onClick={async()=>saveJson("cfdei-native-transfer-evidence.json",{schema:"CFDEI-native-transfer-evidence/1",source:transferBasis.source,source_sha256:await exactRequestDigest(JSON.stringify(transferBasis.source)),mapped:transferBasis.mapped,unmapped:transferBasis.unmapped,request:currentRequest,request_json:requestJson,request_sha256:await exactRequestDigest(requestJson),build_evidence:await buildEvidence(),reviewed:!transferNeedsReview,engineeringQualified:false})}>Export native transfer evidence JSON</button></section>}</>
           <NativeBenchmarkPicker key={externalBuilder?caseType:"connected"} loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark} external={externalBuilder}/>
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlReading&&<p role="status">Checking local STL surface…</p>}
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlError&&<p role="alert" data-external-stl-error>{externalStlError}</p>}
@@ -634,13 +665,13 @@ function MainApp() {
               submitted={!externalBuilder&&latest?.job_id===submittedMesh?.jobId?latest:null}
               stale={!externalBuilder&&!!submittedMesh&&submittedMesh.requestJson!==requestJson}/>)}
           {!externalBuilder&&backendReady&&nativeLaunchControls}
-          {externalBuilder?<Suspense fallback={<p>Loading external bundle tools…</p>}><NativeBundleExport request={currentRequest} stl={caseType==="stl_spool_des"?externalStl?.buffer:undefined} parsed={caseType==="stl_spool_des"?externalStl?.parsed:undefined} onExport={setExternalExpected} onResults={()=>setTab("exports")}/></Suspense>:null}
+          {externalBuilder?(transferNeedsReview?<p>Review imported native assumptions before exporting a runnable ZIP. Draft request JSON remains available.</p>:<Suspense fallback={<p>Loading external bundle tools…</p>}><NativeBundleExport request={currentRequest} stl={caseType==="stl_spool_des"?externalStl?.buffer:undefined} parsed={caseType==="stl_spool_des"?externalStl?.parsed:undefined} onExport={setExternalExpected} onResults={()=>setTab("exports")}/></Suspense>):null}
         </section>
       )}
       {nativeMode&&tab === "monitor" && (
         <section style={cardStyle} className="native-workspace" aria-label="Native compute monitor">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <h2 style={{ margin: 0 }}>Native compute monitor {jobId ? `— ${jobId}` : ""}</h2>
+            <h2 style={{ margin: 0 }}>Native compute monitor {jobId ? `— ${jobId}` : ""}</h2>{submittedMesh?.jobId===jobId&&<div className="native-job-custody"><p>Submitted request SHA-256: <code>{submittedMesh.requestSha256??"not available"}</code>; immutable submitted job, not current builder draft.</p><button onClick={()=>saveJson("cfdei-native-submission-receipt.json",{schema:"CFDEI-native-submission-receipt/1",job_id:submittedMesh.jobId,request_json:submittedMesh.requestJson,request_sha256:submittedMesh.requestSha256,accepted_spec_sha256:submittedMesh.acceptedSpecSha256,transfer_source_sha256:submittedMesh.transferSourceSha256,build_evidence:submittedMesh.build,engineeringQualified:false})}>Export native submission receipt JSON</button></div>}
             <div style={{ display: "flex", gap: 8 }}>
               {jobsList.length > 0 && (
                 <select aria-label="Native job" value={jobId || ""} onChange={(e) => setJobId(e.target.value)} style={{ padding: 6, borderRadius: 6 }}>
@@ -707,13 +738,13 @@ function MainApp() {
               <p>{localCase.result?"Current calculation":"Inputs need calculation"} · {localCase.status} · {localCase.revision}</p>
               {localCase.result&&<LocalResult method={localCase.method} result={localCase.result}/>}
               <div className="local-actions"><button onClick={()=>routeWithFocus("local")}>Return to inputs</button><button disabled={!preparedLocalExport.value} onClick={()=>{if(preparedLocalExport.value)downloadLocal("cfdei-local-case.json",JSON.stringify(preparedLocalExport.value,null,2),"application/json");}}>Export local case JSON</button>{preparedLocalExport.error&&<span role="alert">Case JSON preparation failed: {preparedLocalExport.error}</span>}
-                <button disabled={!localCase.result} onClick={()=>downloadLocal("cfdei-local-result.csv",resultCsv(localCase),"text/csv")}>Export local result CSV</button>
+                <button disabled={!localCase.result||!preparedLocalExport.value} onClick={()=>preparedLocalExport.value&&downloadLocal("cfdei-local-result.csv",resultCsv(preparedLocalExport.value),"text/csv")}>Export local result CSV</button>
                 {localCase.result?.mesh&&<button onClick={()=>downloadLocal("cfdei-local-mesh.csv",meshCsv(localCase.result!),"text/csv")}>Export local mesh CSV</button>}</div>
             </>:<p>No active local case. <button onClick={()=>setTab("local")}>Start or resume a case</button></p>}
           </section>
           <div id="external-job-evidence" tabIndex={-1}><Suspense fallback={<p>Loading external job tools…</p>}><NativeBundleResults expected={externalExpected} onExpected={setExternalExpected} onPrepare={()=>{setExternalBuilder(true);setTab("builder");}}/></Suspense></div>
           {nativeMode&&<section className="result-section" aria-label="Native packages"><h3>Native packages</h3>
-          <p>{jobId?`Selected job: ${jobId} · ${latest?.stage??"Waiting for status"}`:"No connected job selected"} · {apiStatus}</p>
+          <p className="native-job-identity">{jobId?`Selected job: ${jobId} · ${latest?.stage??"Waiting for status"}`:"No connected job selected"} · {apiStatus}</p>
             {backendReady&&jobId&&latest?.stage==="COMPLETED"&&reportData && (
               <button onClick={()=>download("case_bundle_zip")} style={{ padding: "8px 14px", background: "#f59e0b", color: "#0f172a", borderRadius: 6, textDecoration: "none", fontWeight: 700, fontSize: 13 }}>
                 Download Full OpenFOAM/preCICE Case (.zip)

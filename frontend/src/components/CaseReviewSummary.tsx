@@ -29,9 +29,9 @@ export function CaseDecision({p,compact=false}:{p:LocalProject;compact?:boolean}
  const band=typeof values.band==="string"&&values.band!=="UNASSESSED"?values.band:null;
  return <div className="case-decision" data-case-decision={a.current_result?"current":"no-current"}>
   <strong>{a.current_result?"Current result":"No current result"}</strong>
-  <span data-case-lof>{a.lof===null?"LOF not assessed":(band?band.replace(/_/g," ")+" · ":"")+"LOF "+fmt(a.lof)}</span>
+  <span data-case-lof>{a.lof===null?"LOF not assessed":(band?band.replace(/_/g," ")+" · ":"")+"Unqualified source-arithmetic LOF "+fmt(a.lof)}</span>
   {a.current_result&&metrics.map(k=><span key={k}>{frequencyBasis(p.method,k)?frequencyBasis(p.method,k)+" (Hz)":resultLabel(k)}: {fmt(values[k])}</span>)}
-  {a.current_result&&p.method==="FIT"&&<span>Standard LOF {fmt(values.standard_lof)} · Advanced LOF {fmt(values.advanced_lof)}</span>}
+  {a.current_result&&p.method==="FIT"&&<span>Unqualified standard LOF {fmt(values.standard_lof)} · unqualified advanced LOF {fmt(values.advanced_lof)}</span>}
   {a.current_result&&thermowellLabel(p.method)&&<span data-tw-method>{thermowellLabel(p.method)}</span>}
   <span className="case-limitation">Screening / bounded diagnostic only</span>
  </div>;

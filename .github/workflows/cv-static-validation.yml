@@ -1,0 +1,59 @@
+name: CFDEI canvas and bounded static validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'agents/CV_workreport.md'
+      - '.github/workflows/cv-static-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  canvas-and-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CFDEI_DESKTOP_ONLY: "1"
+      CFDEI_TEST_URL: http://127.0.0.1:4173/CFDEI/
+      CFDEI_BROWSER_EVIDENCE: browser-evidence/cv-validation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Source and analytical numerical controls
+        run: |
+          mkdir -p browser-evidence/cv-validation/numerical
+          for f in test-cv01-custody-numerics test-cv02-viewport-numerics test-cv03-fit-benchmarks test-cv04-fip-benchmarks test-cv05-aiv-graph test-cv06-tw-sbc-numerics test-cv07-process-refs test-cv08-dynamics test-v10-results-numerics test-v14-slug-numerics test-ir03-ab-numerics test-ir03-c-numerics; do
+            node --experimental-strip-types scripts/"$f".mjs > "browser-evidence/cv-validation/numerical/$f.json"
+          done
+      - run: npm run build:pages
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Real browser references and blank-case journeys
+        run: |
+          npm run preview -- --base /CFDEI/ --host 127.0.0.1 --port 4173 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            curl --fail --silent "$CFDEI_TEST_URL" >/dev/null && break
+            sleep 1
+          done
+          for f in test-cv01-custody-browser test-cv02-viewport-browser test-cv03-fit-benchmark-browser test-cv03-fit-quick-browser test-cv04-fip-browser test-cv05-aiv-browser test-cv05-aiv-quick-browser test-cv06-tw-sbc-browser test-cv07-process-browser test-cv08-dynamics-browser test-cv09-inventory-browser test-cv10-integrated-browser test-cv10-fit-plane-browser test-cv10-native-mobile-results test-ir03-c-browser test-ir03-native-transfer-browser; do
+            CFDEI_BROWSER_EVIDENCE="browser-evidence/cv-validation/$f" node scripts/"$f".mjs
+          done
+          # A full-duration coarse DFG reference, not a preview; its comparison
+          # can legitimately disclose discrepancy. The full matrix has its own workflow.
+          CFDEI_DFG_IDS=DFG-20-N10-U0.08 node scripts/test-cv09-dfg-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-cv-static-validation
+          path: frontend/browser-evidence/cv-validation/

@@ -1,0 +1,565 @@
+{
+  "schema": "CFDEI-native-prototype-followup/1",
+  "failed_head": "028829f0a2ca5ed525ef787961765684b3c042ae",
+  "workflow_run": 51414805248,
+  "source_artifacts": {
+    "fit": 17698425148,
+    "tw": 17696044319,
+    "fip": 17699038362
+  },
+  "hosted_receipts": {
+    "fit": [
+      {
+        "kind": "fit",
+        "view": "desktop",
+        "status": "PASS",
+        "page_errors": [],
+        "http_status": 202,
+        "spec": {
+          "line_id": "prototype-fit-desktop",
+          "case_type": "elbow_fit_des",
+          "pipe_id_m": 0.12,
+          "bend_radius_d": 1.5,
+          "density_kg_m3": 998,
+          "viscosity_pa_s": 0.001,
+          "inlet_velocity_m_s": 5,
+          "sim_duration_s": 0.1,
+          "mesh_profile": "coarse",
+          "capture_interface_windows": false,
+          "burn_in_s": 0.02,
+          "target_fs_hz": 500,
+          "lowpass_cutoff_hz": 200,
+          "run_precursor_rans": true,
+          "plant_rotation_deg": {
+            "rx_deg": 0,
+            "ry_deg": 0,
+            "rz_deg": 0
+          },
+          "dead_leg_spec": null,
+          "thermowell_spec": null,
+          "stl_spool_spec": null,
+          "dry_run": false,
+          "bends": [
+            {
+              "bend_id": "ELB_01",
+              "patch_name": "elbow_01_wall",
+              "node_id": 1050,
+              "cof_r": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "job_id": "job_884cafb4650e4536ba9a4e7279a69d0d",
+        "viewport": {
+          "width": 1440,
+          "scroll": 1440
+        }
+      },
+      {
+        "kind": "fit",
+        "view": "mobile",
+        "status": "FAIL",
+        "page_errors": [],
+        "http_status": 202,
+        "spec": {
+          "line_id": "prototype-fit-mobile",
+          "case_type": "elbow_fit_des",
+          "pipe_id_m": 0.12,
+          "bend_radius_d": 1.5,
+          "density_kg_m3": 998,
+          "viscosity_pa_s": 0.001,
+          "inlet_velocity_m_s": 5,
+          "sim_duration_s": 0.1,
+          "mesh_profile": "coarse",
+          "capture_interface_windows": false,
+          "burn_in_s": 0.02,
+          "target_fs_hz": 500,
+          "lowpass_cutoff_hz": 200,
+          "run_precursor_rans": true,
+          "plant_rotation_deg": {
+            "rx_deg": 0,
+            "ry_deg": 0,
+            "rz_deg": 0
+          },
+          "dead_leg_spec": null,
+          "thermowell_spec": null,
+          "stl_spool_spec": null,
+          "dry_run": false,
+          "bends": [
+            {
+              "bend_id": "ELB_01",
+              "patch_name": "elbow_01_wall",
+              "node_id": 1050,
+              "cof_r": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "job_id": "job_b01a0f350b2a40faa218cd8b1870b80a",
+        "viewport": {
+          "width": 390,
+          "scroll": 394
+        },
+        "error": ""
+      }
+    ],
+    "tw": [
+      {
+        "kind": "tw",
+        "view": "desktop",
+        "status": "PASS",
+        "page_errors": [],
+        "http_status": 202,
+        "spec": {
+          "line_id": "prototype-tw-desktop",
+          "case_type": "thermowell_viv_fsi",
+          "pipe_id_m": 0.3334,
+          "bend_radius_d": 1.5,
+          "density_kg_m3": 998,
+          "viscosity_pa_s": 0.001,
+          "inlet_velocity_m_s": 3,
+          "sim_duration_s": 0.006,
+          "mesh_profile": "coarse",
+          "capture_interface_windows": true,
+          "burn_in_s": 0.001,
+          "target_fs_hz": 2000,
+          "lowpass_cutoff_hz": 800,
+          "run_precursor_rans": true,
+          "plant_rotation_deg": {
+            "rx_deg": 0,
+            "ry_deg": 0,
+            "rz_deg": 0
+          },
+          "dead_leg_spec": null,
+          "thermowell_spec": {
+            "insertion_length_m": 0.2,
+            "root_od_m": 0.024,
+            "tip_od_m": 0.024,
+            "tip_thickness_m": 0.003,
+            "solid_circumferential_sectors": null,
+            "solid_axial_cells": null,
+            "bore_id_m": 0.008,
+            "fillet_radius_m": 0,
+            "youngs_modulus_pa": 193000000000,
+            "solid_density_kg_m3": 8000,
+            "poisson_ratio": 0.3,
+            "structural_damping_ratio": 0.0005,
+            "sensor_density_kg_m3": 2707.1,
+            "endurance_limit_mpa": 165
+          },
+          "stl_spool_spec": null,
+          "dry_run": false,
+          "bends": [
+            {
+              "bend_id": "ELB_01",
+              "patch_name": "elbow_01_wall",
+              "node_id": 1050,
+              "cof_r": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "job_id": "job_7b716efba5514ad986375349e05933fd",
+        "viewport": {
+          "width": 1440,
+          "scroll": 1440
+        }
+      },
+      {
+        "kind": "tw",
+        "view": "mobile",
+        "status": "FAIL",
+        "page_errors": [],
+        "http_status": 202,
+        "spec": {
+          "line_id": "prototype-tw-mobile",
+          "case_type": "thermowell_viv_fsi",
+          "pipe_id_m": 0.3334,
+          "bend_radius_d": 1.5,
+          "density_kg_m3": 998,
+          "viscosity_pa_s": 0.001,
+          "inlet_velocity_m_s": 3,
+          "sim_duration_s": 0.006,
+          "mesh_profile": "coarse",
+          "capture_interface_windows": true,
+          "burn_in_s": 0.001,
+          "target_fs_hz": 2000,
+          "lowpass_cutoff_hz": 800,
+          "run_precursor_rans": true,
+          "plant_rotation_deg": {
+            "rx_deg": 0,
+            "ry_deg": 0,
+            "rz_deg": 0
+          },
+          "dead_leg_spec": null,
+          "thermowell_spec": {
+            "insertion_length_m": 0.2,
+            "root_od_m": 0.024,
+            "tip_od_m": 0.024,
+            "tip_thickness_m": 0.003,
+            "solid_circumferential_sectors": null,
+            "solid_axial_cells": null,
+            "bore_id_m": 0.008,
+            "fillet_radius_m": 0,
+            "youngs_modulus_pa": 193000000000,
+            "solid_density_kg_m3": 8000,
+            "poisson_ratio": 0.3,
+            "structural_damping_ratio": 0.0005,
+            "sensor_density_kg_m3": 2707.1,
+            "endurance_limit_mpa": 165
+          },
+          "stl_spool_spec": null,
+          "dry_run": false,
+          "bends": [
+            {
+              "bend_id": "ELB_01",
+              "patch_name": "elbow_01_wall",
+              "node_id": 1050,
+              "cof_r": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "job_id": "job_04354820bde04e70a00c88726110e139",
+        "viewport": {
+          "width": 390,
+          "scroll": 403
+        },
+        "error": ""
+      }
+    ],
+    "fip": [
+      {
+        "kind": "fip",
+        "view": "desktop",
+        "status": "FAIL",
+        "page_errors": [],
+        "http_status": 202,
+        "spec": {
+          "line_id": "prototype-fip-desktop",
+          "case_type": "deadleg_fip_les",
+          "pipe_id_m": 0.12,
+          "bend_radius_d": 1.5,
+          "density_kg_m3": 1.1766,
+          "viscosity_pa_s": 1.85e-05,
+          "inlet_velocity_m_s": 10,
+          "sim_duration_s": 0.152,
+          "mesh_profile": "coarse",
+          "capture_interface_windows": false,
+          "burn_in_s": 0.025,
+          "target_fs_hz": 2000,
+          "lowpass_cutoff_hz": 800,
+          "run_precursor_rans": true,
+          "plant_rotation_deg": {
+            "rx_deg": 0,
+            "ry_deg": 0,
+            "rz_deg": 0
+          },
+          "dead_leg_spec": {
+            "branch_id_m": 0.055,
+            "branch_length_m": 0.22,
+            "pressure_probe_fractions": null,
+            "geometry": "circular_saddle",
+            "circular_cells_per_diameter": 8,
+            "junction_edge": "sharp",
+            "sound_speed_m_s": 347.2,
+            "operating_pressure_pa": 101325,
+            "operating_temp_k": 300,
+            "molar_mass_kg_kmol": 28.97,
+            "chamfer_radius_m": 0.015
+          },
+          "thermowell_spec": null,
+          "stl_spool_spec": null,
+          "dry_run": false,
+          "bends": [
+            {
+              "bend_id": "ELB_01",
+              "patch_name": "elbow_01_wall",
+              "node_id": 1050,
+              "cof_r": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "job_id": "job_39fd48c2b52f45159085bea8f7d2276a",
+        "error": "Locator.wait_for: Timeout 900000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"COMPLETED\", exact=True).or_(get_by_text(\"FAILED\", exact=True)).or_(get_by_text(\"CANCELLED\", exact=True)).first to be visible\n"
+      },
+      {
+        "kind": "fip",
+        "view": "mobile",
+        "status": "FAIL",
+        "page_errors": [],
+        "http_status": 202,
+        "spec": {
+          "line_id": "prototype-fip-mobile",
+          "case_type": "deadleg_fip_les",
+          "pipe_id_m": 0.12,
+          "bend_radius_d": 1.5,
+          "density_kg_m3": 1.1766,
+          "viscosity_pa_s": 1.85e-05,
+          "inlet_velocity_m_s": 10,
+          "sim_duration_s": 0.152,
+          "mesh_profile": "coarse",
+          "capture_interface_windows": false,
+          "burn_in_s": 0.025,
+          "target_fs_hz": 2000,
+          "lowpass_cutoff_hz": 800,
+          "run_precursor_rans": true,
+          "plant_rotation_deg": {
+            "rx_deg": 0,
+            "ry_deg": 0,
+            "rz_deg": 0
+          },
+          "dead_leg_spec": {
+            "branch_id_m": 0.055,
+            "branch_length_m": 0.22,
+            "pressure_probe_fractions": null,
+            "geometry": "circular_saddle",
+            "circular_cells_per_diameter": 8,
+            "junction_edge": "sharp",
+            "sound_speed_m_s": 347.2,
+            "operating_pressure_pa": 101325,
+            "operating_temp_k": 300,
+            "molar_mass_kg_kmol": 28.97,
+            "chamfer_radius_m": 0.015
+          },
+          "thermowell_spec": null,
+          "stl_spool_spec": null,
+          "dry_run": false,
+          "bends": [
+            {
+              "bend_id": "ELB_01",
+              "patch_name": "elbow_01_wall",
+              "node_id": 1050,
+              "cof_r": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "job_id": "job_4144e269aa974211a85c0a9bb8777029",
+        "error": "Locator.wait_for: Timeout 900000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"COMPLETED\", exact=True).or_(get_by_text(\"FAILED\", exact=True)).or_(get_by_text(\"CANCELLED\", exact=True)).first to be visible\n"
+      }
+    ]
+  },
+  "actual_solver_status": "FIT and TW desktop passed all native checks; mobile completed and exported actual packages but viewport scroll assertion failed. FIP desktop submitted and advanced to 0.14437849944 s of 0.152 s at 1799 wall s; mobile queued behind first due 1 worker; both browser waits expired at 900 s. No completed FIP prototype claimed.",
+  "measured_fip": {
+    "model_time_s": 0.14437849944,
+    "requested_s": 0.152,
+    "wall_s": 1799,
+    "steps": 12893,
+    "estimated_wall_s_linear": 1893.966214225948,
+    "old_per_view_timeout_ms": 900000,
+    "new_per_view_timeout_ms": 2700000,
+    "solver_inputs_changed": false
+  },
+  "mobile_root_cause": "Unbroken selected native job ID text overflows the native package paragraph. Range bounds isolate the exact text node. Hosted 390 CSS px -> scroll 394/403; local actual report replay font differed but reproduced at 320/360 px. Narrow scoped overflow-wrap:anywhere on job identity, no clipping or test relaxation.",
+  "local_before": [
+    {
+      "kind": "fit",
+      "id": "job_b01a0f350b2a40faa218cd8b1870b80a",
+      "measurements": [
+        {
+          "width": 320,
+          "scroll": 365,
+          "textOverflow": [
+            {
+              "text": "Selected job: job_b01a0f350b2a40faa218cd8b1870b80a \u00b7 COMPLETED",
+              "right": 365.421875,
+              "parent": "P",
+              "overflowWrap": "normal"
+            }
+          ],
+          "overflow": []
+        },
+        {
+          "width": 360,
+          "scroll": 365,
+          "textOverflow": [
+            {
+              "text": "Selected job: job_b01a0f350b2a40faa218cd8b1870b80a \u00b7 COMPLETED",
+              "right": 365.421875,
+              "parent": "P",
+              "overflowWrap": "normal"
+            }
+          ],
+          "overflow": []
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 430,
+          "scroll": 430,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 1440,
+          "scroll": 1440,
+          "textOverflow": [],
+          "overflow": []
+        }
+      ],
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "kind": "tw",
+      "id": "job_04354820bde04e70a00c88726110e139",
+      "measurements": [
+        {
+          "width": 320,
+          "scroll": 371,
+          "textOverflow": [
+            {
+              "text": "Selected job: job_04354820bde04e70a00c88726110e139 \u00b7 COMPLETED",
+              "right": 370.96875,
+              "parent": "P",
+              "overflowWrap": "normal"
+            }
+          ],
+          "overflow": []
+        },
+        {
+          "width": 360,
+          "scroll": 371,
+          "textOverflow": [
+            {
+              "text": "Selected job: job_04354820bde04e70a00c88726110e139 \u00b7 COMPLETED",
+              "right": 370.96875,
+              "parent": "P",
+              "overflowWrap": "normal"
+            }
+          ],
+          "overflow": []
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 430,
+          "scroll": 430,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 1440,
+          "scroll": 1440,
+          "textOverflow": [],
+          "overflow": []
+        }
+      ],
+      "errors": [],
+      "blocked": []
+    }
+  ],
+  "local_after": [
+    {
+      "kind": "fit",
+      "id": "job_b01a0f350b2a40faa218cd8b1870b80a",
+      "measurements": [
+        {
+          "width": 320,
+          "scroll": 320,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 360,
+          "scroll": 360,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 430,
+          "scroll": 430,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 1440,
+          "scroll": 1440,
+          "textOverflow": [],
+          "overflow": []
+        }
+      ],
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "kind": "tw",
+      "id": "job_04354820bde04e70a00c88726110e139",
+      "measurements": [
+        {
+          "width": 320,
+          "scroll": 320,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 360,
+          "scroll": 360,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 430,
+          "scroll": 430,
+          "textOverflow": [],
+          "overflow": []
+        },
+        {
+          "width": 1440,
+          "scroll": 1440,
+          "textOverflow": [],
+          "overflow": []
+        }
+      ],
+      "errors": [],
+      "blocked": []
+    }
+  ],
+  "replay_scope": "Actual hosted FIT/TW mobile report bytes, mocked authenticated job API only; five real viewport sizes for each case; no new CFD run.",
+  "report_sha256": {
+    "fit-mobile-report.json": "6508a686e35f6de3b2e273e0e72e62010d89465398fd62cf4691965230d2a648",
+    "tw-mobile-report.json": "5cfdb582a8016da0420f10585888abdddfd80a368535325eecbc9935fffee148"
+  },
+  "engineeringQualified": false,
+  "ci_final": "PENDING"
+}

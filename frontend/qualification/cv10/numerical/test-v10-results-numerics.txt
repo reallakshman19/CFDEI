@@ -1,0 +1,19 @@
+{
+  "passed": 9,
+  "checks": [
+    "Actual canonical receipt unchanged and stable graph-to-row object, exact case and scope",
+    "Layout-only movement current; changed length stale, no unrelated case binding",
+    "Current / stale / ready / invalid / running / not assessed / inactive distinct",
+    "Compatible comparison same stable case/method/revision/units; signed numeric change, changed exact input and no causality",
+    "Exact raw series and sample probe; comparable raw axes only, no sample interpolation",
+    "Two-device register distinct current, stale, not assessed; no summation or zero inferred",
+    "Report selected vs full vs filtered vs full graph scope, explicit counts and signed formula safety",
+    "Original source bytes verified and only exact matching source included",
+    "Legacy case digest and stored result read-only; restored result stale, same raw result retained"
+  ],
+  "actualReceiptDigest": "3ea7237ff6bb662597691e78efb27a26483dd507f10d6366944a951a00faff66",
+  "changedReceiptDigest": "5372c1224f8225da021e100edf0596f625ddb4f70cd5d2c748684f032d1fb972",
+  "aggregateLof": null,
+  "engineeringQualified": false,
+  "solverChanged": false
+}

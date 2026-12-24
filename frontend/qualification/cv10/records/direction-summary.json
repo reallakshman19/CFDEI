@@ -1,0 +1,81 @@
+{
+  "records": [
+    {
+      "id": "12m-pinned",
+      "expected": 2.4380140734930245,
+      "actual": 2.4380142307312953,
+      "signedErrorHz": 1.572382708481257e-7,
+      "relativeError": 6.449440655723744e-8,
+      "toleranceHz": 0.000048760281469860495,
+      "inputs": 8,
+      "semanticActions": 20,
+      "fromBlank": true,
+      "pass": true
+    },
+    {
+      "id": "12m-orthogonal-only",
+      "expected": 2.4380140734930245,
+      "actual": 2.4380142307312953,
+      "signedErrorHz": 1.572382708481257e-7,
+      "relativeError": 6.449440655723744e-8,
+      "toleranceHz": 0.000048760281469860495,
+      "inputs": 8,
+      "semanticActions": 21,
+      "fromBlank": true,
+      "pass": true
+    },
+    {
+      "id": "6m-effective",
+      "expected": 9.752056293972098,
+      "actual": 9.752066348811836,
+      "signedErrorHz": 0.000010054839737705379,
+      "relativeError": 0.000001031048164059557,
+      "toleranceHz": 0.00019504112587944198,
+      "inputs": 8,
+      "semanticActions": 21,
+      "fromBlank": true,
+      "pass": true
+    },
+    {
+      "id": "12m-fixed",
+      "expected": 5.52670427060173,
+      "actual": 5.526706102133405,
+      "signedErrorHz": 0.0000018315316747674615,
+      "relativeError": 3.313967212810629e-7,
+      "toleranceHz": 0.0001105340854120346,
+      "inputs": 8,
+      "semanticActions": 20,
+      "fromBlank": true,
+      "pass": true
+    }
+  ],
+  "scalar": [
+    {
+      "label": "12m-no-adopted-mode",
+      "span": 12,
+      "frequency": null,
+      "expected": 1.5261162917617273,
+      "actual": 1.5261162917617273,
+      "band": "VERY_HIGH"
+    },
+    {
+      "label": "12m-explicit-mode",
+      "span": 12,
+      "frequency": 2.4380142307312953,
+      "expected": 0.6857997066658916,
+      "actual": 0.6857996458174084,
+      "band": "HIGH"
+    },
+    {
+      "label": "6m-explicit-span",
+      "span": 6,
+      "frequency": 9.752066348811836,
+      "expected": 0.22201693656560711,
+      "actual": 0.22201693656560711,
+      "band": "LOW"
+    }
+  ],
+  "cases": 4,
+  "scope": "Four selected-plane analytical witnesses: no middle restraint vs orthogonal-only treated as free, actual effective midpoint pin, fixed ends. No automatic direction inference or plant qualification.",
+  "pageErrors": []
+}

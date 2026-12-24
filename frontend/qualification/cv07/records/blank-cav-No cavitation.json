@@ -1,0 +1,91 @@
+{
+  "schema": "CFDEI-cavitation-device-receipt/1",
+  "inputSha256": "6cc1b5df924d7570c8bf86b4d9a7b238572a65b464262d98310e0463331eecf7",
+  "canonicalInput": "{\"draft\":\"{\\\"schema\\\":\\\"CFDEI-cavitation-network/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"CAV-07226313-bfd0-4615-b4df-a542c5f2e9d2\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Downstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Upstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"connection\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"valve\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"D1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Downstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":10},{\\\\\\\"id\\\\\\\":\\\\\\\"U1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Upstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":5}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Independent pressure control\\\",\\\"caseId\\\":\\\"\\\",\\\"datum\\\":\\\"\\\",\\\"p1\\\":\\\"\\\",\\\"p2\\\":\\\"\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"\\\",\\\"pv\\\":\\\"\\\",\\\"pvSource\\\":\\\"\\\",\\\"fluid\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"valveType\\\":\\\"\\\",\\\"fl\\\":\\\"\\\",\\\"flSource\\\":\\\"\\\",\\\"confirmed\\\":false},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Independent pressure control\\\",\\\"caseId\\\":\\\"\\\",\\\"datum\\\":\\\"\\\",\\\"p1\\\":\\\"\\\",\\\"p2\\\":\\\"\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"\\\",\\\"pv\\\":\\\"\\\",\\\"pvSource\\\":\\\"\\\",\\\"fluid\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"valveType\\\":\\\"\\\",\\\"fl\\\":\\\"\\\",\\\"flSource\\\":\\\"\\\",\\\"confirmed\\\":false},{\\\"id\\\":\\\"V\\\",\\\"role\\\":\\\"valve\\\",\\\"basis\\\":\\\"Independent pressure control\\\",\\\"caseId\\\":\\\"No cavitation\\\",\\\"datum\\\":\\\"absolute\\\",\\\"p1\\\":\\\"1000000\\\",\\\"p2\\\":\\\"600000\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"entered\\\",\\\"pv\\\":\\\"50000\\\",\\\"pvSource\\\":\\\"Declared given pressure\\\",\\\"fluid\\\":\\\"Declared liquid\\\",\\\"temperature\\\":\\\"300\\\",\\\"valveType\\\":\\\"GLOBE\\\",\\\"fl\\\":\\\"0.9\\\",\\\"flSource\\\":\\\"Declared datasheet control\\\",\\\"confirmed\\\":true}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"basis\\\":\\\"Independent pressure control\\\"},{\\\"id\\\":\\\"U1\\\",\\\"basis\\\":\\\"Independent pressure control\\\"}],\\\"supports\\\":[],\\\"sourceNote\\\":\\\"Explicit single-device absolute pressure and entered Pv case. No inferred local throat pressure, fluid property or support equivalence.\\\"}\",\"request\":{\"deviceId\":\"V\",\"caseId\":\"No cavitation\",\"input\":{\"kind\":\"valve\",\"datum\":\"absolute\",\"pvBasis\":\"entered\",\"fluid\":\"Declared liquid\",\"p1\":1000000,\"p2\":600000,\"pv\":50000,\"valveType\":\"GLOBE\",\"fl\":0.9},\"extent\":{\"upstream\":{\"edges\":[\"U1\"],\"supports\":[],\"distanceM\":5,\"status\":\"DECLARED_BOUNDARY_REACHED\"},\"downstream\":{\"edges\":[\"D1\"],\"supports\":[],\"distanceM\":10,\"status\":\"DECLARED_BOUNDARY_REACHED\"}},\"workerValues\":{\"p_up_abs_pa\":1000000,\"p_down_abs_pa\":600000,\"p_vapor_pa\":50000,\"valve_fl\":0.9},\"property\":null,\"sourceBasis\":{\"device\":\"Independent pressure control\",\"pv\":\"Declared given pressure\",\"fl\":\"Declared datasheet control\",\"local\":\"\",\"temperatureK\":300}}}",
+  "request": {
+    "deviceId": "V",
+    "caseId": "No cavitation",
+    "input": {
+      "kind": "valve",
+      "datum": "absolute",
+      "pvBasis": "entered",
+      "fluid": "Declared liquid",
+      "p1": 1000000,
+      "p2": 600000,
+      "pv": 50000,
+      "valveType": "GLOBE",
+      "fl": 0.9
+    },
+    "extent": {
+      "upstream": {
+        "edges": [
+          "U1"
+        ],
+        "supports": [],
+        "distanceM": 5,
+        "status": "DECLARED_BOUNDARY_REACHED"
+      },
+      "downstream": {
+        "edges": [
+          "D1"
+        ],
+        "supports": [],
+        "distanceM": 10,
+        "status": "DECLARED_BOUNDARY_REACHED"
+      }
+    },
+    "workerValues": {
+      "p_up_abs_pa": 1000000,
+      "p_down_abs_pa": 600000,
+      "p_vapor_pa": 50000,
+      "valve_fl": 0.9
+    },
+    "property": null,
+    "sourceBasis": {
+      "device": "Independent pressure control",
+      "pv": "Declared given pressure",
+      "fl": "Declared datasheet control",
+      "local": "",
+      "temperatureK": 300
+    }
+  },
+  "candidate": {
+    "regime": "NO_CAVITATION_OR_FLASHING",
+    "deltaPa": 771120,
+    "pressureDropPa": 400000,
+    "ratio": 0.5187260089220873,
+    "candidateLof": 0,
+    "engineeringLof": null,
+    "fl": 0.9,
+    "pv": 50000,
+    "sbcReviewIndicated": false,
+    "warning": null,
+    "authority": "BENCHMARK_CANDIDATE_ONLY"
+  },
+  "worker": {
+    "values": {
+      "state": null,
+      "down_minus_vapor_pa": 550000,
+      "local_minus_vapor_pa": null,
+      "delta_pa": 771120,
+      "pressure_drop_over_delta": 0.5187260089220873,
+      "lof": 0,
+      "fatigue_life": null
+    },
+    "warnings": [
+      "Common absolute datum and vapor pressure at operating temperature are required. Use valve-specific recovery data for EI LOF."
+    ]
+  },
+  "sourceReference": {
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "35b8796719da115c8263ac683331351b4b059d04c1825ad6a1c524c9bd10c749",
+    "sourceCases": 22,
+    "sourceChecks": 58,
+    "aggregate": "B1_CONTROLLED_FAMILY_MISSING",
+    "authority": "BENCHMARK_CANDIDATE_ONLY"
+  },
+  "engineeringLof": null,
+  "aggregateLof": null,
+  "engineeringQualified": false,
+  "designAuthority": false
+}

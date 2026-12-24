@@ -28,8 +28,9 @@ await check('TRANS prescribed input-only ramp and bounded observation',()=>{
  assert.equal(prescribedRamp({...profiles.TRANS.reference,delta_velocity_m_s:undefined}),null);
 });
 await check('TRANS existing signed worker pressure trace and nonphysical limit retained',()=>{
- const r=run('TRANS',{...profiles.TRANS.reference,delta_velocity_m_s:1,initial_p_abs_pa:100000});
- const s=currentPressureTrace(r);assert.deepEqual(s,{x:r.series[0].x,y:r.series[0].y});assert.ok(r.values.min_abs_pa<0);assert.ok(r.warnings.some(x=>/nonphysical/.test(x)));assert.equal(currentPressureTrace(null),null);
+ assert.throws(()=>run('TRANS',{...profiles.TRANS.reference,delta_velocity_m_s:1,initial_p_abs_pa:100000}),/nonphysical absolute pressure/);
+ const r=run('TRANS',{...profiles.TRANS.reference,delta_velocity_m_s:1,initial_p_abs_pa:2500000});
+ const s=currentPressureTrace(r);assert.deepEqual(s,{x:r.series[0].x,y:r.series[0].y});assert.ok(r.values.min_abs_pa>0);assert.equal(currentPressureTrace(null),null);
  assert.equal(currentPressureTrace({series:[{label:'different trace',x:[0,1],y:[0,1]}]}),null);assert.equal(currentPressureTrace({series:[{label:'Valve pressure change (Pa) vs time (s)',x:[0,1,0],y:[0,1,2]}]}),null);
  const coords=plotCoordinates({x:[0,1,2],y:[-Number.MAX_VALUE,0,Number.MAX_VALUE]});assert.ok(!/Infinity|NaN/.test(coords.points));assert.equal(coords.zeroY,76);assert.equal(plotCoordinates({x:[0,1],y:[0,0]}).zeroY,76);
 });

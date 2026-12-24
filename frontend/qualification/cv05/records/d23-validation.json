@@ -1,0 +1,650 @@
+{
+  "schema": "CFDEI-aiv-graph-validation/1",
+  "benchmark_id": "CV05-D23-CONTROL",
+  "case_id": "FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445",
+  "method_classes": [
+    "Empirical EI source sound power correlation",
+    "Analytical attenuation and logarithmic power addition",
+    "Empirical EI T2.7 fatigue LOF"
+  ],
+  "source_reference": {
+    "repository": "reallakshman19/3D_Converters",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "stage": "AIV-Kernel-Candidate-Stages1-7-v1.md",
+    "stageSha256": "ae3292f9d20e00aa68da09ce1329507f1401db11f18c09ef7a8e8f8e45650c62",
+    "vectors": "AIV-Independent-Sonic-MultiSource-Benchmarks-v1.md",
+    "vectorsSha256": "ddcfca555f6a65e899da52585c56757d3899eb024b2ce72ec893a30add33d8cb",
+    "workedExample": "AIV-D2.3-Product-Path-Validation-v1.md",
+    "workedExampleSha256": "fdb7e11d8df2b65a86b5ed0e2bda0d029d4121bbb70b3dd4bbd8a46ba66df1ed",
+    "humanAcceptance": "REQUIRED_NOT_VERIFIED",
+    "productionEquationAuthorized": false
+  },
+  "source_basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+  "status": "SOURCE_DISCREPANCY",
+  "source_receipt": {
+    "schema": "CFDEI-flare-source-receipt/1",
+    "documentId": "FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445",
+    "caseId": "CV05-D23-CONTROL",
+    "revision": 2,
+    "engineeringKey": "{\"case\":{\"id\":\"CV05-D23-CONTROL\",\"label\":\"EI D.2.3 mapped single-point reference\",\"reviewed\":true,\"rows\":[{\"basis\":\"EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.\",\"device\":\"relief-valve\",\"inputs\":{\"down_pa\":\"100000\",\"mass_kg_s\":\"14.856111111111112\",\"molar_mass_kg_kmol\":\"21.75\",\"pressure_basis\":\"absolute\",\"sonic_factor\":\"nonsonic\",\"temperature_k\":\"410\",\"up_pa\":\"9900000\"},\"sourceId\":\"RV-101\",\"state\":\"active\",\"trimBasis\":\"\",\"trimDb\":\"\"},{\"basis\":\"\",\"device\":\"\",\"inputs\":{},\"sourceId\":\"RV-102\",\"state\":\"inactive\",\"trimBasis\":\"\",\"trimDb\":\"\"}]},\"edgeReviews\":[{\"basis\":\"SYNTHETIC TEST ONLY declared engineering path\",\"directionReviewed\":true,\"edgeId\":\"BR-1\",\"lineId\":\"BR-1\",\"material\":\"\",\"odM\":\"\",\"role\":\"branch\",\"wallM\":\"\"},{\"basis\":\"SYNTHETIC TEST ONLY declared engineering path\",\"directionReviewed\":true,\"edgeId\":\"BR-2\",\"lineId\":\"BR-2\",\"material\":\"\",\"odM\":\"\",\"role\":\"branch\",\"wallM\":\"\"},{\"basis\":\"SYNTHETIC TEST ONLY declared engineering path\",\"directionReviewed\":true,\"edgeId\":\"HD-1\",\"lineId\":\"HD-1\",\"material\":\"\",\"odM\":\"\",\"role\":\"header\",\"wallM\":\"\"},{\"basis\":\"SYNTHETIC TEST ONLY declared engineering path\",\"directionReviewed\":true,\"edgeId\":\"HD-2\",\"lineId\":\"HD-2\",\"material\":\"\",\"odM\":\"\",\"role\":\"header\",\"wallM\":\"\"},{\"basis\":\"SYNTHETIC TEST ONLY declared engineering path\",\"directionReviewed\":true,\"edgeId\":\"HD-3\",\"lineId\":\"HD-3\",\"material\":\"\",\"odM\":\"\",\"role\":\"vessel-connection\",\"wallM\":\"\"}],\"graph\":{\"attachments\":[],\"documentId\":\"FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445\",\"edges\":[{\"from\":\"RV-101\",\"id\":\"BR-1\",\"label\":\"Branch 1\",\"lengthM\":0.3,\"to\":\"J-1\"},{\"from\":\"RV-102\",\"id\":\"BR-2\",\"label\":\"Branch 2\",\"lengthM\":13,\"to\":\"J-1\"},{\"from\":\"J-1\",\"id\":\"HD-1\",\"label\":\"Header\",\"lengthM\":0.5,\"to\":\"W-1\"},{\"from\":\"W-1\",\"id\":\"HD-2\",\"label\":\"Header continuation\",\"lengthM\":7,\"to\":\"W-2\"},{\"from\":\"W-2\",\"id\":\"HD-3\",\"label\":\"Vessel reach\",\"lengthM\":5,\"to\":\"V-1\"}],\"engineeringRevision\":0,\"nodes\":[{\"id\":\"J-1\",\"kind\":\"junction\",\"label\":\"Subheader junction\"},{\"id\":\"RV-101\",\"kind\":\"source\",\"label\":\"TEST RV-101\"},{\"id\":\"RV-102\",\"kind\":\"source\",\"label\":\"TEST RV-102\"},{\"id\":\"V-1\",\"kind\":\"boundary\",\"label\":\"Vessel boundary\"},{\"id\":\"W-1\",\"kind\":\"assessment\",\"label\":\"Weld assessment\"},{\"id\":\"W-2\",\"kind\":\"assessment\",\"label\":\"Tee assessment\"}],\"schema\":\"CFDEI-network-document/1\"},\"revision\":2,\"schema\":\"CFDEI-flare-network/1\"}",
+    "inputSha256": "65e09b0678a802719a13757d9332d48156bc299a5830c9c9f8b220f5b977f811",
+    "status": "completed",
+    "sources": [
+      {
+        "sourceId": "RV-101",
+        "status": "assessed",
+        "reason": "Existing AIV source power only",
+        "inputs": {
+          "pressure_basis": "absolute",
+          "up_pa": "9900000",
+          "down_pa": "100000",
+          "mass_kg_s": "14.856111111111112",
+          "temperature_k": "410",
+          "molar_mass_kg_kmol": "21.75",
+          "sonic_factor": "nonsonic"
+        },
+        "declaration": {
+          "sourceId": "RV-101",
+          "state": "active",
+          "device": "relief-valve",
+          "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+          "inputs": {
+            "pressure_basis": "absolute",
+            "up_pa": "9900000",
+            "down_pa": "100000",
+            "mass_kg_s": "14.856111111111112",
+            "temperature_k": "410",
+            "molar_mass_kg_kmol": "21.75",
+            "sonic_factor": "nonsonic"
+          },
+          "trimDb": "",
+          "trimBasis": ""
+        },
+        "result": {
+          "values": {
+            "critical_ratio": null,
+            "p_up_abs_pa": 9900000,
+            "p_down_abs_pa": 100000,
+            "pressure_ratio": 0.010101010101010102,
+            "ideal_nozzle": null,
+            "source_pwl_db": 164.68326964253205,
+            "lof": null
+          },
+          "warnings": [
+            "The ideal nozzle pressure ratio and the EI gas-device source power are separate screening observables."
+          ]
+        },
+        "solveMs": 0.39999999990686774
+      },
+      {
+        "sourceId": "RV-102",
+        "status": "inactive",
+        "reason": "Explicit inactive source; no worker run",
+        "inputs": {},
+        "declaration": {
+          "sourceId": "RV-102",
+          "state": "inactive",
+          "device": "",
+          "basis": "",
+          "inputs": {},
+          "trimDb": "",
+          "trimBasis": ""
+        },
+        "result": null
+      }
+    ],
+    "relationships": [
+      {
+        "caseId": "CV05-D23-CONTROL",
+        "sourceId": "RV-101",
+        "pointId": "W-1",
+        "state": "active",
+        "path": {
+          "status": "resolved",
+          "edgeIds": [
+            "BR-1",
+            "HD-1"
+          ],
+          "distanceM": 0.8,
+          "reason": "One directed path, explicit engineering lengths; no attenuation calculated"
+        },
+        "lof": null,
+        "pointPwlDb": null
+      },
+      {
+        "caseId": "CV05-D23-CONTROL",
+        "sourceId": "RV-101",
+        "pointId": "W-2",
+        "state": "active",
+        "path": {
+          "status": "resolved",
+          "edgeIds": [
+            "BR-1",
+            "HD-1",
+            "HD-2"
+          ],
+          "distanceM": 7.8,
+          "reason": "One directed path, explicit engineering lengths; no attenuation calculated"
+        },
+        "lof": null,
+        "pointPwlDb": null
+      },
+      {
+        "caseId": "CV05-D23-CONTROL",
+        "sourceId": "RV-102",
+        "pointId": "W-1",
+        "state": "inactive",
+        "path": {
+          "status": "resolved",
+          "edgeIds": [
+            "BR-2",
+            "HD-1"
+          ],
+          "distanceM": 13.5,
+          "reason": "One directed path, explicit engineering lengths; no attenuation calculated"
+        },
+        "lof": null,
+        "pointPwlDb": null
+      },
+      {
+        "caseId": "CV05-D23-CONTROL",
+        "sourceId": "RV-102",
+        "pointId": "W-2",
+        "state": "inactive",
+        "path": {
+          "status": "resolved",
+          "edgeIds": [
+            "BR-2",
+            "HD-1",
+            "HD-2"
+          ],
+          "distanceM": 20.5,
+          "reason": "One directed path, explicit engineering lengths; no attenuation calculated"
+        },
+        "lof": null,
+        "pointPwlDb": null
+      }
+    ],
+    "pointLof": null,
+    "pointPower": null,
+    "engineeringQualified": false,
+    "scope": "AIV-A source power and topology only"
+  },
+  "point_receipt": {
+    "schema": "CFDEI-aiv-point-candidate-receipt/2",
+    "authority": "POINT_POWER_SCREENING_ONLY_NOT_DESIGN_APPROVAL",
+    "acceptance": "Accepted by the repository owner for screening use, 2026-12-23. No independent engineer review of the source traces is recorded.",
+    "reference": {
+      "repository": "reallakshman19/3D_Converters",
+      "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+      "stage": "AIV-Kernel-Candidate-Stages1-7-v1.md",
+      "stageSha256": "ae3292f9d20e00aa68da09ce1329507f1401db11f18c09ef7a8e8f8e45650c62",
+      "vectors": "AIV-Independent-Sonic-MultiSource-Benchmarks-v1.md",
+      "vectorsSha256": "ddcfca555f6a65e899da52585c56757d3899eb024b2ce72ec893a30add33d8cb",
+      "workedExample": "AIV-D2.3-Product-Path-Validation-v1.md",
+      "workedExampleSha256": "fdb7e11d8df2b65a86b5ed0e2bda0d029d4121bbb70b3dd4bbd8a46ba66df1ed",
+      "humanAcceptance": "REQUIRED_NOT_VERIFIED",
+      "productionEquationAuthorized": false
+    },
+    "engineeringQualified": false,
+    "productionEquationAuthorized": false,
+    "documentId": "FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445",
+    "caseId": "CV05-D23-CONTROL",
+    "group": "D23 single active source reference",
+    "planRevision": 1,
+    "sourceInputSha256": "65e09b0678a802719a13757d9332d48156bc299a5830c9c9f8b220f5b977f811",
+    "sourceReceiptSha256": "78960cc23fc72874f19e6378c57eb676234585ec2190cd9f5bad35125b47f823",
+    "inputSha256": "391ccbc066445f728cf64028eb8a1837c988da8f73b6ef5dd07be1443743f0b1",
+    "canonicalInput": "{\"plan\":{\"acknowledged\":true,\"assessments\":[{\"basis\":\"EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.\",\"mainInsideDiameterMm\":\"154.08\",\"pointId\":\"W-1\",\"reviewed\":true,\"revision\":\"CV05-reference\"},{\"basis\":\"EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.\",\"mainInsideDiameterMm\":\"154.08\",\"pointId\":\"W-2\",\"reviewed\":false,\"revision\":\"CV05-reference\"}],\"caseId\":\"CV05-D23-CONTROL\",\"documentId\":\"FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445\",\"group\":\"D23 single active source reference\",\"modifiers\":[{\"basis\":\"EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.\",\"gaugeReferenceBasis\":\"\",\"gaugeReferenceRevision\":\"\",\"reviewed\":true,\"revision\":\"CV05-reference\",\"sourceId\":\"RV-101\",\"trimMode\":\"none\"}],\"paths\":[{\"applicability\":\"applicable\",\"distanceBasis\":\"EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.\",\"distanceRevision\":\"CV05-reference\",\"pointId\":\"W-1\",\"reviewed\":true,\"sourceId\":\"RV-101\",\"uniformMainIdReviewed\":true},{\"applicability\":\"applicable\",\"distanceBasis\":\"EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.\",\"distanceRevision\":\"CV05-reference\",\"pointId\":\"W-2\",\"reviewed\":false,\"sourceId\":\"RV-101\",\"uniformMainIdReviewed\":true}],\"revision\":1,\"schema\":\"CFDEI-aiv-point-candidate-plan/1\",\"sourceInputSha256\":\"65e09b0678a802719a13757d9332d48156bc299a5830c9c9f8b220f5b977f811\"},\"sourceReceipt\":{\"caseId\":\"CV05-D23-CONTROL\",\"documentId\":\"FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445\",\"engineeringKey\":\"{\\\"case\\\":{\\\"id\\\":\\\"CV05-D23-CONTROL\\\",\\\"label\\\":\\\"EI D.2.3 mapped single-point reference\\\",\\\"reviewed\\\":true,\\\"rows\\\":[{\\\"basis\\\":\\\"EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.\\\",\\\"device\\\":\\\"relief-valve\\\",\\\"inputs\\\":{\\\"down_pa\\\":\\\"100000\\\",\\\"mass_kg_s\\\":\\\"14.856111111111112\\\",\\\"molar_mass_kg_kmol\\\":\\\"21.75\\\",\\\"pressure_basis\\\":\\\"absolute\\\",\\\"sonic_factor\\\":\\\"nonsonic\\\",\\\"temperature_k\\\":\\\"410\\\",\\\"up_pa\\\":\\\"9900000\\\"},\\\"sourceId\\\":\\\"RV-101\\\",\\\"state\\\":\\\"active\\\",\\\"trimBasis\\\":\\\"\\\",\\\"trimDb\\\":\\\"\\\"},{\\\"basis\\\":\\\"\\\",\\\"device\\\":\\\"\\\",\\\"inputs\\\":{},\\\"sourceId\\\":\\\"RV-102\\\",\\\"state\\\":\\\"inactive\\\",\\\"trimBasis\\\":\\\"\\\",\\\"trimDb\\\":\\\"\\\"}]},\\\"edgeReviews\\\":[{\\\"basis\\\":\\\"SYNTHETIC TEST ONLY declared engineering path\\\",\\\"directionReviewed\\\":true,\\\"edgeId\\\":\\\"BR-1\\\",\\\"lineId\\\":\\\"BR-1\\\",\\\"material\\\":\\\"\\\",\\\"odM\\\":\\\"\\\",\\\"role\\\":\\\"branch\\\",\\\"wallM\\\":\\\"\\\"},{\\\"basis\\\":\\\"SYNTHETIC TEST ONLY declared engineering path\\\",\\\"directionReviewed\\\":true,\\\"edgeId\\\":\\\"BR-2\\\",\\\"lineId\\\":\\\"BR-2\\\",\\\"material\\\":\\\"\\\",\\\"odM\\\":\\\"\\\",\\\"role\\\":\\\"branch\\\",\\\"wallM\\\":\\\"\\\"},{\\\"basis\\\":\\\"SYNTHETIC TEST ONLY declared engineering path\\\",\\\"directionReviewed\\\":true,\\\"edgeId\\\":\\\"HD-1\\\",\\\"lineId\\\":\\\"HD-1\\\",\\\"material\\\":\\\"\\\",\\\"odM\\\":\\\"\\\",\\\"role\\\":\\\"header\\\",\\\"wallM\\\":\\\"\\\"},{\\\"basis\\\":\\\"SYNTHETIC TEST ONLY declared engineering path\\\",\\\"directionReviewed\\\":true,\\\"edgeId\\\":\\\"HD-2\\\",\\\"lineId\\\":\\\"HD-2\\\",\\\"material\\\":\\\"\\\",\\\"odM\\\":\\\"\\\",\\\"role\\\":\\\"header\\\",\\\"wallM\\\":\\\"\\\"},{\\\"basis\\\":\\\"SYNTHETIC TEST ONLY declared engineering path\\\",\\\"directionReviewed\\\":true,\\\"edgeId\\\":\\\"HD-3\\\",\\\"lineId\\\":\\\"HD-3\\\",\\\"material\\\":\\\"\\\",\\\"odM\\\":\\\"\\\",\\\"role\\\":\\\"vessel-connection\\\",\\\"wallM\\\":\\\"\\\"}],\\\"graph\\\":{\\\"attachments\\\":[],\\\"documentId\\\":\\\"FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445\\\",\\\"edges\\\":[{\\\"from\\\":\\\"RV-101\\\",\\\"id\\\":\\\"BR-1\\\",\\\"label\\\":\\\"Branch 1\\\",\\\"lengthM\\\":0.3,\\\"to\\\":\\\"J-1\\\"},{\\\"from\\\":\\\"RV-102\\\",\\\"id\\\":\\\"BR-2\\\",\\\"label\\\":\\\"Branch 2\\\",\\\"lengthM\\\":13,\\\"to\\\":\\\"J-1\\\"},{\\\"from\\\":\\\"J-1\\\",\\\"id\\\":\\\"HD-1\\\",\\\"label\\\":\\\"Header\\\",\\\"lengthM\\\":0.5,\\\"to\\\":\\\"W-1\\\"},{\\\"from\\\":\\\"W-1\\\",\\\"id\\\":\\\"HD-2\\\",\\\"label\\\":\\\"Header continuation\\\",\\\"lengthM\\\":7,\\\"to\\\":\\\"W-2\\\"},{\\\"from\\\":\\\"W-2\\\",\\\"id\\\":\\\"HD-3\\\",\\\"label\\\":\\\"Vessel reach\\\",\\\"lengthM\\\":5,\\\"to\\\":\\\"V-1\\\"}],\\\"engineeringRevision\\\":0,\\\"nodes\\\":[{\\\"id\\\":\\\"J-1\\\",\\\"kind\\\":\\\"junction\\\",\\\"label\\\":\\\"Subheader junction\\\"},{\\\"id\\\":\\\"RV-101\\\",\\\"kind\\\":\\\"source\\\",\\\"label\\\":\\\"TEST RV-101\\\"},{\\\"id\\\":\\\"RV-102\\\",\\\"kind\\\":\\\"source\\\",\\\"label\\\":\\\"TEST RV-102\\\"},{\\\"id\\\":\\\"V-1\\\",\\\"kind\\\":\\\"boundary\\\",\\\"label\\\":\\\"Vessel boundary\\\"},{\\\"id\\\":\\\"W-1\\\",\\\"kind\\\":\\\"assessment\\\",\\\"label\\\":\\\"Weld assessment\\\"},{\\\"id\\\":\\\"W-2\\\",\\\"kind\\\":\\\"assessment\\\",\\\"label\\\":\\\"Tee assessment\\\"}],\\\"schema\\\":\\\"CFDEI-network-document/1\\\"},\\\"revision\\\":2,\\\"schema\\\":\\\"CFDEI-flare-network/1\\\"}\",\"engineeringQualified\":false,\"inputSha256\":\"65e09b0678a802719a13757d9332d48156bc299a5830c9c9f8b220f5b977f811\",\"pointLof\":null,\"pointPower\":null,\"relationships\":[{\"caseId\":\"CV05-D23-CONTROL\",\"lof\":null,\"path\":{\"distanceM\":0.8,\"edgeIds\":[\"BR-1\",\"HD-1\"],\"reason\":\"One directed path, explicit engineering lengths; no attenuation calculated\",\"status\":\"resolved\"},\"pointId\":\"W-1\",\"pointPwlDb\":null,\"sourceId\":\"RV-101\",\"state\":\"active\"},{\"caseId\":\"CV05-D23-CONTROL\",\"lof\":null,\"path\":{\"distanceM\":7.8,\"edgeIds\":[\"BR-1\",\"HD-1\",\"HD-2\"],\"reason\":\"One directed path, explicit engineering lengths; no attenuation calculated\",\"status\":\"resolved\"},\"pointId\":\"W-2\",\"pointPwlDb\":null,\"sourceId\":\"RV-101\",\"state\":\"active\"},{\"caseId\":\"CV05-D23-CONTROL\",\"lof\":null,\"path\":{\"distanceM\":13.5,\"edgeIds\":[\"BR-2\",\"HD-1\"],\"reason\":\"One directed path, explicit engineering lengths; no attenuation calculated\",\"status\":\"resolved\"},\"pointId\":\"W-1\",\"pointPwlDb\":null,\"sourceId\":\"RV-102\",\"state\":\"inactive\"},{\"caseId\":\"CV05-D23-CONTROL\",\"lof\":null,\"path\":{\"distanceM\":20.5,\"edgeIds\":[\"BR-2\",\"HD-1\",\"HD-2\"],\"reason\":\"One directed path, explicit engineering lengths; no attenuation calculated\",\"status\":\"resolved\"},\"pointId\":\"W-2\",\"pointPwlDb\":null,\"sourceId\":\"RV-102\",\"state\":\"inactive\"}],\"revision\":2,\"schema\":\"CFDEI-flare-source-receipt/1\",\"scope\":\"AIV-A source power and topology only\",\"sources\":[{\"declaration\":{\"basis\":\"EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.\",\"device\":\"relief-valve\",\"inputs\":{\"down_pa\":\"100000\",\"mass_kg_s\":\"14.856111111111112\",\"molar_mass_kg_kmol\":\"21.75\",\"pressure_basis\":\"absolute\",\"sonic_factor\":\"nonsonic\",\"temperature_k\":\"410\",\"up_pa\":\"9900000\"},\"sourceId\":\"RV-101\",\"state\":\"active\",\"trimBasis\":\"\",\"trimDb\":\"\"},\"inputs\":{\"down_pa\":\"100000\",\"mass_kg_s\":\"14.856111111111112\",\"molar_mass_kg_kmol\":\"21.75\",\"pressure_basis\":\"absolute\",\"sonic_factor\":\"nonsonic\",\"temperature_k\":\"410\",\"up_pa\":\"9900000\"},\"reason\":\"Existing AIV source power only\",\"result\":{\"values\":{\"critical_ratio\":null,\"ideal_nozzle\":null,\"lof\":null,\"p_down_abs_pa\":100000,\"p_up_abs_pa\":9900000,\"pressure_ratio\":0.010101010101010102,\"source_pwl_db\":164.68326964253205},\"warnings\":[\"The ideal nozzle pressure ratio and the EI gas-device source power are separate screening observables.\"]},\"solveMs\":0.39999999990686774,\"sourceId\":\"RV-101\",\"status\":\"assessed\"},{\"declaration\":{\"basis\":\"\",\"device\":\"\",\"inputs\":{},\"sourceId\":\"RV-102\",\"state\":\"inactive\",\"trimBasis\":\"\",\"trimDb\":\"\"},\"inputs\":{},\"reason\":\"Explicit inactive source; no worker run\",\"result\":null,\"sourceId\":\"RV-102\",\"status\":\"inactive\"}],\"status\":\"completed\"}}",
+    "plan": {
+      "schema": "CFDEI-aiv-point-candidate-plan/1",
+      "documentId": "FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445",
+      "caseId": "CV05-D23-CONTROL",
+      "sourceInputSha256": "65e09b0678a802719a13757d9332d48156bc299a5830c9c9f8b220f5b977f811",
+      "revision": 1,
+      "group": "D23 single active source reference",
+      "acknowledged": true,
+      "modifiers": [
+        {
+          "sourceId": "RV-101",
+          "trimMode": "none",
+          "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+          "revision": "CV05-reference",
+          "gaugeReferenceBasis": "",
+          "gaugeReferenceRevision": "",
+          "reviewed": true
+        }
+      ],
+      "assessments": [
+        {
+          "pointId": "W-1",
+          "mainInsideDiameterMm": "154.08",
+          "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+          "revision": "CV05-reference",
+          "reviewed": true
+        },
+        {
+          "pointId": "W-2",
+          "mainInsideDiameterMm": "154.08",
+          "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+          "revision": "CV05-reference",
+          "reviewed": false
+        }
+      ],
+      "paths": [
+        {
+          "sourceId": "RV-101",
+          "pointId": "W-1",
+          "applicability": "applicable",
+          "distanceBasis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+          "distanceRevision": "CV05-reference",
+          "uniformMainIdReviewed": true,
+          "reviewed": true
+        },
+        {
+          "sourceId": "RV-101",
+          "pointId": "W-2",
+          "applicability": "applicable",
+          "distanceBasis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+          "distanceRevision": "CV05-reference",
+          "uniformMainIdReviewed": true,
+          "reviewed": false
+        }
+      ]
+    },
+    "points": [
+      {
+        "pointId": "W-1",
+        "caseId": "CV05-D23-CONTROL",
+        "group": "D23 single active source reference",
+        "status": "candidate",
+        "reason": "Complete declared same-case sum, screening only",
+        "combinedPointPwlDb": 164.37174316278129,
+        "contributingSourceIds": [
+          "RV-101"
+        ],
+        "excludedSourceIds": [],
+        "lof": null,
+        "contributions": [
+          {
+            "sourceId": "RV-101",
+            "pointId": "W-1",
+            "caseId": "CV05-D23-CONTROL",
+            "group": "D23 single active source reference",
+            "status": "candidate",
+            "reason": "Screening only, not design approval",
+            "edgeIds": [
+              "BR-1",
+              "HD-1"
+            ],
+            "rawSourcePwlDb": 164.68326964253205,
+            "sonicFactorDb": 0,
+            "trimReductionDb": 0,
+            "effectiveSourcePwlDb": 164.68326964253205,
+            "physicalDistanceM": 0.8,
+            "mainInsideDiameterMm": 154.08,
+            "attenuationDb": 0.3115264797507788,
+            "pointPwlDb": 164.37174316278129,
+            "lof": null,
+            "modifier": {
+              "sourceId": "RV-101",
+              "trimMode": "none",
+              "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+              "revision": "CV05-reference",
+              "gaugeReferenceBasis": "",
+              "gaugeReferenceRevision": "",
+              "reviewed": true
+            },
+            "assessment": {
+              "pointId": "W-1",
+              "mainInsideDiameterMm": "154.08",
+              "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+              "revision": "CV05-reference",
+              "reviewed": true
+            },
+            "pathReview": {
+              "sourceId": "RV-101",
+              "pointId": "W-1",
+              "applicability": "applicable",
+              "distanceBasis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+              "distanceRevision": "CV05-reference",
+              "uniformMainIdReviewed": true,
+              "reviewed": true
+            }
+          },
+          {
+            "sourceId": "RV-102",
+            "pointId": "W-1",
+            "caseId": "CV05-D23-CONTROL",
+            "group": "D23 single active source reference",
+            "status": "inactive",
+            "reason": "Explicitly inactive in this operating case",
+            "edgeIds": [
+              "BR-2",
+              "HD-1"
+            ],
+            "rawSourcePwlDb": null,
+            "sonicFactorDb": null,
+            "trimReductionDb": null,
+            "effectiveSourcePwlDb": null,
+            "physicalDistanceM": 13.5,
+            "mainInsideDiameterMm": null,
+            "attenuationDb": null,
+            "pointPwlDb": null,
+            "lof": null,
+            "modifier": null,
+            "assessment": {
+              "pointId": "W-1",
+              "mainInsideDiameterMm": "154.08",
+              "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+              "revision": "CV05-reference",
+              "reviewed": true
+            },
+            "pathReview": null
+          }
+        ]
+      },
+      {
+        "pointId": "W-2",
+        "caseId": "CV05-D23-CONTROL",
+        "group": "D23 single active source reference",
+        "status": "unassessed",
+        "reason": "Combined power refused: RV-101 (Explicit main inside diameter data basis and revision review required)",
+        "combinedPointPwlDb": null,
+        "contributingSourceIds": [],
+        "excludedSourceIds": [],
+        "lof": null,
+        "contributions": [
+          {
+            "sourceId": "RV-101",
+            "pointId": "W-2",
+            "caseId": "CV05-D23-CONTROL",
+            "group": "D23 single active source reference",
+            "status": "unassessed",
+            "reason": "Explicit main inside diameter data basis and revision review required",
+            "edgeIds": [
+              "BR-1",
+              "HD-1",
+              "HD-2"
+            ],
+            "rawSourcePwlDb": 164.68326964253205,
+            "sonicFactorDb": 0,
+            "trimReductionDb": 0,
+            "effectiveSourcePwlDb": 164.68326964253205,
+            "physicalDistanceM": 7.8,
+            "mainInsideDiameterMm": null,
+            "attenuationDb": null,
+            "pointPwlDb": null,
+            "lof": null,
+            "modifier": {
+              "sourceId": "RV-101",
+              "trimMode": "none",
+              "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+              "revision": "CV05-reference",
+              "gaugeReferenceBasis": "",
+              "gaugeReferenceRevision": "",
+              "reviewed": true
+            },
+            "assessment": {
+              "pointId": "W-2",
+              "mainInsideDiameterMm": "154.08",
+              "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+              "revision": "CV05-reference",
+              "reviewed": false
+            },
+            "pathReview": {
+              "sourceId": "RV-101",
+              "pointId": "W-2",
+              "applicability": "applicable",
+              "distanceBasis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+              "distanceRevision": "CV05-reference",
+              "uniformMainIdReviewed": true,
+              "reviewed": false
+            }
+          },
+          {
+            "sourceId": "RV-102",
+            "pointId": "W-2",
+            "caseId": "CV05-D23-CONTROL",
+            "group": "D23 single active source reference",
+            "status": "inactive",
+            "reason": "Explicitly inactive in this operating case",
+            "edgeIds": [
+              "BR-2",
+              "HD-1",
+              "HD-2"
+            ],
+            "rawSourcePwlDb": null,
+            "sonicFactorDb": null,
+            "trimReductionDb": null,
+            "effectiveSourcePwlDb": null,
+            "physicalDistanceM": 20.5,
+            "mainInsideDiameterMm": null,
+            "attenuationDb": null,
+            "pointPwlDb": null,
+            "lof": null,
+            "modifier": null,
+            "assessment": {
+              "pointId": "W-2",
+              "mainInsideDiameterMm": "154.08",
+              "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+              "revision": "CV05-reference",
+              "reviewed": false
+            },
+            "pathReview": null
+          }
+        ]
+      }
+    ],
+    "pointLof": null,
+    "lineLof": null,
+    "scope": "AIV-B point sound power, screening only"
+  },
+  "fatigue_receipt": {
+    "schema": "CFDEI-aiv-fatigue-receipt/2",
+    "authority": "EI_T2.7_SCREENING_ONLY_NOT_DESIGN_APPROVAL",
+    "method": {
+      "source": "Energy Institute, Guidelines for the Avoidance of Vibration Induced Fatigue in Process Pipework, 2nd ed., January 2008, with errata",
+      "locator": "Technical Module T2.7, fatigue stage",
+      "acceptance": "Accepted by the repository owner for screening use, 2026-12-23",
+      "limits": {
+        "minPwlDb": 155,
+        "maxPwlDb": 220,
+        "maxOdMm": 610,
+        "maxDOverT": 96
+      },
+      "supportRule": "Welded support treated as a branch of diameter min(length along pipe, main OD x sin(included angle / 2)), without the weldolet factor. Not part of the EI flowchart; accepted by the repository owner for screening use, 2026-12-23",
+      "wallRule": "D/T uses the main wall less the declared corrosion allowance",
+      "benchmark": "Appendix D.2.3: final LOF 0.29 reproduced; FLM1 1.2110 calculated vs 1.2133 published, equation used as written"
+    },
+    "engineeringQualified": false,
+    "documentId": "FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445",
+    "caseId": "CV05-D23-CONTROL",
+    "group": "D23 single active source reference",
+    "planRevision": 1,
+    "pointInputSha256": "391ccbc066445f728cf64028eb8a1837c988da8f73b6ef5dd07be1443743f0b1",
+    "sourceInputSha256": "65e09b0678a802719a13757d9332d48156bc299a5830c9c9f8b220f5b977f811",
+    "canonicalInput": "{\"schema\":\"CFDEI-aiv-fatigue-receipt/2\",\"documentId\":\"FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445\",\"caseId\":\"CV05-D23-CONTROL\",\"pointInputSha256\":\"391ccbc066445f728cf64028eb8a1837c988da8f73b6ef5dd07be1443743f0b1\",\"points\":[{\"pointId\":\"W-1\",\"pwlDb\":164.37174316278129},{\"pointId\":\"W-2\",\"pwlDb\":null}],\"plan\":{\"schema\":\"CFDEI-aiv-fatigue-plan/2\",\"documentId\":\"FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445\",\"revision\":1,\"acknowledged\":true,\"allConnectionsDeclared\":false,\"rows\":[{\"pointId\":\"W-1\",\"connection\":\"weldolet\",\"material\":\"not-duplex\",\"mainOdMm\":\"168.3\",\"mainWallMm\":\"7.11\",\"corrosionMm\":\"0\",\"branchOdMm\":\"60.3\",\"supportLengthMm\":\"\",\"supportAngleDeg\":\"\",\"basis\":\"EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.\",\"revision\":\"CV05-reference\",\"reviewed\":true},{\"pointId\":\"W-2\",\"connection\":\"unreviewed\",\"material\":\"unreviewed\",\"mainOdMm\":\"\",\"mainWallMm\":\"\",\"corrosionMm\":\"\",\"branchOdMm\":\"\",\"supportLengthMm\":\"\",\"supportAngleDeg\":\"\",\"basis\":\"\",\"revision\":\"\",\"reviewed\":false}]}}",
+    "inputSha256": "126569ed48483b7a4a4f00b7270435561155a311a05fa7cf95de69827e372e60",
+    "plan": {
+      "schema": "CFDEI-aiv-fatigue-plan/2",
+      "documentId": "FLARE-72A0B1E6-3183-483E-90D0-8F8998D5E445",
+      "revision": 1,
+      "acknowledged": true,
+      "allConnectionsDeclared": false,
+      "rows": [
+        {
+          "pointId": "W-1",
+          "connection": "weldolet",
+          "material": "not-duplex",
+          "mainOdMm": "168.3",
+          "mainWallMm": "7.11",
+          "corrosionMm": "0",
+          "branchOdMm": "60.3",
+          "supportLengthMm": "",
+          "supportAngleDeg": "",
+          "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+          "revision": "CV05-reference",
+          "reviewed": true
+        },
+        {
+          "pointId": "W-2",
+          "connection": "unreviewed",
+          "material": "unreviewed",
+          "mainOdMm": "",
+          "mainWallMm": "",
+          "corrosionMm": "",
+          "branchOdMm": "",
+          "supportLengthMm": "",
+          "supportAngleDeg": "",
+          "basis": "",
+          "revision": "",
+          "reviewed": false
+        }
+      ]
+    },
+    "points": [
+      {
+        "pointId": "W-1",
+        "status": "assessed",
+        "reason": "T2.7 fatigue-life calculation",
+        "pointPwlDb": 164.37174316278129,
+        "declaration": {
+          "pointId": "W-1",
+          "connection": "weldolet",
+          "material": "not-duplex",
+          "mainOdMm": "168.3",
+          "mainWallMm": "7.11",
+          "corrosionMm": "0",
+          "branchOdMm": "60.3",
+          "supportLengthMm": "",
+          "supportAngleDeg": "",
+          "basis": "EI D.2.3 published worked-example control as mapped in pinned 3D_Converters product-path record. W-1 is the source-mapped point; second RV inactive and W-2 schematic extension are test topology only.",
+          "revision": "CV05-reference",
+          "reviewed": true
+        },
+        "effectiveWallMm": 7.11,
+        "equivalentOdMm": 60.3,
+        "result": {
+          "dOverT": 23.67088607594937,
+          "belowCutoff": false,
+          "lofAtCutoff": null,
+          "chain": {
+            "a": 0.9398945187723486,
+            "s": 68.22911392405064,
+            "b": 152.19116378724542,
+            "log10N": 9.907172253413592,
+            "dOverD": 2.7910447761194033,
+            "flm1": 1.2109758194311824,
+            "flm2": 0.2009295196691166,
+            "flm3": 1,
+            "finalLog10N": 9.293351470765906,
+            "lf": 0.3117451473616555
+          },
+          "lof": 0.29,
+          "band": "LOW"
+        },
+        "lof": 0.29
+      },
+      {
+        "pointId": "W-2",
+        "status": "unassessed",
+        "reason": "Declare the connection type and whether the main line is duplex",
+        "pointPwlDb": null,
+        "declaration": {
+          "pointId": "W-2",
+          "connection": "unreviewed",
+          "material": "unreviewed",
+          "mainOdMm": "",
+          "mainWallMm": "",
+          "corrosionMm": "",
+          "branchOdMm": "",
+          "supportLengthMm": "",
+          "supportAngleDeg": "",
+          "basis": "",
+          "revision": "",
+          "reviewed": false
+        },
+        "effectiveWallMm": null,
+        "equivalentOdMm": null,
+        "result": null,
+        "lof": null
+      }
+    ],
+    "highestLof": null,
+    "highestReason": "Not reported: W-2 not assessed",
+    "lineLof": null,
+    "warnings": [
+      "Screening only. Not design approval, and not a check of welds, supports, small-bore bending or other mechanisms.",
+      "Welded supports use an owner-accepted equivalent-diameter rule that is not in the EI flowchart. It does not rate the support weld itself.",
+      "Wall-thickness changes, full-encirclement supports and intrusive fittings are also AIV discontinuities but have no rule here.",
+      "Added sound power from sonic flow at a downstream tee or size change is not detected. Declare it as its own source.",
+      "Point sound power comes from the step above, which is also screening only and carries its own review limits."
+    ]
+  },
+  "source_input_sha256": "65e09b0678a802719a13757d9332d48156bc299a5830c9c9f8b220f5b977f811",
+  "point_input_sha256": "391ccbc066445f728cf64028eb8a1837c988da8f73b6ef5dd07be1443743f0b1",
+  "fatigue_input_sha256": "126569ed48483b7a4a4f00b7270435561155a311a05fa7cf95de69827e372e60",
+  "comparisons": [
+    {
+      "quantity": "Source sound power",
+      "unit": "dB",
+      "expected": 164.68326964253205,
+      "actual": 164.68326964253205,
+      "signedError": 0,
+      "tolerance": 0.000001,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Source-to-W1 distance",
+      "unit": "m",
+      "expected": 0.8,
+      "actual": 0.8,
+      "signedError": 0,
+      "tolerance": 1e-10,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Point sound power",
+      "unit": "dB",
+      "expected": 164.37174316278129,
+      "actual": 164.37174316278129,
+      "signedError": 0,
+      "tolerance": 0.000001,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Fatigue curve Lf",
+      "unit": "",
+      "expected": 0.31,
+      "actual": 0.3117451473616555,
+      "signedError": 0.0017451473616554858,
+      "tolerance": 0.005,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Published FLM1 (known difference)",
+      "unit": "",
+      "expected": 1.2133,
+      "actual": 1.2109758194311824,
+      "signedError": -0.0023241805688176687,
+      "tolerance": 0.0001,
+      "status": "SOURCE_DISCREPANCY"
+    },
+    {
+      "quantity": "T2.7 reported LOF",
+      "unit": "",
+      "expected": 0.29,
+      "actual": 0.29,
+      "signedError": 0,
+      "tolerance": 1e-12,
+      "status": "MATCH"
+    }
+  ],
+  "engineeringQualified": false,
+  "highest_line_lof": null,
+  "warnings": [
+    "Published FLM1 discrepancy retained, not tuned.",
+    "W-2 is schematic only and remains unassessed. No full-line LOF, acoustic mode, CFD, fatigue life approval or plant qualification."
+  ]
+}

@@ -1,0 +1,1795 @@
+{
+  "schema": "CFDEI-cv04-validation/1",
+  "phase": "CV-04",
+  "scope": "Actual static browser FIP network pipeline; empirical EI, analytical transfer matrix, 1D acoustic FEA. No FVM/flow feedback or lock-in amplitude.",
+  "source": "Pinned source crosswalk and independent lossless analytical controls",
+  "numerical": {
+    "reference_count": 19,
+    "held": [
+      "REFUSE_ABOVE_SOUND_SPEED",
+      "REFUSE_DIVIDED_SIDEBRANCH",
+      "REFUSE_LIQUID",
+      "REFUSE_NO_LENGTH",
+      "REFUSE_NO_PHASE",
+      "REFUSE_NO_SOUND_SPEED",
+      "REFUSE_NO_VISCOSITY"
+    ],
+    "rows": [
+      {
+        "id": "CV04-SRC-EI_D22_COOLER_SUPPLY_DCRIT",
+        "status": "SOURCE_INPUT_INCOMPLETE",
+        "metrics": 2,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "NOT_RUN_OR_UNASSESSED",
+            "actual": null,
+            "expected": 258,
+            "signedError": null
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "NOT_RUN_OR_UNASSESSED",
+            "actual": null,
+            "expected": 0.2,
+            "signedError": null
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-EI_D22_PSV_BYPASS_DOWNSTREAM",
+        "status": "SOURCE_DISCREPANCY",
+        "metrics": 8,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "MATCH",
+            "actual": 28.31381315221838,
+            "expected": 28,
+            "signedError": 0.3138131522183798
+          },
+          {
+            "quantity": "Reynolds number",
+            "status": "MATCH",
+            "actual": 12274601.8558856,
+            "expected": 12300000,
+            "signedError": -25398.14411439933
+          },
+          {
+            "quantity": "Sound speed",
+            "status": "MATCH",
+            "actual": 428.4052662887188,
+            "expected": 428.4,
+            "signedError": 0.005266288718814849
+          },
+          {
+            "quantity": "Strouhal number S",
+            "status": "SOURCE_DISCREPANCY",
+            "actual": 0.2647894967493198,
+            "expected": 0.265,
+            "signedError": -0.00021050325068022735
+          },
+          {
+            "quantity": "Excitation frequency Fv",
+            "status": "MATCH",
+            "actual": 1076.7908985615607,
+            "expected": 1076.8,
+            "signedError": -0.009101438439302001
+          },
+          {
+            "quantity": "Acoustic natural frequency Fs",
+            "status": "MATCH",
+            "actual": 80.22862259588733,
+            "expected": 80.2,
+            "signedError": 0.028622595887327407
+          },
+          {
+            "quantity": "Fv / Fs",
+            "status": "MATCH",
+            "actual": 13.421530417957829,
+            "expected": 13.42,
+            "signedError": 0.0015304179578290444
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 1,
+            "expected": 1,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-EI_D22_PSV_BYPASS_UPSTREAM",
+        "status": "SOURCE_DISCREPANCY",
+        "metrics": 8,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "MATCH",
+            "actual": 39.84370836330031,
+            "expected": 40,
+            "signedError": -0.1562916366996916
+          },
+          {
+            "quantity": "Reynolds number",
+            "status": "MATCH",
+            "actual": 10257676.138378158,
+            "expected": 10300000,
+            "signedError": -42323.86162184179
+          },
+          {
+            "quantity": "Sound speed",
+            "status": "MATCH",
+            "actual": 456.38796331352916,
+            "expected": 456.4,
+            "signedError": -0.012036686470821678
+          },
+          {
+            "quantity": "Strouhal number S",
+            "status": "SOURCE_DISCREPANCY",
+            "actual": 0.35053813100952513,
+            "expected": 0.35,
+            "signedError": 0.0005381310095251557
+          },
+          {
+            "quantity": "Excitation frequency Fv",
+            "status": "MATCH",
+            "actual": 293.2015576215861,
+            "expected": 293.4,
+            "signedError": -0.19844237841385848
+          },
+          {
+            "quantity": "Acoustic natural frequency Fs",
+            "status": "MATCH",
+            "actual": 313.38640147529003,
+            "expected": 313.4,
+            "signedError": -0.013598524709948379
+          },
+          {
+            "quantity": "Fv / Fs",
+            "status": "MATCH",
+            "actual": 0.9355911942615179,
+            "expected": 0.94,
+            "signedError": -0.004408805738482013
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 0.29,
+            "expected": 0.29,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-EI_D22_RECYCLE_LINE",
+        "status": "REFERENCE_MATCH",
+        "metrics": 8,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "MATCH",
+            "actual": 156.61362606771533,
+            "expected": 157,
+            "signedError": -0.38637393228466976
+          },
+          {
+            "quantity": "Reynolds number",
+            "status": "MATCH",
+            "actual": 5190897.498986799,
+            "expected": 5190000,
+            "signedError": 897.4989867992699
+          },
+          {
+            "quantity": "Sound speed",
+            "status": "MATCH",
+            "actual": 456.38796331352916,
+            "expected": 456.4,
+            "signedError": -0.012036686470821678
+          },
+          {
+            "quantity": "Strouhal number S",
+            "status": "MATCH",
+            "actual": 1.0440339014075044,
+            "expected": 1.044,
+            "signedError": 3.390140750436643e-05
+          },
+          {
+            "quantity": "Excitation frequency Fv",
+            "status": "MATCH",
+            "actual": 52.202725860621015,
+            "expected": 52.2,
+            "signedError": 0.0027258606210125436
+          },
+          {
+            "quantity": "Acoustic natural frequency Fs",
+            "status": "MATCH",
+            "actual": 18.434494204428827,
+            "expected": 18.4,
+            "signedError": 0.03449420442882811
+          },
+          {
+            "quantity": "Fv / Fs",
+            "status": "MATCH",
+            "actual": 2.8317959408986377,
+            "expected": 2.83,
+            "signedError": 0.0017959408986376602
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 1,
+            "expected": 1,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-HAND_BELOW_CRITICAL_DIAMETER",
+        "status": "SOURCE_INPUT_INCOMPLETE",
+        "metrics": 2,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "NOT_RUN_OR_UNASSESSED",
+            "actual": null,
+            "expected": 252.313252202,
+            "signedError": null
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "NOT_RUN_OR_UNASSESSED",
+            "actual": null,
+            "expected": 0.2,
+            "signedError": null
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-HAND_BORES_NEARLY_EQUAL",
+        "status": "REFERENCE_MATCH",
+        "metrics": 7,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "MATCH",
+            "actual": 178.4124116152771,
+            "expected": 178.412411615,
+            "signedError": 2.7711166694643907e-10
+          },
+          {
+            "quantity": "Reynolds number",
+            "status": "MATCH",
+            "actual": 2666666.6666666665,
+            "expected": 2666666.66667,
+            "signedError": -3.3336691558361053e-06
+          },
+          {
+            "quantity": "Strouhal number S",
+            "status": "MATCH",
+            "actual": 0.49535439796317,
+            "expected": 0.495354397963,
+            "signedError": 1.6997514507011147e-13
+          },
+          {
+            "quantity": "Excitation frequency Fv",
+            "status": "MATCH",
+            "actual": 50.546367139098976,
+            "expected": 50.5463671391,
+            "signedError": -1.0231815394945443e-12
+          },
+          {
+            "quantity": "Acoustic natural frequency Fs",
+            "status": "MATCH",
+            "actual": 58.36666666666666,
+            "expected": 58.3666666667,
+            "signedError": -3.33386651618639e-11
+          },
+          {
+            "quantity": "Fv / Fs",
+            "status": "MATCH",
+            "actual": 0.8660142856498969,
+            "expected": 0.86601428565,
+            "signedError": -1.0313971898767704e-13
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 0.29,
+            "expected": 0.29,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-HAND_EQUAL_BORES",
+        "status": "REFERENCE_MATCH",
+        "metrics": 7,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "MATCH",
+            "actual": 178.4124116152771,
+            "expected": 178.412411615,
+            "signedError": 2.7711166694643907e-10
+          },
+          {
+            "quantity": "Reynolds number",
+            "status": "MATCH",
+            "actual": 2666666.6666666665,
+            "expected": 2666666.66667,
+            "signedError": -3.3336691558361053e-06
+          },
+          {
+            "quantity": "Strouhal number S",
+            "status": "MATCH",
+            "actual": 0.9970537676522432,
+            "expected": 0.997053767652,
+            "signedError": 2.431388423929093e-13
+          },
+          {
+            "quantity": "Excitation frequency Fv",
+            "status": "MATCH",
+            "actual": 99.7053767652243,
+            "expected": 99.7053767652,
+            "signedError": 2.4300561562995426e-11
+          },
+          {
+            "quantity": "Acoustic natural frequency Fs",
+            "status": "MATCH",
+            "actual": 58.36666666666666,
+            "expected": 58.3666666667,
+            "signedError": -3.33386651618639e-11
+          },
+          {
+            "quantity": "Fv / Fs",
+            "status": "MATCH",
+            "actual": 1.7082588823282292,
+            "expected": 1.70825888233,
+            "signedError": -1.7708057242771247e-12
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 1,
+            "expected": 1,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-HAND_HIGH_REYNOLDS",
+        "status": "REFERENCE_MATCH",
+        "metrics": 7,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "MATCH",
+            "actual": 53.19230405352435,
+            "expected": 53.1923040535,
+            "signedError": 2.4350299554498633e-11
+          },
+          {
+            "quantity": "Reynolds number",
+            "status": "MATCH",
+            "actual": 22500000,
+            "expected": 22500000,
+            "signedError": 0
+          },
+          {
+            "quantity": "Strouhal number S",
+            "status": "MATCH",
+            "actual": 0.3751382964855348,
+            "expected": 0.375138296486,
+            "signedError": -4.651834473179406e-13
+          },
+          {
+            "quantity": "Excitation frequency Fv",
+            "status": "MATCH",
+            "actual": 75.02765929710696,
+            "expected": 75.0276592971,
+            "signedError": 6.963318810448982e-12
+          },
+          {
+            "quantity": "Acoustic natural frequency Fs",
+            "status": "MATCH",
+            "actual": 41.199999999999996,
+            "expected": 41.2,
+            "signedError": -7.105427357601002e-15
+          },
+          {
+            "quantity": "Fv / Fs",
+            "status": "MATCH",
+            "actual": 1.8210596916773536,
+            "expected": 1.82105969168,
+            "signedError": -2.646327601496523e-12
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 1,
+            "expected": 1,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-HAND_HIGH_RE_EQUAL_BORES",
+        "status": "REFERENCE_MATCH",
+        "metrics": 7,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "MATCH",
+            "actual": 53.19230405352435,
+            "expected": 53.1923040535,
+            "signedError": 2.4350299554498633e-11
+          },
+          {
+            "quantity": "Reynolds number",
+            "status": "MATCH",
+            "actual": 22500000,
+            "expected": 22500000,
+            "signedError": 0
+          },
+          {
+            "quantity": "Strouhal number S",
+            "status": "MATCH",
+            "actual": 0.467,
+            "expected": 0.467,
+            "signedError": 0
+          },
+          {
+            "quantity": "Excitation frequency Fv",
+            "status": "MATCH",
+            "actual": 46.70000000000001,
+            "expected": 46.7,
+            "signedError": 7.105427357601002e-15
+          },
+          {
+            "quantity": "Acoustic natural frequency Fs",
+            "status": "MATCH",
+            "actual": 54.93333333333333,
+            "expected": 54.9333333333,
+            "signedError": 3.33315597345063e-11
+          },
+          {
+            "quantity": "Fv / Fs",
+            "status": "MATCH",
+            "actual": 0.8501213592233012,
+            "expected": 0.850121359223,
+            "signedError": 3.0120350658080497e-13
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 0.29,
+            "expected": 0.29,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-HAND_MASS_FLOW",
+        "status": "REFERENCE_MATCH",
+        "metrics": 8,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "MATCH",
+            "actual": 75.844762209207,
+            "expected": 75.8447622092,
+            "signedError": 7.005951374594588e-12
+          },
+          {
+            "quantity": "Reynolds number",
+            "status": "MATCH",
+            "actual": 10185916.357881302,
+            "expected": 10185916.3579,
+            "signedError": -1.8697232007980347e-05
+          },
+          {
+            "quantity": "Strouhal number S",
+            "status": "MATCH",
+            "actual": 0.33870521802793896,
+            "expected": 0.338705218028,
+            "signedError": -6.106226635438361e-14
+          },
+          {
+            "quantity": "Excitation frequency Fv",
+            "status": "MATCH",
+            "actual": 92.00061388828097,
+            "expected": 92.0006138883,
+            "signedError": -1.9028334463655483e-11
+          },
+          {
+            "quantity": "Acoustic natural frequency Fs",
+            "status": "MATCH",
+            "actual": 168.92,
+            "expected": 168.92,
+            "signedError": 0
+          },
+          {
+            "quantity": "Fv / Fs",
+            "status": "MATCH",
+            "actual": 0.5446401485216729,
+            "expected": 0.544640148522,
+            "signedError": -3.2718272535703363e-13
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 0.29,
+            "expected": 0.29,
+            "signedError": 0
+          },
+          {
+            "quantity": "Main line velocity",
+            "status": "MATCH",
+            "actual": 27.162443621016806,
+            "expected": 27.162443621,
+            "signedError": 1.680433570072637e-11
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-HAND_REYNOLDS_AT_SWITCH",
+        "status": "REFERENCE_MATCH",
+        "metrics": 7,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "MATCH",
+            "actual": 89.20620580763855,
+            "expected": 89.2062058076,
+            "signedError": 3.8554048842343036e-11
+          },
+          {
+            "quantity": "Reynolds number",
+            "status": "MATCH",
+            "actual": 15999999.999999998,
+            "expected": 16000000,
+            "signedError": -1.862645149230957e-09
+          },
+          {
+            "quantity": "Strouhal number S",
+            "status": "MATCH",
+            "actual": 0.36127798876654704,
+            "expected": 0.361277988767,
+            "signedError": -4.5297099404706387e-13
+          },
+          {
+            "quantity": "Excitation frequency Fv",
+            "status": "MATCH",
+            "actual": 36.1277988766547,
+            "expected": 36.1277988767,
+            "signedError": -4.529709940470639e-11
+          },
+          {
+            "quantity": "Acoustic natural frequency Fs",
+            "status": "MATCH",
+            "actual": 20.599999999999998,
+            "expected": 20.6,
+            "signedError": -3.552713678800501e-15
+          },
+          {
+            "quantity": "Fv / Fs",
+            "status": "MATCH",
+            "actual": 1.7537766444978011,
+            "expected": 1.7537766445,
+            "signedError": -2.198907722572585e-12
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 1,
+            "expected": 1,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-HAND_STEAM_GAS_DATA",
+        "status": "REFERENCE_MATCH",
+        "metrics": 8,
+        "comparisons": [
+          {
+            "quantity": "Critical sidebranch diameter",
+            "status": "MATCH",
+            "actual": 59.470803871759045,
+            "expected": 59.4708038718,
+            "signedError": -4.0955683289212175e-11
+          },
+          {
+            "quantity": "Reynolds number",
+            "status": "MATCH",
+            "actual": 4500000,
+            "expected": 4500000,
+            "signedError": 0
+          },
+          {
+            "quantity": "Strouhal number S",
+            "status": "MATCH",
+            "actual": 0.3751886850362587,
+            "expected": 0.375188685036,
+            "signedError": 2.5868196473766147e-13
+          },
+          {
+            "quantity": "Excitation frequency Fv",
+            "status": "MATCH",
+            "actual": 281.391513777194,
+            "expected": 281.391513777,
+            "signedError": 1.9400658857193775e-10
+          },
+          {
+            "quantity": "Acoustic natural frequency Fs",
+            "status": "MATCH",
+            "actual": 141.09209081404165,
+            "expected": 141.092090814,
+            "signedError": 4.1666226024972275e-11
+          },
+          {
+            "quantity": "Fv / Fs",
+            "status": "MATCH",
+            "actual": 1.9943819115138492,
+            "expected": 1.99438191151,
+            "signedError": 3.849143226375418e-12
+          },
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 1,
+            "expected": 1,
+            "signedError": 0
+          },
+          {
+            "quantity": "Sound speed",
+            "status": "MATCH",
+            "actual": 547.9304497632686,
+            "expected": 547.930449763,
+            "signedError": 2.686419975361787e-10
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-VERIDIAN_LINE_4",
+        "status": "REFERENCE_MATCH",
+        "metrics": 1,
+        "comparisons": [
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 1,
+            "expected": 1,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-SRC-VERIDIAN_LINE_8",
+        "status": "REFERENCE_MATCH",
+        "metrics": 1,
+        "comparisons": [
+          {
+            "quantity": "Deadleg pulsation LOF",
+            "status": "MATCH",
+            "actual": 1,
+            "expected": 1,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-FIP-OPEN-RIGID",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3,
+        "comparisons": [
+          {
+            "quantity": "Acoustic mode 1",
+            "status": "MATCH",
+            "actual": 85,
+            "expected": 85,
+            "signedError": 0
+          },
+          {
+            "quantity": "Acoustic mode 2",
+            "status": "MATCH",
+            "actual": 255,
+            "expected": 255,
+            "signedError": 0
+          },
+          {
+            "quantity": "Acoustic mode 3",
+            "status": "MATCH",
+            "actual": 425,
+            "expected": 425,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-FIP-RIGID-RIGID",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3,
+        "comparisons": [
+          {
+            "quantity": "Acoustic mode 1",
+            "status": "MATCH",
+            "actual": 170,
+            "expected": 170,
+            "signedError": 0
+          },
+          {
+            "quantity": "Acoustic mode 2",
+            "status": "MATCH",
+            "actual": 340,
+            "expected": 340,
+            "signedError": 0
+          },
+          {
+            "quantity": "Acoustic mode 3",
+            "status": "MATCH",
+            "actual": 510,
+            "expected": 510,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-FIP-OPEN-OPEN",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3,
+        "comparisons": [
+          {
+            "quantity": "Acoustic mode 1",
+            "status": "MATCH",
+            "actual": 170,
+            "expected": 170,
+            "signedError": 0
+          },
+          {
+            "quantity": "Acoustic mode 2",
+            "status": "MATCH",
+            "actual": 340,
+            "expected": 340,
+            "signedError": 0
+          },
+          {
+            "quantity": "Acoustic mode 3",
+            "status": "MATCH",
+            "actual": 510,
+            "expected": 510,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-FIP-2M",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3,
+        "comparisons": [
+          {
+            "quantity": "Acoustic mode 1",
+            "status": "MATCH",
+            "actual": 42.5,
+            "expected": 42.5,
+            "signedError": 0
+          },
+          {
+            "quantity": "Acoustic mode 2",
+            "status": "MATCH",
+            "actual": 127.5,
+            "expected": 127.5,
+            "signedError": 0
+          },
+          {
+            "quantity": "Acoustic mode 3",
+            "status": "MATCH",
+            "actual": 212.5,
+            "expected": 212.5,
+            "signedError": 0
+          }
+        ]
+      },
+      {
+        "id": "CV04-FIP-STAR",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3,
+        "comparisons": [
+          {
+            "quantity": "Acoustic mode 1",
+            "status": "MATCH",
+            "actual": 84.96586851772285,
+            "expected": 85,
+            "signedError": -0.034131482277146574
+          },
+          {
+            "quantity": "Acoustic mode 2",
+            "status": "MATCH",
+            "actual": 169.72704681605543,
+            "expected": 170,
+            "signedError": -0.2729531839445656
+          },
+          {
+            "quantity": "Acoustic mode 3",
+            "status": "MATCH",
+            "actual": 169.72704681605552,
+            "expected": 170,
+            "signedError": -0.2729531839444803
+          }
+        ]
+      }
+    ],
+    "sweep": [
+      170,
+      85,
+      42.5
+    ],
+    "engineeringQualified": false
+  },
+  "browser": {
+    "options": [
+      {
+        "id": "CV04-SRC-EI_D22_COOLER_SUPPLY_DCRIT",
+        "status": "SOURCE_INPUT_INCOMPLETE",
+        "metrics": 2
+      },
+      {
+        "id": "CV04-SRC-EI_D22_PSV_BYPASS_DOWNSTREAM",
+        "status": "SOURCE_DISCREPANCY",
+        "metrics": 8
+      },
+      {
+        "id": "CV04-SRC-EI_D22_PSV_BYPASS_UPSTREAM",
+        "status": "SOURCE_DISCREPANCY",
+        "metrics": 8
+      },
+      {
+        "id": "CV04-SRC-EI_D22_RECYCLE_LINE",
+        "status": "REFERENCE_MATCH",
+        "metrics": 8
+      },
+      {
+        "id": "CV04-SRC-HAND_BELOW_CRITICAL_DIAMETER",
+        "status": "SOURCE_INPUT_INCOMPLETE",
+        "metrics": 2
+      },
+      {
+        "id": "CV04-SRC-HAND_BORES_NEARLY_EQUAL",
+        "status": "REFERENCE_MATCH",
+        "metrics": 7
+      },
+      {
+        "id": "CV04-SRC-HAND_EQUAL_BORES",
+        "status": "REFERENCE_MATCH",
+        "metrics": 7
+      },
+      {
+        "id": "CV04-SRC-HAND_HIGH_REYNOLDS",
+        "status": "REFERENCE_MATCH",
+        "metrics": 7
+      },
+      {
+        "id": "CV04-SRC-HAND_HIGH_RE_EQUAL_BORES",
+        "status": "REFERENCE_MATCH",
+        "metrics": 7
+      },
+      {
+        "id": "CV04-SRC-HAND_MASS_FLOW",
+        "status": "REFERENCE_MATCH",
+        "metrics": 8
+      },
+      {
+        "id": "CV04-SRC-HAND_REYNOLDS_AT_SWITCH",
+        "status": "REFERENCE_MATCH",
+        "metrics": 7
+      },
+      {
+        "id": "CV04-SRC-HAND_STEAM_GAS_DATA",
+        "status": "REFERENCE_MATCH",
+        "metrics": 8
+      },
+      {
+        "id": "CV04-SRC-VERIDIAN_LINE_4",
+        "status": "REFERENCE_MATCH",
+        "metrics": 1
+      },
+      {
+        "id": "CV04-SRC-VERIDIAN_LINE_8",
+        "status": "REFERENCE_MATCH",
+        "metrics": 1
+      },
+      {
+        "id": "CV04-FIP-OPEN-RIGID",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV04-FIP-RIGID-RIGID",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV04-FIP-OPEN-OPEN",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV04-FIP-2M",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      },
+      {
+        "id": "CV04-FIP-STAR",
+        "status": "REFERENCE_MATCH",
+        "metrics": 3
+      }
+    ],
+    "quick": [
+      {
+        "case": "Open-rigid",
+        "actions": 23,
+        "typed": 11,
+        "frequency": 85,
+        "lof": null
+      },
+      {
+        "case": "2m",
+        "actions": 23,
+        "typed": 11,
+        "frequency": 42.5,
+        "lof": null
+      },
+      {
+        "case": "Open-open",
+        "actions": 23,
+        "typed": 11,
+        "frequency": 170,
+        "lof": null
+      },
+      {
+        "case": "Rigid-rigid",
+        "actions": 23,
+        "typed": 11,
+        "frequency": 170,
+        "lof": null
+      },
+      {
+        "case": "Star",
+        "actions": 21,
+        "typed": 10,
+        "frequency": 84.86352340802749,
+        "lof": null
+      },
+      {
+        "case": "EI source",
+        "actions": 23,
+        "typed": 11,
+        "frequency": null,
+        "lof": 1
+      }
+    ],
+    "downloads": 43,
+    "pageErrors": 0,
+    "externalNetwork": 0,
+    "engineeringQualified": false
+  },
+  "records": {
+    "CV04-FIP-2M-validation.json": "9dcc846c9dbb91d9137c461f4c1724c81ec89bcf2b031e06808b8db797cd1074",
+    "CV04-FIP-OPEN-OPEN-validation.json": "ed3f8a8cd9724056f669d602ce48f821e4c46df3e1ebcefa93cfe60eb3e614e3",
+    "CV04-FIP-OPEN-RIGID-validation.json": "e6fbf257d3b461b1f366f0c14d1e700044effd949c645e342cb199f4ddeba186",
+    "CV04-FIP-RIGID-RIGID-validation.json": "d62e6fd833e7c7447a09dd5254a900d882eb5a8e2752e2a68e0b83ee974185fc",
+    "CV04-FIP-STAR-validation.json": "da92cbf2c676e12c282e1eec5c695492de1e65453a7d153ede5e6dcf646298d0",
+    "CV04-SRC-EI_D22_COOLER_SUPPLY_DCRIT-validation.json": "1842bd20a99b7ca2791f06916cbb5ae94d95cefc2c70df74b2e955a171d40b06",
+    "CV04-SRC-EI_D22_PSV_BYPASS_DOWNSTREAM-validation.json": "f53e7bcc70d2b0bc70798837886b3a523db6b83562bb571188dcf888d87e20ef",
+    "CV04-SRC-EI_D22_PSV_BYPASS_UPSTREAM-validation.json": "43124f86c668302a73bb1456de225c2300e4ad015037faa8d7113e3b40f182ea",
+    "CV04-SRC-EI_D22_RECYCLE_LINE-validation.json": "25cb8ab1dd22f74e3f906e75ceef51a56e89a15f303c1edf0cd64af559ac93cc",
+    "CV04-SRC-HAND_BELOW_CRITICAL_DIAMETER-validation.json": "2944e7f3de370e69396ece92c510bafef5c03eb49071eb8810f39e8666630fac",
+    "CV04-SRC-HAND_BORES_NEARLY_EQUAL-validation.json": "60691d7a576f9f45eb6fa64a675c453b3b9f597f9a2121496e3e940d01358058",
+    "CV04-SRC-HAND_EQUAL_BORES-validation.json": "dd0e5a57b9182cd0562a35e002a5185dc421a0052f9e1fb974062a997295ef86",
+    "CV04-SRC-HAND_HIGH_REYNOLDS-validation.json": "4f58a1a00d7cfd573a05fc6053de958f17834cdbd288eda6f41672cdd8a83a32",
+    "CV04-SRC-HAND_HIGH_RE_EQUAL_BORES-validation.json": "f509a49d2b1dcd8152fbad2b628f18071efdd5a8945647b9788ad02fed9aa6ce",
+    "CV04-SRC-HAND_MASS_FLOW-validation.json": "05701c7776c78c7414224b543021ae8dbc4a0180a07a009e012d9fd7c20fef26",
+    "CV04-SRC-HAND_REYNOLDS_AT_SWITCH-validation.json": "c43edb018c25ce0a5ffc6fb3daf4ab537235ff070141d1fc3112452120b933f3",
+    "CV04-SRC-HAND_STEAM_GAS_DATA-validation.json": "98b98b83a01319a7670e41a7d9ce0ea7b938ca94ac3bc64c2da36f6683384cd9",
+    "CV04-SRC-VERIDIAN_LINE_4-validation.json": "205249da2001abdcc8c0c0da0199a04c10ca963f56ad8d89591d215144986105",
+    "CV04-SRC-VERIDIAN_LINE_8-validation.json": "14c7ec36262d39f5b21fa4a18294ab61a9a5ca7150213d3bb6717e78004fd2df",
+    "blank-2m.json": "28f511fd55f91939fb49210ba095010d8e75853165d5a78d6fb716c2fb5ef43b",
+    "blank-EI source.json": "0662fd7690febf81ae29d231918406be0e1f3b95c83475815d44620018da7d34",
+    "blank-Open-open.json": "c8ce94b360c147f4d512f2cd485f55f6b32b54feadea9a16011aed5e829c1b8d",
+    "blank-Open-rigid.json": "db0bbb45d4379fc1b96575ac4a30ada74083ae44fdad59c937082ac206be722b",
+    "blank-Rigid-rigid.json": "d52849dc618b6564205e7677a4d4e24650f64a1f7366b209fa6bf86e76bbf603",
+    "blank-Star.json": "6fcd3a64cdff052c42f909aba7cc4d1edb8d35a1d905c4a39882e7aa643c808e",
+    "length-sweep.json": "573014ba57ee7a263eab89756d54e75d1373c47c334c44db0e84697422d7db09"
+  },
+  "engineeringQualified": false,
+  "solverDefaultsChanged": false,
+  "legacy_browser": {
+    "passed": 15,
+    "checks": [
+      "Explicit opt-in separate workspace, blank cannot calculate",
+      "Actual SVG-selected mouth and rigid end: EI simple gas LOF .2, explicit length",
+      "Liquid refusal and stale previous result",
+      "Actual Worker 85/255/425, serial postprocessed mode and signed pressure probe, no LOF",
+      "Layout-only SVG edit retains exact receipt",
+      "Actual explicit forced resonance pole refuses finite amplitude",
+      "Physical length edit stales and clears review",
+      "Actual graphical D.2.2 upstream case LOF .29, source legacy 1.00 discrepancy retained",
+      "Saved/restored draft only; all reviews reset, no result adoption",
+      "Divided sidebranch refuses scalar EI and serial; full existing metric FEM succeeds",
+      "Actual star analytic multiplicity, exact graph JSON, no invented graph shape",
+      "Actual Worker cancellation refuses late result",
+      "Actual SVG add/connect, length never inferred from pixels",
+      "Actual UXML source-linked straight subset, no boundary inferred, original bytes unchanged",
+      "Legacy FIP calculator independently accessible; new draft not applied to it"
+    ],
+    "actualDownloads": 13,
+    "actualReceipts": 7,
+    "serialHz": 85,
+    "starHz": [
+      84.96586851772285,
+      169.72704681605543,
+      169.72704681605552
+    ],
+    "d22Lof": 0.29,
+    "sourceSha256": "1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70b1088d95c",
+    "unexpectedNetwork": 0,
+    "pageErrors": 0,
+    "solverChanged": false,
+    "engineeringQualified": false
+  },
+  "legacy_numerics": {
+    "passed": 18,
+    "checks": [
+      "Serial open-rigid exact Worker request and 85/255/425 analytical modes",
+      "Rigid-rigid 170Hz and open-open 170Hz from explicit boundary",
+      "Three-arm metric star, analytic symmetry/multiplicity and no LOF",
+      "Divided branch refuses EI and serial, full numerical graph succeeds",
+      "Liquid, multiphase, unspecified phase, unreviewed case refuse",
+      "Open end refused EI but accepted serial",
+      "Unknown role and incident main selection fail closed",
+      "Conflicting flow entries and supersonic refusal, mass basis exact SI",
+      "Explicit incomplete acoustic fields and no inferred length",
+      "Serial segmented branch path, physical length and 2m analytic mode",
+      "Explicit forced impedance / pole, no finite inferred amplitude",
+      "Dense graph 360 free DOF guard and disconnected failure",
+      "Receipt binds canonical input, layout movement exact; engineering edit stales and review reset",
+      "Serial normalized signed pressure analytic shape and boundary; graph no invented shape",
+      "Strict imported draft, reviews reset and injected result refused",
+      "Source crosswalk 21/88, 12 complete case LOFs and exact reported intermediate discrepancies",
+      "Seven source refusal classes are explicit negative checks, never treated as source passes",
+      "Actual EI LOF only separate receipt; CSV guarded"
+    ],
+    "source": {
+      "cases": 21,
+      "checks": 88,
+      "completeCFDEILofParity": 12,
+      "sourceBelowCriticalIncomplete": 2,
+      "mappedPass": 75,
+      "mappedDiscrepancies": [
+        {
+          "caseId": "EI_D22_PSV_BYPASS_DOWNSTREAM",
+          "quantity": "Strouhal number S",
+          "expected": 0.265,
+          "actual": 0.2647894967493198,
+          "relativeDeviation": 0.0007943518893593484,
+          "tolerance": 0.0005,
+          "status": "SOURCE_DISCREPANCY"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_UPSTREAM",
+          "quantity": "Strouhal number S",
+          "expected": 0.35,
+          "actual": 0.35053813100952513,
+          "relativeDeviation": 0.0015375171700718734,
+          "tolerance": 0.001,
+          "status": "SOURCE_DISCREPANCY"
+        }
+      ],
+      "unassessedChecks": 4,
+      "independentRefusalClasses": 7,
+      "line7": {
+        "ei": 0.29,
+        "legacy": 1
+      },
+      "results": [
+        {
+          "caseId": "EI_D22_PSV_BYPASS_DOWNSTREAM",
+          "quantity": "Critical sidebranch diameter",
+          "expected": 28,
+          "actual": 28.31381315221838,
+          "relativeDeviation": 0.01120761257922785,
+          "tolerance": 0.018,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_DOWNSTREAM",
+          "quantity": "Reynolds number",
+          "expected": 12300000,
+          "actual": 12274601.8558856,
+          "relativeDeviation": 0.0020648897653983193,
+          "tolerance": 0.0041,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_DOWNSTREAM",
+          "quantity": "Sound speed",
+          "expected": 428.4,
+          "actual": 428.4052662887188,
+          "relativeDeviation": 1.2292924180240078e-05,
+          "tolerance": 0.00012,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_DOWNSTREAM",
+          "quantity": "Strouhal number S",
+          "expected": 0.265,
+          "actual": 0.2647894967493198,
+          "relativeDeviation": 0.0007943518893593484,
+          "tolerance": 0.0005,
+          "status": "SOURCE_DISCREPANCY"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_DOWNSTREAM",
+          "quantity": "Excitation frequency Fv",
+          "expected": 1076.8,
+          "actual": 1076.7908985615607,
+          "relativeDeviation": 8.452301670971398e-06,
+          "tolerance": 5e-05,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_DOWNSTREAM",
+          "quantity": "Acoustic natural frequency Fs",
+          "expected": 80.2,
+          "actual": 80.22862259588733,
+          "relativeDeviation": 0.00035689022303400756,
+          "tolerance": 0.00063,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_DOWNSTREAM",
+          "quantity": "Fv / Fs",
+          "expected": 13.42,
+          "actual": 13.421530417957829,
+          "relativeDeviation": 0.00011404008627638186,
+          "tolerance": 0.00038,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_DOWNSTREAM",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 1,
+          "actual": 1,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_UPSTREAM",
+          "quantity": "Critical sidebranch diameter",
+          "expected": 40,
+          "actual": 39.84370836330031,
+          "relativeDeviation": 0.0039072909174922895,
+          "tolerance": 0.0125,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_UPSTREAM",
+          "quantity": "Reynolds number",
+          "expected": 10300000,
+          "actual": 10257676.138378158,
+          "relativeDeviation": 0.004109112778819591,
+          "tolerance": 0.0049,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_UPSTREAM",
+          "quantity": "Sound speed",
+          "expected": 456.4,
+          "actual": 456.38796331352916,
+          "relativeDeviation": 2.6373107955349866e-05,
+          "tolerance": 0.00011,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_UPSTREAM",
+          "quantity": "Strouhal number S",
+          "expected": 0.35,
+          "actual": 0.35053813100952513,
+          "relativeDeviation": 0.0015375171700718734,
+          "tolerance": 0.001,
+          "status": "SOURCE_DISCREPANCY"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_UPSTREAM",
+          "quantity": "Excitation frequency Fv",
+          "expected": 293.4,
+          "actual": 293.2015576215861,
+          "relativeDeviation": 0.0006763543913219445,
+          "tolerance": 0.0014,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_UPSTREAM",
+          "quantity": "Acoustic natural frequency Fs",
+          "expected": 313.4,
+          "actual": 313.38640147529003,
+          "relativeDeviation": 4.3390314964736376e-05,
+          "tolerance": 0.00016,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_UPSTREAM",
+          "quantity": "Fv / Fs",
+          "expected": 0.94,
+          "actual": 0.9355911942615179,
+          "relativeDeviation": 0.004690218870725547,
+          "tolerance": 0.005,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_PSV_BYPASS_UPSTREAM",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 0.29,
+          "actual": 0.29,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_RECYCLE_LINE",
+          "quantity": "Critical sidebranch diameter",
+          "expected": 157,
+          "actual": 156.61362606771533,
+          "relativeDeviation": 0.0024609804604119093,
+          "tolerance": 0.0032,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_RECYCLE_LINE",
+          "quantity": "Reynolds number",
+          "expected": 5190000,
+          "actual": 5190897.498986799,
+          "relativeDeviation": 0.00017292851383415606,
+          "tolerance": 0.001,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_RECYCLE_LINE",
+          "quantity": "Sound speed",
+          "expected": 456.4,
+          "actual": 456.38796331352916,
+          "relativeDeviation": 2.6373107955349866e-05,
+          "tolerance": 0.00011,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_RECYCLE_LINE",
+          "quantity": "Strouhal number S",
+          "expected": 1.044,
+          "actual": 1.0440339014075044,
+          "relativeDeviation": 3.247261255207513e-05,
+          "tolerance": 0.0005,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_RECYCLE_LINE",
+          "quantity": "Excitation frequency Fv",
+          "expected": 52.2,
+          "actual": 52.202725860621015,
+          "relativeDeviation": 5.2219552126677077e-05,
+          "tolerance": 0.001,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_RECYCLE_LINE",
+          "quantity": "Acoustic natural frequency Fs",
+          "expected": 18.4,
+          "actual": 18.434494204428827,
+          "relativeDeviation": 0.0018746850233058757,
+          "tolerance": 0.0028,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_RECYCLE_LINE",
+          "quantity": "Fv / Fs",
+          "expected": 2.83,
+          "actual": 2.8317959408986377,
+          "relativeDeviation": 0.0006346080913913994,
+          "tolerance": 0.0018,
+          "status": "PASS"
+        },
+        {
+          "caseId": "EI_D22_RECYCLE_LINE",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 1,
+          "actual": 1,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_BORES_NEARLY_EQUAL",
+          "quantity": "Critical sidebranch diameter",
+          "expected": 178.412411615,
+          "actual": 178.4124116152771,
+          "relativeDeviation": 1.5532084591985916e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_BORES_NEARLY_EQUAL",
+          "quantity": "Reynolds number",
+          "expected": 2666666.66667,
+          "actual": 2666666.6666666665,
+          "relativeDeviation": 1.2501259334369768e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_BORES_NEARLY_EQUAL",
+          "quantity": "Strouhal number S",
+          "expected": 0.495354397963,
+          "actual": 0.49535439796317,
+          "relativeDeviation": 3.431384595939483e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_BORES_NEARLY_EQUAL",
+          "quantity": "Excitation frequency Fv",
+          "expected": 50.5463671391,
+          "actual": 50.546367139098976,
+          "relativeDeviation": 2.0242434766455553e-14,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_BORES_NEARLY_EQUAL",
+          "quantity": "Acoustic natural frequency Fs",
+          "expected": 58.3666666667,
+          "actual": 58.36666666666666,
+          "relativeDeviation": 5.711935778728417e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_BORES_NEARLY_EQUAL",
+          "quantity": "Fv / Fs",
+          "expected": 0.86601428565,
+          "actual": 0.8660142856498969,
+          "relativeDeviation": 1.1909701802466685e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_BORES_NEARLY_EQUAL",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 0.29,
+          "actual": 0.29,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_EQUAL_BORES",
+          "quantity": "Critical sidebranch diameter",
+          "expected": 178.412411615,
+          "actual": 178.4124116152771,
+          "relativeDeviation": 1.5532084591985916e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_EQUAL_BORES",
+          "quantity": "Reynolds number",
+          "expected": 2666666.66667,
+          "actual": 2666666.6666666665,
+          "relativeDeviation": 1.2501259334369768e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_EQUAL_BORES",
+          "quantity": "Strouhal number S",
+          "expected": 0.997053767652,
+          "actual": 0.9970537676522432,
+          "relativeDeviation": 2.438573026663208e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_EQUAL_BORES",
+          "quantity": "Excitation frequency Fv",
+          "expected": 99.7053767652,
+          "actual": 99.7053767652243,
+          "relativeDeviation": 2.437236822265037e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_EQUAL_BORES",
+          "quantity": "Acoustic natural frequency Fs",
+          "expected": 58.3666666667,
+          "actual": 58.36666666666666,
+          "relativeDeviation": 5.711935778728417e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_EQUAL_BORES",
+          "quantity": "Fv / Fs",
+          "expected": 1.70825888233,
+          "actual": 1.7082588823282292,
+          "relativeDeviation": 1.0366143812241228e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_EQUAL_BORES",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 1,
+          "actual": 1,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_REYNOLDS",
+          "quantity": "Critical sidebranch diameter",
+          "expected": 53.1923040535,
+          "actual": 53.19230405352435,
+          "relativeDeviation": 4.577786201930166e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_REYNOLDS",
+          "quantity": "Reynolds number",
+          "expected": 22500000,
+          "actual": 22500000,
+          "relativeDeviation": 0,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_REYNOLDS",
+          "quantity": "Strouhal number S",
+          "expected": 0.375138296486,
+          "actual": 0.3751382964855348,
+          "relativeDeviation": 1.240031880710161e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_REYNOLDS",
+          "quantity": "Excitation frequency Fv",
+          "expected": 75.0276592971,
+          "actual": 75.02765929710696,
+          "relativeDeviation": 9.281002333919446e-14,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_REYNOLDS",
+          "quantity": "Acoustic natural frequency Fs",
+          "expected": 41.2,
+          "actual": 41.199999999999996,
+          "relativeDeviation": 1.7246182906798548e-16,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_REYNOLDS",
+          "quantity": "Fv / Fs",
+          "expected": 1.82105969168,
+          "actual": 1.8210596916773536,
+          "relativeDeviation": 1.4531800432390993e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_REYNOLDS",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 1,
+          "actual": 1,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_RE_EQUAL_BORES",
+          "quantity": "Critical sidebranch diameter",
+          "expected": 53.1923040535,
+          "actual": 53.19230405352435,
+          "relativeDeviation": 4.577786201930166e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_RE_EQUAL_BORES",
+          "quantity": "Reynolds number",
+          "expected": 22500000,
+          "actual": 22500000,
+          "relativeDeviation": 0,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_RE_EQUAL_BORES",
+          "quantity": "Strouhal number S",
+          "expected": 0.467,
+          "actual": 0.467,
+          "relativeDeviation": 0,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_RE_EQUAL_BORES",
+          "quantity": "Excitation frequency Fv",
+          "expected": 46.7,
+          "actual": 46.70000000000001,
+          "relativeDeviation": 1.521504787494861e-16,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_RE_EQUAL_BORES",
+          "quantity": "Acoustic natural frequency Fs",
+          "expected": 54.9333333333,
+          "actual": 54.93333333333333,
+          "relativeDeviation": 6.067638301188081e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_RE_EQUAL_BORES",
+          "quantity": "Fv / Fs",
+          "expected": 0.850121359223,
+          "actual": 0.8501213592233012,
+          "relativeDeviation": 3.5430648026077253e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_HIGH_RE_EQUAL_BORES",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 0.29,
+          "actual": 0.29,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_MASS_FLOW",
+          "quantity": "Critical sidebranch diameter",
+          "expected": 75.8447622092,
+          "actual": 75.844762209207,
+          "relativeDeviation": 9.237225050914278e-14,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_MASS_FLOW",
+          "quantity": "Reynolds number",
+          "expected": 10185916.3579,
+          "actual": 10185916.357881302,
+          "relativeDeviation": 1.835596459957099e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_MASS_FLOW",
+          "quantity": "Strouhal number S",
+          "expected": 0.338705218028,
+          "actual": 0.33870521802793896,
+          "relativeDeviation": 1.8028144564733492e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_MASS_FLOW",
+          "quantity": "Excitation frequency Fv",
+          "expected": 92.0006138883,
+          "actual": 92.00061388828097,
+          "relativeDeviation": 2.0682834232778283e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_MASS_FLOW",
+          "quantity": "Acoustic natural frequency Fs",
+          "expected": 168.92,
+          "actual": 168.92,
+          "relativeDeviation": 0,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_MASS_FLOW",
+          "quantity": "Fv / Fs",
+          "expected": 0.544640148522,
+          "actual": 0.5446401485216729,
+          "relativeDeviation": 6.007319259237781e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_MASS_FLOW",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 0.29,
+          "actual": 0.29,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_MASS_FLOW",
+          "quantity": "Main line velocity",
+          "expected": 27.162443621,
+          "actual": 27.162443621016806,
+          "relativeDeviation": 6.186606748346637e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_REYNOLDS_AT_SWITCH",
+          "quantity": "Critical sidebranch diameter",
+          "expected": 89.2062058076,
+          "actual": 89.20620580763855,
+          "relativeDeviation": 4.3219021023600567e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_REYNOLDS_AT_SWITCH",
+          "quantity": "Reynolds number",
+          "expected": 16000000,
+          "actual": 15999999.999999998,
+          "relativeDeviation": 1.164153218269348e-16,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_REYNOLDS_AT_SWITCH",
+          "quantity": "Strouhal number S",
+          "expected": 0.361277988767,
+          "actual": 0.36127798876654704,
+          "relativeDeviation": 1.2538018039598854e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_REYNOLDS_AT_SWITCH",
+          "quantity": "Excitation frequency Fv",
+          "expected": 36.1277988767,
+          "actual": 36.1277988766547,
+          "relativeDeviation": 1.2538018039598857e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_REYNOLDS_AT_SWITCH",
+          "quantity": "Acoustic natural frequency Fs",
+          "expected": 20.6,
+          "actual": 20.599999999999998,
+          "relativeDeviation": 1.7246182906798548e-16,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_REYNOLDS_AT_SWITCH",
+          "quantity": "Fv / Fs",
+          "expected": 1.7537766445,
+          "actual": 1.7537766444978011,
+          "relativeDeviation": 1.2538128669169792e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_REYNOLDS_AT_SWITCH",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 1,
+          "actual": 1,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_STEAM_GAS_DATA",
+          "quantity": "Critical sidebranch diameter",
+          "expected": 59.4708038718,
+          "actual": 59.470803871759045,
+          "relativeDeviation": 6.886687352923546e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_STEAM_GAS_DATA",
+          "quantity": "Reynolds number",
+          "expected": 4500000,
+          "actual": 4500000,
+          "relativeDeviation": 0,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_STEAM_GAS_DATA",
+          "quantity": "Strouhal number S",
+          "expected": 0.375188685036,
+          "actual": 0.3751886850362587,
+          "relativeDeviation": 6.894716580081312e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_STEAM_GAS_DATA",
+          "quantity": "Excitation frequency Fv",
+          "expected": 281.391513777,
+          "actual": 281.391513777194,
+          "relativeDeviation": 6.894542979206049e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_STEAM_GAS_DATA",
+          "quantity": "Acoustic natural frequency Fs",
+          "expected": 141.092090814,
+          "actual": 141.09209081404165,
+          "relativeDeviation": 2.953122728892037e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_STEAM_GAS_DATA",
+          "quantity": "Fv / Fs",
+          "expected": 1.99438191151,
+          "actual": 1.9943819115138492,
+          "relativeDeviation": 1.929993049055047e-12,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_STEAM_GAS_DATA",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 1,
+          "actual": 1,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        },
+        {
+          "caseId": "HAND_STEAM_GAS_DATA",
+          "quantity": "Sound speed",
+          "expected": 547.930449763,
+          "actual": 547.9304497632686,
+          "relativeDeviation": 4.902848484736999e-13,
+          "tolerance": 1e-10,
+          "status": "PASS"
+        },
+        {
+          "caseId": "VERIDIAN_LINE_4",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 1,
+          "actual": 1,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        },
+        {
+          "caseId": "VERIDIAN_LINE_8",
+          "quantity": "Deadleg pulsation LOF",
+          "expected": 1,
+          "actual": 1,
+          "relativeDeviation": 0,
+          "tolerance": 1e-12,
+          "status": "PASS"
+        }
+      ]
+    },
+    "engineeringQualified": false,
+    "solverChanged": false
+  }
+}

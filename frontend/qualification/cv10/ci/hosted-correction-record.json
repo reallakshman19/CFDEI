@@ -1,0 +1,36 @@
+{
+  "schema": "CFDEI-cv10-ci-correction/1",
+  "hosted_baseline": "5c2322009f85f3d5e792db1375c8f565af1b5846",
+  "pages": {
+    "run": 51413194243,
+    "job": 158862473228,
+    "failure": "Keyboard SVG hotspot focused but common .v0-svg-canvas [role=button]:focus-visible set outline:none; an accessible focus stroke/filter did not meet the keyboard outline contract.",
+    "fix": "Use explicit visible yellow 2px outline plus retained drop shadow for shared SVG and FIT editor controls.",
+    "local_replay": "Passed layout-equivalent 100/125/150% keyboard paths; actual native zoom not verified locally, required in hosted CI."
+  },
+  "native": {
+    "run": 51413194267,
+    "job": 158862473410,
+    "artifact": 17697056613,
+    "actual_receipt": [
+      {
+        "kind": "multi",
+        "view": "desktop",
+        "cells_per_diameter": 8,
+        "status": "FAIL",
+        "error": "Locator.click: Error: strict mode violation: get_by_role(\"button\", name=\"Sign In\") resolved to 2 elements:\n    1) <button type=\"submit\">Sign In</button> aka get_by_role(\"button\", name=\"Sign In\", exact=True)\n    2) <button>Sign in to native backend</button> aka get_by_role(\"button\", name=\"Sign in to native backend\")\n\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Sign In\")\n"
+      },
+      {
+        "kind": "multi",
+        "view": "desktop",
+        "cells_per_diameter": 12,
+        "status": "FAIL",
+        "error": "Locator.click: Error: strict mode violation: get_by_role(\"button\", name=\"Sign In\") resolved to 2 elements:\n    1) <button type=\"submit\">Sign In</button> aka get_by_role(\"button\", name=\"Sign In\", exact=True)\n    2) <button>Sign in to native backend</button> aka get_by_role(\"button\", name=\"Sign in to native backend\")\n\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Sign In\")\n"
+      }
+    ],
+    "root_cause": "Two button names matched non-exact Python Playwright Sign In selector; resolved to legitimate sign-in form and distinct native backend link. Native job never reached submission.",
+    "fix": "Exact Sign In selector in both native browser test drivers; py_compile passed; no production backend/API/solver changes.",
+    "actual_replay": "HOSTED_PENDING"
+  },
+  "engineeringQualified": false
+}

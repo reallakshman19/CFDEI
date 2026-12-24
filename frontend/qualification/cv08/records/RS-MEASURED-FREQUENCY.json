@@ -1,0 +1,91 @@
+{
+  "schema": "CFDEI-benchmark-validation/1",
+  "case_id": "CASE-EBF905734C2C463D",
+  "run_id": "RUN-633E97D96C614435",
+  "run_state": "CURRENT",
+  "input_sha256": "ee5bc8a8e59051c8d86e9da409804b9d36100bab4d35f10d90765f0d0b0570c9",
+  "method": "RS",
+  "method_class": "Analytical · measured frequency/order proximity",
+  "method_revision": "CV08-diagnostic-r1",
+  "method_limit": "Measured order only; no stall onset or EI T2.5 LOF.",
+  "reference": {
+    "id": "RS-MEASURED-FREQUENCY",
+    "source": "Independent frequency-distance comparison",
+    "reference_inputs": {
+      "measurement_basis": "measured_frequency",
+      "measured_hz": 17,
+      "shaft_rpm": 3000,
+      "modal_hz_csv": "12,20,40",
+      "user_band_percent": 10
+    },
+    "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+    "comparisons": [
+      {
+        "key": "measured_order",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": 0.34,
+        "actual": 0.34,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 1e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "nearest_mode_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": 20,
+        "actual": 20,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 2e-7,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "separation_percent",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": 15,
+        "actual": 15,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 1.5e-7,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "coincidence_status",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": "OUTSIDE_USER_BAND",
+        "actual": "OUTSIDE_USER_BAND",
+        "signedError": null,
+        "absoluteError": null,
+        "relativeError": null,
+        "limit": null,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      }
+    ]
+  },
+  "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+  "actual": {
+    "measured_stall_hz": 17,
+    "measured_order": 0.34,
+    "nearest_mode_hz": 20,
+    "separation_percent": 15,
+    "user_band_percent": 10,
+    "coincidence_status": "OUTSIDE_USER_BAND",
+    "lof": null
+  },
+  "warnings": [
+    "Measured-order frequency proximity only. No rotating-stall onset, rotating speed fraction, aerodynamic load, structural response or EI T2.5 LOF inferred. User band is a declared comparison rule, not a standard limit."
+  ],
+  "engineering_qualified": false
+}

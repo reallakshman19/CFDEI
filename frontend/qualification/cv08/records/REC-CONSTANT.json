@@ -1,0 +1,96 @@
+{
+  "schema": "CFDEI-benchmark-validation/1",
+  "case_id": "CASE-339BA5091BB3431E",
+  "run_id": "RUN-F541DFFF57D74BE0",
+  "run_state": "CURRENT",
+  "input_sha256": "36f17a55d27b3b5dd83e505ed5d562bf378535059eb5004a2113870d46f39257",
+  "method": "REC",
+  "method_class": "Numerical DFT / analytical acoustic mode",
+  "method_revision": "CV08-diagnostic-r1",
+  "method_limit": "Declared samples; no compressor/network forcing generation or EI T2.4 LOF.",
+  "reference": {
+    "id": "REC-CONSTANT",
+    "source": "Independent DC waveform",
+    "reference_inputs": {
+      "waveform_basis": "absolute",
+      "pressure_samples_pa": "100000,100000,100000,100000,100000,100000,100000,100000",
+      "period_s": 0.1,
+      "shaft_rpm": 600,
+      "acoustic_boundary": "not_assessed"
+    },
+    "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+    "comparisons": [
+      {
+        "key": "mean_pressure_pa",
+        "unit": "Pa",
+        "basis": "Fixture",
+        "reference": 100000,
+        "actual": 100000,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 0.001,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "ac_rms_pa",
+        "unit": "Pa",
+        "basis": "Fixture",
+        "reference": 0,
+        "actual": 0,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": null,
+        "limit": 1e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "analysis_status",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": "NO_RESOLVED_AC_COMPONENT",
+        "actual": "NO_RESOLVED_AC_COMPONENT",
+        "signedError": null,
+        "absoluteError": null,
+        "relativeError": null,
+        "limit": null,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "dominant_frequency_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": null,
+        "actual": null,
+        "signedError": null,
+        "absoluteError": null,
+        "relativeError": null,
+        "limit": null,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      }
+    ]
+  },
+  "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+  "actual": {
+    "mean_pressure_pa": 100000,
+    "ac_rms_pa": 0,
+    "peak_to_peak_pa": 0,
+    "dominant_harmonic": null,
+    "dominant_frequency_hz": null,
+    "dominant_order": null,
+    "dominant_peak_pa": null,
+    "nearest_acoustic_mode": null,
+    "nearest_acoustic_hz": null,
+    "separation_percent": null,
+    "analysis_status": "NO_RESOLVED_AC_COMPONENT",
+    "lof": null
+  },
+  "warnings": [
+    "Uniform one-period sample record, endpoint excluded; direct DFT and optional ideal 1D acoustic mode proximity. A measured or user-imposed waveform is not a compressor pulsation/network simulation. No alias, structural response, rod load or EI T2.4 LOF qualification."
+  ],
+  "engineering_qualified": false
+}

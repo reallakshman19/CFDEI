@@ -1,0 +1,275 @@
+{
+  "scope": "Development replay; not new independent holdouts or engineering qualification",
+  "evidence": [
+    {
+      "family": "TRANS/CAV authority",
+      "validMin": 1500000,
+      "invalidRefusals": 3,
+      "sourceStatus": "SOURCE_PUBLISHED_CONFLICT_NOT_COMPARED",
+      "engineeringLof": null
+    },
+    {
+      "family": "MECH signed phasor",
+      "input": {
+        "excitation": "force",
+        "mass_kg": 2,
+        "stiffness_n_m": 1500,
+        "damping_ratio": 0.04,
+        "excitation_hz": 3,
+        "force_n": -12
+      },
+      "actual": {
+        "natural_hz": 4.358637623494104,
+        "frequency_ratio": 0.6882884651454572,
+        "dynamic_magnification": 1.8898882905287608,
+        "relative_displacement_m": 0.015119106324230087,
+        "absolute_displacement_m": 0.015119106324230087,
+        "absolute_acceleration_m_s2": 5.371905539453732,
+        "amplification_phase_lag_deg": 5.973188413691641,
+        "relative_real_m": -0.01503702016963485,
+        "relative_imag_m": 0.0015733405420852147,
+        "relative_phase_deg": 174.02681158630838,
+        "absolute_real_m": -0.01503702016963485,
+        "absolute_imag_m": 0.0015733405420852147,
+        "absolute_phase_deg": 174.02681158630838,
+        "response_status": "LINEAR_HARMONIC_DIAGNOSTIC",
+        "lof": null
+      }
+    },
+    {
+      "family": "MECH signed phasor",
+      "input": {
+        "excitation": "force",
+        "mass_kg": 2,
+        "stiffness_n_m": 1500,
+        "damping_ratio": 0.04,
+        "excitation_hz": 3,
+        "force_n": 12
+      },
+      "actual": {
+        "natural_hz": 4.358637623494104,
+        "frequency_ratio": 0.6882884651454572,
+        "dynamic_magnification": 1.8898882905287608,
+        "relative_displacement_m": 0.015119106324230087,
+        "absolute_displacement_m": 0.015119106324230087,
+        "absolute_acceleration_m_s2": 5.371905539453732,
+        "amplification_phase_lag_deg": 5.973188413691641,
+        "relative_real_m": 0.01503702016963485,
+        "relative_imag_m": -0.0015733405420852147,
+        "relative_phase_deg": -5.973188413691642,
+        "absolute_real_m": 0.01503702016963485,
+        "absolute_imag_m": -0.0015733405420852147,
+        "absolute_phase_deg": -5.973188413691642,
+        "response_status": "LINEAR_HARMONIC_DIAGNOSTIC",
+        "lof": null
+      }
+    },
+    {
+      "family": "MECH signed phasor",
+      "input": {
+        "excitation": "force",
+        "mass_kg": 2,
+        "stiffness_n_m": 1500,
+        "damping_ratio": 0.04,
+        "excitation_hz": 3,
+        "force_n": 0
+      },
+      "actual": {
+        "natural_hz": 4.358637623494104,
+        "frequency_ratio": 0.6882884651454572,
+        "dynamic_magnification": 1.8898882905287608,
+        "relative_displacement_m": 0,
+        "absolute_displacement_m": 0,
+        "absolute_acceleration_m_s2": 0,
+        "amplification_phase_lag_deg": 5.973188413691641,
+        "relative_real_m": 0,
+        "relative_imag_m": 0,
+        "relative_phase_deg": null,
+        "absolute_real_m": 0,
+        "absolute_imag_m": 0,
+        "absolute_phase_deg": null,
+        "response_status": "LINEAR_HARMONIC_DIAGNOSTIC",
+        "lof": null
+      }
+    },
+    {
+      "family": "MECH base phasor",
+      "input": {
+        "excitation": "base",
+        "mass_kg": 10,
+        "stiffness_n_m": 1000,
+        "damping_ratio": 0.1,
+        "excitation_hz": 0.7957747154594768,
+        "base_displacement_m": -0.001
+      },
+      "actual": {
+        "natural_hz": 1.5915494309189535,
+        "frequency_ratio": 0.5,
+        "dynamic_magnification": 1.3216372009101796,
+        "relative_displacement_m": 0.0003304093002275449,
+        "absolute_displacement_m": 0.0013282289485393667,
+        "absolute_acceleration_m_s2": 0.03320572371348417,
+        "amplification_phase_lag_deg": 7.594643368591445,
+        "relative_real_m": -0.0003275109170305677,
+        "relative_imag_m": 0.00004366812227074236,
+        "relative_phase_deg": 172.40535663140858,
+        "absolute_real_m": -0.0013275109170305676,
+        "absolute_imag_m": 0.000043668122270742355,
+        "absolute_phase_deg": 178.11594976890822,
+        "response_status": "LINEAR_HARMONIC_DIAGNOSTIC",
+        "lof": null
+      }
+    },
+    {
+      "family": "REC source ambiguity",
+      "sampled": {
+        "mean_pressure_pa": 8.326672684688674e-17,
+        "ac_rms_pa": 0.7071067811865476,
+        "peak_to_peak_pa": 2,
+        "dominant_harmonic": 2,
+        "dominant_frequency_hz": 2,
+        "dominant_order": 2,
+        "dominant_peak_pa": 1,
+        "sample_rate_hz": 8,
+        "nyquist_hz": 4,
+        "spectral_resolution_hz": 1,
+        "nyquist_peak_pa": 1.1483229591082853e-16,
+        "source_frequency_hz": null,
+        "sampling_authority": "SAMPLED_DFT_ONLY_ALIAS_UNRESOLVED",
+        "nearest_acoustic_mode": null,
+        "nearest_acoustic_hz": null,
+        "separation_percent": null,
+        "analysis_status": "MEASURED_OR_DECLARED_WAVEFORM_DIAGNOSTIC",
+        "lof": null
+      },
+      "declared": {
+        "mean_pressure_pa": 0,
+        "ac_rms_pa": 0.7071067811865476,
+        "peak_to_peak_pa": 2,
+        "dominant_harmonic": 2,
+        "dominant_frequency_hz": 2,
+        "dominant_order": 2,
+        "dominant_peak_pa": 1,
+        "sample_rate_hz": 8,
+        "nyquist_hz": 4,
+        "spectral_resolution_hz": 1,
+        "nyquist_peak_pa": 6.123233995736765e-17,
+        "source_frequency_hz": 2,
+        "sampling_authority": "DECLARED_BANDLIMITED",
+        "nearest_acoustic_mode": 1,
+        "nearest_acoustic_hz": 2,
+        "separation_percent": 0,
+        "analysis_status": "MEASURED_OR_DECLARED_WAVEFORM_DIAGNOSTIC",
+        "lof": null
+      }
+    },
+    {
+      "family": "SBC fixed uniform EB",
+      "input": {
+        "root_constraint": "fixed",
+        "od_m": 0.02,
+        "id_m": 0.014,
+        "length_m": 0.2,
+        "young_pa": 200000000000,
+        "density_kg_m3": 7800,
+        "tip_mass_kg": 0,
+        "tip_force_n": -10,
+        "distributed_added_mass_kg_m": 0
+      },
+      "actual": 432.35623638320607,
+      "comparisonFE": 432.35623990944947,
+      "signedRelativeError": -8.155874897695723e-9,
+      "historicalRayleigh": 438.6909251593414
+    },
+    {
+      "family": "SBC fixed uniform EB",
+      "input": {
+        "root_constraint": "fixed",
+        "od_m": 0.02,
+        "id_m": 0.014,
+        "length_m": 0.2,
+        "young_pa": 200000000000,
+        "density_kg_m3": 7800,
+        "tip_mass_kg": 0,
+        "tip_force_n": -10,
+        "distributed_added_mass_kg_m": 2
+      },
+      "actual": 268.1178390585665,
+      "comparisonFE": 268.11784124891045,
+      "signedRelativeError": -8.169333023378006e-9,
+      "historicalRayleigh": 272.0461808351856
+    },
+    {
+      "family": "SBC fixed uniform EB",
+      "input": {
+        "root_constraint": "fixed",
+        "od_m": 0.02,
+        "id_m": 0.014,
+        "length_m": 0.2,
+        "young_pa": 200000000000,
+        "density_kg_m3": 7800,
+        "tip_mass_kg": 0.1,
+        "tip_force_n": -10,
+        "distributed_added_mass_kg_m": 0
+      },
+      "actual": 266.5740316752542,
+      "comparisonFE": 266.5740319777605,
+      "signedRelativeError": -1.1347928061405685e-9,
+      "historicalRayleigh": 267.1102873983205
+    },
+    {
+      "family": "SBC fixed uniform EB",
+      "input": {
+        "root_constraint": "fixed",
+        "od_m": 0.02,
+        "id_m": 0.014,
+        "length_m": 0.2,
+        "young_pa": 200000000000,
+        "density_kg_m3": 7800,
+        "tip_mass_kg": 0.1,
+        "tip_force_n": -10,
+        "distributed_added_mass_kg_m": 2
+      },
+      "actual": 210.48018375697208,
+      "comparisonFE": 210.48018440112605,
+      "signedRelativeError": -3.0604019703090543e-9,
+      "historicalRayleigh": 211.61230597111356
+    },
+    {
+      "family": "SBC fixed uniform EB",
+      "input": {
+        "root_constraint": "fixed",
+        "od_m": 0.02,
+        "id_m": 0.014,
+        "length_m": 0.2,
+        "young_pa": 200000000000,
+        "density_kg_m3": 7800,
+        "tip_mass_kg": 1,
+        "tip_force_n": -10,
+        "distributed_added_mass_kg_m": 0
+      },
+      "actual": 103.47222689457871,
+      "comparisonFE": 103.47222689316091,
+      "signedRelativeError": 1.370225428263881e-11,
+      "historicalRayleigh": 103.47686110062828
+    },
+    {
+      "family": "SBC fixed uniform EB",
+      "input": {
+        "root_constraint": "fixed",
+        "od_m": 0.02,
+        "id_m": 0.014,
+        "length_m": 0.2,
+        "young_pa": 200000000000,
+        "density_kg_m3": 7800,
+        "tip_mass_kg": 1,
+        "tip_force_n": -10,
+        "distributed_added_mass_kg_m": 2
+      },
+      "actual": 99.13113685244284,
+      "comparisonFE": 99.1311368629484,
+      "signedRelativeError": -1.0597638059824343e-10,
+      "historicalRayleigh": 99.1565381035699
+    }
+  ]
+}

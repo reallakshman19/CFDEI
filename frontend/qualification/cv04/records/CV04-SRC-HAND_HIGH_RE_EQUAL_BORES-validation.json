@@ -1,0 +1,486 @@
+{
+  "schema": "CFDEI-fip-benchmark-validation/1",
+  "benchmark_id": "CV04-SRC-HAND_HIGH_RE_EQUAL_BORES",
+  "case_id": "FIP-8D7ECE54-0AE4-4BB0-8180-36B7074E59E5",
+  "run_id": "RUN-5ebe1d2f-a030-45bb-bd65-1967a824d062",
+  "method": "FIP_EI",
+  "method_class": "Empirical EI 2008 T2.6 correlation + analytical quarter-wave",
+  "source": {
+    "basis": "HAND",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "4235dbfdb527b893b15d818ed30914650cc7386806d2cc46d9351c960af87a40",
+    "sourceSha256": "3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e",
+    "sourceCase": "HAND_HIGH_RE_EQUAL_BORES"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-fip-network/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "FIP-8D7ECE54-0AE4-4BB0-8180-36B7074E59E5",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "L",
+          "kind": "boundary",
+          "label": "L",
+          "position": {
+            "x": 100,
+            "y": 100
+          }
+        },
+        {
+          "id": "M",
+          "kind": "junction",
+          "label": "M",
+          "position": {
+            "x": 350,
+            "y": 100
+          }
+        },
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "R",
+          "position": {
+            "x": 650,
+            "y": 100
+          }
+        },
+        {
+          "id": "E",
+          "kind": "boundary",
+          "label": "E",
+          "position": {
+            "x": 350,
+            "y": 290
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ML",
+          "from": "L",
+          "to": "M",
+          "label": "ML",
+          "lengthM": 1
+        },
+        {
+          "id": "MR",
+          "from": "M",
+          "to": "R",
+          "label": "MR",
+          "lengthM": 1
+        },
+        {
+          "id": "B1",
+          "from": "M",
+          "to": "E",
+          "label": "B1",
+          "lengthM": 1.5
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "L",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "M",
+        "condition": "junction",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "R",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "E",
+        "condition": "rigid",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "ML",
+        "role": "main",
+        "idM": "0.3",
+        "density": "50",
+        "sound": "400",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "MR",
+        "role": "main",
+        "idM": "0.3",
+        "density": "50",
+        "sound": "400",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "B1",
+        "role": "branch",
+        "idM": "0.3",
+        "density": "50",
+        "sound": "400",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e",
+        "reviewed": true
+      }
+    ],
+    "settings": {
+      "phase": "gas",
+      "caseName": "CV04-SRC-HAND_HIGH_RE_EQUAL_BORES",
+      "basis": "Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e",
+      "reviewed": false,
+      "mouth": "M",
+      "end": "E",
+      "mainEdge": "ML",
+      "flowBasis": "velocity",
+      "velocity": "30",
+      "mass": "",
+      "viscosity": "0.00002",
+      "mouthCondition": "open",
+      "endCorrection": "0",
+      "modes": "3",
+      "tolerance": "1e-12",
+      "sweeps": "80",
+      "strouhal": "",
+      "throat": "",
+      "forcingHz": "",
+      "sourcePressure": "",
+      "attenuation": "",
+      "forcedTermination": "",
+      "resistance": "",
+      "reactance": ""
+    },
+    "sourceNote": "Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e · Source-mapped branch inputs only. Main-reach lengths are explicit schematic fixture assumptions unused by this EI correlation. Missing values remain blank."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-fip-network/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "FIP-8D7ECE54-0AE4-4BB0-8180-36B7074E59E5",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "L",
+          "kind": "boundary",
+          "label": "L",
+          "position": {
+            "x": 100,
+            "y": 100
+          }
+        },
+        {
+          "id": "M",
+          "kind": "junction",
+          "label": "M",
+          "position": {
+            "x": 350,
+            "y": 100
+          }
+        },
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "R",
+          "position": {
+            "x": 650,
+            "y": 100
+          }
+        },
+        {
+          "id": "E",
+          "kind": "boundary",
+          "label": "E",
+          "position": {
+            "x": 350,
+            "y": 290
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ML",
+          "from": "L",
+          "to": "M",
+          "label": "ML",
+          "lengthM": 1
+        },
+        {
+          "id": "MR",
+          "from": "M",
+          "to": "R",
+          "label": "MR",
+          "lengthM": 1
+        },
+        {
+          "id": "B1",
+          "from": "M",
+          "to": "E",
+          "label": "B1",
+          "lengthM": 1.5
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "L",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "M",
+        "condition": "junction",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "R",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "E",
+        "condition": "rigid",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "ML",
+        "role": "main",
+        "idM": "0.3",
+        "density": "50",
+        "sound": "400",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "MR",
+        "role": "main",
+        "idM": "0.3",
+        "density": "50",
+        "sound": "400",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "B1",
+        "role": "branch",
+        "idM": "0.3",
+        "density": "50",
+        "sound": "400",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e",
+        "reviewed": true
+      }
+    ],
+    "settings": {
+      "phase": "gas",
+      "caseName": "CV04-SRC-HAND_HIGH_RE_EQUAL_BORES",
+      "basis": "Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e",
+      "reviewed": true,
+      "mouth": "M",
+      "end": "E",
+      "mainEdge": "ML",
+      "flowBasis": "velocity",
+      "velocity": "30",
+      "mass": "",
+      "viscosity": "0.00002",
+      "mouthCondition": "open",
+      "endCorrection": "0",
+      "modes": "3",
+      "tolerance": "1e-12",
+      "sweeps": "80",
+      "strouhal": "",
+      "throat": "",
+      "forcingHz": "",
+      "sourcePressure": "",
+      "attenuation": "",
+      "forcedTermination": "",
+      "resistance": "",
+      "reactance": ""
+    },
+    "sourceNote": "Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e · Source-mapped branch inputs only. Main-reach lengths are explicit schematic fixture assumptions unused by this EI correlation. Missing values remain blank."
+  },
+  "receipt": {
+    "schema": "CFDEI-fip-network-receipt/1",
+    "canonicalInput": "{\"draftKey\":\"{\\\"schema\\\":\\\"CFDEI-fip-network/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"FIP-8D7ECE54-0AE4-4BB0-8180-36B7074E59E5\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"E\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"E\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"L\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"junction\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"M\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"R\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"E\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"B1\\\\\\\",\\\\\\\"lengthM\\\\\\\":1.5},{\\\\\\\"id\\\\\\\":\\\\\\\"ML\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"ML\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"MR\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"M\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"MR\\\\\\\",\\\\\\\"lengthM\\\\\\\":1}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"L\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"M\\\",\\\"condition\\\":\\\"junction\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"R\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"E\\\",\\\"condition\\\":\\\"rigid\\\",\\\"basis\\\":\\\"Synthetic fixture only\\\",\\\"reviewed\\\":true}],\\\"edges\\\":[{\\\"id\\\":\\\"ML\\\",\\\"role\\\":\\\"main\\\",\\\"idM\\\":\\\"0.3\\\",\\\"density\\\":\\\"50\\\",\\\"sound\\\":\\\"400\\\",\\\"elements\\\":\\\"16\\\",\\\"basis\\\":\\\"Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e · main reach schematic 1 m, not a source main length or plant geometry\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"MR\\\",\\\"role\\\":\\\"main\\\",\\\"idM\\\":\\\"0.3\\\",\\\"density\\\":\\\"50\\\",\\\"sound\\\":\\\"400\\\",\\\"elements\\\":\\\"16\\\",\\\"basis\\\":\\\"Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e · main reach schematic 1 m, not a source main length or plant geometry\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"B1\\\",\\\"role\\\":\\\"branch\\\",\\\"idM\\\":\\\"0.3\\\",\\\"density\\\":\\\"50\\\",\\\"sound\\\":\\\"400\\\",\\\"elements\\\":\\\"16\\\",\\\"basis\\\":\\\"Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e\\\",\\\"reviewed\\\":true}],\\\"settings\\\":{\\\"phase\\\":\\\"gas\\\",\\\"caseName\\\":\\\"CV04-SRC-HAND_HIGH_RE_EQUAL_BORES\\\",\\\"basis\\\":\\\"Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e\\\",\\\"reviewed\\\":true,\\\"mouth\\\":\\\"M\\\",\\\"end\\\":\\\"E\\\",\\\"mainEdge\\\":\\\"ML\\\",\\\"flowBasis\\\":\\\"velocity\\\",\\\"velocity\\\":\\\"30\\\",\\\"mass\\\":\\\"\\\",\\\"viscosity\\\":\\\"0.00002\\\",\\\"mouthCondition\\\":\\\"open\\\",\\\"endCorrection\\\":\\\"0\\\",\\\"modes\\\":\\\"3\\\",\\\"tolerance\\\":\\\"1e-12\\\",\\\"sweeps\\\":\\\"80\\\",\\\"strouhal\\\":\\\"\\\",\\\"throat\\\":\\\"\\\",\\\"forcingHz\\\":\\\"\\\",\\\"sourcePressure\\\":\\\"\\\",\\\"attenuation\\\":\\\"\\\",\\\"forcedTermination\\\":\\\"\\\",\\\"resistance\\\":\\\"\\\",\\\"reactance\\\":\\\"\\\"},\\\"sourceNote\\\":\\\"Existing 3D_Converters source crosswalk HAND_HIGH_RE_EQUAL_BORES · HAND · 3dd8949350c2ca846726c1a64d608df9c5f21bc46e9f3ea18f042889507a1e2e · Source-mapped branch inputs only. Main-reach lengths are explicit schematic fixture assumptions unused by this EI correlation. Missing values remain blank.\\\"}\",\"request\":{\"method\":\"FIP_EI\",\"values\":{\"length_m\":1.5,\"diameter_m\":0.3,\"main_id_m\":0.3,\"sound_m_s\":400,\"density_kg_m3\":50,\"viscosity_pa_s\":0.00002,\"velocity_m_s\":30},\"path\":[\"B1\"],\"lengthM\":1.5,\"scope\":\"EI T2.6 simple closed-ended gas sidebranch screening only, not acoustic fatigue or lock-in\"}}",
+    "inputSha256": "c3730f1ee6c1baef92c2e4b59afac47a89130f6d0997e4e94bcb87fa0b367c0c",
+    "request": {
+      "method": "FIP_EI",
+      "values": {
+        "length_m": 1.5,
+        "diameter_m": 0.3,
+        "main_id_m": 0.3,
+        "sound_m_s": 400,
+        "density_kg_m3": 50,
+        "viscosity_pa_s": 0.00002,
+        "velocity_m_s": 30
+      },
+      "path": [
+        "B1"
+      ],
+      "lengthM": 1.5,
+      "scope": "EI T2.6 simple closed-ended gas sidebranch screening only, not acoustic fatigue or lock-in"
+    },
+    "result": {
+      "values": {
+        "reynolds": 22500000,
+        "critical_diameter_m": 0.053192304053524354,
+        "acoustic_hz": 54.93333333333333,
+        "strouhal": 0.467,
+        "excitation_hz": 46.70000000000001,
+        "frequency_ratio": 0.8501213592233012,
+        "lof": 0.29,
+        "basis": "high Reynolds"
+      },
+      "warnings": [
+        "EI 2008 T2.6 empirical screening for a simple closed-ended gas sidebranch; not a measured resonance or amplitude."
+      ]
+    },
+    "engineeringQualified": false,
+    "designAuthority": false,
+    "lof": 0.29,
+    "sourceCrosswalk": {
+      "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+      "manifest": "ValidationRecords/EngineeringCalculations/VIB.DEADLEG.PULSATION/index.json",
+      "manifestSha256": "4235dbfdb527b893b15d818ed30914650cc7386806d2cc46d9351c960af87a40",
+      "sourceCases": 21,
+      "sourceChecks": 88,
+      "line7": {
+        "eiLof": 0.29,
+        "legacyLof": 1,
+        "status": "UNRESOLVED_LEGACY_DISCREPANCY"
+      },
+      "scope": "Source evidence only; CFDEI adapter not a source-engine qualification"
+    }
+  },
+  "input_sha256": "c3730f1ee6c1baef92c2e4b59afac47a89130f6d0997e4e94bcb87fa0b367c0c",
+  "status": "REFERENCE_MATCH",
+  "comparisons": [
+    {
+      "quantity": "Critical sidebranch diameter",
+      "key": "critical_diameter_mm",
+      "value": 53.1923040535,
+      "unit": "mm",
+      "relativeTolerance": 1e-10,
+      "actual": 53.19230405352435,
+      "signedError": 2.4350299554498633e-11,
+      "absoluteError": 2.4350299554498633e-11,
+      "relativeError": 4.577786201930166e-13,
+      "tolerance": 5.31923040535e-9,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Reynolds number",
+      "key": "reynolds",
+      "value": 22500000,
+      "unit": "",
+      "relativeTolerance": 1e-10,
+      "actual": 22500000,
+      "signedError": 0,
+      "absoluteError": 0,
+      "relativeError": 0,
+      "tolerance": 0.0022500000000000003,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Strouhal number S",
+      "key": "strouhal",
+      "value": 0.467,
+      "unit": "",
+      "relativeTolerance": 1e-10,
+      "actual": 0.467,
+      "signedError": 0,
+      "absoluteError": 0,
+      "relativeError": 0,
+      "tolerance": 4.6700000000000004e-11,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Excitation frequency Fv",
+      "key": "excitation_hz",
+      "value": 46.7,
+      "unit": "Hz",
+      "relativeTolerance": 1e-10,
+      "actual": 46.70000000000001,
+      "signedError": 7.105427357601002e-15,
+      "absoluteError": 7.105427357601002e-15,
+      "relativeError": 1.521504787494861e-16,
+      "tolerance": 4.670000000000001e-9,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Acoustic natural frequency Fs",
+      "key": "acoustic_hz",
+      "value": 54.9333333333,
+      "unit": "Hz",
+      "relativeTolerance": 1e-10,
+      "actual": 54.93333333333333,
+      "signedError": 3.33315597345063e-11,
+      "absoluteError": 3.33315597345063e-11,
+      "relativeError": 6.067638301188081e-13,
+      "tolerance": 5.49333333333e-9,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Fv / Fs",
+      "key": "frequency_ratio",
+      "value": 0.850121359223,
+      "unit": "",
+      "relativeTolerance": 1e-10,
+      "actual": 0.8501213592233012,
+      "signedError": 3.0120350658080497e-13,
+      "absoluteError": 3.0120350658080497e-13,
+      "relativeError": 3.5430648026077253e-13,
+      "tolerance": 8.501213592230001e-11,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Deadleg pulsation LOF",
+      "key": "lof",
+      "value": 0.29,
+      "unit": "",
+      "relativeTolerance": 1e-12,
+      "actual": 0.29,
+      "signedError": 0,
+      "absoluteError": 0,
+      "relativeError": 0,
+      "tolerance": 2.9e-13,
+      "status": "MATCH"
+    }
+  ],
+  "known_unresolved_source": {
+    "ei": 0.29,
+    "legacy": 1,
+    "disposition": "unresolved; no tolerance fitting"
+  },
+  "warnings": [
+    "Reference replay only; not qualified plant or lock-in amplitude. Missing source values and legacy disagreements remain explicit."
+  ],
+  "engineering_qualified": false
+}

@@ -27,7 +27,7 @@ try{
  assert.equal(await tab("FIT").getAttribute("aria-selected"),"true");
  await page.screenshot({path:out+"/p1-landing.png",fullPage:false});
  const firstActions=await Promise.all([box(button("Open a benchmark")),box(button("Start a case")),box(page.getByLabel("Import any local case JSON"))]);assert.ok(firstActions.every(y=>y<500),firstActions.join(","));
- const names=await page.getByRole("tablist",{name:"Screening mechanisms"}).getByRole("tab").allTextContents();assert.deepEqual(names.slice(0,3),["FIT","FIP","TW"]);
+ const names=await page.getByRole("tablist",{name:"Screening mechanisms"}).getByRole("tab").evaluateAll(els=>els.map(e=>[...e.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join("").trim()));assert.deepEqual(names.slice(0,3),["FIT","FIP","TW"]);
  await tab("FIT").focus();await tab("FIT").press("ArrowRight");assert.equal(await tab("FIP").getAttribute("aria-selected"),"true");
  await tab("FIP").press("Home");assert.equal(await tab("FIT").getAttribute("aria-selected"),"true");
  await button("Start a case").focus();await button("Start a case").press("Enter");
@@ -42,7 +42,7 @@ try{
  const lof=Number(await page.locator('[data-result="governing_lof"]').textContent());assert.ok(Math.abs(lof-5.152746149865874)<1e-6);
  await button("View local result").click();
  const local=page.getByRole("region",{name:"Local result"});await local.getByText(/Current calculation/).waitFor();
- assert.match(await local.textContent(),/P1 keyboard pilot.*EI correlation|EI correlation.*P1 keyboard pilot/);
+ assert.match(await local.textContent(),/P1 keyboard pilot.*EI 2008 correlation|EI 2008 correlation.*P1 keyboard pilot/);
  const download=page.waitForEvent("download");await local.getByRole("button",{name:"Export local result CSV",exact:true}).click();assert.match(await readFile(await(await download).path(),"utf8"),/"result","governing_lof"/);
  await page.screenshot({path:out+"/p1-local-results.png",fullPage:false});
  await local.getByRole("button",{name:"Return to inputs"}).click();assert.equal(await field("velocity_m_s").inputValue(),"5");
@@ -50,7 +50,7 @@ try{
  // The diagnostic picker is available only from the explicit advanced view.
  assert.equal(await page.getByLabel("Local method",{exact:true}).locator('option[value="DFG2D"]').count(),0);
  await tab("Advanced Diagnostics").click();for(const m of ["FLOW2D","DFG2D","ACOUSTIC2D"])assert.equal(await page.getByLabel("Local method",{exact:true}).locator('option[value="'+m+'"]').count(),1);
- for(const ref of ["MECH","REC","RS"]){await tab(ref).click();assert.match(await page.getByRole("tabpanel").textContent(),/Reference only/);assert.equal(await button("Calculate locally").count(),0);}
+ for(const ref of ["MECH","REC","RS"]){await tab(ref).click();assert.match(await page.getByRole("tabpanel").textContent(),/Bounded diagnostic prototype/);assert.equal(await button("Calculate locally").count(),1);}
  await button("Screening Register").click();assert.ok(await box(page.getByLabel("Import plant CSV or XLSX",{exact:true}))<500);assert.ok(await button("Run local reference batch").isEnabled());
  await button("Run local reference batch").click();await page.locator("[data-batch-status]").filter({hasText:"Reference batch complete"}).waitFor();
  assert.match(await page.locator("[data-screen-summary]").textContent(),/Assessed: \d+.*Unassessed/);
@@ -60,8 +60,8 @@ try{
  assert.equal(await page.getByRole("tablist",{name:"Screening mechanisms"}).getByRole("tab").count(),10);
  for(const name of ["FIT","FIP","TW","AIV","TRANS","CAV/FLASH","SBC","MECH","REC","RS"]){
    await tab(name).click();
-   if(["MECH","REC","RS"].includes(name))assert.match(await page.getByRole("tabpanel").textContent(),/Reference only/);
-   else assert.ok(await page.locator("[data-open-register-method]").first().isVisible());
+   if(["MECH","REC","RS"].includes(name))assert.match(await page.getByRole("tabpanel").textContent(),/Bounded diagnostic prototype/);
+   assert.ok(await page.locator("[data-open-register-method]").first().isVisible());
    assert.equal(await page.getByLabel("Local method",{exact:true}).count(),0);assert.equal(await button("Calculate locally").count(),0);
  }
  await page.getByText("Screening methods and reference views",{exact:true}).click();
@@ -123,5 +123,5 @@ try{
  }
  const mismatch=await session(fixtureApi);await mismatch.button("Compute monitor").click();await mismatch.page.getByLabel("Native job",{exact:true}).selectOption("mismatch-fixture");await mismatch.page.getByText(/Stage:.*COMPLETED/).waitFor();await mismatch.button("Inspect Results & Download Packages →").click();await mismatch.page.getByText(/Native report job ID does not match selected job/).waitFor();assert.equal(await mismatch.button("Download Full OpenFOAM/preCICE Case (.zip)").count(),0);await mismatch.context.close();
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({desktop:"1440x900",entryY:firstActions,calculateY,fitLof:lof,staticPrimaryRoutes:3,nativePrimaryRoutes:5,screeningViews:10,diagnostics:3,referenceOnly:3,fixtureStages:["QUEUED","RUNNING","CANCEL_REQUESTED","CANCELLED","FAILED","COMPLETED"],fixtureExports:exports,blockedApi:0}));
+ console.log(JSON.stringify({desktop:"1440x900",entryY:firstActions,calculateY,fitLof:lof,staticPrimaryRoutes:3,nativePrimaryRoutes:5,screeningViews:10,diagnostics:3,diagnosticPrototypes:3,fixtureStages:["QUEUED","RUNNING","CANCEL_REQUESTED","CANCELLED","FAILED","COMPLETED"],fixtureExports:exports,blockedApi:0}));
 }finally{await browser.close();}

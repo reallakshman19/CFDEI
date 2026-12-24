@@ -1,0 +1,75 @@
+{
+  "schema": "CFDEI-local-case/1",
+  "revision": "IR02-static-r1",
+  "method": "SBC",
+  "inputs": {
+    "geometry_score": "0.7",
+    "location_score": "0.8",
+    "main_lof": "0.4"
+  },
+  "result": {
+    "values": {
+      "modifier": 0.7,
+      "lof": 0.568,
+      "root_moment_nm": null,
+      "nominal_stress_pa": null,
+      "tip_displacement_m": null,
+      "first_rayleigh_hz": null,
+      "weld_hotspot_stress": null
+    },
+    "warnings": [
+      "Enter geometry and location scores from their applicable EI source. Cantilever stress is nominal section stress."
+    ]
+  },
+  "status": "Calculated",
+  "error": "",
+  "elapsed_ms": 22,
+  "quantity_basis": {
+    "first_rayleigh_hz": "Cantilever Rayleigh frequency (Hz)"
+  },
+  "assessment": {
+    "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+    "engineering_qualified": false,
+    "current_result": true,
+    "lof_metric": "lof",
+    "lof": 0.568,
+    "lof_status": "SCORE_AVAILABLE"
+  },
+  "input_origin": "Edited manual entry",
+  "case_context": {
+    "id": "CASE-CC2A2B6D70A1440D",
+    "name": ""
+  },
+  "run_id": "RUN-790F06FEC75D40CF",
+  "run_state": "CURRENT",
+  "canonical_input": "{\"method\":\"SBC\",\"revision\":\"IR02-static-r1\",\"inputs\":{\"geometry_score\":\"0.7\",\"location_score\":\"0.8\",\"main_lof\":\"0.4\"}}",
+  "input_sha256": "2767e18b4a82da70a8004d95ec86e0a325cde384e54e082044060ba3fa8215a9",
+  "method_class": "Empirical supplied scores + analytical Rayleigh cantilever",
+  "method_basis": "EI score / beam model",
+  "validation_record": {
+    "schema": "CFDEI-benchmark-validation/1",
+    "case_id": "CASE-CC2A2B6D70A1440D",
+    "run_id": "RUN-790F06FEC75D40CF",
+    "run_state": "CURRENT",
+    "input_sha256": "2767e18b4a82da70a8004d95ec86e0a325cde384e54e082044060ba3fa8215a9",
+    "method": "SBC",
+    "method_class": "Empirical supplied scores + analytical Rayleigh cantilever",
+    "method_revision": "IR02-static-r1",
+    "method_limit": "EI score and optional nominal cantilever response; not hotspot stress.",
+    "reference": null,
+    "status": "NO_REFERENCE_SELECTED",
+    "actual": {
+      "modifier": 0.7,
+      "lof": 0.568,
+      "root_moment_nm": null,
+      "nominal_stress_pa": null,
+      "tip_displacement_m": null,
+      "first_rayleigh_hz": null,
+      "weld_hotspot_stress": null
+    },
+    "warnings": [
+      "Enter geometry and location scores from their applicable EI source. Cantilever stress is nominal section stress."
+    ],
+    "engineering_qualified": false
+  }
+}

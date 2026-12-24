@@ -1,0 +1,369 @@
+{
+  "schema": "CFDEI-local-case/1",
+  "revision": "CV08-diagnostic-r1",
+  "method": "REC",
+  "inputs": {
+    "waveform_basis": "pressure_deviation",
+    "pressure_samples_pa": "0,1000,0,-1000,0,1000,0,-1000",
+    "period_s": 0.1,
+    "shaft_rpm": 600,
+    "acoustic_boundary": "open-rigid",
+    "sound_m_s": 340,
+    "length_m": 4.25
+  },
+  "result": {
+    "values": {
+      "mean_pressure_pa": 0,
+      "ac_rms_pa": 707.1067811865476,
+      "peak_to_peak_pa": 2000,
+      "dominant_harmonic": 2,
+      "dominant_frequency_hz": 20,
+      "dominant_order": 2,
+      "dominant_peak_pa": 1000,
+      "nearest_acoustic_mode": 1,
+      "nearest_acoustic_hz": 20,
+      "separation_percent": 0,
+      "analysis_status": "MEASURED_OR_DECLARED_WAVEFORM_DIAGNOSTIC",
+      "lof": null
+    },
+    "warnings": [
+      "Uniform one-period sample record, endpoint excluded; direct DFT and optional ideal 1D acoustic mode proximity. A measured or user-imposed waveform is not a compressor pulsation/network simulation. No alias, structural response, rod load or EI T2.4 LOF qualification."
+    ],
+    "series": [
+      {
+        "label": "Declared pressure samples (Pa)",
+        "x": [
+          0,
+          0.0125,
+          0.025,
+          0.037500000000000006,
+          0.05,
+          0.0625,
+          0.07500000000000001,
+          0.08750000000000001
+        ],
+        "y": [
+          0,
+          1000,
+          0,
+          -1000,
+          0,
+          1000,
+          0,
+          -1000
+        ]
+      },
+      {
+        "label": "Harmonic peak pressure (Pa)",
+        "x": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "y": [
+          4.0194366942304644e-14,
+          1000,
+          3.43420821695718e-13,
+          6.123233995736765e-14
+        ]
+      }
+    ]
+  },
+  "status": "Calculated",
+  "error": "",
+  "elapsed_ms": 30.200000000186265,
+  "assessment": {
+    "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+    "engineering_qualified": false,
+    "current_result": true,
+    "lof_metric": null,
+    "lof": null,
+    "lof_status": "NOT_ASSESSED"
+  },
+  "benchmark": {
+    "id": "REC-SECOND-ORDER",
+    "source": "Independent discrete sine amplitude and ideal c/(4L)",
+    "reference_inputs": {
+      "waveform_basis": "pressure_deviation",
+      "pressure_samples_pa": "0,1000,0,-1000,0,1000,0,-1000",
+      "period_s": 0.1,
+      "shaft_rpm": 600,
+      "acoustic_boundary": "open-rigid",
+      "sound_m_s": 340,
+      "length_m": 4.25
+    },
+    "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+    "comparisons": [
+      {
+        "key": "mean_pressure_pa",
+        "unit": "Pa",
+        "basis": "Fixture",
+        "reference": 0,
+        "actual": 0,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": null,
+        "limit": 1e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "ac_rms_pa",
+        "unit": "Pa",
+        "basis": "Fixture",
+        "reference": 707.1067811865474,
+        "actual": 707.1067811865476,
+        "signedError": 1.1368683772161603e-13,
+        "absoluteError": 1.1368683772161603e-13,
+        "relativeError": 1.607774677692186e-16,
+        "limit": 0.000007071067811865475,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "dominant_peak_pa",
+        "unit": "Pa",
+        "basis": "Fixture",
+        "reference": 1000,
+        "actual": 1000,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 0.00001,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "dominant_harmonic",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": 2,
+        "actual": 2,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 2e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "dominant_frequency_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": 20,
+        "actual": 20,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 2e-7,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "dominant_order",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": 2,
+        "actual": 2,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 2e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "nearest_acoustic_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": 20,
+        "actual": 20,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 2e-7,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "separation_percent",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": 0,
+        "actual": 0,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": null,
+        "limit": 1e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      }
+    ]
+  },
+  "input_origin": "Reference benchmark",
+  "case_context": {
+    "id": "CASE-A1708D655BD8496A",
+    "name": "",
+    "reference": {
+      "kind": "benchmark",
+      "id": "REC-SECOND-ORDER"
+    }
+  },
+  "run_id": "RUN-0A68E141EEF64AE8",
+  "run_state": "CURRENT",
+  "canonical_input": "{\"method\":\"REC\",\"revision\":\"CV08-diagnostic-r1\",\"inputs\":{\"acoustic_boundary\":\"open-rigid\",\"length_m\":4.25,\"period_s\":0.1,\"pressure_samples_pa\":\"0,1000,0,-1000,0,1000,0,-1000\",\"shaft_rpm\":600,\"sound_m_s\":340,\"waveform_basis\":\"pressure_deviation\"}}",
+  "input_sha256": "68d93d46ea1464de5a6dcb74312a302b3033e41d72227ff00824d43ad49d2a66",
+  "method_class": "Numerical DFT / analytical acoustic mode",
+  "method_basis": "Direct DFT / ideal tube acoustics",
+  "validation_record": {
+    "schema": "CFDEI-benchmark-validation/1",
+    "case_id": "CASE-A1708D655BD8496A",
+    "run_id": "RUN-0A68E141EEF64AE8",
+    "run_state": "CURRENT",
+    "input_sha256": "68d93d46ea1464de5a6dcb74312a302b3033e41d72227ff00824d43ad49d2a66",
+    "method": "REC",
+    "method_class": "Numerical DFT / analytical acoustic mode",
+    "method_revision": "CV08-diagnostic-r1",
+    "method_limit": "Declared samples; no compressor/network forcing generation or EI T2.4 LOF.",
+    "reference": {
+      "id": "REC-SECOND-ORDER",
+      "source": "Independent discrete sine amplitude and ideal c/(4L)",
+      "reference_inputs": {
+        "waveform_basis": "pressure_deviation",
+        "pressure_samples_pa": "0,1000,0,-1000,0,1000,0,-1000",
+        "period_s": 0.1,
+        "shaft_rpm": 600,
+        "acoustic_boundary": "open-rigid",
+        "sound_m_s": 340,
+        "length_m": 4.25
+      },
+      "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+      "comparisons": [
+        {
+          "key": "mean_pressure_pa",
+          "unit": "Pa",
+          "basis": "Fixture",
+          "reference": 0,
+          "actual": 0,
+          "signedError": 0,
+          "absoluteError": 0,
+          "relativeError": null,
+          "limit": 1e-8,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        },
+        {
+          "key": "ac_rms_pa",
+          "unit": "Pa",
+          "basis": "Fixture",
+          "reference": 707.1067811865474,
+          "actual": 707.1067811865476,
+          "signedError": 1.1368683772161603e-13,
+          "absoluteError": 1.1368683772161603e-13,
+          "relativeError": 1.607774677692186e-16,
+          "limit": 0.000007071067811865475,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        },
+        {
+          "key": "dominant_peak_pa",
+          "unit": "Pa",
+          "basis": "Fixture",
+          "reference": 1000,
+          "actual": 1000,
+          "signedError": 0,
+          "absoluteError": 0,
+          "relativeError": 0,
+          "limit": 0.00001,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        },
+        {
+          "key": "dominant_harmonic",
+          "unit": "",
+          "basis": "Fixture",
+          "reference": 2,
+          "actual": 2,
+          "signedError": 0,
+          "absoluteError": 0,
+          "relativeError": 0,
+          "limit": 2e-8,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        },
+        {
+          "key": "dominant_frequency_hz",
+          "unit": "Hz",
+          "basis": "Fixture",
+          "reference": 20,
+          "actual": 20,
+          "signedError": 0,
+          "absoluteError": 0,
+          "relativeError": 0,
+          "limit": 2e-7,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        },
+        {
+          "key": "dominant_order",
+          "unit": "",
+          "basis": "Fixture",
+          "reference": 2,
+          "actual": 2,
+          "signedError": 0,
+          "absoluteError": 0,
+          "relativeError": 0,
+          "limit": 2e-8,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        },
+        {
+          "key": "nearest_acoustic_hz",
+          "unit": "Hz",
+          "basis": "Fixture",
+          "reference": 20,
+          "actual": 20,
+          "signedError": 0,
+          "absoluteError": 0,
+          "relativeError": 0,
+          "limit": 2e-7,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        },
+        {
+          "key": "separation_percent",
+          "unit": "",
+          "basis": "Fixture",
+          "reference": 0,
+          "actual": 0,
+          "signedError": 0,
+          "absoluteError": 0,
+          "relativeError": null,
+          "limit": 1e-8,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        }
+      ]
+    },
+    "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+    "actual": {
+      "mean_pressure_pa": 0,
+      "ac_rms_pa": 707.1067811865476,
+      "peak_to_peak_pa": 2000,
+      "dominant_harmonic": 2,
+      "dominant_frequency_hz": 20,
+      "dominant_order": 2,
+      "dominant_peak_pa": 1000,
+      "nearest_acoustic_mode": 1,
+      "nearest_acoustic_hz": 20,
+      "separation_percent": 0,
+      "analysis_status": "MEASURED_OR_DECLARED_WAVEFORM_DIAGNOSTIC",
+      "lof": null
+    },
+    "warnings": [
+      "Uniform one-period sample record, endpoint excluded; direct DFT and optional ideal 1D acoustic mode proximity. A measured or user-imposed waveform is not a compressor pulsation/network simulation. No alias, structural response, rod load or EI T2.4 LOF qualification."
+    ],
+    "engineering_qualified": false
+  }
+}

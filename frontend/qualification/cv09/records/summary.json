@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "FIT-network validation bound to current modal receipt",
+    "Edited FIP retains historical input/validation and separate draft",
+    "Source-only T2.8 reference separated from engineering candidate",
+    "Slug static/history signed benchmark and exact graph inspector navigation",
+    "Held input retains refusal evidence without a fake receipt",
+    "Actual scalar method filter, typed series and traceable reference in CSV"
+  ],
+  "errors": [],
+  "blocked": []
+}

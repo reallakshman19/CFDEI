@@ -1,0 +1,282 @@
+{
+  "schema": "CFDEI-cavitation-graph-validation/1",
+  "benchmark_id": "CV07-REFUSE_OTHER_VALVE_NO_FL",
+  "case_id": "CAV-41C457F2-3ACF-4B1E-AF43-719045DB9137",
+  "run_id": null,
+  "method_class": "Empirical EI T2.9 candidate arithmetic with separate analytical pressure diagnostic",
+  "source": {
+    "id": "REFUSE_OTHER_VALVE_NO_FL",
+    "sourceSha256": "e1670220ad4b1af4331de79f6cd134f3d9ddd8eb08f751b1543a3d665852a1ce",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "35b8796719da115c8263ac683331351b4b059d04c1825ad6a1c524c9bd10c749",
+    "disposition": "RECONSTRUCTED_EXACT_SOURCE_SUITE_REFUSAL_WITH_EXPLICIT_FL"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-cavitation-network/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "CAV-41C457F2-3ACF-4B1E-AF43-719045DB9137",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "boundary",
+        "basis": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "CV07-REFUSE_OTHER_VALVE_NO_FL",
+        "datum": "absolute",
+        "p1": "1000000",
+        "p2": "600000",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "entered",
+        "pv": "50000",
+        "pvSource": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "fluid": "TEST DECLARED LIQUID",
+        "temperature": "300",
+        "valveType": "OTHER",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "basis": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      },
+      {
+        "id": "D1",
+        "basis": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      }
+    ],
+    "supports": [],
+    "sourceNote": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-cavitation-network/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "CAV-41C457F2-3ACF-4B1E-AF43-719045DB9137",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "boundary",
+        "basis": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "CV07-REFUSE_OTHER_VALVE_NO_FL",
+        "datum": "absolute",
+        "p1": "1000000",
+        "p2": "600000",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "entered",
+        "pv": "50000",
+        "pvSource": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "fluid": "TEST DECLARED LIQUID",
+        "temperature": "300",
+        "valveType": "OTHER",
+        "fl": "",
+        "flSource": "",
+        "confirmed": true
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "basis": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      },
+      {
+        "id": "D1",
+        "basis": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      }
+    ],
+    "supports": [],
+    "sourceNote": "Pinned REFUSE_OTHER_VALVE_NO_FL source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+  },
+  "receipt": null,
+  "input_sha256": null,
+  "status": "SOURCE_REFUSAL_REPRODUCED",
+  "eligibilityError": "Explicit FL requires explicit valid value",
+  "comparisons": [],
+  "engineeringQualified": false,
+  "engineeringLof": null,
+  "aggregateLof": null
+}

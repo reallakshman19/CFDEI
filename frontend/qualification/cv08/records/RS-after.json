@@ -1,0 +1,250 @@
+{
+  "schema": "CFDEI-local-case/1",
+  "revision": "CV08-diagnostic-r1",
+  "method": "RS",
+  "inputs": {
+    "measurement_basis": "measured_order",
+    "shaft_rpm": 3000,
+    "measured_order": 0.4,
+    "modal_hz_csv": "12,20,40",
+    "user_band_percent": 10
+  },
+  "result": {
+    "values": {
+      "measured_stall_hz": 20,
+      "measured_order": 0.4,
+      "nearest_mode_hz": 20,
+      "separation_percent": 0,
+      "user_band_percent": 10,
+      "coincidence_status": "WITHIN_USER_BAND",
+      "lof": null
+    },
+    "warnings": [
+      "Measured-order frequency proximity only. No rotating-stall onset, rotating speed fraction, aerodynamic load, structural response or EI T2.5 LOF inferred. User band is a declared comparison rule, not a standard limit."
+    ],
+    "series": [
+      {
+        "label": "Declared structural mode frequencies",
+        "x": [
+          12,
+          20,
+          40
+        ],
+        "y": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "status": "Calculated",
+  "error": "",
+  "elapsed_ms": 65,
+  "assessment": {
+    "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+    "engineering_qualified": false,
+    "current_result": true,
+    "lof_metric": null,
+    "lof": null,
+    "lof_status": "NOT_ASSESSED"
+  },
+  "benchmark": {
+    "id": "RS-MEASURED-ORDER",
+    "source": "Independent frequency conversion and mode match",
+    "reference_inputs": {
+      "measurement_basis": "measured_order",
+      "shaft_rpm": 3000,
+      "measured_order": 0.4,
+      "modal_hz_csv": "12,20,40",
+      "user_band_percent": 10
+    },
+    "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+    "comparisons": [
+      {
+        "key": "measured_stall_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": 20,
+        "actual": 20,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 2e-7,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "measured_order",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": 0.4,
+        "actual": 0.4,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 1e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "nearest_mode_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": 20,
+        "actual": 20,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 2e-7,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "separation_percent",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": 0,
+        "actual": 0,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": null,
+        "limit": 1e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "coincidence_status",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": "WITHIN_USER_BAND",
+        "actual": "WITHIN_USER_BAND",
+        "signedError": null,
+        "absoluteError": null,
+        "relativeError": null,
+        "limit": null,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      }
+    ]
+  },
+  "input_origin": "Reference benchmark",
+  "case_context": {
+    "id": "CASE-E641AE3A999A451F",
+    "name": "",
+    "reference": {
+      "kind": "benchmark",
+      "id": "RS-MEASURED-ORDER"
+    }
+  },
+  "run_id": "RUN-DE3EEF2326DF4721",
+  "run_state": "CURRENT",
+  "canonical_input": "{\"method\":\"RS\",\"revision\":\"CV08-diagnostic-r1\",\"inputs\":{\"measured_order\":0.4,\"measurement_basis\":\"measured_order\",\"modal_hz_csv\":\"12,20,40\",\"shaft_rpm\":3000,\"user_band_percent\":10}}",
+  "input_sha256": "7e91848ae2aee1375672b0329481e3840b75ea34cd40e0b2cc5cf91692d1a81a",
+  "method_class": "Analytical · measured frequency/order proximity",
+  "method_basis": "Measured-order frequency proximity",
+  "validation_record": {
+    "schema": "CFDEI-benchmark-validation/1",
+    "case_id": "CASE-E641AE3A999A451F",
+    "run_id": "RUN-DE3EEF2326DF4721",
+    "run_state": "CURRENT",
+    "input_sha256": "7e91848ae2aee1375672b0329481e3840b75ea34cd40e0b2cc5cf91692d1a81a",
+    "method": "RS",
+    "method_class": "Analytical · measured frequency/order proximity",
+    "method_revision": "CV08-diagnostic-r1",
+    "method_limit": "Measured order only; no stall onset or EI T2.5 LOF.",
+    "reference": {
+      "id": "RS-MEASURED-ORDER",
+      "source": "Independent frequency conversion and mode match",
+      "reference_inputs": {
+        "measurement_basis": "measured_order",
+        "shaft_rpm": 3000,
+        "measured_order": 0.4,
+        "modal_hz_csv": "12,20,40",
+        "user_band_percent": 10
+      },
+      "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+      "comparisons": [
+        {
+          "key": "measured_stall_hz",
+          "unit": "Hz",
+          "basis": "Fixture",
+          "reference": 20,
+          "actual": 20,
+          "signedError": 0,
+          "absoluteError": 0,
+          "relativeError": 0,
+          "limit": 2e-7,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        },
+        {
+          "key": "measured_order",
+          "unit": "",
+          "basis": "Fixture",
+          "reference": 0.4,
+          "actual": 0.4,
+          "signedError": 0,
+          "absoluteError": 0,
+          "relativeError": 0,
+          "limit": 1e-8,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        },
+        {
+          "key": "nearest_mode_hz",
+          "unit": "Hz",
+          "basis": "Fixture",
+          "reference": 20,
+          "actual": 20,
+          "signedError": 0,
+          "absoluteError": 0,
+          "relativeError": 0,
+          "limit": 2e-7,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        },
+        {
+          "key": "separation_percent",
+          "unit": "",
+          "basis": "Fixture",
+          "reference": 0,
+          "actual": 0,
+          "signedError": 0,
+          "absoluteError": 0,
+          "relativeError": null,
+          "limit": 1e-8,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        },
+        {
+          "key": "coincidence_status",
+          "unit": "",
+          "basis": "Fixture",
+          "reference": "WITHIN_USER_BAND",
+          "actual": "WITHIN_USER_BAND",
+          "signedError": null,
+          "absoluteError": null,
+          "relativeError": null,
+          "limit": null,
+          "verdict": "Pass",
+          "reference_match": "Match"
+        }
+      ]
+    },
+    "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+    "actual": {
+      "measured_stall_hz": 20,
+      "measured_order": 0.4,
+      "nearest_mode_hz": 20,
+      "separation_percent": 0,
+      "user_band_percent": 10,
+      "coincidence_status": "WITHIN_USER_BAND",
+      "lof": null
+    },
+    "warnings": [
+      "Measured-order frequency proximity only. No rotating-stall onset, rotating speed fraction, aerodynamic load, structural response or EI T2.5 LOF inferred. User band is a declared comparison rule, not a standard limit."
+    ],
+    "engineering_qualified": false
+  }
+}

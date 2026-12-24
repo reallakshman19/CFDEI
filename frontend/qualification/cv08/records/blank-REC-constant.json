@@ -1,0 +1,124 @@
+{
+  "schema": "CFDEI-local-case/1",
+  "revision": "CV08-diagnostic-r1",
+  "method": "REC",
+  "inputs": {
+    "waveform_basis": "absolute",
+    "pressure_samples_pa": "200000,200000,200000,200000,200000,200000,200000,200000",
+    "period_s": "0.1",
+    "shaft_rpm": "600",
+    "acoustic_boundary": "not_assessed"
+  },
+  "result": {
+    "values": {
+      "mean_pressure_pa": 200000,
+      "ac_rms_pa": 0,
+      "peak_to_peak_pa": 0,
+      "dominant_harmonic": null,
+      "dominant_frequency_hz": null,
+      "dominant_order": null,
+      "dominant_peak_pa": null,
+      "nearest_acoustic_mode": null,
+      "nearest_acoustic_hz": null,
+      "separation_percent": null,
+      "analysis_status": "NO_RESOLVED_AC_COMPONENT",
+      "lof": null
+    },
+    "warnings": [
+      "Uniform one-period sample record, endpoint excluded; direct DFT and optional ideal 1D acoustic mode proximity. A measured or user-imposed waveform is not a compressor pulsation/network simulation. No alias, structural response, rod load or EI T2.4 LOF qualification."
+    ],
+    "series": [
+      {
+        "label": "Declared pressure samples (Pa)",
+        "x": [
+          0,
+          0.0125,
+          0.025,
+          0.037500000000000006,
+          0.05,
+          0.0625,
+          0.07500000000000001,
+          0.08750000000000001
+        ],
+        "y": [
+          200000,
+          200000,
+          200000,
+          200000,
+          200000,
+          200000,
+          200000,
+          200000
+        ]
+      },
+      {
+        "label": "Harmonic peak pressure (Pa)",
+        "x": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "y": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "status": "Calculated",
+  "error": "",
+  "elapsed_ms": 40,
+  "assessment": {
+    "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+    "engineering_qualified": false,
+    "current_result": true,
+    "lof_metric": null,
+    "lof": null,
+    "lof_status": "NOT_ASSESSED"
+  },
+  "input_origin": "Edited manual entry",
+  "case_context": {
+    "id": "CASE-7D085EFAD05044E1",
+    "name": ""
+  },
+  "run_id": "RUN-99A7BFA740D54B00",
+  "run_state": "CURRENT",
+  "canonical_input": "{\"method\":\"REC\",\"revision\":\"CV08-diagnostic-r1\",\"inputs\":{\"acoustic_boundary\":\"not_assessed\",\"period_s\":\"0.1\",\"pressure_samples_pa\":\"200000,200000,200000,200000,200000,200000,200000,200000\",\"shaft_rpm\":\"600\",\"waveform_basis\":\"absolute\"}}",
+  "input_sha256": "b4378d14ecc7c69a07da87ce7f779e5759b98ede2942849aad39d4209588ae2e",
+  "method_class": "Numerical DFT / analytical acoustic mode",
+  "method_basis": "Direct DFT / ideal tube acoustics",
+  "validation_record": {
+    "schema": "CFDEI-benchmark-validation/1",
+    "case_id": "CASE-7D085EFAD05044E1",
+    "run_id": "RUN-99A7BFA740D54B00",
+    "run_state": "CURRENT",
+    "input_sha256": "b4378d14ecc7c69a07da87ce7f779e5759b98ede2942849aad39d4209588ae2e",
+    "method": "REC",
+    "method_class": "Numerical DFT / analytical acoustic mode",
+    "method_revision": "CV08-diagnostic-r1",
+    "method_limit": "Declared samples; no compressor/network forcing generation or EI T2.4 LOF.",
+    "reference": null,
+    "status": "NO_REFERENCE_SELECTED",
+    "actual": {
+      "mean_pressure_pa": 200000,
+      "ac_rms_pa": 0,
+      "peak_to_peak_pa": 0,
+      "dominant_harmonic": null,
+      "dominant_frequency_hz": null,
+      "dominant_order": null,
+      "dominant_peak_pa": null,
+      "nearest_acoustic_mode": null,
+      "nearest_acoustic_hz": null,
+      "separation_percent": null,
+      "analysis_status": "NO_RESOLVED_AC_COMPONENT",
+      "lof": null
+    },
+    "warnings": [
+      "Uniform one-period sample record, endpoint excluded; direct DFT and optional ideal 1D acoustic mode proximity. A measured or user-imposed waveform is not a compressor pulsation/network simulation. No alias, structural response, rod load or EI T2.4 LOF qualification."
+    ],
+    "engineering_qualified": false
+  }
+}

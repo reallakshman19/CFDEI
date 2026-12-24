@@ -24,7 +24,7 @@ let fixtures=0;
 for(const m of mechanisms){
   const cases=mechanismCases(m);
   if(!m.methods.length){assert.equal(cases.length,0);referenceOnly.push(m.id);continue;}
-  assert.ok(cases.some(c=>c.edition?.includes("2008")),m.id+" EI cases");
+  if(m.prototype){assert.ok(cases.length>=3);assert.ok(cases.every(b=>run(b.method,b.inputs).values.lof===null));}else assert.ok(cases.some(c=>c.edition?.includes("2008")),m.id+" EI cases");
   runnable.push(m.id);
   for(const b of cases){
     const rows=benchmarkComparisons(b,run(b.method,benchmarkInputs(b)).values);
@@ -33,5 +33,5 @@ for(const m of mechanisms){
     fixtures++;
   }
 }
-assert.deepEqual(referenceOnly,["MECH","REC","RS"]);
+assert.deepEqual(referenceOnly,[]);
 console.log(JSON.stringify({runnable,referenceOnly,fixtures,boundaryChecks:9}));

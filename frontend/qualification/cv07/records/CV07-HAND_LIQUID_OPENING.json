@@ -1,0 +1,351 @@
+{
+  "schema": "CFDEI-transient-graph-validation/1",
+  "benchmark_id": "CV07-HAND_LIQUID_OPENING",
+  "case_id": "TRANS-102238F2-2FB7-4C15-A634-0C405630E451",
+  "run_id": "RUN-66701699-d22d-4efb-b29d-351dc741d1f7",
+  "method_class": "Empirical EI source arithmetic / analytical transient correlation (no engineering LOF)",
+  "source": {
+    "case": "HAND_LIQUID_OPENING",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "9fbeb1a6f681a6021665ab5306f837c1c35aca73c3fdcd616914d4c118f433f1",
+    "sourceSha256": "932050544706bac372ccae15abad4d370f575886cdfeff5f184ce52309e85205",
+    "basis": "HAND"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-transient-reach/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "TRANS-102238F2-2FB7-4C15-A634-0C405630E451",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "Event valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "reservoir",
+        "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "idM": "0.1022604",
+        "odM": "0.1143",
+        "wallM": "0.0060198",
+        "sch40M": "0.0060198",
+        "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "D1",
+        "idM": "0.1022604",
+        "odM": "0.1143",
+        "wallM": "0.0060198",
+        "sch40M": "0.0060198",
+        "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "supports": [],
+    "settings": {
+      "phiTime": "",
+      "operation": "LIQUID_OPENING",
+      "valve": "V",
+      "reservoir": "R",
+      "caseName": "CV07-HAND_LIQUID_OPENING",
+      "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.",
+      "confirmed": false,
+      "rho": "1000",
+      "wave": "",
+      "delta": "",
+      "ramp": "",
+      "duration": "",
+      "initialP": "",
+      "mass": "10",
+      "temperature": "",
+      "gamma": "",
+      "molecular": "",
+      "gasConstant": "",
+      "drop": "400000",
+      "bulk": "",
+      "young": "",
+      "velocity": "",
+      "phi": "",
+      "valveCharacteristic": "",
+      "theta": "1",
+      "supportClass": "MEDIUM",
+      "designP": "",
+      "pump": "",
+      "candidateSide": "upstream",
+      "candidateBasis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+    },
+    "sourceNote": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-transient-reach/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "TRANS-102238F2-2FB7-4C15-A634-0C405630E451",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "Event valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "reservoir",
+        "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "idM": "0.1022604",
+        "odM": "0.1143",
+        "wallM": "0.0060198",
+        "sch40M": "0.0060198",
+        "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "D1",
+        "idM": "0.1022604",
+        "odM": "0.1143",
+        "wallM": "0.0060198",
+        "sch40M": "0.0060198",
+        "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "supports": [],
+    "settings": {
+      "phiTime": "",
+      "operation": "LIQUID_OPENING",
+      "valve": "V",
+      "reservoir": "R",
+      "caseName": "CV07-HAND_LIQUID_OPENING",
+      "basis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.",
+      "confirmed": true,
+      "rho": "1000",
+      "wave": "",
+      "delta": "",
+      "ramp": "",
+      "duration": "",
+      "initialP": "",
+      "mass": "10",
+      "temperature": "",
+      "gamma": "",
+      "molecular": "",
+      "gasConstant": "",
+      "drop": "400000",
+      "bulk": "",
+      "young": "",
+      "velocity": "",
+      "phi": "",
+      "valveCharacteristic": "",
+      "theta": "1",
+      "supportClass": "MEDIUM",
+      "designP": "",
+      "pump": "",
+      "candidateSide": "upstream",
+      "candidateBasis": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+    },
+    "sourceNote": "Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+  },
+  "receipt": {
+    "schema": "CFDEI-transient-source-reference/1",
+    "caseId": "TRANS-102238F2-2FB7-4C15-A634-0C405630E451",
+    "benchmarkId": "CV07-HAND_LIQUID_OPENING",
+    "runId": "RUN-66701699-d22d-4efb-b29d-351dc741d1f7",
+    "canonicalInput": "{\"draftKey\":\"{\\\"schema\\\":\\\"CFDEI-transient-reach/1\\\",\\\"graph\\\":{\\\"schema\\\":\\\"CFDEI-network-document/1\\\",\\\"documentId\\\":\\\"TRANS-102238F2-2FB7-4C15-A634-0C405630E451\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"kind\\\":\\\"boundary\\\",\\\"label\\\":\\\"Declared downstream boundary\\\"},{\\\"id\\\":\\\"R\\\",\\\"kind\\\":\\\"boundary\\\",\\\"label\\\":\\\"Declared upstream boundary\\\"},{\\\"id\\\":\\\"V\\\",\\\"kind\\\":\\\"connection\\\",\\\"label\\\":\\\"Event valve\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"from\\\":\\\"V\\\",\\\"to\\\":\\\"B\\\",\\\"label\\\":\\\"Downstream reach\\\",\\\"lengthM\\\":1},{\\\"id\\\":\\\"U1\\\",\\\"from\\\":\\\"R\\\",\\\"to\\\":\\\"V\\\",\\\"label\\\":\\\"Upstream reach\\\",\\\"lengthM\\\":1}],\\\"attachments\\\":[]},\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"reservoir\\\",\\\"basis\\\":\\\"Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"V\\\",\\\"role\\\":\\\"valve\\\",\\\"basis\\\":\\\"Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"idM\\\":\\\"0.1022604\\\",\\\"odM\\\":\\\"0.1143\\\",\\\"wallM\\\":\\\"0.0060198\\\",\\\"sch40M\\\":\\\"0.0060198\\\",\\\"basis\\\":\\\"Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"U1\\\",\\\"idM\\\":\\\"0.1022604\\\",\\\"odM\\\":\\\"0.1143\\\",\\\"wallM\\\":\\\"0.0060198\\\",\\\"sch40M\\\":\\\"0.0060198\\\",\\\"basis\\\":\\\"Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}],\\\"supports\\\":[],\\\"settings\\\":{\\\"phiTime\\\":\\\"\\\",\\\"operation\\\":\\\"LIQUID_OPENING\\\",\\\"valve\\\":\\\"V\\\",\\\"reservoir\\\":\\\"R\\\",\\\"caseName\\\":\\\"CV07-HAND_LIQUID_OPENING\\\",\\\"basis\\\":\\\"Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\",\\\"confirmed\\\":false,\\\"rho\\\":\\\"1000\\\",\\\"wave\\\":\\\"\\\",\\\"delta\\\":\\\"\\\",\\\"ramp\\\":\\\"\\\",\\\"duration\\\":\\\"\\\",\\\"initialP\\\":\\\"\\\",\\\"mass\\\":\\\"10\\\",\\\"temperature\\\":\\\"\\\",\\\"gamma\\\":\\\"\\\",\\\"molecular\\\":\\\"\\\",\\\"gasConstant\\\":\\\"\\\",\\\"drop\\\":\\\"400000\\\",\\\"bulk\\\":\\\"\\\",\\\"young\\\":\\\"\\\",\\\"velocity\\\":\\\"\\\",\\\"phi\\\":\\\"\\\",\\\"valveCharacteristic\\\":\\\"\\\",\\\"theta\\\":\\\"1\\\",\\\"supportClass\\\":\\\"MEDIUM\\\",\\\"designP\\\":\\\"\\\",\\\"pump\\\":\\\"\\\",\\\"candidateSide\\\":\\\"upstream\\\",\\\"candidateBasis\\\":\\\"Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},\\\"sourceNote\\\":\\\"Pinned HAND_LIQUID_OPENING reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}\",\"sourceCanonical\":{\"op\":\"LIQUID_OPENING\",\"scope\":\"BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS\",\"mass\":10,\"rho\":1000,\"drop\":400000,\"od\":0.1143,\"wall\":0.0060198,\"sch40\":0.0060198,\"id\":0.1022604,\"class\":\"MEDIUM\",\"theta\":1}}",
+    "inputSha256": "e43a1afd41e5c1286e47814186587c4eea0c24c2ad6dd472a555285a7f162e31",
+    "input": {
+      "op": "LIQUID_OPENING",
+      "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS",
+      "mass": 10,
+      "rho": 1000,
+      "drop": 400000,
+      "od": 0.1143,
+      "wall": 0.0060198,
+      "sch40": 0.0060198,
+      "id": 0.1022604,
+      "class": "MEDIUM",
+      "theta": 1
+    },
+    "result": {
+      "branch": "LIQUID_OPENING_CANDIDATE",
+      "values": {
+        "c": null,
+        "jP": null,
+        "jFkn": null,
+        "phi": null,
+        "omega": null,
+        "limitKn": 0.5306673756996148,
+        "forceKn": 0.40028831141371884,
+        "adjustedPa": null,
+        "lof": 0.754311136775634,
+        "psi": 1,
+        "theta": 1
+      },
+      "warnings": [
+        "Qualification candidate only; not engineering LOF or hydraulic network solver.",
+        "Companion cavitation/flashing review required."
+      ],
+      "candidateLof": 0.754311136775634,
+      "engineeringLof": null,
+      "authority": "BENCHMARK_CANDIDATE_ONLY_NOT_ENGINEERING_SCREENING"
+    },
+    "engineeringQualified": false
+  },
+  "input_sha256": "e43a1afd41e5c1286e47814186587c4eea0c24c2ad6dd472a555285a7f162e31",
+  "status": "REFERENCE_MATCH",
+  "comparisons": [
+    {
+      "key": "forceKn",
+      "value": 0.40028831141371884,
+      "tolerance": 1e-12,
+      "quantity": "Fmax = W sqrt(dP/rho) / 1.58",
+      "actual": 0.40028831141371884,
+      "signedError": 0,
+      "status": "MATCH"
+    },
+    {
+      "key": "limitKn",
+      "value": 0.5306673756996148,
+      "tolerance": 1e-12,
+      "quantity": "Flim (psi 1, theta 1)",
+      "actual": 0.5306673756996148,
+      "signedError": 0,
+      "status": "MATCH"
+    },
+    {
+      "key": "lof",
+      "value": 0.754311136775634,
+      "tolerance": 1e-12,
+      "quantity": "LOF",
+      "actual": 0.754311136775634,
+      "signedError": 0,
+      "status": "MATCH"
+    }
+  ],
+  "disputedD42": {
+    "publishedPressurePa": 54084,
+    "methodPressurePa": 4500,
+    "publishedForceKn": 2.75,
+    "methodForceKn": 0.23,
+    "publishedLof": 0.7,
+    "methodLof": 0.06,
+    "status": "SOURCE_PUBLISHED_CONFLICT_NOT_COMPARED"
+  },
+  "engineeringQualified": false,
+  "engineeringLof": null
+}

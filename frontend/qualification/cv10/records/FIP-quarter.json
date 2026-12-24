@@ -1,0 +1,103 @@
+{
+  "schema": "CFDEI-local-case/1",
+  "revision": "IR02-static-r1",
+  "method": "FIP",
+  "inputs": {
+    "length_m": "0.8",
+    "diameter_m": "0.1",
+    "sound_m_s": "320",
+    "density_kg_m3": "1.2",
+    "end_correction_m": "0",
+    "left": "open",
+    "right": "rigid",
+    "modes": "3"
+  },
+  "result": {
+    "values": {
+      "fundamental_hz": 100,
+      "second_mode_hz": 300,
+      "excitation_hz": null,
+      "excitation_to_mode": null,
+      "travel_time_s": 0.0025,
+      "mode_1_hz": 100,
+      "mode_2_hz": 300,
+      "mode_3_hz": 500
+    },
+    "warnings": [
+      "Lossless linear 1D acoustic modes; no automatic EI LOF, amplitude, damping or acoustic-fatigue estimate.",
+      "Supply measured/independently derived excitation Strouhal, velocity and throat diameter for frequency comparison."
+    ],
+    "series": [
+      {
+        "label": "Acoustic eigenfrequencies (Hz)",
+        "x": [
+          1,
+          2,
+          3
+        ],
+        "y": [
+          100,
+          300,
+          500
+        ]
+      }
+    ]
+  },
+  "status": "Calculated",
+  "error": "",
+  "elapsed_ms": 39.60000000055879,
+  "quantity_basis": {
+    "fundamental_hz": "Acoustic eigenfrequency (Hz)",
+    "excitation_hz": "Excitation / shedding frequency (Hz)",
+    "mode_1_hz": "Acoustic mode 1 (Hz)",
+    "mode_2_hz": "Acoustic mode 2 (Hz)",
+    "mode_3_hz": "Acoustic mode 3 (Hz)"
+  },
+  "assessment": {
+    "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+    "engineering_qualified": false,
+    "current_result": true,
+    "lof_metric": null,
+    "lof": null,
+    "lof_status": "NOT_ASSESSED"
+  },
+  "input_origin": "Edited manual entry",
+  "case_context": {
+    "id": "CASE-BB7AE391B65C4858",
+    "name": ""
+  },
+  "run_id": "RUN-ECF74E4E0119400F",
+  "run_state": "CURRENT",
+  "canonical_input": "{\"method\":\"FIP\",\"revision\":\"IR02-static-r1\",\"inputs\":{\"density_kg_m3\":\"1.2\",\"diameter_m\":\"0.1\",\"end_correction_m\":\"0\",\"left\":\"open\",\"length_m\":\"0.8\",\"modes\":\"3\",\"right\":\"rigid\",\"sound_m_s\":\"320\"}}",
+  "input_sha256": "1dbe2f2bc87ea3b99e3384af125be1ea73332d458c676197415b46d403f733c6",
+  "method_class": "Analytical transfer matrix / numerical root search",
+  "method_basis": "1D acoustic network",
+  "validation_record": {
+    "schema": "CFDEI-benchmark-validation/1",
+    "case_id": "CASE-BB7AE391B65C4858",
+    "run_id": "RUN-ECF74E4E0119400F",
+    "run_state": "CURRENT",
+    "input_sha256": "1dbe2f2bc87ea3b99e3384af125be1ea73332d458c676197415b46d403f733c6",
+    "method": "FIP",
+    "method_class": "Analytical transfer matrix / numerical root search",
+    "method_revision": "IR02-static-r1",
+    "method_limit": "1D acoustic pressure modes; not a structural modal result.",
+    "reference": null,
+    "status": "NO_REFERENCE_SELECTED",
+    "actual": {
+      "fundamental_hz": 100,
+      "second_mode_hz": 300,
+      "excitation_hz": null,
+      "excitation_to_mode": null,
+      "travel_time_s": 0.0025,
+      "mode_1_hz": 100,
+      "mode_2_hz": 300,
+      "mode_3_hz": 500
+    },
+    "warnings": [
+      "Lossless linear 1D acoustic modes; no automatic EI LOF, amplitude, damping or acoustic-fatigue estimate.",
+      "Supply measured/independently derived excitation Strouhal, velocity and throat diameter for frequency comparison."
+    ],
+    "engineering_qualified": false
+  }
+}

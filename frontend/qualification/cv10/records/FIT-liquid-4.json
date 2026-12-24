@@ -1,0 +1,115 @@
+{
+  "schema": "CFDEI-local-case/1",
+  "revision": "IR02-static-r1",
+  "method": "FIT",
+  "inputs": {
+    "units": "SI",
+    "od_m": "0.1683",
+    "wall_m": "0.00711",
+    "phase": "liquid",
+    "density_kg_m3": "1000",
+    "velocity_m_s": "4",
+    "viscosity_pa_s": "0.001",
+    "span_m": "12"
+  },
+  "result": {
+    "values": {
+      "support": "flexible",
+      "area_m2": 0.01864586008042824,
+      "velocity_m_s": 4,
+      "mass_flow_kg_s": 74.58344032171296,
+      "rho_v2_pa": 16000,
+      "reynolds": 616319.9999999999,
+      "fvf": 1,
+      "d_over_t": 23.67088607594937,
+      "fv_pa": 2621.0322382329437,
+      "standard_lof": 6.104465167046909,
+      "advanced_fv_pa": null,
+      "advanced_lof": null,
+      "governing_lof": 6.104465167046909,
+      "band": "VERY_HIGH",
+      "governing_basis": "standard"
+    },
+    "warnings": [
+      "Advanced estimate not applicable without frequency >1 and ≤3 Hz.",
+      "Input provenance not supplied; calculated with entered values."
+    ]
+  },
+  "status": "Calculated",
+  "error": "",
+  "elapsed_ms": 40.40000000037253,
+  "assessment": {
+    "scope": "SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY",
+    "engineering_qualified": false,
+    "current_result": true,
+    "lof_metric": "governing_lof",
+    "lof": 6.104465167046909,
+    "lof_status": "SCORE_AVAILABLE"
+  },
+  "input_origin": "Edited manual entry",
+  "case_context": {
+    "id": "CASE-703412EF97374F69",
+    "name": ""
+  },
+  "run_id": "RUN-A247167BAE39433E",
+  "run_state": "CURRENT",
+  "modal_form": {
+    "revision": 3,
+    "tangent": [
+      "",
+      "",
+      ""
+    ],
+    "plane": [
+      "",
+      "",
+      ""
+    ],
+    "young": "",
+    "metalDensity": "",
+    "mass": "",
+    "fluidDensity": "",
+    "maxElements": 32,
+    "rows": [],
+    "engaged": false
+  },
+  "canonical_input": "{\"method\":\"FIT\",\"revision\":\"IR02-static-r1\",\"inputs\":{\"density_kg_m3\":\"1000\",\"od_m\":\"0.1683\",\"phase\":\"liquid\",\"span_m\":\"12\",\"units\":\"SI\",\"velocity_m_s\":\"4\",\"viscosity_pa_s\":\"0.001\",\"wall_m\":\"0.00711\"}}",
+  "input_sha256": "5adf11932038ce67dc3e33943ec76172f0845ff6a2dfab1a961a670810e1aac7",
+  "method_class": "Empirical correlation",
+  "method_basis": "EI 2008 correlation",
+  "validation_record": {
+    "schema": "CFDEI-benchmark-validation/1",
+    "case_id": "CASE-703412EF97374F69",
+    "run_id": "RUN-A247167BAE39433E",
+    "run_state": "CURRENT",
+    "input_sha256": "5adf11932038ce67dc3e33943ec76172f0845ff6a2dfab1a961a670810e1aac7",
+    "method": "FIT",
+    "method_class": "Empirical correlation",
+    "method_revision": "IR02-static-r1",
+    "method_limit": "Standard LOF and eligible advanced LOF are separate. Enter a measured or otherwise justified frequency; UXML supplies explicitly selected straight-span geometry. The separate local pipe modal solver requires an explicit operating scenario and frequency adoption.",
+    "reference": null,
+    "status": "NO_REFERENCE_SELECTED",
+    "actual": {
+      "support": "flexible",
+      "area_m2": 0.01864586008042824,
+      "velocity_m_s": 4,
+      "mass_flow_kg_s": 74.58344032171296,
+      "rho_v2_pa": 16000,
+      "reynolds": 616319.9999999999,
+      "fvf": 1,
+      "d_over_t": 23.67088607594937,
+      "fv_pa": 2621.0322382329437,
+      "standard_lof": 6.104465167046909,
+      "advanced_fv_pa": null,
+      "advanced_lof": null,
+      "governing_lof": 6.104465167046909,
+      "band": "VERY_HIGH",
+      "governing_basis": "standard"
+    },
+    "warnings": [
+      "Advanced estimate not applicable without frequency >1 and ≤3 Hz.",
+      "Input provenance not supplied; calculated with entered values."
+    ],
+    "engineering_qualified": false
+  }
+}

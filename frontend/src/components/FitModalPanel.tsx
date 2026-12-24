@@ -1,4 +1,4 @@
-import {lazy,Suspense,useEffect,useRef,useState} from "react";
+import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState} from "react";
 const FitRestraintCanvas=lazy(()=>import("./FitRestraintCanvas").then(m=>({default:m.FitRestraintCanvas})));
 import {DisplayNumberInput} from "./DisplayNumberInput";
 import {beginBrowserRun} from "../engineering/browserRuns";
@@ -6,13 +6,15 @@ import {PIPE_MODAL_REVISION,RESIDUAL_LIMIT,type ModalReceipt,type ModalScenario}
 import {blankModalRow,eligibleModalRows,modalScenarioKey,type ModalForm,type ModalRowForm,type ModalSpanBasis} from "../engineering/modal/scenario";
 import {quantityLabel} from "../engineering/geometry/supportMapping";
 import type {ModalWorkerReply,ModalWorkerRequest} from "../engineering/modal/modalWorkerProtocol";
-type Props={form:ModalForm;engineeringUnits?:boolean;onForm:(form:ModalForm)=>void;basis:ModalSpanBasis|null;scenario:ModalScenario|null;scenarioError:string;
+type Props={initialOpen?:boolean;form:ModalForm;engineeringUnits?:boolean;onForm:(form:ModalForm)=>void;basis:ModalSpanBasis|null;scenario:ModalScenario|null;scenarioError:string;
  receipt:ModalReceipt|null;current:boolean;applied:boolean;onReceipt:(receipt:ModalReceipt|null)=>void;onBusy:(busy:boolean)=>void;fitRunning:boolean;onApply:()=>void;onRemove:()=>void};
 const fmt=(n:number)=>Number(n.toPrecision(7)).toString();
 const vec=(n:{x:number;y:number;z:number})=>[n.x,n.y,n.z].map(fmt).join(", ");
 function download(receipt:ModalReceipt){const url=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="cfdei-fit-modal-receipt.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario,scenarioError,receipt,current,applied,onReceipt,onBusy,fitRunning,onApply,onRemove}:Props){
- const [canvasOpened,setCanvasOpened]=useState(false),[graphicPreview,setGraphicPreview]=useState(false);
+export function FitModalPanel({initialOpen=false,form,engineeringUnits=false,onForm,basis,scenario,scenarioError,receipt,current,applied,onReceipt,onBusy,fitRunning,onApply,onRemove}:Props){
+ const detailsRef=useRef<HTMLDetailsElement>(null);
+ useLayoutEffect(()=>{if(initialOpen&&detailsRef.current)detailsRef.current.open=true;},[]);
+ const [canvasOpened,setCanvasOpened]=useState(initialOpen),[graphicPreview,setGraphicPreview]=useState(false);
  const [state,setState]=useState<"idle"|"queued"|"running"|"cancelled"|"completed"|"unassessed">("idle"),[progress,setProgress]=useState<{completed:number;total:number}|null>(null),[applyConfirmed,setApplyConfirmed]=useState(false);
  const active=useRef<{worker:Worker;release:()=>void;request:ModalWorkerRequest}|null>(null),seq=useRef(0);
  const key=scenario?modalScenarioKey(scenario):"",latest=useRef(key);latest.current=key;
@@ -61,7 +63,7 @@ export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario
  function vectorFields(field:"tangent"|"plane",label:string){
   return <div className="uxml-vector">{["X","Y","Z"].map((axis,i)=><label key={axis}>{label} {axis}<input aria-label={label+" "+axis} inputMode="decimal" value={form[field][i]} onChange={e=>change({[field]:form[field].map((v,j)=>j===i?e.target.value:v)})}/></label>)}</div>;
  }
- return <details className="connected-section fit-modal" aria-label="FIT pipe-span modal solver" onToggle={e=>{if(e.currentTarget.open)setCanvasOpened(true);}}>
+ return <details ref={detailsRef} className="connected-section fit-modal" aria-label="FIT pipe-span modal solver" onToggle={e=>{if(e.currentTarget.open)setCanvasOpened(true);}}>
   <summary>Pipe-span modal solver (local FIT)</summary>
   <h3>First natural frequency · one bending plane</h3>
   <p>A separate browser numerical model, not an EI screening or coupled CFD/FSI result. Use a uniform straight circular span and explicit equivalent bilateral operating restraints. Source graphics never supply boundary conditions automatically.</p>

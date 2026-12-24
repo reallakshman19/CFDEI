@@ -1,0 +1,69 @@
+{
+  "schema": "CFDEI-fip-network-receipt/1",
+  "canonicalInput": "{\"draftKey\":\"{\\\"schema\\\":\\\"CFDEI-fip-network/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"FIP-ea90b5b3-3f19-455b-b9d5-065af95e9ed7\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"A\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Open A\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Open B\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"C\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Open C\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"J\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"junction\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Junction\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"E1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"J\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"A\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Arm 1\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"E2\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"J\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Arm 2\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"E3\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"J\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"C\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Arm 3\\\\\\\",\\\\\\\"lengthM\\\\\\\":1}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"J\\\",\\\"condition\\\":\\\"junction\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"A\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"B\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"C\\\",\\\"condition\\\":\\\"open\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true}],\\\"edges\\\":[{\\\"id\\\":\\\"E1\\\",\\\"role\\\":\\\"branch\\\",\\\"idM\\\":\\\"0.05\\\",\\\"density\\\":\\\"1.2\\\",\\\"sound\\\":\\\"340\\\",\\\"elements\\\":\\\"8\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"E2\\\",\\\"role\\\":\\\"branch\\\",\\\"idM\\\":\\\"0.05\\\",\\\"density\\\":\\\"1.2\\\",\\\"sound\\\":\\\"340\\\",\\\"elements\\\":\\\"8\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true},{\\\"id\\\":\\\"E3\\\",\\\"role\\\":\\\"branch\\\",\\\"idM\\\":\\\"0.05\\\",\\\"density\\\":\\\"1.2\\\",\\\"sound\\\":\\\"340\\\",\\\"elements\\\":\\\"8\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true}],\\\"settings\\\":{\\\"phase\\\":\\\"gas\\\",\\\"caseName\\\":\\\"Blank Star\\\",\\\"basis\\\":\\\"Independent lossless analytical controls\\\",\\\"reviewed\\\":true,\\\"mouth\\\":\\\"\\\",\\\"end\\\":\\\"\\\",\\\"mainEdge\\\":\\\"\\\",\\\"flowBasis\\\":\\\"\\\",\\\"velocity\\\":\\\"\\\",\\\"mass\\\":\\\"\\\",\\\"viscosity\\\":\\\"\\\",\\\"mouthCondition\\\":\\\"rigid\\\",\\\"endCorrection\\\":\\\"0\\\",\\\"modes\\\":\\\"3\\\",\\\"tolerance\\\":\\\"1e-10\\\",\\\"sweeps\\\":\\\"100\\\",\\\"strouhal\\\":\\\"\\\",\\\"throat\\\":\\\"\\\",\\\"forcingHz\\\":\\\"\\\",\\\"sourcePressure\\\":\\\"\\\",\\\"attenuation\\\":\\\"\\\",\\\"forcedTermination\\\":\\\"\\\",\\\"resistance\\\":\\\"\\\",\\\"reactance\\\":\\\"\\\"},\\\"sourceNote\\\":\\\"Explicit quick network geometry and declarations; no plant source unless independently reviewed: Independent lossless analytical controls\\\"}\",\"request\":{\"method\":\"BRANCH_ACOUSTIC\",\"values\":{\"graph_json\":\"{\\\"nodes\\\":[{\\\"id\\\":\\\"J\\\",\\\"condition\\\":\\\"junction\\\"},{\\\"id\\\":\\\"A\\\",\\\"condition\\\":\\\"open\\\"},{\\\"id\\\":\\\"B\\\",\\\"condition\\\":\\\"open\\\"},{\\\"id\\\":\\\"C\\\",\\\"condition\\\":\\\"open\\\"}],\\\"edges\\\":[{\\\"from\\\":\\\"J\\\",\\\"to\\\":\\\"A\\\",\\\"length_m\\\":1,\\\"area_m2\\\":0.001963495408493621,\\\"density_kg_m3\\\":1.2,\\\"sound_m_s\\\":340,\\\"elements\\\":8},{\\\"from\\\":\\\"J\\\",\\\"to\\\":\\\"B\\\",\\\"length_m\\\":1,\\\"area_m2\\\":0.001963495408493621,\\\"density_kg_m3\\\":1.2,\\\"sound_m_s\\\":340,\\\"elements\\\":8},{\\\"from\\\":\\\"J\\\",\\\"to\\\":\\\"C\\\",\\\"length_m\\\":1,\\\"area_m2\\\":0.001963495408493621,\\\"density_kg_m3\\\":1.2,\\\"sound_m_s\\\":340,\\\"elements\\\":8}]}\",\"modes\":3,\"tolerance\":1e-10,\"sweeps\":100},\"path\":[\"E1\",\"E2\",\"E3\"],\"lengthM\":null,\"scope\":\"Lossless metric graph positive frequencies only; no pressure eigenvectors returned, no LOF\"}}",
+  "inputSha256": "4f2104c3bf700b3a1a8d064cae69a4de289d1f169d489ca288e026f3ee3b5a34",
+  "request": {
+    "method": "BRANCH_ACOUSTIC",
+    "values": {
+      "graph_json": "{\"nodes\":[{\"id\":\"J\",\"condition\":\"junction\"},{\"id\":\"A\",\"condition\":\"open\"},{\"id\":\"B\",\"condition\":\"open\"},{\"id\":\"C\",\"condition\":\"open\"}],\"edges\":[{\"from\":\"J\",\"to\":\"A\",\"length_m\":1,\"area_m2\":0.001963495408493621,\"density_kg_m3\":1.2,\"sound_m_s\":340,\"elements\":8},{\"from\":\"J\",\"to\":\"B\",\"length_m\":1,\"area_m2\":0.001963495408493621,\"density_kg_m3\":1.2,\"sound_m_s\":340,\"elements\":8},{\"from\":\"J\",\"to\":\"C\",\"length_m\":1,\"area_m2\":0.001963495408493621,\"density_kg_m3\":1.2,\"sound_m_s\":340,\"elements\":8}]}",
+      "modes": 3,
+      "tolerance": 1e-10,
+      "sweeps": 100
+    },
+    "path": [
+      "E1",
+      "E2",
+      "E3"
+    ],
+    "lengthM": null,
+    "scope": "Lossless metric graph positive frequencies only; no pressure eigenvectors returned, no LOF"
+  },
+  "result": {
+    "values": {
+      "nodes": 4,
+      "edges": 3,
+      "pressure_dofs": 22,
+      "zero_modes": 0,
+      "fundamental_hz": 84.86352340802749,
+      "maximum_eigen_residual": 7.46128984075013e-9,
+      "sweeps": 8,
+      "mode_1_hz": 84.86352340802749,
+      "mode_2_hz": 168.90976469451485,
+      "mode_3_hz": 168.909764694515
+    },
+    "warnings": [
+      "Lossless metric-graph P1 pressure FEM, lumped acoustic mass, natural junction volume-flow conservation; frequency only, no lock-in or fatigue inference."
+    ],
+    "series": [
+      {
+        "label": "Branch network modes (Hz)",
+        "x": [
+          1,
+          2,
+          3
+        ],
+        "y": [
+          84.86352340802749,
+          168.90976469451485,
+          168.909764694515
+        ]
+      }
+    ]
+  },
+  "engineeringQualified": false,
+  "designAuthority": false,
+  "lof": null,
+  "sourceCrosswalk": {
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifest": "ValidationRecords/EngineeringCalculations/VIB.DEADLEG.PULSATION/index.json",
+    "manifestSha256": "4235dbfdb527b893b15d818ed30914650cc7386806d2cc46d9351c960af87a40",
+    "sourceCases": 21,
+    "sourceChecks": 88,
+    "line7": {
+      "eiLof": 0.29,
+      "legacyLof": 1,
+      "status": "UNRESOLVED_LEGACY_DISCREPANCY"
+    },
+    "scope": "Source evidence only; CFDEI adapter not a source-engine qualification"
+  }
+}

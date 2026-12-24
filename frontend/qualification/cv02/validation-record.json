@@ -1,0 +1,301 @@
+{
+  "schema": "CFDEI-CV02-viewport-validation/1",
+  "source_base": "eaed527eb5e92275b4119be2691d1b712e0571e4",
+  "scope": "shared presentation viewport only, actual static local Workers, no kernel or solver default change",
+  "viewport_records": {
+    "checks": [
+      {
+        "name": "FIT",
+        "id": "EI-D2-FIT-RECYCLE-SUCTION-6IN",
+        "topPx": 548.1875,
+        "widthPx": 717.515625,
+        "navWidth": 168,
+        "viewportOperations": 4,
+        "solverResultUnchanged": true,
+        "inputDigestUnchanged": true
+      },
+      {
+        "name": "FIP",
+        "id": "FIP-record-4",
+        "topPx": 544.78125,
+        "widthPx": 719.515625,
+        "navWidth": 168,
+        "viewportOperations": 4,
+        "solverResultUnchanged": true,
+        "inputDigestUnchanged": true
+      },
+      {
+        "name": "TW",
+        "id": "TW-TT-001",
+        "topPx": 545.78125,
+        "widthPx": 719.515625,
+        "navWidth": 168,
+        "viewportOperations": 4,
+        "solverResultUnchanged": true,
+        "inputDigestUnchanged": true
+      },
+      {
+        "name": "AIV",
+        "id": "EI08-AIV-D2-RELIEF",
+        "topPx": 544.78125,
+        "widthPx": 719.515625,
+        "navWidth": 168,
+        "viewportOperations": 4,
+        "solverResultUnchanged": true,
+        "inputDigestUnchanged": true
+      },
+      {
+        "name": "TRANS",
+        "id": "EI08-TRANS-D4",
+        "topPx": 590.78125,
+        "widthPx": 719.515625,
+        "navWidth": 168,
+        "viewportOperations": 4,
+        "solverResultUnchanged": true,
+        "inputDigestUnchanged": true
+      },
+      {
+        "name": "CAV/FLASH",
+        "id": "EI08-CAV-FLASH-1",
+        "topPx": 544.78125,
+        "widthPx": 719.515625,
+        "navWidth": 168,
+        "viewportOperations": 4,
+        "solverResultUnchanged": true,
+        "inputDigestUnchanged": true
+      },
+      {
+        "name": "SBC",
+        "id": "EI08-SBC-D5",
+        "topPx": 544.78125,
+        "widthPx": 719.515625,
+        "navWidth": 168,
+        "viewportOperations": 4,
+        "solverResultUnchanged": true,
+        "inputDigestUnchanged": true
+      },
+      {
+        "name": "Advanced Diagnostics",
+        "id": "FLOW-POISEUILLE",
+        "topPx": 523.78125,
+        "widthPx": 719.515625,
+        "navWidth": 168,
+        "viewportOperations": 4,
+        "solverResultUnchanged": true,
+        "inputDigestUnchanged": true
+      },
+      {
+        "name": "Advanced Diagnostics",
+        "id": "ACOUSTIC-RECTANGLE",
+        "topPx": 523.78125,
+        "widthPx": 719.515625,
+        "navWidth": 168,
+        "viewportOperations": 4,
+        "solverResultUnchanged": true,
+        "inputDigestUnchanged": true
+      },
+      {
+        "name": "MECH",
+        "referenceOnly": true
+      },
+      {
+        "name": "REC",
+        "referenceOnly": true
+      },
+      {
+        "name": "RS",
+        "referenceOnly": true
+      },
+      {
+        "name": "Generic graph",
+        "presentationViewUnchangedPhysicalAndLayout": true,
+        "viewportOperations": 4
+      }
+    ],
+    "downloads": 20,
+    "pageErrors": [],
+    "scope": "Local Chromium viewport and existing-worker parity, not human Windows acceptance or plant qualification"
+  },
+  "cv01_replay": {
+    "checks": [
+      {
+        "id": "EI-D2-FIT-RECYCLE-SUCTION-6IN",
+        "method_class": "Empirical correlation",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 5,
+        "case_id": "CASE-8B8E00C61D7B4EA7",
+        "run_id": "RUN-4F1A5C1D82E74843"
+      },
+      {
+        "id": "FIP-record-4",
+        "method_class": "Empirical correlation + analytical estimate",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 11,
+        "case_id": "CASE-8C611796B82B48F2",
+        "run_id": "RUN-2AF116C333DE4712"
+      },
+      {
+        "id": "TW-TT-001",
+        "method_class": "Empirical / analytical screening",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 7,
+        "case_id": "CASE-ED47D2C30BAE4446",
+        "run_id": "RUN-E597931DF1D04890"
+      },
+      {
+        "id": "EI08-AIV-D2-RELIEF",
+        "method_class": "Empirical acoustic source correlation",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 3,
+        "case_id": "CASE-570F5C41F5DE497D",
+        "run_id": "RUN-633A03685B024928"
+      },
+      {
+        "id": "EI08-TRANS-D4",
+        "method_class": "Analytical \u00b7 Joukowsky / lossless reflected wave",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 3,
+        "case_id": "CASE-E293C4F5C3A94870",
+        "run_id": "RUN-9218F95AB5514B7F"
+      },
+      {
+        "id": "EI08-CAV-FLASH-1",
+        "method_class": "Empirical / analytical pressure screening",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 2,
+        "case_id": "CASE-398A4FB0DD8249E4",
+        "run_id": "RUN-9B381B5A999148D6"
+      },
+      {
+        "id": "EI08-SBC-D5",
+        "method_class": "Empirical supplied scores + analytical Rayleigh cantilever",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 2,
+        "case_id": "CASE-3AF65D20A0944B15",
+        "run_id": "RUN-19DA2A927BFF4286"
+      },
+      {
+        "id": "EI08-FIT-SUPPORT-L1",
+        "method_class": "Empirical classification",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 1,
+        "case_id": "CASE-348078A451E84AE8",
+        "run_id": "RUN-FECFBFB4DBB446CC"
+      },
+      {
+        "id": "FIP-QUARTER-WAVE",
+        "method_class": "Analytical transfer matrix / numerical root search",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 2,
+        "case_id": "CASE-A4E01DB8AE664E16",
+        "run_id": "RUN-A70AE48FE657459F"
+      },
+      {
+        "id": "BRANCH-STAR",
+        "method_class": "FEA \u00b7 1D acoustic FEM",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 3,
+        "case_id": "CASE-86969C9F7A654887",
+        "run_id": "RUN-DB1273C3D0F94918"
+      },
+      {
+        "id": "TW-UNIFORM-BEAM",
+        "method_class": "FEA \u00b7 Euler\u2013Bernoulli beam FEM",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 2,
+        "case_id": "CASE-8F62071FFEAA4AF0",
+        "run_id": "RUN-3F0A150095144597"
+      },
+      {
+        "id": "FLOW-POISEUILLE",
+        "method_class": "FVM \u00b7 2D staggered MAC projection",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 1,
+        "case_id": "CASE-61D081543AE347BA",
+        "run_id": "RUN-A013750096384A97"
+      },
+      {
+        "id": "ACOUSTIC-RECTANGLE",
+        "method_class": "FEA \u00b7 2D acoustic FEM",
+        "reference_status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+        "comparison_count": 1,
+        "case_id": "CASE-A000692769FF4899",
+        "run_id": "RUN-057DCD227AC441AE"
+      },
+      {
+        "id": "FIT-CUSTODY",
+        "sameInputDistinctCases": true,
+        "runIdDistinct": true,
+        "staleReceiptSeparate": true
+      },
+      {
+        "id": "NATIVE-TRANSFER",
+        "freshEqualsAfterOtherCase": true,
+        "reviewRequired": true,
+        "nativeExecution": false
+      }
+    ],
+    "downloads": 46,
+    "pageErrors": [],
+    "nativeSolverExecuted": false
+  },
+  "numerical_control_count": 30,
+  "reference_scope": "13 scalar cases reproduced; nine viewport benchmark cases preserve exact inputs and results; graph presentation does not modify physical graph",
+  "evidence_sha256": {
+    "ACOUSTIC-RECTANGLE-after.json": "110193df2f3a4a4de2cdf821aa8d522567e07e418e096117c0d7856ebcdb716d",
+    "ACOUSTIC-RECTANGLE-before.json": "110193df2f3a4a4de2cdf821aa8d522567e07e418e096117c0d7856ebcdb716d",
+    "ACOUSTIC-RECTANGLE-desktop.png": "48ce3fac834ed7b1b0e90cad0fdfb04bce5ee75a95eb42114e455695be172c41",
+    "AIV-desktop.png": "627019dcf30c1efb18fff62b54351b6c2e3b4c939a2f95f38d1a07c616103c2f",
+    "CAV-FLASH-desktop.png": "dd0e749b6e7a70e021bb5cce504b9ca54fee7f83874ccf103c1832e6ee0e09f9",
+    "EI-D2-FIT-RECYCLE-SUCTION-6IN-after.json": "a585bb9c48e68e2b249d76895399cb7cf33563ae5f60bff491f2e17747ebcd1c",
+    "EI-D2-FIT-RECYCLE-SUCTION-6IN-before.json": "a585bb9c48e68e2b249d76895399cb7cf33563ae5f60bff491f2e17747ebcd1c",
+    "EI08-AIV-D2-RELIEF-after.json": "e32a43023a90b32dd54e588ea4167cbd0cf1e520e59e7bc84dbb0f31e8711dbc",
+    "EI08-AIV-D2-RELIEF-before.json": "e32a43023a90b32dd54e588ea4167cbd0cf1e520e59e7bc84dbb0f31e8711dbc",
+    "EI08-CAV-FLASH-1-after.json": "e60d157582a584611580207d164ca10e08f49d0ae40845ec364a901c77d343d1",
+    "EI08-CAV-FLASH-1-before.json": "e60d157582a584611580207d164ca10e08f49d0ae40845ec364a901c77d343d1",
+    "EI08-SBC-D5-after.json": "47cee55b090fa7772ea6dc581d1e5e5b9cec5ef3eab00b2ad55122181aeacca4",
+    "EI08-SBC-D5-before.json": "47cee55b090fa7772ea6dc581d1e5e5b9cec5ef3eab00b2ad55122181aeacca4",
+    "EI08-TRANS-D4-after.json": "de04fa65382b988efd31663aa4a51260a3c66c61fab427faf1681a3a47d09246",
+    "EI08-TRANS-D4-before.json": "de04fa65382b988efd31663aa4a51260a3c66c61fab427faf1681a3a47d09246",
+    "FIP-desktop.png": "8ff317cef760287dc6b48bdbf677e400a1fdca946ed97e752324283f799aeb62",
+    "FIP-record-4-after.json": "7777366ffff9b954a3aff69be8924111dba28e807873a64278758d2598eb6d57",
+    "FIP-record-4-before.json": "7777366ffff9b954a3aff69be8924111dba28e807873a64278758d2598eb6d57",
+    "FIT-desktop.png": "44c284cb4c01999bcea3e9c2d398beb04359a06566efebb84cf9cb44c611439c",
+    "FIT-width-1152.png": "5dfac6e4cf26b85762676905663fdd63f88e868b25c0eb8be574dbfc6e3232e7",
+    "FIT-width-960.png": "e11b0509b63719581e1342f936712d7bf2e2ce828b86a36d3025af0c30cbd8b6",
+    "FLOW-POISEUILLE-after.json": "4640f57a285d6c27329cb2e6adbec25253ac3311a1d4ef9cf9c0288b92a76faa",
+    "FLOW-POISEUILLE-before.json": "4640f57a285d6c27329cb2e6adbec25253ac3311a1d4ef9cf9c0288b92a76faa",
+    "FLOW-POISEUILLE-desktop.png": "c1736771599ef11edd5019c0644f3f06c37ca603b52df63d58e1c4f018d95d05",
+    "SBC-desktop.png": "0fcc4785691adb46cabaf8aaf39419f12f69f4ee072f858fdaa0f223688c80f2",
+    "TRANS-desktop.png": "e4e366e375f9f08d4d13e501e15d4c79a47433600d9fcbfaf3f35445baec262d",
+    "TW-TT-001-after.json": "7c0c7fa8b503ab375068465fc73d37f4faa2fd7bd999d22dc99e684344ccc330",
+    "TW-TT-001-before.json": "7c0c7fa8b503ab375068465fc73d37f4faa2fd7bd999d22dc99e684344ccc330",
+    "TW-desktop.png": "1d213e57b21ff7cc1d06ad63ffc349a6e3c06849c6025df81fb76a1c74a4bdff",
+    "graph-after.json": "04878c2f1998e1660bc5dd69a59f01ee8ee7e5a67466b28105e97bf199f03db3",
+    "graph-before.json": "04878c2f1998e1660bc5dd69a59f01ee8ee7e5a67466b28105e97bf199f03db3",
+    "summary.json": "996b4bf2a60c6b982f256f38e4d9b337c3616aeca4c8de1d834d672b1e4ca263"
+  },
+  "unverified": [
+    "Windows native browser zoom / uncoached acceptance CV-10",
+    "DFG full reference CV-09",
+    "MECH, REC, RS remain reference-only until CV-08",
+    "Mechanism-specific network authoring and validation adapters CV-03\u2013CV-08"
+  ],
+  "existing_v0_browser": {
+    "passed": 7,
+    "checks": [
+      "Blank graph; explicit synthetic example confirmation; no graph result",
+      "Actual SVG drag previews then changes layout only",
+      "Pointer station on known engineering length, not drawing pixels",
+      "Exact split, cancellation, known lengths and monotonic undo/redo",
+      "Add node, keyboard connect, explicit length and dependency-delete cancel",
+      "Separate save/restore and import/export preserve source reference; invalid import retains draft",
+      "Legacy real result, exact digest and standalone storage untouched"
+    ],
+    "actualGraphDownloads": 17,
+    "legacyResultUnchanged": true,
+    "unexpectedNetwork": 0,
+    "pageErrors": 0,
+    "humanTrial": false
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "payload": {
+    "schema": "CFDEI-result-inventory-report/1",
+    "scope": "SELECTED",
+    "total": 13,
+    "selected": 1,
+    "counts": {
+      "CURRENT": 0,
+      "STALE": 0,
+      "READY": 0,
+      "UNASSESSED": 1,
+      "INVALID": 0,
+      "RUNNING": 0,
+      "INACTIVE": 0
+    },
+    "fullCounts": {
+      "CURRENT": 6,
+      "STALE": 1,
+      "READY": 0,
+      "UNASSESSED": 6,
+      "INVALID": 0,
+      "RUNNING": 0,
+      "INACTIVE": 0
+    },
+    "rows": [
+      {
+        "family": "CAV_FLASH",
+        "documentId": "CAV-BE410A9B-D7DD-4DA8-A323-C32719CCCC52",
+        "caseId": "CV07-REFUSE_GAUGE_PRESSURE",
+        "objectId": "V",
+        "method": "CAV_valve",
+        "revision": "CFDEI-cavitation-device-receipt/1 · IR02-static-r1",
+        "scope": "T2.9 candidate and separate existing bounded diagnostic; aggregate held",
+        "units": "canonical SI | Pv basis entered",
+        "status": "UNASSESSED",
+        "reason": "T2.9 candidate and separate existing bounded diagnostic; aggregate held",
+        "selection": {
+          "kind": "node",
+          "id": "V"
+        },
+        "inputSha256": null,
+        "quantities": [],
+        "series": [],
+        "warnings": [],
+        "inputs": {
+          "device": {
+            "id": "V",
+            "role": "valve",
+            "basis": "Pinned REFUSE_GAUGE_PRESSURE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+            "caseId": "CV07-REFUSE_GAUGE_PRESSURE",
+            "datum": "gauge",
+            "p1": "1000000",
+            "p2": "600000",
+            "local": "",
+            "localBasis": "",
+            "pvBasis": "entered",
+            "pv": "50000",
+            "pvSource": "Pinned REFUSE_GAUGE_PRESSURE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+            "fluid": "TEST DECLARED LIQUID",
+            "temperature": "300",
+            "valveType": "GLOBE",
+            "fl": "0.9",
+            "flSource": "Pinned REFUSE_GAUGE_PRESSURE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+            "confirmed": true
+          },
+          "edges": [
+            {
+              "id": "U1",
+              "basis": "Pinned REFUSE_GAUGE_PRESSURE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+            },
+            {
+              "id": "D1",
+              "basis": "Pinned REFUSE_GAUGE_PRESSURE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+            }
+          ],
+          "supports": [],
+          "engineeringGraph": {
+            "schema": "CFDEI-network-document/1",
+            "documentId": "CAV-BE410A9B-D7DD-4DA8-A323-C32719CCCC52",
+            "engineeringRevision": 0,
+            "nodes": [
+              {
+                "id": "B",
+                "kind": "boundary",
+                "label": "Declared downstream boundary"
+              },
+              {
+                "id": "R",
+                "kind": "boundary",
+                "label": "Declared upstream boundary"
+              },
+              {
+                "id": "V",
+                "kind": "connection",
+                "label": "valve"
+              }
+            ],
+            "edges": [
+              {
+                "id": "D1",
+                "from": "V",
+                "to": "B",
+                "label": "Downstream reach",
+                "lengthM": 1
+              },
+              {
+                "id": "U1",
+                "from": "R",
+                "to": "V",
+                "label": "Upstream reach",
+                "lengthM": 1
+              }
+            ],
+            "attachments": []
+          }
+        },
+        "raw": null,
+        "methodClass": "Empirical EI T2.9 candidate / pressure diagnostic",
+        "referenceEvidence": {
+          "benchmarkId": "CV07-REFUSE_GAUGE_PRESSURE",
+          "status": "SOURCE_REFUSAL_REPRODUCED",
+          "inputSha256": null,
+          "receiptStatus": "NONE",
+          "methodClass": "Empirical EI T2.9 candidate / pressure diagnostic",
+          "comparisons": [],
+          "source": {
+            "id": "REFUSE_GAUGE_PRESSURE",
+            "sourceSha256": "45c447df5ab360a525c5779f9c4518d4d2316bad54f18e0c0e5c3bea940a5041",
+            "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+            "manifestSha256": "35b8796719da115c8263ac683331351b4b059d04c1825ad6a1c524c9bd10c749",
+            "disposition": "RECONSTRUCTED_EXACT_SOURCE_SUITE_REFUSAL_WITH_EXPLICIT_FL"
+          }
+        },
+        "key": "[\"CAV_FLASH\",\"CAV-BE410A9B-D7DD-4DA8-A323-C32719CCCC52\",\"CV07-REFUSE_GAUGE_PRESSURE\",\"V\",\"CAV_valve\"]",
+        "attached": true,
+        "receiptStatus": "NONE",
+        "sourceHashes": [
+          "35b8796719da115c8263ac683331351b4b059d04c1825ad6a1c524c9bd10c749",
+          "45c447df5ab360a525c5779f9c4518d4d2316bad54f18e0c0e5c3bea940a5041"
+        ]
+      }
+    ],
+    "graphs": [
+      {
+        "schema": "CFDEI-network-document/1",
+        "documentId": "CAV-BE410A9B-D7DD-4DA8-A323-C32719CCCC52",
+        "engineeringRevision": 0,
+        "presentationRevision": 0,
+        "nodes": [
+          {
+            "id": "R",
+            "kind": "boundary",
+            "label": "Declared upstream boundary",
+            "position": {
+              "x": 90,
+              "y": 180
+            }
+          },
+          {
+            "id": "V",
+            "kind": "connection",
+            "label": "valve",
+            "position": {
+              "x": 370,
+              "y": 180
+            }
+          },
+          {
+            "id": "B",
+            "kind": "boundary",
+            "label": "Declared downstream boundary",
+            "position": {
+              "x": 650,
+              "y": 180
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "U1",
+            "from": "R",
+            "to": "V",
+            "label": "Upstream reach",
+            "lengthM": 1
+          },
+          {
+            "id": "D1",
+            "from": "V",
+            "to": "B",
+            "label": "Downstream reach",
+            "lengthM": 1
+          }
+        ],
+        "attachments": []
+      }
+    ],
+    "sources": [],
+    "missingOriginalSourceHashes": [],
+    "engineeringQualified": false,
+    "aggregateLof": null
+  },
+  "sha256": "65c07285f08689f0d8c4d1fe61701cc0203779ded2aa8c0bfa00ac5ba378f466"
+}

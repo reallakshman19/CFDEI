@@ -1,0 +1,141 @@
+{
+  "schema": "CFDEI-benchmark-validation/1",
+  "case_id": "CASE-FC4BCBF2DE654214",
+  "run_id": "RUN-367749D2891A4B71",
+  "run_state": "CURRENT",
+  "input_sha256": "aac2ccd8b49572affec94470aed9548201174a9c803d3cc963b65dff56ef3142",
+  "method": "TW_EI",
+  "method_class": "Empirical / analytical screening",
+  "method_revision": "IR02-static-r1",
+  "method_limit": "Historical EI screening with mounting basis; not ASME PTC 19.3.",
+  "reference": {
+    "id": "TW-TT-001",
+    "source": "Inherited regression linked to EI Appendix D",
+    "edition": "EI AVIFF, 2008 (2nd edition)",
+    "locator": "EI08-APP pp.186–188; EI08-STD T4 p.85 ff",
+    "originId": "EI08-TW-D2",
+    "reference_inputs": {
+      "length_m": 0.225,
+      "root_od_m": 0.0265,
+      "tip_od_m": 0.018,
+      "bore_m": 0.008,
+      "young_pa": 207000000000,
+      "solid_density": 7850,
+      "density_kg_m3": 23,
+      "viscosity_pa_s": 0.00001,
+      "velocity_m_s": 7.26,
+      "shape": "tapered",
+      "parent_schedule": "below40",
+      "gussets": "no"
+    },
+    "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+    "comparisons": [
+      {
+        "key": "dry_structural_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": 497.9262841098971,
+        "actual": 497.9262841098971,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 0.0004979262841098971,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "mounted_frequency_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": 209.12903932615677,
+        "actual": 209.12903932615677,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 0.00020912903932615676,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "frequency_ratio",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": 0.4816478311816573,
+        "actual": 0.4816478311816573,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 4.816478311816573e-7,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "lof",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": 0.29,
+        "actual": 0.29,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 2.9e-7,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "excitation_hz",
+        "unit": "Hz",
+        "basis": "Published display",
+        "reference": 100.8,
+        "actual": 100.72654822854693,
+        "signedError": -0.07345177145306536,
+        "absoluteError": 0.07345177145306536,
+        "relativeError": -0.0007286882088597754,
+        "limit": null,
+        "verdict": "Diagnostic",
+        "reference_match": "Diagnostic"
+      },
+      {
+        "key": "frequency_ratio",
+        "unit": "",
+        "basis": "Published display",
+        "reference": 0.48,
+        "actual": 0.4816478311816573,
+        "signedError": 0.0016478311816573443,
+        "absoluteError": 0.0016478311816573443,
+        "relativeError": 0.003432981628452801,
+        "limit": null,
+        "verdict": "Diagnostic",
+        "reference_match": "Diagnostic"
+      },
+      {
+        "key": "lof",
+        "unit": "",
+        "basis": "Published display",
+        "reference": 0.29,
+        "actual": 0.29,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": null,
+        "verdict": "Diagnostic",
+        "reference_match": "Diagnostic"
+      }
+    ]
+  },
+  "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+  "actual": {
+    "dry_structural_hz": 497.9262841098971,
+    "parent_wall_modifier": 0.42,
+    "mounted_frequency_hz": 209.12903932615677,
+    "reynolds": 300563.99999999994,
+    "strouhal": 0.2497352435418519,
+    "excitation_hz": 100.72654822854693,
+    "frequency_ratio": 0.4816478311816573,
+    "lof": 0.29
+  },
+  "warnings": [
+    "Historical EI T4 screening, not ASME PTC 19.3 TW-2016. No local stress, pressure, fatigue or actual coupled mode conclusion."
+  ],
+  "engineering_qualified": false
+}

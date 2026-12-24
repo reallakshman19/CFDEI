@@ -1,0 +1,94 @@
+{
+  "schema": "CFDEI-benchmark-validation/1",
+  "case_id": "CASE-4B2186B256BF4553",
+  "run_id": "RUN-38BA298E8B9948EA",
+  "run_state": "CURRENT",
+  "input_sha256": "5f34e1efa06bb7d853e6d6635ac2f333237a24c3b9d4cee51cf396cd7de7cc1a",
+  "method": "MECH",
+  "method_class": "Analytical · linear harmonic SDOF",
+  "method_revision": "CV08-diagnostic-r1",
+  "method_limit": "Bounded force/base response; no pipe modal extraction, stress or EI T2.3 LOF.",
+  "reference": {
+    "id": "MECH-STATIC-FORCE",
+    "source": "Independent closed-form linear SDOF",
+    "reference_inputs": {
+      "excitation": "force",
+      "mass_kg": 10,
+      "stiffness_n_m": 1000,
+      "damping_ratio": 0.05,
+      "excitation_hz": 0,
+      "force_n": 10
+    },
+    "comparison_scope": "REFERENCE_REPRODUCTION_ONLY",
+    "comparisons": [
+      {
+        "key": "natural_hz",
+        "unit": "Hz",
+        "basis": "Fixture",
+        "reference": 1.5915494309189535,
+        "actual": 1.5915494309189535,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 1.5915494309189534e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "relative_displacement_m",
+        "unit": "m",
+        "basis": "Fixture",
+        "reference": 0.01,
+        "actual": 0.01,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 1e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "absolute_displacement_m",
+        "unit": "m",
+        "basis": "Fixture",
+        "reference": 0.01,
+        "actual": 0.01,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": 0,
+        "limit": 1e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      },
+      {
+        "key": "absolute_acceleration_m_s2",
+        "unit": "",
+        "basis": "Fixture",
+        "reference": 0,
+        "actual": 0,
+        "signedError": 0,
+        "absoluteError": 0,
+        "relativeError": null,
+        "limit": 1e-8,
+        "verdict": "Pass",
+        "reference_match": "Match"
+      }
+    ]
+  },
+  "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+  "actual": {
+    "natural_hz": 1.5915494309189535,
+    "frequency_ratio": 0,
+    "dynamic_magnification": 1,
+    "relative_displacement_m": 0.01,
+    "absolute_displacement_m": 0.01,
+    "absolute_acceleration_m_s2": 0,
+    "amplification_phase_lag_deg": 0,
+    "response_status": "LINEAR_HARMONIC_DIAGNOSTIC",
+    "lof": null
+  },
+  "warnings": [
+    "Linear single-degree-of-freedom steady-state response; actual piping mode, forcing evidence, structural stress and EI T2.3 LOF are not evaluated."
+  ],
+  "engineering_qualified": false
+}

@@ -1,0 +1,6 @@
+{
+  "checks": 30,
+  "scope": "Presentation viewport and graph authority controls; no numerical method change",
+  "engineKey": "{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"CV02-SYNTHETIC-LAYOUT\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"B-1\",\"kind\":\"boundary\",\"label\":\"Synthetic boundary\"},{\"id\":\"J-1\",\"kind\":\"junction\",\"label\":\"Junction\"},{\"id\":\"RV-1\",\"kind\":\"source\",\"label\":\"Synthetic source 1\"},{\"id\":\"RV-2\",\"kind\":\"source\",\"label\":\"Synthetic source 2\"}],\"edges\":[{\"id\":\"E-1\",\"from\":\"RV-1\",\"to\":\"J-1\",\"label\":\"Branch 1\",\"lengthM\":10},{\"id\":\"E-2\",\"from\":\"RV-2\",\"to\":\"J-1\",\"label\":\"Branch 2\",\"lengthM\":13},{\"id\":\"E-3\",\"from\":\"J-1\",\"to\":\"B-1\",\"label\":\"Header\",\"lengthM\":28}],\"attachments\":[{\"id\":\"A-1\",\"hostEdgeId\":\"E-3\",\"stationM\":14,\"kind\":\"assessment-point\",\"label\":\"Draft assessment\"}]}",
+  "layoutKey": "{\"documentId\":\"CV02-SYNTHETIC-LAYOUT\",\"presentationRevision\":0,\"positions\":[{\"id\":\"B-1\",\"position\":{\"x\":650,\"y\":175}},{\"id\":\"J-1\",\"position\":{\"x\":330,\"y\":175}},{\"id\":\"RV-1\",\"position\":{\"x\":100,\"y\":90}},{\"id\":\"RV-2\",\"position\":{\"x\":100,\"y\":260}}]}"
+}

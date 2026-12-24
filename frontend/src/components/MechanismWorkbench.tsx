@@ -15,8 +15,8 @@ const FitNetworkModalPanel=lazy(()=>import("./FitNetworkModalPanel"));
 const SbcTopologyPanel=lazy(()=>import("./SbcTopologyPanel"));
 const FipNetworkPanel=lazy(()=>import("./FipNetworkPanel"));
 const FlareNetworkPanel=lazy(()=>import("./FlareNetworkPanel"));
-const families=["FIT","FIP","TW","AIV","TRANS","CAV_FLASH","SBC"];
-const references=["MECH","REC","RS"];
+const families=["FIT","FIP","TW","AIV","TRANS","CAV_FLASH","SBC","MECH","REC","RS"];
+const references:string[]=[];
 const selections=[...families,...references,"all"];
 export const familyFor=(method:LocalDraft["method"])=>mechanisms.find(m=>m.methods.includes(method))?.id??"all";
 function initialSelection(draft?:LocalDraft|null){
@@ -27,7 +27,7 @@ function initialSelection(draft?:LocalDraft|null){
 
 export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,scalarMounted=true,openNative,onCaseChange,openResults}:{draft?:LocalDraft|null;temporaryDraft?:boolean;screening?:boolean;scalarMounted?:boolean;openNative?:()=>void;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void}){
   const [selected,setSelected]=useState(()=>screening?"FIT":initialSelection(draft));
-  const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
+  const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft;temporary?:boolean}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
   const [importError,setImportError]=useState("");
   const [libraryOpen,setLibraryOpen]=useState(false),[libraryMounted,setLibraryMounted]=useState(false);
   const [cavOpen,setCavOpen]=useState(false),[cavMounted,setCavMounted]=useState(false);
@@ -67,7 +67,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   };
   const {nav}=useResultHub();
   useEffect(()=>{if(screening||!nav)return;const family=nav.family==="BRANCH_ACOUSTIC"?"FIP":nav.family;if(family==="FIT")setFitNetworkOpen(false);
-    if(nav.selection&&families.includes(family))showEditor(family);
+    if(family==="FIT_NETWORK"||family==="SLUG")showEditor(family);else if(nav.selection&&families.includes(family))showEditor(family);
     else if(!nav.selection&&family===selected){if(family==="AIV")setFlareOpen(false);if(family==="FIP")setFipOpen(false);if(family==="SBC")setSbcOpen(false);if(family==="TRANS")setTransOpen(false);if(family==="CAV_FLASH")setCavOpen(false);}
   },[nav,screening]);
   const select=(id:string)=>{if(id===selected)return;choose(id);setEntry(e=>({sequence:e.sequence+1}));if(references.includes(id))publishCase(null);};
@@ -82,7 +82,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:imported}));
     }catch(error){setImportError(error instanceof Error?error.message:String(error));}
   };
-  return <section className="mechanism-workbench" aria-label="EI mechanism modules">
+  return <section className={"mechanism-workbench"+(!screening?" cv-mechanism-workbench":"")} aria-label="EI mechanism modules">
     {!screening&&<section className="local-workbench local-entry" aria-label="Case entry">
       <div><h2>Case entry</h2><p>Desktop browser models · no API or login required.</p></div>
       <div className="local-actions">
@@ -109,15 +109,15 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
         onClick={()=>select(id)} onKeyDown={event=>{
           const index=options.indexOf(id);
           const next=event.key==="Home"?0:event.key==="End"?options.length-1:
-            event.key==="ArrowLeft"?(index+options.length-1)%options.length:
-            event.key==="ArrowRight"?(index+1)%options.length:null;
+            (event.key==="ArrowLeft"||event.key==="ArrowUp")?(index+options.length-1)%options.length:
+            (event.key==="ArrowRight"||event.key==="ArrowDown")?(index+1)%options.length:null;
           if(next===null)return;
           event.preventDefault();select(options[next]);document.getElementById(idPrefix+"-"+options[next])?.focus();
-        }}>{id==="all"?"Advanced Diagnostics":id==="CAV_FLASH"?"CAV/FLASH":id}</button>)}
+        }}>{id==="all"?"Advanced Diagnostics":id==="CAV_FLASH"?"CAV/FLASH":id}{!screening&&id!=="all"&&<small className="cv-mechanism-caption" aria-hidden="true">{mechanisms.find(m=>m.id===id)?.title}{references.includes(id)&&<span> · Reference only</span>}{mechanisms.find(m=>m.id===id)?.prototype&&<span> · Diagnostic prototype</span>}</small>}</button>)}
     </div>
     <div role="tabpanel" id={idPrefix+"-panel"} aria-labelledby={idPrefix+"-"+selected}>
       {!screening&&selected==="FIT"&&<div className="local-actions"><button aria-expanded={fitNetworkOpen} onClick={()=>{setFitNetworkMounted(true);setFitNetworkOpen(v=>!v);}}>{fitNetworkOpen?"Return to existing FIT calculator":"Open FIT network modal editor"}</button></div>}
-      {!screening&&fitNetworkMounted&&<div hidden={!fitNetworkOpen||selected!=="FIT"}><Suspense fallback={<p>Loading continuous modal candidate…</p>}><FitNetworkModalPanel geometry={sharedGeometry}/></Suspense></div>}
+      {!screening&&fitNetworkMounted&&<div hidden={!fitNetworkOpen||selected!=="FIT"}><Suspense fallback={<p>Loading continuous modal candidate…</p>}><FitNetworkModalPanel geometry={sharedGeometry} onOpenScreening={d=>{setFitNetworkOpen(false);setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:d,temporary:true}));}}/></Suspense></div>}
       {!screening&&selected==="AIV"&&<div className="local-actions"><button aria-expanded={flareOpen} onClick={()=>{setFlareMounted(true);setFlareOpen(v=>!v);}}>{flareOpen?"Return to single-device calculator":"Open flare network editor"}</button></div>}
       {!screening&&flareMounted&&<div hidden={!flareOpen||selected!=="AIV"}><Suspense fallback={<p>Loading local flare workspace…</p>}><FlareNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
       {!screening&&selected==="FIP"&&<div className="local-actions"><button aria-expanded={fipOpen} onClick={()=>{setFipMounted(true);setFipOpen(v=>!v);}}>{fipOpen?"Return to legacy FIP calculator":"Open FIP acoustic network editor"}</button></div>}
@@ -131,9 +131,10 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       {!screening&&selected==="CAV_FLASH"&&<div className="local-actions"><button aria-expanded={cavOpen} onClick={()=>{setCavMounted(true);setCavOpen(v=>!v);}}>{cavOpen?"Return to legacy cavitation calculator":"Open cavitation device network"}</button></div>}
       {!screening&&cavMounted&&<div hidden={!cavOpen||selected!=="CAV_FLASH"}><Suspense fallback={<p>Loading pressure-device workspace…</p>}><CavitationNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
       <div hidden={!screening&&(selected==="FIT"&&fitNetworkOpen||selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen||selected==="TRANS"&&(transOpen||slugOpen)||selected==="CAV_FLASH"&&cavOpen)}>
+      {mechanism?.prototype&&<p className="engineering-receipt"><strong>Bounded diagnostic prototype.</strong> {mechanism.prototype}</p>}
       {mechanism?.reference?<section className="local-workbench">
-        <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
-      </section>:scalarMounted?<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={Boolean(temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
+        <h2>{mechanism.title}</h2><p><strong>Reference only · solver not implemented.</strong> Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>
+      </section>:scalarMounted?<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={Boolean(entry.temporary||temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
         namedWorkspace={namedWorkspace} catalog={catalog} onCaseChange={publishCase} openResults={openResults} sharedFitObservation={screening?undefined:fitObservation} sharedGeometry={screening?null:sharedGeometry} onSharedGeometryChange={screening?undefined:setSharedGeometry}
         scope={mechanism&&{id:mechanism.id,title:mechanism.title,methods:mechanism.methods,cases:mechanismCases(mechanism)}}/>:null}
       </div>

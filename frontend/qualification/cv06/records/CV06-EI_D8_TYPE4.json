@@ -1,0 +1,793 @@
+{
+  "schema": "CFDEI-sbc-graph-validation/1",
+  "benchmark_id": "CV06-EI_D8_TYPE4",
+  "case_id": "SBC-C3B97A68-AEAF-499E-A631-F25BF86D3B7F",
+  "run_id": "RUN-fe916066-80f4-4941-bf74-1fd72c409cba",
+  "method": "Arithmetic of externally supplied empirical-screening scores (not EI solver)",
+  "source": {
+    "case": "EI_D8_TYPE4",
+    "sha256": "559f25b979250de9c6b6c0bbb63fc1015bd7e4284ab41f774eac35f5e7124d6e",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "scope": "MANUALLY_SUPPLIED_COMPONENT_SCORES_ARITHMETIC_ONLY",
+    "projectPath": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/EI_D8_TYPE4.project.json"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-sbc-topology/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "SBC-C3B97A68-AEAF-499E-A631-F25BF86D3B7F",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "L",
+          "kind": "boundary",
+          "label": "Parent A upstream",
+          "position": {
+            "x": 90,
+            "y": 95
+          }
+        },
+        {
+          "id": "P1",
+          "kind": "connection",
+          "label": "Parent A connection",
+          "position": {
+            "x": 260,
+            "y": 95
+          }
+        },
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Parent A downstream",
+          "position": {
+            "x": 520,
+            "y": 95
+          }
+        },
+        {
+          "id": "B1",
+          "kind": "junction",
+          "label": "Leg H",
+          "position": {
+            "x": 260,
+            "y": 235
+          }
+        },
+        {
+          "id": "B2",
+          "kind": "junction",
+          "label": "Bridge / return",
+          "position": {
+            "x": 520,
+            "y": 235
+          }
+        },
+        {
+          "id": "P2",
+          "kind": "connection",
+          "label": "Parent B connection",
+          "position": {
+            "x": 520,
+            "y": 325
+          }
+        },
+        {
+          "id": "BL",
+          "kind": "boundary",
+          "label": "Parent B upstream",
+          "position": {
+            "x": 375,
+            "y": 325
+          }
+        },
+        {
+          "id": "BR",
+          "kind": "boundary",
+          "label": "Parent B downstream",
+          "position": {
+            "x": 700,
+            "y": 325
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "M1",
+          "from": "L",
+          "to": "P1",
+          "label": "Main reach",
+          "lengthM": 1
+        },
+        {
+          "id": "M2",
+          "from": "P1",
+          "to": "R",
+          "label": "Main reach",
+          "lengthM": 1
+        },
+        {
+          "id": "M3",
+          "from": "BL",
+          "to": "P2",
+          "label": "Main reach",
+          "lengthM": 1
+        },
+        {
+          "id": "M4",
+          "from": "P2",
+          "to": "BR",
+          "label": "Main reach",
+          "lengthM": 1
+        },
+        {
+          "id": "E1",
+          "from": "P1",
+          "to": "B1",
+          "label": "Branch reach",
+          "lengthM": 0.9
+        },
+        {
+          "id": "E2",
+          "from": "B1",
+          "to": "B2",
+          "label": "Branch reach",
+          "lengthM": 0.4
+        },
+        {
+          "id": "E3",
+          "from": "B2",
+          "to": "P2",
+          "label": "Branch reach",
+          "lengthM": 1.3
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "L",
+        "role": "main-end",
+        "lineId": "A",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      },
+      {
+        "id": "P1",
+        "role": "parent",
+        "lineId": "A",
+        "parentSchedule": "TEST 80",
+        "fitting": "TEST weldolet",
+        "endLocation": "TEST declared mid-span",
+        "mount": "other",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "REFERENCE-EI_D8_TYPE4-A",
+        "assessmentScenario": "CV06-EI_D8_TYPE4",
+        "sourceContract": "QUALIFIED_EI_MAIN_LINE_ASSESSMENT",
+        "sourceSha": "559f25b979250de9c6b6c0bbb63fc1015bd7e4284ab41f774eac35f5e7124d6e",
+        "parentLof": "0.3",
+        "assessmentBasis": "synthetic-fixture"
+      },
+      {
+        "id": "R",
+        "role": "main-end",
+        "lineId": "A",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      },
+      {
+        "id": "B1",
+        "role": "branch",
+        "lineId": "",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      },
+      {
+        "id": "B2",
+        "role": "branch",
+        "lineId": "",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      },
+      {
+        "id": "P2",
+        "role": "parent",
+        "lineId": "B",
+        "parentSchedule": "TEST 80",
+        "fitting": "TEST weldolet",
+        "endLocation": "TEST declared mid-span",
+        "mount": "other",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "REFERENCE-EI_D8_TYPE4-B",
+        "assessmentScenario": "CV06-EI_D8_TYPE4",
+        "sourceContract": "QUALIFIED_EI_MAIN_LINE_ASSESSMENT",
+        "sourceSha": "559f25b979250de9c6b6c0bbb63fc1015bd7e4284ab41f774eac35f5e7124d6e",
+        "parentLof": "0.3",
+        "assessmentBasis": "synthetic-fixture"
+      },
+      {
+        "id": "BL",
+        "role": "main-end",
+        "lineId": "B",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      },
+      {
+        "id": "BR",
+        "role": "main-end",
+        "lineId": "B",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      }
+    ],
+    "edges": [
+      {
+        "id": "M1",
+        "role": "main",
+        "od": "",
+        "bore": "",
+        "nominal": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "M2",
+        "role": "main",
+        "od": "",
+        "bore": "",
+        "nominal": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "M3",
+        "role": "main",
+        "od": "",
+        "bore": "",
+        "nominal": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "M4",
+        "role": "main",
+        "od": "",
+        "bore": "",
+        "nominal": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "E1",
+        "role": "branch",
+        "od": ".02",
+        "bore": ".014",
+        "nominal": "15",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "E2",
+        "role": "branch",
+        "od": ".02",
+        "bore": ".014",
+        "nominal": "15",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "E3",
+        "role": "branch",
+        "od": ".02",
+        "bore": ".014",
+        "nominal": "15",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      }
+    ],
+    "attachments": [],
+    "settings": {
+      "type": "TYPE_4",
+      "root": "P1",
+      "scenario": "CV06-EI_D8_TYPE4",
+      "operatingBasis": "Source EI_D8_TYPE4 pinned crosswalk; only supplied scalar scores, illustrative topology and section not source geometry; parent contract synthetic replay not authenticated assessment",
+      "location": "TEST only mid-span",
+      "inventory": "TEST ONLY declared inventory; no fittings/valves beyond drawn items",
+      "confirmed": false,
+      "geometryScore": "0.62",
+      "locationScore": "0.2",
+      "scoreBasis": "Source EI_D8_TYPE4 pinned crosswalk; only supplied scalar scores, illustrative topology and section not source geometry; parent contract synthetic replay not authenticated assessment",
+      "young": "200000000000",
+      "density": "7800",
+      "tipMass": "1",
+      "force": "10",
+      "beamBasis": "TEST uniform dry cantilever, explicit root and tip mass"
+    },
+    "sourceNote": "Source EI_D8_TYPE4 pinned crosswalk; only supplied scalar scores, illustrative topology and section not source geometry; parent contract synthetic replay not authenticated assessment"
+  },
+  "actual_draft": {
+    "schema": "CFDEI-sbc-topology/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "SBC-C3B97A68-AEAF-499E-A631-F25BF86D3B7F",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "L",
+          "kind": "boundary",
+          "label": "Parent A upstream",
+          "position": {
+            "x": 90,
+            "y": 95
+          }
+        },
+        {
+          "id": "P1",
+          "kind": "connection",
+          "label": "Parent A connection",
+          "position": {
+            "x": 260,
+            "y": 95
+          }
+        },
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Parent A downstream",
+          "position": {
+            "x": 520,
+            "y": 95
+          }
+        },
+        {
+          "id": "B1",
+          "kind": "junction",
+          "label": "Leg H",
+          "position": {
+            "x": 260,
+            "y": 235
+          }
+        },
+        {
+          "id": "B2",
+          "kind": "junction",
+          "label": "Bridge / return",
+          "position": {
+            "x": 520,
+            "y": 235
+          }
+        },
+        {
+          "id": "P2",
+          "kind": "connection",
+          "label": "Parent B connection",
+          "position": {
+            "x": 520,
+            "y": 325
+          }
+        },
+        {
+          "id": "BL",
+          "kind": "boundary",
+          "label": "Parent B upstream",
+          "position": {
+            "x": 375,
+            "y": 325
+          }
+        },
+        {
+          "id": "BR",
+          "kind": "boundary",
+          "label": "Parent B downstream",
+          "position": {
+            "x": 700,
+            "y": 325
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "M1",
+          "from": "L",
+          "to": "P1",
+          "label": "Main reach",
+          "lengthM": 1
+        },
+        {
+          "id": "M2",
+          "from": "P1",
+          "to": "R",
+          "label": "Main reach",
+          "lengthM": 1
+        },
+        {
+          "id": "M3",
+          "from": "BL",
+          "to": "P2",
+          "label": "Main reach",
+          "lengthM": 1
+        },
+        {
+          "id": "M4",
+          "from": "P2",
+          "to": "BR",
+          "label": "Main reach",
+          "lengthM": 1
+        },
+        {
+          "id": "E1",
+          "from": "P1",
+          "to": "B1",
+          "label": "Branch reach",
+          "lengthM": 0.9
+        },
+        {
+          "id": "E2",
+          "from": "B1",
+          "to": "B2",
+          "label": "Branch reach",
+          "lengthM": 0.4
+        },
+        {
+          "id": "E3",
+          "from": "B2",
+          "to": "P2",
+          "label": "Branch reach",
+          "lengthM": 1.3
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "L",
+        "role": "main-end",
+        "lineId": "A",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      },
+      {
+        "id": "P1",
+        "role": "parent",
+        "lineId": "A",
+        "parentSchedule": "TEST 80",
+        "fitting": "TEST weldolet",
+        "endLocation": "TEST declared mid-span",
+        "mount": "other",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "REFERENCE-EI_D8_TYPE4-A",
+        "assessmentScenario": "CV06-EI_D8_TYPE4",
+        "sourceContract": "QUALIFIED_EI_MAIN_LINE_ASSESSMENT",
+        "sourceSha": "559f25b979250de9c6b6c0bbb63fc1015bd7e4284ab41f774eac35f5e7124d6e",
+        "parentLof": "0.3",
+        "assessmentBasis": "synthetic-fixture"
+      },
+      {
+        "id": "R",
+        "role": "main-end",
+        "lineId": "A",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      },
+      {
+        "id": "B1",
+        "role": "branch",
+        "lineId": "",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      },
+      {
+        "id": "B2",
+        "role": "branch",
+        "lineId": "",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      },
+      {
+        "id": "P2",
+        "role": "parent",
+        "lineId": "B",
+        "parentSchedule": "TEST 80",
+        "fitting": "TEST weldolet",
+        "endLocation": "TEST declared mid-span",
+        "mount": "other",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "REFERENCE-EI_D8_TYPE4-B",
+        "assessmentScenario": "CV06-EI_D8_TYPE4",
+        "sourceContract": "QUALIFIED_EI_MAIN_LINE_ASSESSMENT",
+        "sourceSha": "559f25b979250de9c6b6c0bbb63fc1015bd7e4284ab41f774eac35f5e7124d6e",
+        "parentLof": "0.3",
+        "assessmentBasis": "synthetic-fixture"
+      },
+      {
+        "id": "BL",
+        "role": "main-end",
+        "lineId": "B",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      },
+      {
+        "id": "BR",
+        "role": "main-end",
+        "lineId": "B",
+        "parentSchedule": "",
+        "fitting": "",
+        "endLocation": "",
+        "mount": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant",
+        "assessmentId": "",
+        "assessmentScenario": "",
+        "sourceContract": "",
+        "sourceSha": "",
+        "parentLof": "",
+        "assessmentBasis": ""
+      }
+    ],
+    "edges": [
+      {
+        "id": "M1",
+        "role": "main",
+        "od": "",
+        "bore": "",
+        "nominal": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "M2",
+        "role": "main",
+        "od": "",
+        "bore": "",
+        "nominal": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "M3",
+        "role": "main",
+        "od": "",
+        "bore": "",
+        "nominal": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "M4",
+        "role": "main",
+        "od": "",
+        "bore": "",
+        "nominal": "",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "E1",
+        "role": "branch",
+        "od": ".02",
+        "bore": ".014",
+        "nominal": "15",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "E2",
+        "role": "branch",
+        "od": ".02",
+        "bore": ".014",
+        "nominal": "15",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      },
+      {
+        "id": "E3",
+        "role": "branch",
+        "od": ".02",
+        "bore": ".014",
+        "nominal": "15",
+        "basis": "SYNTHETIC TEST ONLY, not actual plant"
+      }
+    ],
+    "attachments": [],
+    "settings": {
+      "type": "TYPE_4",
+      "root": "P1",
+      "scenario": "CV06-EI_D8_TYPE4",
+      "operatingBasis": "Source EI_D8_TYPE4 pinned crosswalk; only supplied scalar scores, illustrative topology and section not source geometry; parent contract synthetic replay not authenticated assessment",
+      "location": "TEST only mid-span",
+      "inventory": "TEST ONLY declared inventory; no fittings/valves beyond drawn items",
+      "confirmed": true,
+      "geometryScore": "0.62",
+      "locationScore": "0.2",
+      "scoreBasis": "Source EI_D8_TYPE4 pinned crosswalk; only supplied scalar scores, illustrative topology and section not source geometry; parent contract synthetic replay not authenticated assessment",
+      "young": "200000000000",
+      "density": "7800",
+      "tipMass": "1",
+      "force": "10",
+      "beamBasis": "TEST uniform dry cantilever, explicit root and tip mass"
+    },
+    "sourceNote": "Source EI_D8_TYPE4 pinned crosswalk; only supplied scalar scores, illustrative topology and section not source geometry; parent contract synthetic replay not authenticated assessment"
+  },
+  "receipt": {
+    "schema": "CFDEI-sbc-topology-receipt/1",
+    "inputSha256": "fc278accc56503d90ef40a6426238e9395d141afc6efcb91b0e6fcfc3bfda8ff",
+    "canonicalInput": "{\"draft\":\"{\\\"schema\\\":\\\"CFDEI-sbc-topology/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"SBC-C3B97A68-AEAF-499E-A631-F25BF86D3B7F\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B1\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"junction\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Leg H\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"B2\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"junction\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Bridge / return\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"BL\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Parent B upstream\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"BR\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Parent B downstream\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Parent A upstream\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"P1\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"connection\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Parent A connection\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"P2\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"connection\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Parent B connection\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Parent A downstream\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"E1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"P1\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"B1\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Branch reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":0.9},{\\\\\\\"id\\\\\\\":\\\\\\\"E2\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"B1\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"B2\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Branch reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":0.4},{\\\\\\\"id\\\\\\\":\\\\\\\"E3\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"B2\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"P2\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Branch reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1.3},{\\\\\\\"id\\\\\\\":\\\\\\\"M1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"L\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"P1\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Main reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"M2\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"P1\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Main reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"M3\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"BL\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"P2\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Main reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"M4\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"P2\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"BR\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Main reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B1\\\",\\\"role\\\":\\\"branch\\\",\\\"lineId\\\":\\\"\\\",\\\"parentSchedule\\\":\\\"\\\",\\\"fitting\\\":\\\"\\\",\\\"endLocation\\\":\\\"\\\",\\\"mount\\\":\\\"\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\",\\\"assessmentId\\\":\\\"\\\",\\\"assessmentScenario\\\":\\\"\\\",\\\"sourceContract\\\":\\\"\\\",\\\"sourceSha\\\":\\\"\\\",\\\"parentLof\\\":\\\"\\\",\\\"assessmentBasis\\\":\\\"\\\"},{\\\"id\\\":\\\"B2\\\",\\\"role\\\":\\\"branch\\\",\\\"lineId\\\":\\\"\\\",\\\"parentSchedule\\\":\\\"\\\",\\\"fitting\\\":\\\"\\\",\\\"endLocation\\\":\\\"\\\",\\\"mount\\\":\\\"\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\",\\\"assessmentId\\\":\\\"\\\",\\\"assessmentScenario\\\":\\\"\\\",\\\"sourceContract\\\":\\\"\\\",\\\"sourceSha\\\":\\\"\\\",\\\"parentLof\\\":\\\"\\\",\\\"assessmentBasis\\\":\\\"\\\"},{\\\"id\\\":\\\"BL\\\",\\\"role\\\":\\\"main-end\\\",\\\"lineId\\\":\\\"B\\\",\\\"parentSchedule\\\":\\\"\\\",\\\"fitting\\\":\\\"\\\",\\\"endLocation\\\":\\\"\\\",\\\"mount\\\":\\\"\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\",\\\"assessmentId\\\":\\\"\\\",\\\"assessmentScenario\\\":\\\"\\\",\\\"sourceContract\\\":\\\"\\\",\\\"sourceSha\\\":\\\"\\\",\\\"parentLof\\\":\\\"\\\",\\\"assessmentBasis\\\":\\\"\\\"},{\\\"id\\\":\\\"BR\\\",\\\"role\\\":\\\"main-end\\\",\\\"lineId\\\":\\\"B\\\",\\\"parentSchedule\\\":\\\"\\\",\\\"fitting\\\":\\\"\\\",\\\"endLocation\\\":\\\"\\\",\\\"mount\\\":\\\"\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\",\\\"assessmentId\\\":\\\"\\\",\\\"assessmentScenario\\\":\\\"\\\",\\\"sourceContract\\\":\\\"\\\",\\\"sourceSha\\\":\\\"\\\",\\\"parentLof\\\":\\\"\\\",\\\"assessmentBasis\\\":\\\"\\\"},{\\\"id\\\":\\\"L\\\",\\\"role\\\":\\\"main-end\\\",\\\"lineId\\\":\\\"A\\\",\\\"parentSchedule\\\":\\\"\\\",\\\"fitting\\\":\\\"\\\",\\\"endLocation\\\":\\\"\\\",\\\"mount\\\":\\\"\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\",\\\"assessmentId\\\":\\\"\\\",\\\"assessmentScenario\\\":\\\"\\\",\\\"sourceContract\\\":\\\"\\\",\\\"sourceSha\\\":\\\"\\\",\\\"parentLof\\\":\\\"\\\",\\\"assessmentBasis\\\":\\\"\\\"},{\\\"id\\\":\\\"P1\\\",\\\"role\\\":\\\"parent\\\",\\\"lineId\\\":\\\"A\\\",\\\"parentSchedule\\\":\\\"TEST 80\\\",\\\"fitting\\\":\\\"TEST weldolet\\\",\\\"endLocation\\\":\\\"TEST declared mid-span\\\",\\\"mount\\\":\\\"other\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\",\\\"assessmentId\\\":\\\"REFERENCE-EI_D8_TYPE4-A\\\",\\\"assessmentScenario\\\":\\\"CV06-EI_D8_TYPE4\\\",\\\"sourceContract\\\":\\\"QUALIFIED_EI_MAIN_LINE_ASSESSMENT\\\",\\\"sourceSha\\\":\\\"559f25b979250de9c6b6c0bbb63fc1015bd7e4284ab41f774eac35f5e7124d6e\\\",\\\"parentLof\\\":\\\"0.3\\\",\\\"assessmentBasis\\\":\\\"synthetic-fixture\\\"},{\\\"id\\\":\\\"P2\\\",\\\"role\\\":\\\"parent\\\",\\\"lineId\\\":\\\"B\\\",\\\"parentSchedule\\\":\\\"TEST 80\\\",\\\"fitting\\\":\\\"TEST weldolet\\\",\\\"endLocation\\\":\\\"TEST declared mid-span\\\",\\\"mount\\\":\\\"other\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\",\\\"assessmentId\\\":\\\"REFERENCE-EI_D8_TYPE4-B\\\",\\\"assessmentScenario\\\":\\\"CV06-EI_D8_TYPE4\\\",\\\"sourceContract\\\":\\\"QUALIFIED_EI_MAIN_LINE_ASSESSMENT\\\",\\\"sourceSha\\\":\\\"559f25b979250de9c6b6c0bbb63fc1015bd7e4284ab41f774eac35f5e7124d6e\\\",\\\"parentLof\\\":\\\"0.3\\\",\\\"assessmentBasis\\\":\\\"synthetic-fixture\\\"},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"main-end\\\",\\\"lineId\\\":\\\"A\\\",\\\"parentSchedule\\\":\\\"\\\",\\\"fitting\\\":\\\"\\\",\\\"endLocation\\\":\\\"\\\",\\\"mount\\\":\\\"\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\",\\\"assessmentId\\\":\\\"\\\",\\\"assessmentScenario\\\":\\\"\\\",\\\"sourceContract\\\":\\\"\\\",\\\"sourceSha\\\":\\\"\\\",\\\"parentLof\\\":\\\"\\\",\\\"assessmentBasis\\\":\\\"\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"E1\\\",\\\"role\\\":\\\"branch\\\",\\\"od\\\":\\\".02\\\",\\\"bore\\\":\\\".014\\\",\\\"nominal\\\":\\\"15\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\"},{\\\"id\\\":\\\"E2\\\",\\\"role\\\":\\\"branch\\\",\\\"od\\\":\\\".02\\\",\\\"bore\\\":\\\".014\\\",\\\"nominal\\\":\\\"15\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\"},{\\\"id\\\":\\\"E3\\\",\\\"role\\\":\\\"branch\\\",\\\"od\\\":\\\".02\\\",\\\"bore\\\":\\\".014\\\",\\\"nominal\\\":\\\"15\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\"},{\\\"id\\\":\\\"M1\\\",\\\"role\\\":\\\"main\\\",\\\"od\\\":\\\"\\\",\\\"bore\\\":\\\"\\\",\\\"nominal\\\":\\\"\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\"},{\\\"id\\\":\\\"M2\\\",\\\"role\\\":\\\"main\\\",\\\"od\\\":\\\"\\\",\\\"bore\\\":\\\"\\\",\\\"nominal\\\":\\\"\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\"},{\\\"id\\\":\\\"M3\\\",\\\"role\\\":\\\"main\\\",\\\"od\\\":\\\"\\\",\\\"bore\\\":\\\"\\\",\\\"nominal\\\":\\\"\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\"},{\\\"id\\\":\\\"M4\\\",\\\"role\\\":\\\"main\\\",\\\"od\\\":\\\"\\\",\\\"bore\\\":\\\"\\\",\\\"nominal\\\":\\\"\\\",\\\"basis\\\":\\\"SYNTHETIC TEST ONLY, not actual plant\\\"}],\\\"attachments\\\":[],\\\"settings\\\":{\\\"type\\\":\\\"TYPE_4\\\",\\\"root\\\":\\\"P1\\\",\\\"scenario\\\":\\\"CV06-EI_D8_TYPE4\\\",\\\"operatingBasis\\\":\\\"Source EI_D8_TYPE4 pinned crosswalk; only supplied scalar scores, illustrative topology and section not source geometry; parent contract synthetic replay not authenticated assessment\\\",\\\"location\\\":\\\"TEST only mid-span\\\",\\\"inventory\\\":\\\"TEST ONLY declared inventory; no fittings/valves beyond drawn items\\\",\\\"confirmed\\\":true,\\\"geometryScore\\\":\\\"0.62\\\",\\\"locationScore\\\":\\\"0.2\\\",\\\"scoreBasis\\\":\\\"Source EI_D8_TYPE4 pinned crosswalk; only supplied scalar scores, illustrative topology and section not source geometry; parent contract synthetic replay not authenticated assessment\\\",\\\"young\\\":\\\"200000000000\\\",\\\"density\\\":\\\"7800\\\",\\\"tipMass\\\":\\\"1\\\",\\\"force\\\":\\\"10\\\",\\\"beamBasis\\\":\\\"TEST uniform dry cantilever, explicit root and tip mass\\\"},\\\"sourceNote\\\":\\\"Source EI_D8_TYPE4 pinned crosswalk; only supplied scalar scores, illustrative topology and section not source geometry; parent contract synthetic replay not authenticated assessment\\\"}\",\"request\":{\"method\":\"SBC\",\"kind\":\"manual\",\"values\":{\"geometry_score\":0.62,\"location_score\":0.2,\"main_lof\":0.3},\"path\":[\"E1\",\"E2\",\"E3\"],\"lengthM\":2.6,\"scope\":\"Supplied component-score arithmetic only; parent declaration not independently authenticated; not EI engineering assessment\",\"spansM\":[2.6],\"parentLineIds\":[\"A\",\"B\"]}}",
+    "request": {
+      "method": "SBC",
+      "kind": "manual",
+      "values": {
+        "geometry_score": 0.62,
+        "location_score": 0.2,
+        "main_lof": 0.3
+      },
+      "path": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "lengthM": 2.6,
+      "scope": "Supplied component-score arithmetic only; parent declaration not independently authenticated; not EI engineering assessment",
+      "spansM": [
+        2.6
+      ],
+      "parentLineIds": [
+        "A",
+        "B"
+      ]
+    },
+    "result": {
+      "values": {
+        "modifier": 0.2,
+        "lof": 0.2,
+        "root_moment_nm": null,
+        "nominal_stress_pa": null,
+        "tip_displacement_m": null,
+        "first_rayleigh_hz": null,
+        "weld_hotspot_stress": null
+      },
+      "warnings": [
+        "Enter geometry and location scores from their applicable EI source. Cantilever stress is nominal section stress."
+      ]
+    },
+    "manualArithmeticLof": 0.2,
+    "engineeringLof": null,
+    "engineeringQualified": false,
+    "designAuthority": false,
+    "authority": "SUPPLIED_SCORE_ARITHMETIC_ONLY",
+    "sourceReference": {
+      "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+      "manifest": "ValidationRecords/EngineeringCalculations/VIB.SBC.SMALL_BORE/index.json",
+      "manifestSha256": "e70a12acc4811c10369277f727fb3547f012e0d0e85e7cace203f8a73b4e4725",
+      "sourceCases": 11,
+      "sourceChecks": 44,
+      "controlledSourceReceiptSha256": "74911135c65c8e3ad318746447cfa220ab2089930e6f0d351c3566fec97f9e2f",
+      "sourceReconciliation": "CONTROLLED_PDF_RECONCILED_SCREENING_QUALIFIED",
+      "masterAuthority": "NOT_ADOPTED_OR_QUALIFIED",
+      "d7": {
+        "published": 0.2,
+        "figureLowest": 0.3,
+        "final": 0.7,
+        "status": "SOURCE_DISCREPANCY_NOT_RECONCILED_IN_CFDEI"
+      },
+      "scope": "Source qualification does not transfer to CFDEI; manual arithmetic is not EI assessment"
+    }
+  },
+  "input_sha256": "fc278accc56503d90ef40a6426238e9395d141afc6efcb91b0e6fcfc3bfda8ff",
+  "status": "REFERENCE_MATCH",
+  "comparisons": [
+    {
+      "quantity": "modifier",
+      "expected": 0.2,
+      "actual": 0.2,
+      "signedError": 0,
+      "tolerance": 1e-9,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "lof",
+      "expected": 0.2,
+      "actual": 0.2,
+      "signedError": 0,
+      "tolerance": 1e-9,
+      "status": "MATCH"
+    }
+  ],
+  "engineeringQualified": false,
+  "engineeringLof": null,
+  "knownD7": {
+    "published": 0.2,
+    "figureLowest": 0.3,
+    "retainedFinal": 0.7,
+    "status": "SOURCE_DISCREPANCY_NOT_RECONCILED_IN_CFDEI",
+    "sourceDisposition": "Source R3.2 governs with figure lowest 0.3; published example 0.2 not compared, final 0.7 unchanged. CFDEI does not adopt curve or numerical authority."
+  }
+}

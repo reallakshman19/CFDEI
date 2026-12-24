@@ -1,0 +1,231 @@
+{
+  "schema": "CFDEI-fit-network-modal-receipt/1",
+  "canonicalInput": "{\"schema\":\"CFDEI-fit-network-modal/1\",\"graph\":{\"schema\":\"CFDEI-network-document/1\",\"documentId\":\"FITNET-cc577ce4-7d05-4049-9d04-e5fe067b1c58\",\"engineeringRevision\":0,\"nodes\":[{\"id\":\"N0\",\"kind\":\"boundary\",\"label\":\"Station 0 m\"},{\"id\":\"N1\",\"kind\":\"boundary\",\"label\":\"Station 12 m\"}],\"edges\":[{\"id\":\"E1\",\"from\":\"N0\",\"to\":\"N1\",\"label\":\"Span segment 1\",\"lengthM\":12}],\"attachments\":[{\"id\":\"S0\",\"hostEdgeId\":\"E1\",\"stationM\":0,\"kind\":\"support-reference\",\"label\":\"Node 0 clamp\"},{\"id\":\"S1\",\"hostEdgeId\":\"E1\",\"stationM\":12,\"kind\":\"support-reference\",\"label\":\"Node 1 clamp\"}]},\"caseId\":\"12m-fixed\",\"frame\":\"Declared local Cartesian +X route, transverse +Y; no plant coordinate authority\",\"plane\":[\"0\",\"1\",\"0\"],\"planeBasis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.; explicitly accepted +Y transverse\",\"properties\":{\"od\":{\"value\":\"0.1683\",\"basis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.\"},\"wall\":{\"value\":\"0.00711\",\"basis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.\"},\"young\":{\"value\":\"200000000000\",\"basis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.\"},\"density\":{\"value\":\"7850\",\"basis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.\"},\"fluidDensity\":{\"value\":\"1000\",\"basis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.\"}},\"mass\":\"filled\",\"massBasis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.\",\"coords\":[{\"id\":\"N0\",\"xyz\":[\"0\",\"0\",\"0\"],\"basis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.; explicit local frame from lengths\"},{\"id\":\"N1\",\"xyz\":[\"12\",\"0\",\"0\"],\"basis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.; explicit local frame from lengths\"}],\"edges\":[{\"id\":\"E1\",\"basis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.; declared metric straight segment\"}],\"restraints\":[{\"id\":\"S0\",\"condition\":\"clamp\",\"stiffness\":\"\",\"basis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.; explicit local-Y bilateral equivalent at station 0 m\",\"engaged\":true},{\"id\":\"S1\",\"condition\":\"clamp\",\"stiffness\":\"\",\"basis\":\"Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.; explicit local-Y bilateral equivalent at station 12 m\",\"engaged\":true}],\"reviewed\":true}",
+  "inputSha256": "091b3d0afdafc06d8b73f16410c19929144d163550b18216946a40ca600e4a9d",
+  "resultSha256": "fe61fdf24ccffaa2d63a2c7f7e6e723a4a9dafa392b05b9aee282075ffc1332a",
+  "result": {
+    "scope": "Uniform continuous straight multi-span Euler–Bernoulli first transverse mode using existing unchanged kernel. Graph joints share rotation; no hinges, differing sections, torsion, bends, branches, nonlinear contact, pressure or fluid coupling. Not 3D frame, EI LOF or piping design qualification.",
+    "frame": "Declared local Cartesian +X route, transverse +Y; no plant coordinate authority",
+    "lengthM": 12,
+    "tangent": {
+      "x": 1,
+      "y": 0,
+      "z": 0
+    },
+    "plane": {
+      "x": 0,
+      "y": 1,
+      "z": 0
+    },
+    "stations": [
+      {
+        "nodeId": "N0",
+        "stationM": 0,
+        "xyz": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "nodeId": "N1",
+        "stationM": 12,
+        "xyz": {
+          "x": 12,
+          "y": 0,
+          "z": 0
+        }
+      }
+    ],
+    "restraints": [
+      {
+        "id": "S0",
+        "stationM": 0,
+        "condition": "clamp",
+        "basis": "Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.; explicit local-Y bilateral equivalent at station 0 m"
+      },
+      {
+        "id": "S1",
+        "stationM": 12,
+        "condition": "clamp",
+        "basis": "Independent selected-plane analytical verification. Orthogonal-only restraint represented as free in selected plane, not inferred from glyphs.; explicit local-Y bilateral equivalent at station 12 m"
+      }
+    ],
+    "solution": {
+      "solverRevision": "FIT-pipe-EB/1",
+      "modeHz": 5.526706102133405,
+      "section": {
+        "idM": 0.15408,
+        "areaM2": 0.003600456504006507,
+        "inertiaM4": 0.000011716231197872978
+      },
+      "mass": {
+        "metalKgM": 28.263583556451078,
+        "fluidKgM": 18.64586008042824,
+        "totalKgM": 46.90944363687932
+      },
+      "mesh": [
+        {
+          "elements": 8,
+          "freeDofs": 14,
+          "modeHz": 5.527170759952982,
+          "residual": 1.2780481399094049e-14,
+          "sweeps": 9,
+          "nodesM": [
+            0,
+            1.5,
+            3,
+            4.5,
+            6,
+            7.5,
+            9,
+            10.5,
+            12
+          ],
+          "normalizedDisplacement": [
+            0,
+            0.17756515266050527,
+            0.5434838285561031,
+            0.8712531736861304,
+            1,
+            0.8712531736861295,
+            0.5434838285561022,
+            0.17756515266050488,
+            0
+          ]
+        },
+        {
+          "elements": 16,
+          "freeDofs": 30,
+          "modeHz": 5.5267335450811,
+          "residual": 1.3690556230254318e-13,
+          "sweeps": 12,
+          "nodesM": [
+            0,
+            0.75,
+            1.5,
+            2.25,
+            3,
+            3.75,
+            4.5,
+            5.25,
+            6,
+            6.75,
+            7.5,
+            8.25,
+            9,
+            9.75,
+            10.5,
+            11.25,
+            12
+          ],
+          "normalizedDisplacement": [
+            0,
+            0.049703187047988207,
+            0.17756517540755049,
+            0.35216161055723244,
+            0.543483859302668,
+            0.7242343619165118,
+            0.871253185874022,
+            0.9668691006731804,
+            1,
+            0.9668691006731669,
+            0.871253185873998,
+            0.7242343619164827,
+            0.5434838593026404,
+            0.3521616105572119,
+            0.17756517540753916,
+            0.04970318704798481,
+            0
+          ]
+        },
+        {
+          "elements": 32,
+          "freeDofs": 62,
+          "modeHz": 5.526706102133405,
+          "residual": 3.0422710570586253e-12,
+          "sweeps": 13,
+          "nodesM": [
+            0,
+            0.375,
+            0.75,
+            1.125,
+            1.5,
+            1.875,
+            2.25,
+            2.625,
+            3,
+            3.375,
+            3.75,
+            4.125,
+            4.5,
+            4.875,
+            5.25,
+            5.625,
+            6,
+            6.375,
+            6.75,
+            7.125,
+            7.5,
+            7.875,
+            8.25,
+            8.625,
+            9,
+            9.375,
+            9.75,
+            10.125,
+            10.5,
+            10.875,
+            11.25,
+            11.625,
+            12
+          ],
+          "normalizedDisplacement": [
+            0,
+            0.013091523027995438,
+            0.04970318719268645,
+            0.1058482314152611,
+            0.1775651757816256,
+            0.2609443085763081,
+            0.3521616110650869,
+            0.44751825632833775,
+            0.5434838597982358,
+            0.6367417192148387,
+            0.7242343622844616,
+            0.8032078223547456,
+            0.8712531860694337,
+            0.9263441016347007,
+            0.9668691007271953,
+            0.9916577692864779,
+            1,
+            0.9916577692864257,
+            0.9668691007270949,
+            0.9263441016345604,
+            0.8712531860692639,
+            0.8032078223545597,
+            0.7242343622842704,
+            0.6367417192146518,
+            0.5434838597980617,
+            0.447518256328184,
+            0.3521616110649592,
+            0.2609443085762095,
+            0.17756517578155637,
+            0.10584823141521882,
+            0.04970318719266617,
+            0.013091523027989986,
+            0
+          ]
+        }
+      ],
+      "residual": 3.0422710570586253e-12,
+      "convergence": 0.00007910909189226126,
+      "warnings": [
+        "Uniform straight circular Euler–Bernoulli bending in one selected plane. No shear/rotary inertia, axial load, pressure stress, local support compliance, damping, gap/contact, preload, friction, elbows, branches or coupled fluid response."
+      ]
+    },
+    "engineeringLof": null,
+    "engineeringQualified": false,
+    "designAuthority": false
+  },
+  "engineeringQualified": false
+}

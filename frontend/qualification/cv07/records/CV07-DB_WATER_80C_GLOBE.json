@@ -1,0 +1,397 @@
+{
+  "schema": "CFDEI-cavitation-graph-validation/1",
+  "benchmark_id": "CV07-DB_WATER_80C_GLOBE",
+  "case_id": "CAV-6D8E09CF-1CA3-4461-A1E0-4605D7936793",
+  "run_id": "RUN-bf5094d1-c572-4a54-9cef-19064e93185d",
+  "method_class": "Empirical EI T2.9 candidate arithmetic with separate analytical pressure diagnostic",
+  "source": {
+    "id": "DB_WATER_80C_GLOBE",
+    "sourceSha256": "568eb0b064cdc5bd863a49fcc6b725f573e800f7f02489010d33ac5d041ab290",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "35b8796719da115c8263ac683331351b4b059d04c1825ad6a1c524c9bd10c749",
+    "disposition": "SOURCE_PV_SUPPLIED_ARITHMETIC_ONLY_OUTSIDE_CFDEI_FLUID_ENVELOPE"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-cavitation-network/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "CAV-6D8E09CF-1CA3-4461-A1E0-4605D7936793",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "boundary",
+        "basis": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "CV07-DB_WATER_80C_GLOBE",
+        "datum": "absolute",
+        "p1": "400000",
+        "p2": "100000",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "entered",
+        "pv": "47414.474030233716",
+        "pvSource": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "fluid": "WATER",
+        "temperature": "353.15",
+        "valveType": "GLOBE",
+        "fl": "0.9",
+        "flSource": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "confirmed": false
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "basis": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      },
+      {
+        "id": "D1",
+        "basis": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      }
+    ],
+    "supports": [],
+    "sourceNote": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-cavitation-network/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "CAV-6D8E09CF-1CA3-4461-A1E0-4605D7936793",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "boundary",
+        "basis": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "CV07-DB_WATER_80C_GLOBE",
+        "datum": "absolute",
+        "p1": "400000",
+        "p2": "100000",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "entered",
+        "pv": "47414.474030233716",
+        "pvSource": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "fluid": "WATER",
+        "temperature": "353.15",
+        "valveType": "GLOBE",
+        "fl": "0.9",
+        "flSource": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "confirmed": true
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "caseId": "",
+        "datum": "",
+        "p1": "",
+        "p2": "",
+        "local": "",
+        "localBasis": "",
+        "pvBasis": "",
+        "pv": "",
+        "pvSource": "",
+        "fluid": "",
+        "temperature": "",
+        "valveType": "",
+        "fl": "",
+        "flSource": "",
+        "confirmed": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "basis": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      },
+      {
+        "id": "D1",
+        "basis": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+      }
+    ],
+    "supports": [],
+    "sourceNote": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion."
+  },
+  "receipt": {
+    "schema": "CFDEI-cavitation-device-receipt/1",
+    "inputSha256": "de255f245a3e01a43d1a4fd2a2287fe0758192ead62cdb9b6854b1ccdb257281",
+    "canonicalInput": "{\"draft\":\"{\\\"schema\\\":\\\"CFDEI-cavitation-network/1\\\",\\\"revision\\\":1,\\\"graph\\\":\\\"{\\\\\\\"schema\\\\\\\":\\\\\\\"CFDEI-network-document/1\\\\\\\",\\\\\\\"documentId\\\\\\\":\\\\\\\"CAV-6D8E09CF-1CA3-4461-A1E0-4605D7936793\\\\\\\",\\\\\\\"engineeringRevision\\\\\\\":0,\\\\\\\"nodes\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared downstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"boundary\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Declared upstream boundary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"connection\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"valve\\\\\\\"}],\\\\\\\"edges\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"D1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"B\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Downstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1},{\\\\\\\"id\\\\\\\":\\\\\\\"U1\\\\\\\",\\\\\\\"from\\\\\\\":\\\\\\\"R\\\\\\\",\\\\\\\"to\\\\\\\":\\\\\\\"V\\\\\\\",\\\\\\\"label\\\\\\\":\\\\\\\"Upstream reach\\\\\\\",\\\\\\\"lengthM\\\\\\\":1}],\\\\\\\"attachments\\\\\\\":[]}\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"caseId\\\":\\\"\\\",\\\"datum\\\":\\\"\\\",\\\"p1\\\":\\\"\\\",\\\"p2\\\":\\\"\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"\\\",\\\"pv\\\":\\\"\\\",\\\"pvSource\\\":\\\"\\\",\\\"fluid\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"valveType\\\":\\\"\\\",\\\"fl\\\":\\\"\\\",\\\"flSource\\\":\\\"\\\",\\\"confirmed\\\":false},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"caseId\\\":\\\"\\\",\\\"datum\\\":\\\"\\\",\\\"p1\\\":\\\"\\\",\\\"p2\\\":\\\"\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"\\\",\\\"pv\\\":\\\"\\\",\\\"pvSource\\\":\\\"\\\",\\\"fluid\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"valveType\\\":\\\"\\\",\\\"fl\\\":\\\"\\\",\\\"flSource\\\":\\\"\\\",\\\"confirmed\\\":false},{\\\"id\\\":\\\"V\\\",\\\"role\\\":\\\"valve\\\",\\\"basis\\\":\\\"Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"caseId\\\":\\\"CV07-DB_WATER_80C_GLOBE\\\",\\\"datum\\\":\\\"absolute\\\",\\\"p1\\\":\\\"400000\\\",\\\"p2\\\":\\\"100000\\\",\\\"local\\\":\\\"\\\",\\\"localBasis\\\":\\\"\\\",\\\"pvBasis\\\":\\\"entered\\\",\\\"pv\\\":\\\"47414.474030233716\\\",\\\"pvSource\\\":\\\"Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"fluid\\\":\\\"WATER\\\",\\\"temperature\\\":\\\"353.15\\\",\\\"valveType\\\":\\\"GLOBE\\\",\\\"fl\\\":\\\"0.9\\\",\\\"flSource\\\":\\\"Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\",\\\"confirmed\\\":true}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"basis\\\":\\\"Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\"},{\\\"id\\\":\\\"U1\\\",\\\"basis\\\":\\\"Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\"}],\\\"supports\\\":[],\\\"sourceNote\\\":\\\"Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\\\"}\",\"request\":{\"deviceId\":\"V\",\"caseId\":\"CV07-DB_WATER_80C_GLOBE\",\"input\":{\"kind\":\"valve\",\"datum\":\"absolute\",\"pvBasis\":\"entered\",\"fluid\":\"WATER\",\"p1\":400000,\"p2\":100000,\"pv\":47414.474030233716,\"valveType\":\"GLOBE\",\"fl\":0.9},\"extent\":{\"upstream\":{\"edges\":[\"U1\"],\"supports\":[],\"distanceM\":1,\"status\":\"DECLARED_BOUNDARY_REACHED\"},\"downstream\":{\"edges\":[\"D1\"],\"supports\":[],\"distanceM\":1,\"status\":\"DECLARED_BOUNDARY_REACHED\"}},\"workerValues\":{\"p_up_abs_pa\":400000,\"p_down_abs_pa\":100000,\"p_vapor_pa\":47414.474030233716,\"valve_fl\":0.9},\"property\":null,\"sourceBasis\":{\"device\":\"Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\",\"pv\":\"Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\",\"fl\":\"Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.\",\"local\":\"\",\"temperatureK\":353.15}}}",
+    "request": {
+      "deviceId": "V",
+      "caseId": "CV07-DB_WATER_80C_GLOBE",
+      "input": {
+        "kind": "valve",
+        "datum": "absolute",
+        "pvBasis": "entered",
+        "fluid": "WATER",
+        "p1": 400000,
+        "p2": 100000,
+        "pv": 47414.474030233716,
+        "valveType": "GLOBE",
+        "fl": 0.9
+      },
+      "extent": {
+        "upstream": {
+          "edges": [
+            "U1"
+          ],
+          "supports": [],
+          "distanceM": 1,
+          "status": "DECLARED_BOUNDARY_REACHED"
+        },
+        "downstream": {
+          "edges": [
+            "D1"
+          ],
+          "supports": [],
+          "distanceM": 1,
+          "status": "DECLARED_BOUNDARY_REACHED"
+        }
+      },
+      "workerValues": {
+        "p_up_abs_pa": 400000,
+        "p_down_abs_pa": 100000,
+        "p_vapor_pa": 47414.474030233716,
+        "valve_fl": 0.9
+      },
+      "property": null,
+      "sourceBasis": {
+        "device": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "pv": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "fl": "Pinned DB_WATER_80C_GLOBE source case; metric 1 m reaches are schematic. Temperature 300 K placeholder for entered-Pv arithmetic if source temperature absent, not a fluid-property calculation or plant assertion.",
+        "local": "",
+        "temperatureK": 353.15
+      }
+    },
+    "candidate": {
+      "regime": "CAVITATION",
+      "deltaPa": 287130.5049940903,
+      "pressureDropPa": 300000,
+      "ratio": 1.044821064923682,
+      "candidateLof": 0.7,
+      "engineeringLof": null,
+      "fl": 0.9,
+      "pv": 47414.474030233716,
+      "sbcReviewIndicated": true,
+      "warning": null,
+      "authority": "BENCHMARK_CANDIDATE_ONLY"
+    },
+    "worker": {
+      "values": {
+        "state": null,
+        "down_minus_vapor_pa": 52585.525969766284,
+        "local_minus_vapor_pa": null,
+        "delta_pa": 287130.5049940903,
+        "pressure_drop_over_delta": 1.044821064923682,
+        "lof": 0.7,
+        "fatigue_life": null
+      },
+      "warnings": [
+        "Common absolute datum and vapor pressure at operating temperature are required. Use valve-specific recovery data for EI LOF."
+      ]
+    },
+    "sourceReference": {
+      "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+      "manifestSha256": "35b8796719da115c8263ac683331351b4b059d04c1825ad6a1c524c9bd10c749",
+      "sourceCases": 22,
+      "sourceChecks": 58,
+      "aggregate": "B1_CONTROLLED_FAMILY_MISSING",
+      "authority": "BENCHMARK_CANDIDATE_ONLY"
+    },
+    "engineeringLof": null,
+    "aggregateLof": null,
+    "engineeringQualified": false,
+    "designAuthority": false
+  },
+  "input_sha256": "de255f245a3e01a43d1a4fd2a2287fe0758192ead62cdb9b6854b1ccdb257281",
+  "status": "REFERENCE_MATCH",
+  "eligibilityError": "",
+  "comparisons": [
+    {
+      "quantity": "deltaPa",
+      "expected": 287130.5049940903,
+      "actual": 287130.5049940903,
+      "signedError": 0,
+      "tolerance": 2.8713050499409034,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "ratio",
+      "expected": 1.044821064923682,
+      "actual": 1.044821064923682,
+      "signedError": 0,
+      "tolerance": 0.00001044821064923682,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "candidateLof",
+      "expected": 0.7,
+      "actual": 0.7,
+      "signedError": 0,
+      "tolerance": 1e-12,
+      "status": "MATCH"
+    }
+  ],
+  "engineeringQualified": false,
+  "engineeringLof": null,
+  "aggregateLof": null
+}

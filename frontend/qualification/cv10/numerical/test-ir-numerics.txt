@@ -1,0 +1,2140 @@
+{
+  "total": 55,
+  "passed": 55,
+  "failed": 0,
+  "result": [
+    {
+      "id": "EI-D2-FIT-RECYCLE-SUCTION-6IN",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium_stiff",
+          "rho_v2_pa": 35249.05310921036,
+          "fv_pa": 18016.643513221254,
+          "standard_lof": 0.27668688083478665
+        },
+        "actual": {
+          "support": "medium_stiff",
+          "area_m2": 0.018650700960548158,
+          "velocity_m_s": 44.252465787676336,
+          "mass_flow_kg_s": 14.856111111111112,
+          "rho_v2_pa": 35249.05310921036,
+          "reynolds": 6137374.48009283,
+          "fvf": 0.1414213562373095,
+          "d_over_t": 23.67088607594937,
+          "fv_pa": 18016.643513221254,
+          "standard_lof": 0.27668688083478665,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.27668688083478665,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 1.2397399999999834
+    },
+    {
+      "id": "EI-D2-FIT-STREAM-4-SUPPLY-COOLER-14IN",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium_stiff",
+          "rho_v2_pa": 1908.7739001074651,
+          "fv_pa": 19069.625332028903,
+          "standard_lof": 0.014155568817085731
+        },
+        "actual": {
+          "support": "medium_stiff",
+          "area_m2": 0.08895354536255644,
+          "velocity_m_s": 10.297717924395421,
+          "mass_flow_kg_s": 16.488333333333333,
+          "rho_v2_pa": 1908.7739001074651,
+          "reynolds": 3119034.5912484312,
+          "fvf": 0.1414213562373095,
+          "d_over_t": 37.313746065057714,
+          "fv_pa": 19069.625332028903,
+          "standard_lof": 0.014155568817085731,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.014155568817085731,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.07236600000001658
+    },
+    {
+      "id": "EI-D2-FIT-STREAM-5-SUCTION-SCRUBBER-14IN",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium_stiff",
+          "rho_v2_pa": 1321.4588539205524,
+          "fv_pa": 19069.625332028903,
+          "standard_lof": 0.00692965294761749
+        },
+        "actual": {
+          "support": "medium_stiff",
+          "area_m2": 0.08895354536255644,
+          "velocity_m_s": 7.129189332273752,
+          "mass_flow_kg_s": 16.488333333333333,
+          "rho_v2_pa": 1321.4588539205524,
+          "reynolds": 6238069.182496861,
+          "fvf": 0.1,
+          "d_over_t": 37.313746065057714,
+          "fv_pa": 19069.625332028903,
+          "standard_lof": 0.00692965294761749,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.00692965294761749,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.08789500000000317
+    },
+    {
+      "id": "EI-D2-FIT-STREAM-6-COMPRESSOR-SUCTION-14IN",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium_stiff",
+          "rho_v2_pa": 1212.7070923086078,
+          "fv_pa": 19069.625332028903,
+          "standard_lof": 0.006359365069809594
+        },
+        "actual": {
+          "support": "medium_stiff",
+          "area_m2": 0.08895354536255644,
+          "velocity_m_s": 7.2612943279945315,
+          "mass_flow_kg_s": 14.856111111111112,
+          "rho_v2_pa": 1212.7070923086078,
+          "reynolds": 5620546.784229543,
+          "fvf": 0.1,
+          "d_over_t": 37.313746065057714,
+          "fv_pa": 19069.625332028903,
+          "standard_lof": 0.006359365069809594,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.006359365069809594,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.059651999999999816
+    },
+    {
+      "id": "EI-D2-FIT-STREAM-7-COMPRESSOR-DISCHARGE-8IN",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium_stiff",
+          "rho_v2_pa": 5193.091976596917,
+          "fv_pa": 38525.09637781798,
+          "standard_lof": 0.019063264714330168
+        },
+        "actual": {
+          "support": "medium_stiff",
+          "area_m2": 0.026181606232575712,
+          "velocity_m_s": 9.152024257486849,
+          "mass_flow_kg_s": 14.85611111111111,
+          "rho_v2_pa": 5193.091976596917,
+          "reynolds": 5180027.425689041,
+          "fvf": 0.1414213562373095,
+          "d_over_t": 11.998904709748084,
+          "fv_pa": 38525.09637781798,
+          "standard_lof": 0.019063264714330168,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.019063264714330168,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.09822399999998765
+    },
+    {
+      "id": "EI-D2-FIT-RECYCLE-DISCHARGE-8IN",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium_stiff",
+          "rho_v2_pa": 5193.091976596917,
+          "fv_pa": 38525.09637781798,
+          "standard_lof": 0.019063264714330168
+        },
+        "actual": {
+          "support": "medium_stiff",
+          "area_m2": 0.026181606232575712,
+          "velocity_m_s": 9.152024257486849,
+          "mass_flow_kg_s": 14.85611111111111,
+          "rho_v2_pa": 5193.091976596917,
+          "reynolds": 5180027.425689041,
+          "fvf": 0.1414213562373095,
+          "d_over_t": 11.998904709748084,
+          "fv_pa": 38525.09637781798,
+          "standard_lof": 0.019063264714330168,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.019063264714330168,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.03845200000000659
+    },
+    {
+      "id": "EI-D2-FIT-RELIEF-UPSTREAM-4IN",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium_stiff",
+          "rho_v2_pa": 80204.78976604142,
+          "fv_pa": 33433.742096870046,
+          "standard_lof": 0.3392581695634878
+        },
+        "actual": {
+          "support": "medium_stiff",
+          "area_m2": 0.00666206923518415,
+          "velocity_m_s": 35.967007679090635,
+          "mass_flow_kg_s": 14.856111111111113,
+          "rho_v2_pa": 80204.78976604142,
+          "reynolds": 10268940.362457167,
+          "fvf": 0.1414213562373095,
+          "d_over_t": 10.297297297297296,
+          "fv_pa": 33433.742096870046,
+          "standard_lof": 0.3392581695634878,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.3392581695634878,
+          "band": "MEDIUM",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.031720000000007076
+    },
+    {
+      "id": "EI-D2-FIT-RELIEF-DOWNSTREAM-6IN",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium_stiff",
+          "rho_v2_pa": 158620.73899144662,
+          "fv_pa": 18016.643513221254,
+          "standard_lof": 0.8804122636663433
+        },
+        "actual": {
+          "support": "medium_stiff",
+          "area_m2": 0.018650700960548158,
+          "velocity_m_s": 199.1360960445435,
+          "mass_flow_kg_s": 14.856111111111112,
+          "rho_v2_pa": 158620.73899144662,
+          "reynolds": 12274748.96018566,
+          "fvf": 0.1,
+          "d_over_t": 23.67088607594937,
+          "fv_pa": 18016.643513221254,
+          "standard_lof": 0.8804122636663433,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.8804122636663433,
+          "band": "HIGH",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.03820199999998408
+    },
+    {
+      "id": "EI-D4-FIT-SEPARATOR-INLET-20IN",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "stiff",
+          "rho_v2_pa": 11762.640000000003,
+          "fv_pa": 45174.606090173496,
+          "standard_lof": 0.26038168382742455
+        },
+        "actual": {
+          "support": "stiff",
+          "area_m2": 0.1877667902230665,
+          "velocity_m_s": 9.3,
+          "mass_flow_kg_s": 237.48743627413452,
+          "rho_v2_pa": 11762.640000000003,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 53.33333333333333,
+          "fv_pa": 45174.606090173496,
+          "standard_lof": 0.26038168382742455,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.26038168382742455,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.13012399999999502
+    },
+    {
+      "id": "EI-D4-FIT-PRODUCED-WATER-10IN",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "flexible",
+          "rho_v2_pa": 8309.08,
+          "fv_pa": 2636.1738527662806,
+          "standard_lof": 3.151946898828706
+        },
+        "actual": {
+          "support": "flexible",
+          "area_m2": 0.050853646536298834,
+          "velocity_m_s": 2.9,
+          "mass_flow_kg_s": 145.70586805580342,
+          "rho_v2_pa": 8309.08,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 29.446661633049295,
+          "fv_pa": 2636.1738527662806,
+          "standard_lof": 3.151946898828706,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 3.151946898828706,
+          "band": "VERY_HIGH",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.09596000000001936
+    },
+    {
+      "id": "FIT-HAND-LIQ-STIFF-001",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "stiff",
+          "rho_v2_pa": 1000,
+          "fv_pa": 36642.39693903343,
+          "standard_lof": 0.027290791092728618
+        },
+        "actual": {
+          "support": "stiff",
+          "area_m2": 0.01864586008042824,
+          "velocity_m_s": 1,
+          "mass_flow_kg_s": 18.64586008042824,
+          "rho_v2_pa": 1000,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 23.67088607594937,
+          "fv_pa": 36642.39693903343,
+          "standard_lof": 0.027290791092728618,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.027290791092728618,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.03678899999999885
+    },
+    {
+      "id": "FIT-HAND-GAS-MEDIUM-STIFF-002",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium_stiff",
+          "rho_v2_pa": 4800,
+          "fv_pa": 19347.08209139288,
+          "standard_lof": 0.03328603116882604
+        },
+        "actual": {
+          "support": "medium_stiff",
+          "area_m2": 0.07298502939549302,
+          "velocity_m_s": 20,
+          "mass_flow_kg_s": 17.516407054918325,
+          "rho_v2_pa": 4800,
+          "reynolds": 4064533.333333333,
+          "fvf": 0.1341640786499874,
+          "d_over_t": 33.98740818467996,
+          "fv_pa": 19347.08209139288,
+          "standard_lof": 0.03328603116882604,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.03328603116882604,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.03840199999999072
+    },
+    {
+      "id": "FIT-HAND-MULTIPHASE-MEDIUM-003",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium",
+          "rho_v2_pa": 503.8520346383391,
+          "fv_pa": 12351.484822879693,
+          "standard_lof": 0.04079283113435979
+        },
+        "actual": {
+          "support": "medium",
+          "area_m2": 0.36938975226207593,
+          "velocity_m_s": 1.6919798022890815,
+          "mass_flow_kg_s": 110.00000000000001,
+          "rho_v2_pa": 503.8520346383391,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 56.00000000000001,
+          "fv_pa": 12351.484822879693,
+          "standard_lof": 0.04079283113435979,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.04079283113435979,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.05193700000000945
+    },
+    {
+      "id": "FIT-HAND-LIQ-MEDIUM-SMALL-008",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium",
+          "rho_v2_pa": 1440,
+          "fv_pa": 9264.403089402875,
+          "standard_lof": 0.15543365137546206
+        },
+        "actual": {
+          "support": "medium",
+          "area_m2": 0.01864586008042824,
+          "velocity_m_s": 1.2,
+          "mass_flow_kg_s": 22.375032096513888,
+          "rho_v2_pa": 1440,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 23.67088607594937,
+          "fv_pa": 9264.403089402875,
+          "standard_lof": 0.15543365137546206,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.15543365137546206,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.024946999999997388
+    },
+    {
+      "id": "FIT-HAND-FLEX-SMALL-LOF-095",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "flexible",
+          "rho_v2_pa": 2489.9806263212968,
+          "fv_pa": 2621.0322382329437,
+          "standard_lof": 0.9500000000000001
+        },
+        "actual": {
+          "support": "flexible",
+          "area_m2": 0.01864586008042824,
+          "velocity_m_s": 1.577967245009001,
+          "mass_flow_kg_s": 29.422556461936658,
+          "rho_v2_pa": 2489.9806263212968,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 23.67088607594937,
+          "fv_pa": 2621.0322382329437,
+          "standard_lof": 0.9500000000000001,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.9500000000000001,
+          "band": "HIGH",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.0196770000000015
+    },
+    {
+      "id": "FIT-HAND-FLEX-SMALL-LOF-100-FN1",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "flexible",
+          "rho_v2_pa": 2621.0322382329437,
+          "fv_pa": 2621.0322382329437,
+          "standard_lof": 1
+        },
+        "actual": {
+          "support": "flexible",
+          "area_m2": 0.01864586008042824,
+          "velocity_m_s": 1.6189602336786855,
+          "mass_flow_kg_s": 30.186905992950177,
+          "rho_v2_pa": 2621.0322382329437,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 23.67088607594937,
+          "fv_pa": 2621.0322382329437,
+          "standard_lof": 1,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 1,
+          "band": "VERY_HIGH",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.029074000000008482
+    },
+    {
+      "id": "FIT-HAND-FLEX-SMALL-LOF-105-FN2",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "flexible",
+          "rho_v2_pa": 2752.083850144591,
+          "fv_pa": 2621.0322382329437,
+          "standard_lof": 1.05,
+          "advanced_fv_pa": 4851.781801952489,
+          "advanced_lof": 0.5672315785176236
+        },
+        "actual": {
+          "support": "flexible",
+          "area_m2": 0.01864586008042824,
+          "velocity_m_s": 1.6589405806551936,
+          "mass_flow_kg_s": 30.932373948641118,
+          "rho_v2_pa": 2752.083850144591,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 23.67088607594937,
+          "fv_pa": 2621.0322382329437,
+          "standard_lof": 1.05,
+          "advanced_fv_pa": 4851.781801952489,
+          "advanced_lof": 0.5672315785176236,
+          "governing_lof": 0.5672315785176236,
+          "band": "HIGH",
+          "governing_basis": "advanced"
+        }
+      },
+      "elapsed_ms": 0.03247100000001524
+    },
+    {
+      "id": "FIT-HAND-FLEX-SMALL-LOF-105-FN3",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "flexible",
+          "rho_v2_pa": 2752.083850144591,
+          "fv_pa": 2621.0322382329437,
+          "standard_lof": 1.05,
+          "advanced_fv_pa": 7096.819457250381,
+          "advanced_lof": 0.3877911600714257
+        },
+        "actual": {
+          "support": "flexible",
+          "area_m2": 0.01864586008042824,
+          "velocity_m_s": 1.6589405806551936,
+          "mass_flow_kg_s": 30.932373948641118,
+          "rho_v2_pa": 2752.083850144591,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 23.67088607594937,
+          "fv_pa": 2621.0322382329437,
+          "standard_lof": 1.05,
+          "advanced_fv_pa": 7096.819457250368,
+          "advanced_lof": 0.3877911600714264,
+          "governing_lof": 0.3877911600714264,
+          "band": "MEDIUM",
+          "governing_basis": "advanced"
+        }
+      },
+      "elapsed_ms": 0.022162000000008675
+    },
+    {
+      "id": "FIT-HAND-FLEX-LARGE-LOF-120-FN2-009",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "flexible",
+          "rho_v2_pa": 3009.6890471941338,
+          "fv_pa": 2508.0742059951117,
+          "standard_lof": 1.2,
+          "advanced_fv_pa": 5006.56016191939,
+          "advanced_lof": 0.6011490823752119
+        },
+        "actual": {
+          "support": "flexible",
+          "area_m2": 0.07298502939549302,
+          "velocity_m_s": 1.7348455398663403,
+          "mass_flow_kg_s": 126.61775272378479,
+          "rho_v2_pa": 3009.6890471941338,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 33.98740818467996,
+          "fv_pa": 2508.0742059951117,
+          "standard_lof": 1.2,
+          "advanced_fv_pa": 5006.56016191939,
+          "advanced_lof": 0.6011490823752119,
+          "governing_lof": 0.6011490823752119,
+          "band": "HIGH",
+          "governing_basis": "advanced"
+        }
+      },
+      "elapsed_ms": 0.030878000000001293
+    },
+    {
+      "id": "FIT-HAND-SUPPORT-BOUNDARY-004",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": [
+        {
+          "span_m": 7.23906620134,
+          "actual": "stiff",
+          "expected": "STIFF"
+        },
+        {
+          "span_m": 7.23906620234,
+          "actual": "medium_stiff",
+          "expected": "MEDIUM_STIFF"
+        },
+        {
+          "span_m": 10.295487157939998,
+          "actual": "medium_stiff",
+          "expected": "MEDIUM_STIFF"
+        },
+        {
+          "span_m": 10.29548715894,
+          "actual": "medium",
+          "expected": "MEDIUM"
+        },
+        {
+          "span_m": 13.631311498719999,
+          "actual": "medium",
+          "expected": "MEDIUM"
+        },
+        {
+          "span_m": 13.63131149972,
+          "actual": "flexible",
+          "expected": "FLEXIBLE"
+        }
+      ],
+      "elapsed_ms": 0.10993700000000217
+    },
+    {
+      "id": "FIT-HAND-GAS-UNIT-INVARIANCE-005",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "medium_stiff",
+          "rho_v2_pa": 4800,
+          "fv_pa": 19347.08209139288,
+          "standard_lof": 0.03328603116882604
+        },
+        "actual": {
+          "support": "medium_stiff",
+          "area_m2": 0.07298502939549302,
+          "velocity_m_s": 20,
+          "mass_flow_kg_s": 17.516407054918325,
+          "rho_v2_pa": 4800,
+          "reynolds": 4064533.333333333,
+          "fvf": 0.1341640786499874,
+          "d_over_t": 33.98740818467996,
+          "fv_pa": 19347.08209139288,
+          "standard_lof": 0.03328603116882604,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0.03328603116882604,
+          "band": "LOW",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.08184399999998959
+    },
+    {
+      "id": "FIT-HAND-GAP-FAIL-006",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "fv_pa": null,
+          "standard_lof": null,
+          "band": "UNASSESSED"
+        },
+        "actual": {
+          "support": "flexible",
+          "area_m2": 0.04154756284372502,
+          "velocity_m_s": 1,
+          "mass_flow_kg_s": 41.54756284372502,
+          "rho_v2_pa": 1000,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 25,
+          "fv_pa": null,
+          "standard_lof": null,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": null,
+          "band": "UNASSESSED"
+        }
+      },
+      "elapsed_ms": 0.14555400000000418
+    },
+    {
+      "id": "FIT-HAND-FN4-NO-ADVANCED-007",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "support": "flexible",
+          "rho_v2_pa": 2752.083850144591,
+          "fv_pa": 2621.0322382329437,
+          "standard_lof": 1.05
+        },
+        "actual": {
+          "support": "flexible",
+          "area_m2": 0.01864586008042824,
+          "velocity_m_s": 1.6589405806551936,
+          "mass_flow_kg_s": 30.932373948641118,
+          "rho_v2_pa": 2752.083850144591,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 23.67088607594937,
+          "fv_pa": 2621.0322382329437,
+          "standard_lof": 1.05,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 1.05,
+          "band": "VERY_HIGH",
+          "governing_basis": "standard"
+        }
+      },
+      "elapsed_ms": 0.024695999999977403
+    },
+    {
+      "id": "FIP-record-4",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "reynolds": 5219159.999999999,
+          "critical_diameter_m": 0.15576554078858618,
+          "strouhal": 1.0432110804461359,
+          "excitation_hz": 52.44558437215546,
+          "acoustic_hz": 18.43786852842141,
+          "frequency_ratio": 2.844449416227922,
+          "lof": 1
+        },
+        "actual": {
+          "reynolds": 5219159.999999999,
+          "critical_diameter_m": 0.15576554078858618,
+          "acoustic_hz": 18.43786852842141,
+          "strouhal": 1.0432110804461359,
+          "excitation_hz": 52.44558437215546,
+          "frequency_ratio": 2.844449416227922,
+          "lof": 1,
+          "basis": "standard Reynolds"
+        }
+      },
+      "elapsed_ms": 0.2205449999999871
+    },
+    {
+      "id": "FIP-record-7",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "reynolds": 10278360,
+          "critical_diameter_m": 0.03980674931263869,
+          "strouhal": 0.35035027088818427,
+          "excitation_hz": 293.31650585987524,
+          "acoustic_hz": 313.443764983164,
+          "frequency_ratio": 0.9357866980561255,
+          "lof": 0.29
+        },
+        "actual": {
+          "reynolds": 10278360,
+          "critical_diameter_m": 0.03980674931263869,
+          "acoustic_hz": 313.443764983164,
+          "strouhal": 0.35035027088818427,
+          "excitation_hz": 293.31650585987524,
+          "frequency_ratio": 0.9357866980561255,
+          "lof": 0.29,
+          "basis": "standard Reynolds"
+        }
+      },
+      "elapsed_ms": 0.03553600000000756
+    },
+    {
+      "id": "FIP-record-8",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "reynolds": 12276879.999999998,
+          "critical_diameter_m": 0.028308559134358067,
+          "strouhal": 0.26478678907864545,
+          "excitation_hz": 1076.9797359872252,
+          "acoustic_hz": 80.24528886119106,
+          "frequency_ratio": 13.421096132511822,
+          "lof": 1
+        },
+        "actual": {
+          "reynolds": 12276879.999999998,
+          "critical_diameter_m": 0.028308559134358067,
+          "acoustic_hz": 80.24528886119106,
+          "strouhal": 0.26478678907864545,
+          "excitation_hz": 1076.9797359872252,
+          "frequency_ratio": 13.421096132511822,
+          "lof": 1,
+          "basis": "standard Reynolds"
+        }
+      },
+      "elapsed_ms": 0.024526000000008708
+    },
+    {
+      "id": "TW-TT-001",
+      "scope": "retained IR reference",
+      "status": "PASS",
+      "actual": {
+        "expected": {
+          "dry_structural_hz": 497.9262841098971,
+          "mounted_frequency_hz": 209.12903932615677,
+          "frequency_ratio": 0.4816478311816573,
+          "lof": 0.29
+        },
+        "actual": {
+          "dry_structural_hz": 497.9262841098971,
+          "parent_wall_modifier": 0.42,
+          "mounted_frequency_hz": 209.12903932615677,
+          "reynolds": 300563.99999999994,
+          "strouhal": 0.2497352435418519,
+          "excitation_hz": 100.72654822854693,
+          "frequency_ratio": 0.4816478311816573,
+          "lof": 0.29
+        }
+      },
+      "elapsed_ms": 0.24747600000000602
+    },
+    {
+      "id": "N1-C1",
+      "scope": "24 independently calculated source sweep",
+      "status": "PASS",
+      "actual": [
+        {
+          "d": 60,
+          "ratio": 10,
+          "actual": 5034.0079071479995,
+          "expected": 5034.0079071479995
+        },
+        {
+          "d": 60,
+          "ratio": 25,
+          "actual": 1700.5916764423373,
+          "expected": 1700.5916764423373
+        },
+        {
+          "d": 60,
+          "ratio": 40,
+          "actual": 1029.515783772944,
+          "expected": 1029.515783772944
+        },
+        {
+          "d": 60,
+          "ratio": 80,
+          "actual": 522.0706195370769,
+          "expected": 522.0706195370769
+        },
+        {
+          "d": 120,
+          "ratio": 10,
+          "actual": 5850.311290521117,
+          "expected": 5850.311290521117
+        },
+        {
+          "d": 120,
+          "ratio": 25,
+          "actual": 2108.9052941372756,
+          "expected": 2108.9052941372775
+        },
+        {
+          "d": 120,
+          "ratio": 40,
+          "actual": 1310.3602057426301,
+          "expected": 1310.3602057426301
+        },
+        {
+          "d": 120,
+          "ratio": 80,
+          "actual": 685.204837055149,
+          "expected": 685.204837055149
+        },
+        {
+          "d": 219,
+          "ratio": 10,
+          "actual": 7584.782395539552,
+          "expected": 7584.782395539552
+        },
+        {
+          "d": 219,
+          "ratio": 25,
+          "actual": 2906.3396554402607,
+          "expected": 2906.3396554402607
+        },
+        {
+          "d": 219,
+          "ratio": 40,
+          "actual": 1850.6682118934557,
+          "expected": 1850.6682118934557
+        },
+        {
+          "d": 219,
+          "ratio": 80,
+          "actual": 996.1162175460189,
+          "expected": 996.1162175460198
+        },
+        {
+          "d": 219.1,
+          "ratio": 10,
+          "actual": 7586.832900071607,
+          "expected": 7586.832900071607
+        },
+        {
+          "d": 219.1,
+          "ratio": 25,
+          "actual": 2907.2143362165034,
+          "expected": 2907.2143362165034
+        },
+        {
+          "d": 219.1,
+          "ratio": 40,
+          "actual": 1851.2470691428766,
+          "expected": 1851.24706914288
+        },
+        {
+          "d": 219.1,
+          "ratio": 80,
+          "actual": 996.4410384308059,
+          "expected": 996.4410384308059
+        },
+        {
+          "d": 273,
+          "ratio": 10,
+          "actual": 7174.36779545024,
+          "expected": 7174.367795450238
+        },
+        {
+          "d": 273,
+          "ratio": 25,
+          "actual": 3068.188850176622,
+          "expected": 3068.188850176623
+        },
+        {
+          "d": 273,
+          "ratio": 40,
+          "actual": 1984.5275765812246,
+          "expected": 1984.527576581225
+        },
+        {
+          "d": 273,
+          "ratio": 80,
+          "actual": 1043.7437518127076,
+          "expected": 1043.743751812708
+        },
+        {
+          "d": 762,
+          "ratio": 10,
+          "actual": 11588.727145467343,
+          "expected": 11588.727145467341
+        },
+        {
+          "d": 762,
+          "ratio": 25,
+          "actual": 5350.876543158043,
+          "expected": 5350.876543158043
+        },
+        {
+          "d": 762,
+          "ratio": 40,
+          "actual": 3599.7818965949023,
+          "expected": 3599.7818965949023
+        },
+        {
+          "d": 762,
+          "ratio": 80,
+          "actual": 2006.3024986761852,
+          "expected": 2006.3024986761861
+        }
+      ],
+      "elapsed_ms": 0.302267999999998
+    },
+    {
+      "id": "N1-C2",
+      "scope": "advanced threshold",
+      "status": "PASS",
+      "actual": [
+        {
+          "lof": 0.95,
+          "fn": 2,
+          "actual": {
+            "support": "flexible",
+            "area_m2": 0.01864586008042824,
+            "velocity_m_s": 1.577967245009001,
+            "mass_flow_kg_s": 29.422556461936658,
+            "rho_v2_pa": 2489.9806263212968,
+            "reynolds": null,
+            "fvf": 1,
+            "d_over_t": 23.67088607594937,
+            "fv_pa": 2621.0322382329437,
+            "standard_lof": 0.9500000000000001,
+            "advanced_fv_pa": null,
+            "advanced_lof": null,
+            "governing_lof": 0.9500000000000001,
+            "band": "HIGH",
+            "governing_basis": "standard"
+          }
+        },
+        {
+          "lof": 1,
+          "fn": 1,
+          "actual": {
+            "support": "flexible",
+            "area_m2": 0.01864586008042824,
+            "velocity_m_s": 1.6189602336786855,
+            "mass_flow_kg_s": 30.186905992950177,
+            "rho_v2_pa": 2621.0322382329437,
+            "reynolds": null,
+            "fvf": 1,
+            "d_over_t": 23.67088607594937,
+            "fv_pa": 2621.0322382329437,
+            "standard_lof": 1,
+            "advanced_fv_pa": null,
+            "advanced_lof": null,
+            "governing_lof": 1,
+            "band": "VERY_HIGH",
+            "governing_basis": "standard"
+          }
+        },
+        {
+          "lof": 1.05,
+          "fn": 2,
+          "actual": {
+            "support": "flexible",
+            "area_m2": 0.01864586008042824,
+            "velocity_m_s": 1.6589405806551936,
+            "mass_flow_kg_s": 30.932373948641118,
+            "rho_v2_pa": 2752.083850144591,
+            "reynolds": null,
+            "fvf": 1,
+            "d_over_t": 23.67088607594937,
+            "fv_pa": 2621.0322382329437,
+            "standard_lof": 1.05,
+            "advanced_fv_pa": 4851.781801952489,
+            "advanced_lof": 0.5672315785176236,
+            "governing_lof": 0.5672315785176236,
+            "band": "HIGH",
+            "governing_basis": "advanced"
+          }
+        },
+        {
+          "lof": 1.05,
+          "fn": 3,
+          "actual": {
+            "support": "flexible",
+            "area_m2": 0.01864586008042824,
+            "velocity_m_s": 1.6589405806551936,
+            "mass_flow_kg_s": 30.932373948641118,
+            "rho_v2_pa": 2752.083850144591,
+            "reynolds": null,
+            "fvf": 1,
+            "d_over_t": 23.67088607594937,
+            "fv_pa": 2621.0322382329437,
+            "standard_lof": 1.05,
+            "advanced_fv_pa": 7096.819457250368,
+            "advanced_lof": 0.3877911600714264,
+            "governing_lof": 0.3877911600714264,
+            "band": "MEDIUM",
+            "governing_basis": "advanced"
+          }
+        },
+        {
+          "lof": 1.05,
+          "fn": 4,
+          "actual": {
+            "support": "flexible",
+            "area_m2": 0.01864586008042824,
+            "velocity_m_s": 1.6589405806551936,
+            "mass_flow_kg_s": 30.932373948641118,
+            "rho_v2_pa": 2752.083850144591,
+            "reynolds": null,
+            "fvf": 1,
+            "d_over_t": 23.67088607594937,
+            "fv_pa": 2621.0322382329437,
+            "standard_lof": 1.05,
+            "advanced_fv_pa": null,
+            "advanced_lof": null,
+            "governing_lof": 1.05,
+            "band": "VERY_HIGH",
+            "governing_basis": "standard"
+          }
+        }
+      ],
+      "elapsed_ms": 0.28954400000000646
+    },
+    {
+      "id": "N1-C3",
+      "scope": "span and OD boundaries",
+      "status": "PASS",
+      "actual": [
+        {
+          "d": 168.3,
+          "limit": 5.07260090806,
+          "offset": -0.001,
+          "actual": "stiff"
+        },
+        {
+          "d": 168.3,
+          "limit": 5.07260090806,
+          "offset": 0.001,
+          "actual": "medium_stiff"
+        },
+        {
+          "d": 168.3,
+          "limit": 7.275024957460001,
+          "offset": -0.001,
+          "actual": "medium_stiff"
+        },
+        {
+          "d": 168.3,
+          "limit": 7.275024957460001,
+          "offset": 0.001,
+          "actual": "medium"
+        },
+        {
+          "d": 168.3,
+          "limit": 9.62872705648,
+          "offset": -0.001,
+          "actual": "medium"
+        },
+        {
+          "d": 168.3,
+          "limit": 9.62872705648,
+          "offset": 0.001,
+          "actual": "flexible"
+        },
+        {
+          "d": 323.9,
+          "limit": 7.23906620134,
+          "offset": -0.001,
+          "actual": "stiff"
+        },
+        {
+          "d": 323.9,
+          "limit": 7.23906620134,
+          "offset": 0.001,
+          "actual": "medium_stiff"
+        },
+        {
+          "d": 323.9,
+          "limit": 10.295487157939998,
+          "offset": -0.001,
+          "actual": "medium_stiff"
+        },
+        {
+          "d": 323.9,
+          "limit": 10.295487157939998,
+          "offset": 0.001,
+          "actual": "medium"
+        },
+        {
+          "d": 323.9,
+          "limit": 13.631311498719999,
+          "offset": -0.001,
+          "actual": "medium"
+        },
+        {
+          "d": 323.9,
+          "limit": 13.631311498719999,
+          "offset": 0.001,
+          "actual": "flexible"
+        }
+      ],
+      "elapsed_ms": 0.5507149999999967
+    },
+    {
+      "id": "N1-C4",
+      "scope": "actual SI/US reference and invalid dimensions",
+      "status": "PASS",
+      "actual": {
+        "support": "medium_stiff",
+        "area_m2": 0.07298502939549302,
+        "velocity_m_s": 20,
+        "mass_flow_kg_s": 17.516407054918325,
+        "rho_v2_pa": 4800,
+        "reynolds": 4064533.333333333,
+        "fvf": 0.1341640786499874,
+        "d_over_t": 33.98740818467996,
+        "fv_pa": 19347.08209139288,
+        "standard_lof": 0.03328603116882604,
+        "advanced_fv_pa": null,
+        "advanced_lof": null,
+        "governing_lof": 0.03328603116882604,
+        "band": "LOW",
+        "governing_basis": "standard"
+      },
+      "elapsed_ms": 0.24223599999999124
+    },
+    {
+      "id": "N1-G1",
+      "scope": "no viscosity for liquid; optional provenance",
+      "status": "PASS",
+      "actual": {
+        "values": {
+          "support": "flexible",
+          "area_m2": 0.01864586008042824,
+          "velocity_m_s": 0,
+          "mass_flow_kg_s": 0,
+          "rho_v2_pa": 0,
+          "reynolds": null,
+          "fvf": 1,
+          "d_over_t": 23.67088607594937,
+          "fv_pa": 2621.0322382329437,
+          "standard_lof": 0,
+          "advanced_fv_pa": null,
+          "advanced_lof": null,
+          "governing_lof": 0,
+          "band": "LOW",
+          "governing_basis": "standard"
+        },
+        "warnings": [
+          "Input provenance not supplied; calculated with entered values."
+        ]
+      },
+      "elapsed_ms": 0.08357700000001955
+    },
+    {
+      "id": "N1-G2",
+      "scope": "explicit conflict and stable export",
+      "status": "PASS",
+      "actual": "3627eaf809cff82f8e661ad1755eeae7d58028d099da42d6bd0dc639484bd28e",
+      "elapsed_ms": 21.25210100000001
+    },
+    {
+      "id": "N2-C1",
+      "scope": "three controlled EI FIP cases and branch perturbation",
+      "status": "PASS",
+      "actual": {
+        "a": [
+          1,
+          0.29,
+          1
+        ],
+        "b": {
+          "reynolds": 10278360,
+          "critical_diameter_m": 0.03980674931263869,
+          "acoustic_hz": 313.4437633333333,
+          "strouhal": null,
+          "excitation_hz": null,
+          "frequency_ratio": null,
+          "lof": 0.2,
+          "basis": "below critical branch diameter"
+        }
+      },
+      "elapsed_ms": 0.14752699999999663
+    },
+    {
+      "id": "N2-C2",
+      "scope": "ideal acoustic modes and dimensional invariance",
+      "status": "PASS",
+      "actual": {
+        "a": {
+          "fundamental_hz": 85,
+          "second_mode_hz": 255,
+          "excitation_hz": null,
+          "excitation_to_mode": null,
+          "travel_time_s": 0.0029411764705882353,
+          "mode_1_hz": 85,
+          "mode_2_hz": 255,
+          "mode_3_hz": 425
+        },
+        "b": {
+          "fundamental_hz": 170,
+          "second_mode_hz": 340,
+          "excitation_hz": null,
+          "excitation_to_mode": null,
+          "travel_time_s": 0.0029411764705882353,
+          "mode_1_hz": 170,
+          "mode_2_hz": 340,
+          "mode_3_hz": 510
+        },
+        "c": {
+          "fundamental_hz": 42.5,
+          "second_mode_hz": 127.5,
+          "excitation_hz": null,
+          "excitation_to_mode": null,
+          "travel_time_s": 0.0058823529411764705,
+          "mode_1_hz": 42.5,
+          "mode_2_hz": 127.5,
+          "mode_3_hz": 212.5
+        },
+        "d": {
+          "fundamental_hz": 170,
+          "second_mode_hz": 510,
+          "excitation_hz": null,
+          "excitation_to_mode": null,
+          "travel_time_s": 0.0014705882352941176,
+          "mode_1_hz": 170,
+          "mode_2_hz": 510,
+          "mode_3_hz": 850
+        }
+      },
+      "elapsed_ms": 2.5809719999999743
+    },
+    {
+      "id": "N2-C3-local",
+      "scope": "forced nominal tone is not physical lock-in",
+      "status": "PASS",
+      "actual": {
+        "values": {
+          "fundamental_hz": 85,
+          "second_mode_hz": 255,
+          "excitation_hz": null,
+          "excitation_to_mode": null,
+          "travel_time_s": 0.0029411764705882353,
+          "mode_1_hz": 85,
+          "mode_2_hz": 255,
+          "mode_3_hz": 425,
+          "forced_pole": "true",
+          "forced_inlet_volume_flow_m3_s": null,
+          "forced_end_pressure_pa": null,
+          "forced_end_volume_flow_m3_s": null,
+          "forced_input_impedance_real": null,
+          "forced_input_impedance_imag": null
+        },
+        "warnings": [
+          "Lossless linear 1D acoustic modes; no automatic EI LOF, amplitude, damping or acoustic-fatigue estimate.",
+          "Lossless forced-response pole; no finite amplitude inferred.",
+          "Supply measured/independently derived excitation Strouhal, velocity and throat diameter for frequency comparison."
+        ],
+        "series": [
+          {
+            "label": "Acoustic eigenfrequencies (Hz)",
+            "x": [
+              1,
+              2,
+              3
+            ],
+            "y": [
+              85,
+              255,
+              425
+            ]
+          }
+        ]
+      },
+      "elapsed_ms": 0.5553539999999941
+    },
+    {
+      "id": "N2-C4-local",
+      "scope": "serial network, identical segments equivalence; area validation",
+      "status": "PASS",
+      "actual": [
+        85,
+        255,
+        425
+      ],
+      "elapsed_ms": 0.9555960000000141
+    },
+    {
+      "id": "N2-C5-local",
+      "scope": "finite damped impedance; reject active resistance and keep singular response null",
+      "status": "PASS",
+      "actual": {
+        "pole": false,
+        "inlet_volume_flow_m3_s": 0.0009812090141936324,
+        "end_pressure_pa": 39.98333819316336,
+        "end_volume_flow_m3_s": 6.776263578034403e-21,
+        "input_impedance_real": 2038.3016982815025,
+        "input_impedance_imag": -2.4920441663551366e-12
+      },
+      "elapsed_ms": 0.31936099999998646
+    },
+    {
+      "id": "N2-9-sensitivity",
+      "scope": "three physical control lengths × three velocity inputs",
+      "status": "PASS",
+      "actual": [
+        {
+          "L": 0.5,
+          "U": 10,
+          "r": {
+            "fundamental_hz": 170,
+            "second_mode_hz": 510,
+            "excitation_hz": 25,
+            "excitation_to_mode": 0.14705882352941177,
+            "travel_time_s": 0.0014705882352941176,
+            "mode_1_hz": 170,
+            "mode_2_hz": 510,
+            "mode_3_hz": 850
+          }
+        },
+        {
+          "L": 0.5,
+          "U": 20,
+          "r": {
+            "fundamental_hz": 170,
+            "second_mode_hz": 510,
+            "excitation_hz": 50,
+            "excitation_to_mode": 0.29411764705882354,
+            "travel_time_s": 0.0014705882352941176,
+            "mode_1_hz": 170,
+            "mode_2_hz": 510,
+            "mode_3_hz": 850
+          }
+        },
+        {
+          "L": 0.5,
+          "U": 40,
+          "r": {
+            "fundamental_hz": 170,
+            "second_mode_hz": 510,
+            "excitation_hz": 100,
+            "excitation_to_mode": 0.5882352941176471,
+            "travel_time_s": 0.0014705882352941176,
+            "mode_1_hz": 170,
+            "mode_2_hz": 510,
+            "mode_3_hz": 850
+          }
+        },
+        {
+          "L": 1,
+          "U": 10,
+          "r": {
+            "fundamental_hz": 85,
+            "second_mode_hz": 255,
+            "excitation_hz": 25,
+            "excitation_to_mode": 0.29411764705882354,
+            "travel_time_s": 0.0029411764705882353,
+            "mode_1_hz": 85,
+            "mode_2_hz": 255,
+            "mode_3_hz": 425
+          }
+        },
+        {
+          "L": 1,
+          "U": 20,
+          "r": {
+            "fundamental_hz": 85,
+            "second_mode_hz": 255,
+            "excitation_hz": 50,
+            "excitation_to_mode": 0.5882352941176471,
+            "travel_time_s": 0.0029411764705882353,
+            "mode_1_hz": 85,
+            "mode_2_hz": 255,
+            "mode_3_hz": 425
+          }
+        },
+        {
+          "L": 1,
+          "U": 40,
+          "r": {
+            "fundamental_hz": 85,
+            "second_mode_hz": 255,
+            "excitation_hz": 100,
+            "excitation_to_mode": 1.1764705882352942,
+            "travel_time_s": 0.0029411764705882353,
+            "mode_1_hz": 85,
+            "mode_2_hz": 255,
+            "mode_3_hz": 425
+          }
+        },
+        {
+          "L": 2,
+          "U": 10,
+          "r": {
+            "fundamental_hz": 42.5,
+            "second_mode_hz": 127.5,
+            "excitation_hz": 25,
+            "excitation_to_mode": 0.5882352941176471,
+            "travel_time_s": 0.0058823529411764705,
+            "mode_1_hz": 42.5,
+            "mode_2_hz": 127.5,
+            "mode_3_hz": 212.5
+          }
+        },
+        {
+          "L": 2,
+          "U": 20,
+          "r": {
+            "fundamental_hz": 42.5,
+            "second_mode_hz": 127.5,
+            "excitation_hz": 50,
+            "excitation_to_mode": 1.1764705882352942,
+            "travel_time_s": 0.0058823529411764705,
+            "mode_1_hz": 42.5,
+            "mode_2_hz": 127.5,
+            "mode_3_hz": 212.5
+          }
+        },
+        {
+          "L": 2,
+          "U": 40,
+          "r": {
+            "fundamental_hz": 42.5,
+            "second_mode_hz": 127.5,
+            "excitation_hz": 100,
+            "excitation_to_mode": 2.3529411764705883,
+            "travel_time_s": 0.0058823529411764705,
+            "mode_1_hz": 42.5,
+            "mode_2_hz": 127.5,
+            "mode_3_hz": 212.5
+          }
+        }
+      ],
+      "elapsed_ms": 3.240241999999995
+    },
+    {
+      "id": "N3-C1-local",
+      "scope": "historical EI source vs distinct FEM method",
+      "status": "PASS",
+      "actual": {
+        "dry_structural_hz": 497.9262841098971,
+        "parent_wall_modifier": 0.42,
+        "mounted_frequency_hz": 209.12903932615677,
+        "reynolds": 300563.99999999994,
+        "strouhal": 0.2497352435418519,
+        "excitation_hz": 100.72654822854693,
+        "frequency_ratio": 0.4816478311816573,
+        "lof": 0.29
+      },
+      "elapsed_ms": 0.07641399999999976
+    },
+    {
+      "id": "N3-C2",
+      "scope": "uniform beam independent dry/wet/static at 8/16/32 elements",
+      "status": "PASS",
+      "actual": [
+        {
+          "elements": 8,
+          "a": {
+            "fundamental_hz": 369.79645803020367,
+            "dry_frequency_hz": 369.79645803020367,
+            "wet_reduced_frequency_hz": null,
+            "eigen_residual": 5.676152172485014e-9,
+            "dry_eigen_residual": 5.676152172485014e-9,
+            "iterations": 6,
+            "tip_deflection_m": 0.000017115160059619653,
+            "root_moment_nm": 2,
+            "nominal_root_bending_pa": 2567274.0089427615,
+            "max_nominal_span_bending_pa": 2567274.0089427615,
+            "shedding_hz": null,
+            "frequency_ratio": null
+          },
+          "wet": {
+            "fundamental_hz": 330.7560071976343,
+            "dry_frequency_hz": 369.79645803020367,
+            "wet_reduced_frequency_hz": 330.7560071976343,
+            "eigen_residual": 5.676408784443036e-9,
+            "dry_eigen_residual": 5.676152172485014e-9,
+            "iterations": 6,
+            "tip_deflection_m": 0.000017115160059619653,
+            "root_moment_nm": 2,
+            "nominal_root_bending_pa": 2567274.0089427615,
+            "max_nominal_span_bending_pa": 2567274.0089427615,
+            "shedding_hz": null,
+            "frequency_ratio": null
+          }
+        },
+        {
+          "elements": 16,
+          "a": {
+            "fundamental_hz": 369.79573610886575,
+            "dry_frequency_hz": 369.79573610886575,
+            "wet_reduced_frequency_hz": null,
+            "eigen_residual": 5.753391091871481e-9,
+            "dry_eigen_residual": 5.753391091871481e-9,
+            "iterations": 6,
+            "tip_deflection_m": 0.000017115160059752505,
+            "root_moment_nm": 2,
+            "nominal_root_bending_pa": 2567274.0089427615,
+            "max_nominal_span_bending_pa": 2567274.0089427615,
+            "shedding_hz": null,
+            "frequency_ratio": null
+          },
+          "wet": {
+            "fundamental_hz": 330.7553614924601,
+            "dry_frequency_hz": 369.79573610886575,
+            "wet_reduced_frequency_hz": 330.7553614924601,
+            "eigen_residual": 5.7519659402707e-9,
+            "dry_eigen_residual": 5.753391091871481e-9,
+            "iterations": 6,
+            "tip_deflection_m": 0.000017115160059752505,
+            "root_moment_nm": 2,
+            "nominal_root_bending_pa": 2567274.0089427615,
+            "max_nominal_span_bending_pa": 2567274.0089427615,
+            "shedding_hz": null,
+            "frequency_ratio": null
+          }
+        },
+        {
+          "elements": 32,
+          "a": {
+            "fundamental_hz": 369.7956907652414,
+            "dry_frequency_hz": 369.7956907652414,
+            "wet_reduced_frequency_hz": null,
+            "eigen_residual": 5.758841661342757e-9,
+            "dry_eigen_residual": 5.758841661342757e-9,
+            "iterations": 6,
+            "tip_deflection_m": 0.00001711516005959529,
+            "root_moment_nm": 2,
+            "nominal_root_bending_pa": 2567274.0089427615,
+            "max_nominal_span_bending_pa": 2567274.0089427615,
+            "shedding_hz": null,
+            "frequency_ratio": null
+          },
+          "wet": {
+            "fundamental_hz": 330.7553209336936,
+            "dry_frequency_hz": 369.7956907652414,
+            "wet_reduced_frequency_hz": 330.7553209336936,
+            "eigen_residual": 5.801823907267743e-9,
+            "dry_eigen_residual": 5.758841661342757e-9,
+            "iterations": 6,
+            "tip_deflection_m": 0.00001711516005959529,
+            "root_moment_nm": 2,
+            "nominal_root_bending_pa": 2567274.0089427615,
+            "max_nominal_span_bending_pa": 2567274.0089427615,
+            "shedding_hz": null,
+            "frequency_ratio": null
+          }
+        }
+      ],
+      "elapsed_ms": 14.639039999999994
+    },
+    {
+      "id": "N3-C3-local",
+      "scope": "invalid hollow geometry and absent material",
+      "status": "PASS",
+      "actual": "invalid inputs rejected",
+      "elapsed_ms": 0.24748500000001172
+    },
+    {
+      "id": "N3-step-and-mount",
+      "scope": "actual stepped, support springs and point mass perturbations",
+      "status": "PASS",
+      "actual": {
+        "a": {
+          "fundamental_hz": 369.79573610886575,
+          "dry_frequency_hz": 369.79573610886575,
+          "wet_reduced_frequency_hz": null,
+          "eigen_residual": 5.753391091871481e-9,
+          "dry_eigen_residual": 5.753391091871481e-9,
+          "iterations": 6,
+          "tip_deflection_m": 0.000017115160059752505,
+          "root_moment_nm": 2,
+          "nominal_root_bending_pa": 2567274.0089427615,
+          "max_nominal_span_bending_pa": 2567274.0089427615,
+          "shedding_hz": null,
+          "frequency_ratio": null
+        },
+        "stepped": {
+          "fundamental_hz": 681.0661004448707,
+          "dry_frequency_hz": 681.0661004448707,
+          "wet_reduced_frequency_hz": null,
+          "eigen_residual": 4.102552637897501e-8,
+          "dry_eigen_residual": 4.102552637897501e-8,
+          "iterations": 8,
+          "tip_deflection_m": 0.000010501096607354927,
+          "root_moment_nm": 2,
+          "nominal_root_bending_pa": 1162367.561907101,
+          "max_nominal_span_bending_pa": 2536965.4689617185,
+          "shedding_hz": null,
+          "frequency_ratio": null
+        },
+        "spring": {
+          "fundamental_hz": 62.5929968256241,
+          "dry_frequency_hz": 62.5929968256241,
+          "wet_reduced_frequency_hz": null,
+          "eigen_residual": 4.851563856642925e-8,
+          "dry_eigen_residual": 4.851563856642925e-8,
+          "iterations": 5,
+          "tip_deflection_m": 0.0004271151600733892,
+          "root_moment_nm": 2,
+          "nominal_root_bending_pa": 2567274.0089427615,
+          "max_nominal_span_bending_pa": 2567274.0089427615,
+          "shedding_hz": null,
+          "frequency_ratio": null
+        },
+        "sensor": {
+          "fundamental_hz": 267.5780598350405,
+          "dry_frequency_hz": 267.5780598350405,
+          "wet_reduced_frequency_hz": null,
+          "eigen_residual": 6.247525431640997e-8,
+          "dry_eigen_residual": 6.247525431640997e-8,
+          "iterations": 5,
+          "tip_deflection_m": 0.000017115160059752505,
+          "root_moment_nm": 2,
+          "nominal_root_bending_pa": 2567274.0089427615,
+          "max_nominal_span_bending_pa": 2567274.0089427615,
+          "shedding_hz": null,
+          "frequency_ratio": null
+        }
+      },
+      "elapsed_ms": 2.6441509999999937
+    },
+    {
+      "id": "N3-C4-local",
+      "scope": "static load sign, zero load, no cyclic stress fabricated",
+      "status": "PASS",
+      "actual": {
+        "a": {
+          "fundamental_hz": 369.79573610886575,
+          "dry_frequency_hz": 369.79573610886575,
+          "wet_reduced_frequency_hz": null,
+          "eigen_residual": 5.753391091871481e-9,
+          "dry_eigen_residual": 5.753391091871481e-9,
+          "iterations": 6,
+          "tip_deflection_m": 0,
+          "root_moment_nm": 0,
+          "nominal_root_bending_pa": 0,
+          "max_nominal_span_bending_pa": 0,
+          "shedding_hz": null,
+          "frequency_ratio": null
+        },
+        "b": {
+          "fundamental_hz": 369.79573610886575,
+          "dry_frequency_hz": 369.79573610886575,
+          "wet_reduced_frequency_hz": null,
+          "eigen_residual": 5.753391091871481e-9,
+          "dry_eigen_residual": 5.753391091871481e-9,
+          "iterations": 6,
+          "tip_deflection_m": -0.000017115160059752505,
+          "root_moment_nm": -2,
+          "nominal_root_bending_pa": -2567274.0089427615,
+          "max_nominal_span_bending_pa": 2567274.0089427615,
+          "shedding_hz": null,
+          "frequency_ratio": null
+        }
+      },
+      "elapsed_ms": 1.976696000000004
+    },
+    {
+      "id": "N3-C5-local",
+      "scope": "added mass lowers mode without changing static stiffness",
+      "status": "PASS",
+      "actual": {
+        "dry": {
+          "fundamental_hz": 369.79573610886575,
+          "dry_frequency_hz": 369.79573610886575,
+          "wet_reduced_frequency_hz": null,
+          "eigen_residual": 5.753391091871481e-9,
+          "dry_eigen_residual": 5.753391091871481e-9,
+          "iterations": 6,
+          "tip_deflection_m": 0.000017115160059752505,
+          "root_moment_nm": 2,
+          "nominal_root_bending_pa": 2567274.0089427615,
+          "max_nominal_span_bending_pa": 2567274.0089427615,
+          "shedding_hz": null,
+          "frequency_ratio": null
+        },
+        "wet": {
+          "fundamental_hz": 307.2629027876574,
+          "dry_frequency_hz": 369.79573610886575,
+          "wet_reduced_frequency_hz": 307.2629027876574,
+          "eigen_residual": 5.756534295648658e-9,
+          "dry_eigen_residual": 5.753391091871481e-9,
+          "iterations": 6,
+          "tip_deflection_m": 0.000017115160059752505,
+          "root_moment_nm": 2,
+          "nominal_root_bending_pa": 2567274.0089427615,
+          "max_nominal_span_bending_pa": 2567274.0089427615,
+          "shedding_hz": null,
+          "frequency_ratio": null
+        }
+      },
+      "elapsed_ms": 1.1344829999999888
+    },
+    {
+      "id": "N4-C1-local",
+      "scope": "generated mesh invalid cylinder and resolution",
+      "status": "PASS",
+      "actual": "invalid mesh geometry rejected",
+      "elapsed_ms": 0.5640799999999899
+    },
+    {
+      "id": "N4-C2",
+      "scope": "Poiseuille 8/16/32 cross cells, reverse and zero",
+      "status": "PASS",
+      "actual": {
+        "out": [
+          {
+            "ny": 8,
+            "expected": 0.08333333333333336,
+            "actual": 0.08593680353864608,
+            "relative_error": 0.031241642463752654,
+            "div": 0
+          },
+          {
+            "ny": 16,
+            "expected": 0.08333333333333336,
+            "actual": 0.0839837652419447,
+            "relative_error": 0.007805182903336148,
+            "div": 0
+          },
+          {
+            "ny": 32,
+            "expected": 0.08333333333333336,
+            "actual": 0.08349550400341975,
+            "relative_error": 0.0019460480410367072,
+            "div": 0
+          }
+        ],
+        "reverse": -0.08443884042899269,
+        "zero": 0
+      },
+      "elapsed_ms": 1459.904623
+    },
+    {
+      "id": "N4-C3-local",
+      "scope": "actual 2D periodic cylinder projection, not DFG",
+      "status": "PASS",
+      "actual": {
+        "active_cells": 524,
+        "solid_cells": 52,
+        "dx_m": 0.01,
+        "dy_m": 0.01,
+        "fluid_area_m2": 0.0524,
+        "aspect_ratio": 1,
+        "steps": 150,
+        "time_s": 0.15,
+        "mean_axial_velocity_m_s": 0.011584820737978061,
+        "max_speed_m_s": 0.01916173847015228,
+        "max_divergence_s_inv": 5.914037315424281e-11,
+        "max_convective_cfl": 0.0023999144690200025,
+        "max_pressure_relative_residual": 9.98211975068595e-9
+      },
+      "elapsed_ms": 1231.521475
+    },
+    {
+      "id": "N4-C4",
+      "scope": "actual triangular acoustic FEM three-level refinement",
+      "status": "PASS",
+      "actual": [
+        {
+          "nx": 4,
+          "active_cells": 16,
+          "solid_cells": 0,
+          "dx_m": 0.25,
+          "dy_m": 0.025,
+          "fluid_area_m2": 0.1,
+          "aspect_ratio": 10,
+          "triangles": 32,
+          "free_nodes": 20,
+          "fundamental_hz": 85.54669244170564,
+          "eigen_residual": 2.263633952932632e-8,
+          "iterations": 8
+        },
+        {
+          "nx": 8,
+          "active_cells": 32,
+          "solid_cells": 0,
+          "dx_m": 0.125,
+          "dy_m": 0.025,
+          "fluid_area_m2": 0.1,
+          "aspect_ratio": 5,
+          "triangles": 64,
+          "free_nodes": 40,
+          "fundamental_hz": 85.1363898891491,
+          "eigen_residual": 4.8111553404386255e-8,
+          "iterations": 8
+        },
+        {
+          "nx": 16,
+          "active_cells": 64,
+          "solid_cells": 0,
+          "dx_m": 0.0625,
+          "dy_m": 0.025,
+          "fluid_area_m2": 0.1,
+          "aspect_ratio": 2.5,
+          "triangles": 128,
+          "free_nodes": 80,
+          "fundamental_hz": 85.0340536971991,
+          "eigen_residual": 5.815757044113806e-8,
+          "iterations": 8
+        }
+      ],
+      "elapsed_ms": 7.507874000000356
+    },
+    {
+      "id": "N4-C5-local",
+      "scope": "diffusion CFL rejection; no 3D force claim",
+      "status": "PASS",
+      "actual": {
+        "active_cells": 96,
+        "solid_cells": 0,
+        "dx_m": 0.125,
+        "dy_m": 0.008333333333333333,
+        "fluid_area_m2": 0.1,
+        "aspect_ratio": 15,
+        "steps": 2,
+        "time_s": 0.01,
+        "mean_axial_velocity_m_s": 0.0009880000000000006,
+        "max_speed_m_s": 0.001,
+        "max_divergence_s_inv": 0,
+        "max_convective_cfl": 0.00002,
+        "max_pressure_relative_residual": 0
+      },
+      "elapsed_ms": 0.8911150000003545
+    },
+    {
+      "id": "N4-G2-local",
+      "scope": "three repeats at actual supported 2D sizes, not 50k DOF",
+      "status": "PASS",
+      "actual": [
+        {
+          "nx": 8,
+          "ny": 12,
+          "repeat": 1,
+          "elapsed_ms": 3.3176370000001043,
+          "result": {
+            "active_cells": 96,
+            "solid_cells": 0,
+            "dx_m": 0.125,
+            "dy_m": 0.008333333333333333,
+            "fluid_area_m2": 0.1,
+            "aspect_ratio": 15,
+            "steps": 20,
+            "time_s": 0.01,
+            "mean_axial_velocity_m_s": 0.000979002138262957,
+            "max_speed_m_s": 0.000999999999061252,
+            "max_divergence_s_inv": 0,
+            "max_convective_cfl": 0.0000037999999975329975,
+            "max_pressure_relative_residual": 0
+          }
+        },
+        {
+          "nx": 8,
+          "ny": 12,
+          "repeat": 2,
+          "elapsed_ms": 2.876788000000033,
+          "result": {
+            "active_cells": 96,
+            "solid_cells": 0,
+            "dx_m": 0.125,
+            "dy_m": 0.008333333333333333,
+            "fluid_area_m2": 0.1,
+            "aspect_ratio": 15,
+            "steps": 20,
+            "time_s": 0.01,
+            "mean_axial_velocity_m_s": 0.000979002138262957,
+            "max_speed_m_s": 0.000999999999061252,
+            "max_divergence_s_inv": 0,
+            "max_convective_cfl": 0.0000037999999975329975,
+            "max_pressure_relative_residual": 0
+          }
+        },
+        {
+          "nx": 8,
+          "ny": 12,
+          "repeat": 3,
+          "elapsed_ms": 1.7624229999996714,
+          "result": {
+            "active_cells": 96,
+            "solid_cells": 0,
+            "dx_m": 0.125,
+            "dy_m": 0.008333333333333333,
+            "fluid_area_m2": 0.1,
+            "aspect_ratio": 15,
+            "steps": 20,
+            "time_s": 0.01,
+            "mean_axial_velocity_m_s": 0.000979002138262957,
+            "max_speed_m_s": 0.000999999999061252,
+            "max_divergence_s_inv": 0,
+            "max_convective_cfl": 0.0000037999999975329975,
+            "max_pressure_relative_residual": 0
+          }
+        },
+        {
+          "nx": 24,
+          "ny": 24,
+          "repeat": 1,
+          "elapsed_ms": 9.710329999999885,
+          "result": {
+            "active_cells": 576,
+            "solid_cells": 0,
+            "dx_m": 0.041666666666666664,
+            "dy_m": 0.004166666666666667,
+            "fluid_area_m2": 0.1,
+            "aspect_ratio": 10,
+            "steps": 20,
+            "time_s": 0.01,
+            "mean_axial_velocity_m_s": 0.0009657812364140599,
+            "max_speed_m_s": 0.0009999999999999985,
+            "max_divergence_s_inv": 0,
+            "max_convective_cfl": 0.000011399999999999996,
+            "max_pressure_relative_residual": 0
+          }
+        },
+        {
+          "nx": 24,
+          "ny": 24,
+          "repeat": 2,
+          "elapsed_ms": 7.911724000000049,
+          "result": {
+            "active_cells": 576,
+            "solid_cells": 0,
+            "dx_m": 0.041666666666666664,
+            "dy_m": 0.004166666666666667,
+            "fluid_area_m2": 0.1,
+            "aspect_ratio": 10,
+            "steps": 20,
+            "time_s": 0.01,
+            "mean_axial_velocity_m_s": 0.0009657812364140599,
+            "max_speed_m_s": 0.0009999999999999985,
+            "max_divergence_s_inv": 0,
+            "max_convective_cfl": 0.000011399999999999996,
+            "max_pressure_relative_residual": 0
+          }
+        },
+        {
+          "nx": 24,
+          "ny": 24,
+          "repeat": 3,
+          "elapsed_ms": 9.436951000000136,
+          "result": {
+            "active_cells": 576,
+            "solid_cells": 0,
+            "dx_m": 0.041666666666666664,
+            "dy_m": 0.004166666666666667,
+            "fluid_area_m2": 0.1,
+            "aspect_ratio": 10,
+            "steps": 20,
+            "time_s": 0.01,
+            "mean_axial_velocity_m_s": 0.0009657812364140599,
+            "max_speed_m_s": 0.0009999999999999985,
+            "max_divergence_s_inv": 0,
+            "max_convective_cfl": 0.000011399999999999996,
+            "max_pressure_relative_residual": 0
+          }
+        },
+        {
+          "nx": 48,
+          "ny": 48,
+          "repeat": 1,
+          "elapsed_ms": 48.75221999999985,
+          "result": {
+            "active_cells": 2304,
+            "solid_cells": 0,
+            "dx_m": 0.020833333333333332,
+            "dy_m": 0.0020833333333333333,
+            "fluid_area_m2": 0.1,
+            "aspect_ratio": 10,
+            "steps": 20,
+            "time_s": 0.01,
+            "mean_axial_velocity_m_s": 0.0009570557976427146,
+            "max_speed_m_s": 0.0010000000000000002,
+            "max_divergence_s_inv": 0,
+            "max_convective_cfl": 0.00002280000000000001,
+            "max_pressure_relative_residual": 0
+          }
+        },
+        {
+          "nx": 48,
+          "ny": 48,
+          "repeat": 2,
+          "elapsed_ms": 33.15426800000023,
+          "result": {
+            "active_cells": 2304,
+            "solid_cells": 0,
+            "dx_m": 0.020833333333333332,
+            "dy_m": 0.0020833333333333333,
+            "fluid_area_m2": 0.1,
+            "aspect_ratio": 10,
+            "steps": 20,
+            "time_s": 0.01,
+            "mean_axial_velocity_m_s": 0.0009570557976427146,
+            "max_speed_m_s": 0.0010000000000000002,
+            "max_divergence_s_inv": 0,
+            "max_convective_cfl": 0.00002280000000000001,
+            "max_pressure_relative_residual": 0
+          }
+        },
+        {
+          "nx": 48,
+          "ny": 48,
+          "repeat": 3,
+          "elapsed_ms": 38.34366399999999,
+          "result": {
+            "active_cells": 2304,
+            "solid_cells": 0,
+            "dx_m": 0.020833333333333332,
+            "dy_m": 0.0020833333333333333,
+            "fluid_area_m2": 0.1,
+            "aspect_ratio": 10,
+            "steps": 20,
+            "time_s": 0.01,
+            "mean_axial_velocity_m_s": 0.0009570557976427146,
+            "max_speed_m_s": 0.0010000000000000002,
+            "max_divergence_s_inv": 0,
+            "max_convective_cfl": 0.00002280000000000001,
+            "max_pressure_relative_residual": 0
+          }
+        }
+      ],
+      "elapsed_ms": 155.4647869999999
+    },
+    {
+      "id": "N5-C1-local",
+      "scope": "input digest changes on edited source and imported result cannot become solver output",
+      "status": "PASS",
+      "actual": [
+        "3627eaf809cff82f8e661ad1755eeae7d58028d099da42d6bd0dc639484bd28e",
+        "1ff66dd635d35b1eb825f31802cbdc58e25e7af545679f030469358655da7c39"
+      ],
+      "elapsed_ms": 1.6659009999998489
+    },
+    {
+      "id": "N5-C3-local",
+      "scope": "mesh CSV counts and coordinates; explicit input/output keys",
+      "status": "PASS",
+      "actual": {
+        "rows": 48,
+        "first": "0,0,0.041666666666666664,0.0125,1,0.06524692706403137",
+        "last": "11,3,0.9583333333333333,0.08750000000000001,1,0.9954769867900516"
+      },
+      "elapsed_ms": 1.996201999999812
+    },
+    {
+      "id": "N5-C4-local",
+      "scope": "malformed case and prototype keys rejected",
+      "status": "PASS",
+      "actual": "invalid inputs rejected",
+      "elapsed_ms": 0.09532899999976507
+    },
+    {
+      "id": "N5-C5-local",
+      "scope": "perturbed source physical dimension changes mode; no cached result",
+      "status": "PASS",
+      "actual": {
+        "a": 85,
+        "b": 77.27272727272728
+      },
+      "elapsed_ms": 0.14108600000008664
+    }
+  ]
+}

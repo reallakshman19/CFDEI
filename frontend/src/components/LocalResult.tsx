@@ -9,8 +9,9 @@ export function LocalResult({result,method,hideMesh=false}:{result:EngineeringRe
  const ordered=[...primary,...Object.keys(result.values).filter(key=>!primary.includes(key))];
  return <>
   <h3>Calculated result</h3>
+  <p role="note" data-result-authority><strong>NOT ENGINEERING QUALIFIED.</strong> Empirical LOF values are unqualified source arithmetic; numerical outputs are bounded diagnostics, not plant-design clearance.</p>
   <p><strong>{evidenceCategory[method]} · {methodBasis[method]}</strong>. {methodLimit[method]}</p>
-  <div className="local-results">{ordered.map(k=>[k,result.values[k]] as const).map(([k,x])=><div key={k} className={primary.includes(k)?"case-primary":undefined}><span>{frequencyBasis(method,k)?frequencyBasis(method,k)+" (Hz)":resultLabel(k)}</span>{engineeringResultValue(k,x)&&<strong className="engineering-result-value" data-engineering-result={k}>{engineeringResultValue(k,x)}</strong>}<strong data-result={k} className={engineeringResultValue(k,x)?"canonical-result-value":undefined}>{typeof x==="number"?x.toPrecision(8):(x===null||x==="UNASSESSED"?"Not assessed":x)}</strong></div>)}</div>
+  <div className="local-results">{ordered.map(k=>[k,result.values[k]] as const).map(([k,x])=><div key={k} className={primary.includes(k)?"case-primary":undefined}><span>{frequencyBasis(method,k)?frequencyBasis(method,k)+" (Hz)":(/(^|_)lof($|_)/.test(k)?"Unqualified source arithmetic · ":"")+resultLabel(k)}</span>{engineeringResultValue(k,x)&&<strong className="engineering-result-value" data-engineering-result={k}>{engineeringResultValue(k,x)}</strong>}<strong data-result={k} className={engineeringResultValue(k,x)?"canonical-result-value":undefined}>{typeof x==="number"?x.toPrecision(8):(x===null||x==="UNASSESSED"?"Not assessed":x)}</strong></div>)}</div>
   {result.mesh&&!hideMesh&&<MeshProbe mesh={result.mesh} method={method}/>}
   {result.mesh&&hideMesh&&<p>Current computed mesh and exact cell probe are in the visual input workspace above.</p>}
   {result.series?.map(s=><ResultPlot key={s.label} s={s}/>)}

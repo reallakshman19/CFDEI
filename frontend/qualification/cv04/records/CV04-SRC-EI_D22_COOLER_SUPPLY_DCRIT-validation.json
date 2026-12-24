@@ -1,0 +1,369 @@
+{
+  "schema": "CFDEI-fip-benchmark-validation/1",
+  "benchmark_id": "CV04-SRC-EI_D22_COOLER_SUPPLY_DCRIT",
+  "case_id": "FIP-0525AF0B-9752-41C3-ADAC-0F13ECE7DF48",
+  "run_id": null,
+  "method": "FIP_EI",
+  "method_class": "Empirical EI 2008 T2.6 correlation + analytical quarter-wave",
+  "source": {
+    "basis": "PUBLISHED",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "4235dbfdb527b893b15d818ed30914650cc7386806d2cc46d9351c960af87a40",
+    "sourceSha256": "f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738",
+    "sourceCase": "EI_D22_COOLER_SUPPLY_DCRIT"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-fip-network/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "FIP-0525AF0B-9752-41C3-ADAC-0F13ECE7DF48",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "L",
+          "kind": "boundary",
+          "label": "L",
+          "position": {
+            "x": 100,
+            "y": 100
+          }
+        },
+        {
+          "id": "M",
+          "kind": "junction",
+          "label": "M",
+          "position": {
+            "x": 350,
+            "y": 100
+          }
+        },
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "R",
+          "position": {
+            "x": 650,
+            "y": 100
+          }
+        },
+        {
+          "id": "E",
+          "kind": "boundary",
+          "label": "E",
+          "position": {
+            "x": 350,
+            "y": 290
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ML",
+          "from": "L",
+          "to": "M",
+          "label": "ML",
+          "lengthM": 1
+        },
+        {
+          "id": "MR",
+          "from": "M",
+          "to": "R",
+          "label": "MR",
+          "lengthM": 1
+        },
+        {
+          "id": "B1",
+          "from": "M",
+          "to": "E",
+          "label": "B1",
+          "lengthM": null
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "L",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "M",
+        "condition": "junction",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "R",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "E",
+        "condition": "rigid",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "ML",
+        "role": "main",
+        "idM": "0.33655",
+        "density": "18",
+        "sound": "",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk EI_D22_COOLER_SUPPLY_DCRIT · PUBLISHED · f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738 · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "MR",
+        "role": "main",
+        "idM": "0.33655",
+        "density": "18",
+        "sound": "",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk EI_D22_COOLER_SUPPLY_DCRIT · PUBLISHED · f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738 · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "B1",
+        "role": "branch",
+        "idM": "0.154",
+        "density": "18",
+        "sound": "",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk EI_D22_COOLER_SUPPLY_DCRIT · PUBLISHED · f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738",
+        "reviewed": true
+      }
+    ],
+    "settings": {
+      "phase": "gas",
+      "caseName": "CV04-SRC-EI_D22_COOLER_SUPPLY_DCRIT",
+      "basis": "Existing 3D_Converters source crosswalk EI_D22_COOLER_SUPPLY_DCRIT · PUBLISHED · f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738",
+      "reviewed": false,
+      "mouth": "M",
+      "end": "E",
+      "mainEdge": "ML",
+      "flowBasis": "velocity",
+      "velocity": "10.2983278039",
+      "mass": "",
+      "viscosity": "",
+      "mouthCondition": "open",
+      "endCorrection": "0",
+      "modes": "3",
+      "tolerance": "1e-12",
+      "sweeps": "80",
+      "strouhal": "",
+      "throat": "",
+      "forcingHz": "",
+      "sourcePressure": "",
+      "attenuation": "",
+      "forcedTermination": "",
+      "resistance": "",
+      "reactance": ""
+    },
+    "sourceNote": "Existing 3D_Converters source crosswalk EI_D22_COOLER_SUPPLY_DCRIT · PUBLISHED · f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738 · Source-mapped branch inputs only. Main-reach lengths are explicit schematic fixture assumptions unused by this EI correlation. Missing values remain blank."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-fip-network/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "FIP-0525AF0B-9752-41C3-ADAC-0F13ECE7DF48",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "L",
+          "kind": "boundary",
+          "label": "L",
+          "position": {
+            "x": 100,
+            "y": 100
+          }
+        },
+        {
+          "id": "M",
+          "kind": "junction",
+          "label": "M",
+          "position": {
+            "x": 350,
+            "y": 100
+          }
+        },
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "R",
+          "position": {
+            "x": 650,
+            "y": 100
+          }
+        },
+        {
+          "id": "E",
+          "kind": "boundary",
+          "label": "E",
+          "position": {
+            "x": 350,
+            "y": 290
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ML",
+          "from": "L",
+          "to": "M",
+          "label": "ML",
+          "lengthM": 1
+        },
+        {
+          "id": "MR",
+          "from": "M",
+          "to": "R",
+          "label": "MR",
+          "lengthM": 1
+        },
+        {
+          "id": "B1",
+          "from": "M",
+          "to": "E",
+          "label": "B1",
+          "lengthM": null
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "L",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "M",
+        "condition": "junction",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "R",
+        "condition": "open",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      },
+      {
+        "id": "E",
+        "condition": "rigid",
+        "basis": "Synthetic fixture only",
+        "reviewed": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "ML",
+        "role": "main",
+        "idM": "0.33655",
+        "density": "18",
+        "sound": "",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk EI_D22_COOLER_SUPPLY_DCRIT · PUBLISHED · f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738 · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "MR",
+        "role": "main",
+        "idM": "0.33655",
+        "density": "18",
+        "sound": "",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk EI_D22_COOLER_SUPPLY_DCRIT · PUBLISHED · f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738 · main reach schematic 1 m, not a source main length or plant geometry",
+        "reviewed": true
+      },
+      {
+        "id": "B1",
+        "role": "branch",
+        "idM": "0.154",
+        "density": "18",
+        "sound": "",
+        "elements": "16",
+        "basis": "Existing 3D_Converters source crosswalk EI_D22_COOLER_SUPPLY_DCRIT · PUBLISHED · f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738",
+        "reviewed": true
+      }
+    ],
+    "settings": {
+      "phase": "gas",
+      "caseName": "CV04-SRC-EI_D22_COOLER_SUPPLY_DCRIT",
+      "basis": "Existing 3D_Converters source crosswalk EI_D22_COOLER_SUPPLY_DCRIT · PUBLISHED · f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738",
+      "reviewed": true,
+      "mouth": "M",
+      "end": "E",
+      "mainEdge": "ML",
+      "flowBasis": "velocity",
+      "velocity": "10.2983278039",
+      "mass": "",
+      "viscosity": "",
+      "mouthCondition": "open",
+      "endCorrection": "0",
+      "modes": "3",
+      "tolerance": "1e-12",
+      "sweeps": "80",
+      "strouhal": "",
+      "throat": "",
+      "forcingHz": "",
+      "sourcePressure": "",
+      "attenuation": "",
+      "forcedTermination": "",
+      "resistance": "",
+      "reactance": ""
+    },
+    "sourceNote": "Existing 3D_Converters source crosswalk EI_D22_COOLER_SUPPLY_DCRIT · PUBLISHED · f7246fb5bb9b8f1eae8b9196fb7b8657f43384f0219a531a02d739ac3bf40738 · Source-mapped branch inputs only. Main-reach lengths are explicit schematic fixture assumptions unused by this EI correlation. Missing values remain blank."
+  },
+  "receipt": null,
+  "input_sha256": null,
+  "status": "SOURCE_INPUT_INCOMPLETE",
+  "comparisons": [
+    {
+      "quantity": "Critical sidebranch diameter",
+      "key": "critical_diameter_mm",
+      "value": 258,
+      "unit": "mm",
+      "relativeTolerance": 0.002,
+      "actual": null,
+      "signedError": null,
+      "absoluteError": null,
+      "relativeError": null,
+      "tolerance": 0.516,
+      "status": "NOT_RUN_OR_UNASSESSED"
+    },
+    {
+      "quantity": "Deadleg pulsation LOF",
+      "key": "lof",
+      "value": 0.2,
+      "unit": "",
+      "relativeTolerance": 1e-12,
+      "actual": null,
+      "signedError": null,
+      "absoluteError": null,
+      "relativeError": null,
+      "tolerance": 2e-13,
+      "status": "NOT_RUN_OR_UNASSESSED"
+    }
+  ],
+  "known_unresolved_source": {
+    "ei": 0.29,
+    "legacy": 1,
+    "disposition": "unresolved; no tolerance fitting"
+  },
+  "warnings": [
+    "Reference replay only; not qualified plant or lock-in amplitude. Missing source values and legacy disagreements remain explicit."
+  ],
+  "engineering_qualified": false
+}

@@ -16,6 +16,7 @@ from app.models import CfdJobRecord
 from app.resource_security import audit, contained, job_dir, owned, stl_path
 from app.schemas import DesJobCreateRequest, JobStatusResponse, ReprocessRequest
 from app.services.post_processor import export_fea_packages
+from app.services.spec_custody import solver_spec_sha256
 
 router = APIRouter(prefix="/api/v1/jobs")
 FILES = {"calculix": "calculix_loads.inp", "caesar_csv": "caesar_time_history.csv",
@@ -32,6 +33,10 @@ def submit_des_job(req: DesJobCreateRequest, user: dict = Depends(require_user))
         raise HTTPException(404, "Uploaded STL not found")
     job_id = "job_" + uuid4().hex
     spec = req.model_dump(mode="json")
+    try:
+        accepted_sha = solver_spec_sha256(spec)
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(422, "Non-finite or non-serializable solver specification") from exc
     run_kind = "SYNTHETIC_REGRESSION" if req.dry_run else "LIVE_SOLVER"
     with db_session() as db:
         db.add(CfdJobRecord(job_id=job_id, line_id=req.line_id, owner=actor, case_type=req.case_type,
@@ -46,7 +51,7 @@ def submit_des_job(req: DesJobCreateRequest, user: dict = Depends(require_user))
             audit(db, actor, "JOB_DISPATCH_FAILED", job_id)
         raise HTTPException(503, "Solver queue unavailable")
     return {"job_id": job_id, "task_id": job_id, "case_type": req.case_type,
-            "run_kind": run_kind, "ws_url": f"/ws/jobs/{job_id}"}
+            "run_kind": run_kind, "accepted_spec_sha256": accepted_sha, "ws_url": f"/ws/jobs/{job_id}"}
 
 
 @router.get("")

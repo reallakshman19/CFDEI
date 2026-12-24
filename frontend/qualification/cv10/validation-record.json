@@ -1,0 +1,574 @@
+{
+  "schema": "CFDEI-cv10-validation/1",
+  "phase": "CV10",
+  "scope": "Final desktop/headless actual Chromium static qualification; no plant design, real Windows human test or native solver execution claimed",
+  "from_blank_campaign": {
+    "CV03_CV08": 36,
+    "CV10_additional_scalar": 20,
+    "CV10_selected_plane_graph": 4,
+    "CV10_explicit_scalar_followons": 3,
+    "total": 63
+  },
+  "twenty_additional": {
+    "results": [
+      {
+        "tab": "FIT",
+        "method": "FIT",
+        "name": "liquid-2",
+        "actions": 10,
+        "typed": 6,
+        "key": "rho_v2_pa",
+        "expected": 4000,
+        "actual": 4000,
+        "inputSha256": "201a615f98e0d3031e1d2fe72159bdf888f2e4e4273596df7a25e146aff35966"
+      },
+      {
+        "tab": "FIT",
+        "method": "FIT",
+        "name": "liquid-4",
+        "actions": 10,
+        "typed": 6,
+        "key": "rho_v2_pa",
+        "expected": 16000,
+        "actual": 16000,
+        "inputSha256": "5adf11932038ce67dc3e33943ec76172f0845ff6a2dfab1a961a670810e1aac7"
+      },
+      {
+        "tab": "FIP",
+        "method": "FIP",
+        "name": "quarter",
+        "actions": 10,
+        "typed": 6,
+        "key": "fundamental_hz",
+        "expected": 100,
+        "actual": 100,
+        "inputSha256": "1dbe2f2bc87ea3b99e3384af125be1ea73332d458c676197415b46d403f733c6"
+      },
+      {
+        "tab": "FIP",
+        "method": "FIP",
+        "name": "half",
+        "actions": 10,
+        "typed": 6,
+        "key": "fundamental_hz",
+        "expected": 90,
+        "actual": 90,
+        "inputSha256": "bc2d13453305cf225cfa9dc95a061990057edff40bbc3f8a7c41eb2eb59435df"
+      },
+      {
+        "tab": "TW",
+        "method": "TW",
+        "name": "positive",
+        "actions": 16,
+        "typed": 12,
+        "key": "tip_deflection_m",
+        "expected": 1.6714023495721102e-05,
+        "actual": 1.6714023495704246e-05,
+        "inputSha256": "4875d1b84a4fd2ca9f0e0c088db196366149e8e79b20f887fa996405e30bed55"
+      },
+      {
+        "tab": "TW",
+        "method": "TW",
+        "name": "negative",
+        "actions": 16,
+        "typed": 12,
+        "key": "tip_deflection_m",
+        "expected": -1.6714023495721102e-05,
+        "actual": -1.6714023495704246e-05,
+        "inputSha256": "3c856da37cb9faf1af48bd654537dc5cda4bf47a6ac9d31c7ed430821a92c119"
+      },
+      {
+        "tab": "AIV",
+        "method": "AIV",
+        "name": "absolute",
+        "actions": 9,
+        "typed": 5,
+        "key": "source_pwl_db",
+        "expected": 151.50709620266588,
+        "actual": 151.50709620266588,
+        "inputSha256": "e564d91e35afaa635d3674e64765fd9b3d0b4d60966383df426e20cca06a5dc5"
+      },
+      {
+        "tab": "AIV",
+        "method": "AIV",
+        "name": "gauge",
+        "actions": 10,
+        "typed": 6,
+        "key": "source_pwl_db",
+        "expected": 151.50709620266588,
+        "actual": 151.50709620266588,
+        "inputSha256": "ca0395f040e8fedb13dcba1005fe743eeae359f7758a6a77b52de14264c8f0ad"
+      },
+      {
+        "tab": "TRANS",
+        "method": "TRANS",
+        "name": "closure",
+        "actions": 7,
+        "typed": 4,
+        "key": "joukowsky_dp_pa",
+        "expected": 2160000,
+        "actual": 2160000,
+        "inputSha256": "6a081275300e4fdce32b3c067030262afbe8ae9cbc3afffcc0d98e09e5aa268d"
+      },
+      {
+        "tab": "TRANS",
+        "method": "TRANS",
+        "name": "opening",
+        "actions": 7,
+        "typed": 4,
+        "key": "joukowsky_dp_pa",
+        "expected": -1080000,
+        "actual": -1080000,
+        "inputSha256": "6ad4d318a6aa7abfcbd7741e249c0399bb0d17fc32a76286aa2844b97a781110"
+      },
+      {
+        "tab": "CAV/FLASH",
+        "method": "CAV_FLASH",
+        "name": "recovery",
+        "actions": 6,
+        "typed": 4,
+        "key": "delta_pa",
+        "expected": 771120,
+        "actual": 771120,
+        "inputSha256": "fcdf8c7b00546411918be324b3093a24a696c752fbff3b83160d62355c4e9c16"
+      },
+      {
+        "tab": "CAV/FLASH",
+        "method": "CAV_FLASH",
+        "name": "no-cav",
+        "actions": 6,
+        "typed": 4,
+        "key": "lof",
+        "expected": 0,
+        "actual": 0,
+        "inputSha256": "e4e3ec93290072207dd483fa668b8c302be6d02aa1aa6a167918071c1922227c"
+      },
+      {
+        "tab": "SBC",
+        "method": "SBC",
+        "name": "supplied",
+        "actions": 5,
+        "typed": 3,
+        "key": "lof",
+        "expected": 0.568,
+        "actual": 0.568,
+        "inputSha256": "2767e18b4a82da70a8004d95ec86e0a325cde384e54e082044060ba3fa8215a9"
+      },
+      {
+        "tab": "SBC",
+        "method": "SBC",
+        "name": "nominal",
+        "actions": 9,
+        "typed": 7,
+        "key": "nominal_stress_pa",
+        "expected": -2513303.48348828,
+        "actual": -2513303.48348828,
+        "inputSha256": "8ca4e7743ef8acfa352b9044cd59e702c3aeb0488410e622c6c0c7da974b04c4"
+      },
+      {
+        "tab": "MECH",
+        "method": "MECH",
+        "name": "force-static",
+        "actions": 8,
+        "typed": 5,
+        "key": "absolute_displacement_m",
+        "expected": 0.005,
+        "actual": 0.005,
+        "inputSha256": "b53e60c22455bea486fbbd1f91e1f414627231f9446c31089a1926a1e34bb994"
+      },
+      {
+        "tab": "MECH",
+        "method": "MECH",
+        "name": "undamped",
+        "actions": 8,
+        "typed": 5,
+        "key": "response_status",
+        "expected": "UNDAMPED_RESONANCE_UNASSESSED",
+        "actual": "UNDAMPED_RESONANCE_UNASSESSED",
+        "inputSha256": "9cec7390369a6301b62a548d65367ece13f2bc004ca2eab2b3df46f6ef803888"
+      },
+      {
+        "tab": "REC",
+        "method": "REC",
+        "name": "second-order",
+        "actions": 7,
+        "typed": 3,
+        "key": "dominant_frequency_hz",
+        "expected": 8,
+        "actual": 8,
+        "inputSha256": "9cbdd9d9da8de7620d78629a0edf9b8eaf58dc75fb18d6aa9b32ddef416069ee"
+      },
+      {
+        "tab": "REC",
+        "method": "REC",
+        "name": "nyquist",
+        "actions": 7,
+        "typed": 3,
+        "key": "dominant_peak_pa",
+        "expected": 50,
+        "actual": 50,
+        "inputSha256": "523a4f5cfad069d511285df34e77e8003f204912368809622d6436d890cbe241"
+      },
+      {
+        "tab": "RS",
+        "method": "RS",
+        "name": "order",
+        "actions": 7,
+        "typed": 4,
+        "key": "measured_stall_hz",
+        "expected": 30,
+        "actual": 30,
+        "inputSha256": "512ff4cee1142de4c2c01a649f9e6ae29f931ce5bc0949ab850bfe08ff9dc88f"
+      },
+      {
+        "tab": "RS",
+        "method": "RS",
+        "name": "missing",
+        "actions": 6,
+        "typed": 3,
+        "key": "coincidence_status",
+        "expected": "UNASSESSED",
+        "actual": "UNASSESSED",
+        "inputSha256": "a7271567a720f753cac5e117828d03ddc0f1629c109734eb9585f28b9bdefa34"
+      }
+    ],
+    "errors": [],
+    "blocked": []
+  },
+  "direction_controls": {
+    "records": [
+      {
+        "id": "12m-pinned",
+        "expected": 2.4380140734930245,
+        "actual": 2.4380142307312953,
+        "signedErrorHz": 1.572382708481257e-07,
+        "relativeError": 6.449440655723744e-08,
+        "toleranceHz": 4.8760281469860495e-05,
+        "inputs": 8,
+        "semanticActions": 20,
+        "fromBlank": true,
+        "pass": true
+      },
+      {
+        "id": "12m-orthogonal-only",
+        "expected": 2.4380140734930245,
+        "actual": 2.4380142307312953,
+        "signedErrorHz": 1.572382708481257e-07,
+        "relativeError": 6.449440655723744e-08,
+        "toleranceHz": 4.8760281469860495e-05,
+        "inputs": 8,
+        "semanticActions": 21,
+        "fromBlank": true,
+        "pass": true
+      },
+      {
+        "id": "6m-effective",
+        "expected": 9.752056293972098,
+        "actual": 9.752066348811836,
+        "signedErrorHz": 1.0054839737705379e-05,
+        "relativeError": 1.031048164059557e-06,
+        "toleranceHz": 0.00019504112587944198,
+        "inputs": 8,
+        "semanticActions": 21,
+        "fromBlank": true,
+        "pass": true
+      },
+      {
+        "id": "12m-fixed",
+        "expected": 5.52670427060173,
+        "actual": 5.526706102133405,
+        "signedErrorHz": 1.8315316747674615e-06,
+        "relativeError": 3.313967212810629e-07,
+        "toleranceHz": 0.0001105340854120346,
+        "inputs": 8,
+        "semanticActions": 20,
+        "fromBlank": true,
+        "pass": true
+      }
+    ],
+    "scalar": [
+      {
+        "label": "12m-no-adopted-mode",
+        "span": 12,
+        "frequency": null,
+        "expected": 1.5261162917617273,
+        "actual": 1.5261162917617273,
+        "band": "VERY_HIGH"
+      },
+      {
+        "label": "12m-explicit-mode",
+        "span": 12,
+        "frequency": 2.4380142307312953,
+        "expected": 0.6857997066658916,
+        "actual": 0.6857996458174084,
+        "band": "HIGH"
+      },
+      {
+        "label": "6m-explicit-span",
+        "span": 6,
+        "frequency": 9.752066348811836,
+        "expected": 0.22201693656560711,
+        "actual": 0.22201693656560711,
+        "band": "LOW"
+      }
+    ],
+    "cases": 4,
+    "scope": "Four selected-plane analytical witnesses: no middle restraint vs orthogonal-only treated as free, actual effective midpoint pin, fixed ends. No automatic direction inference or plant qualification.",
+    "pageErrors": []
+  },
+  "numerical_suites": {
+    "test-benchmark-catalogue": {
+      "status": "PASS",
+      "sha256": "63caffad03be18750c657e7d3df9a2fde2cff58d8df3c2bd1a2c4065c51fec5a"
+    },
+    "test-cv01-custody-numerics": {
+      "status": "PASS",
+      "sha256": "b280cc56a76d397ab3ab172a7ce0935a21b82183e6dee54fab96fcf596c10113"
+    },
+    "test-cv02-viewport-numerics": {
+      "status": "PASS",
+      "sha256": "321954038c805a4c64fd798c3ab0c529fa0084373dfc99bf25e0acf3972f1e82"
+    },
+    "test-cv03-fit-benchmarks": {
+      "status": "PASS",
+      "sha256": "08c11af1c7acde7f27210c9151918ce71cea619807176e556e4f5e0ea1b8f296"
+    },
+    "test-cv04-fip-benchmarks": {
+      "status": "PASS",
+      "sha256": "8bf57e6782403886a510fa1b1558948fad3409e43ddf0ed191e3fe3b78c2b4de"
+    },
+    "test-cv05-aiv-graph": {
+      "status": "PASS",
+      "sha256": "39a46da8e432ee2f8c4fd0f61d375a1d1cdc6f6ac623c104c22de0a6a26faf81"
+    },
+    "test-cv06-tw-sbc-numerics": {
+      "status": "PASS",
+      "sha256": "7fcceb5066650fcdc5410953db7663aebccebc7c3e77e14b25c09f040f5078c0"
+    },
+    "test-cv07-process-refs": {
+      "status": "PASS",
+      "sha256": "88c56c00d451fba3c14d8ee64476c3e69cc174ccceaa1d31e9b9bfaca86c6a1e"
+    },
+    "test-cv08-dynamics": {
+      "status": "PASS",
+      "sha256": "69ce2c848689384c72def18949a06a419c3b975513f4cb65de93d8ae42370722"
+    },
+    "test-ei-mechanism-numerics": {
+      "status": "PASS",
+      "sha256": "e5d9c94e09e95a6cb80fd7a100b13235bf46c215ab9d9e234eb3270f72285e6f"
+    },
+    "test-followon-numerics": {
+      "status": "PASS",
+      "sha256": "53da1130f0df9f54e90da8a5b1e1b9575d2816872285595bb91628c803f89292"
+    },
+    "test-ir-numerics": {
+      "status": "PASS",
+      "sha256": "aab6618685e15dfbd84399641467dbf0b37bcfe486a21ee460a6f913e85cf36b"
+    },
+    "test-v10-results-numerics": {
+      "status": "PASS",
+      "sha256": "6d7231fc76668b08f19c488534d8b80654a482ebb174fdd6cb58cb0bc95ffecb"
+    },
+    "test-v14-slug-numerics": {
+      "status": "PASS",
+      "sha256": "09e03b9d6cfa5b8d4aaa931a32f84be469e38d644ad4b5495c4c2a9cbf26aaf9"
+    }
+  },
+  "browser_final": {
+    "P0": "8 groups pass after correcting compact CSS error visibility",
+    "P1": "actual P1 desktop replay passed",
+    "prototype": "actual P5 integrated desktop passed using pinned public source",
+    "CV09": "actual method register, FEA and source/held receipts; four DFG full references; no paid/API required",
+    "CV10": "20 additional blank scalar cases and four selected-plane network + three explicit separate scalar transfers passed"
+  },
+  "ci_status": "FINAL_HEAD_NOT_YET_RUN; new dedicated CV static workflow added; old CV08 Pages check failed hidden alert; fixed and actual P0 replay passed. Latest CV09 CI running at record creation.",
+  "unverified": [
+    "Actual Windows human trial",
+    "Native coupled CFD/FSI design sign-off",
+    "Full hosted CI on this final commit",
+    "DFG Re100 published drag/lift ranges not simultaneously reproduced. Lower lattice velocity tested; no default promoted."
+  ],
+  "engineeringQualified": false,
+  "solverDefaultsChanged": false,
+  "records": {
+    "12m-explicit-mode.json": "f92e2e83296b33c8b74617c0f2c5803085e909e72e9fe566826256c398c48416",
+    "12m-fixed.receipt.json": "c0f1d51fbe0d8d3d5360038f8752dbfd4e672c55e9e236a5da74f336552a12ec",
+    "12m-no-adopted-mode.json": "30800939e5c97e9f93eb3ab515bd111914daaaa59a1063ccb7466ebc8501cd85",
+    "12m-orthogonal-only.receipt.json": "1792282eeb86fe328e598212e76e2c03119d4921e197f0077b359fa04bd6823a",
+    "12m-pinned.receipt.json": "20b62547877b2e32b341b2a55515135c7a94c8c93110c71daa6a5c0224673de4",
+    "6m-effective.receipt.json": "966883f620fe42cd2621daae3e6b3e8705aa38012340cc22b002790584bd1b33",
+    "6m-explicit-span.json": "3f2d7190b0fe681b795f0a953d37cc59533e4b2db1ddff219cb880a211640b29",
+    "AIV-absolute.json": "ef068ae44914b03b8865fe64d9ff7021fa1cec7488d5f37dd9dfe857afa62e97",
+    "AIV-gauge.json": "d2dc38c6d08fb89a60e4770f0551d2072f00a47c1c95eafc73b0d87f7224fa20",
+    "CAV_FLASH-no-cav.json": "cfa8f73388daaaa188d965f8d30f1f48ef8f9b92767f18f3527726181dd38802",
+    "CAV_FLASH-recovery.json": "816ca568997b1e351a32040a4c9afe6c098c19d55c1704a40b4cf5ae6c41c1e5",
+    "DFG-100-N20-U0.04-validation.json": "f36c16021ff0bd0a2beaf0cc24e53d3704dd7ac002ad839be18f7d0807da5df3",
+    "FIP-half.json": "1458a44c450a8c4905cb85a401ab78c0eaae0bf2423a288358befd97d8af9e2d",
+    "FIP-quarter.json": "e42d9042e57590057ed22dd50d22760221ee917a1f13e8ac8610a7382a6fd710",
+    "FIT-liquid-2.json": "84aa340adc41d78440ecbc236c6186e7bccb5813c79013ab38c8d26ac7ab59ca",
+    "FIT-liquid-4.json": "4077066e0cae0af65b787f01681b4def60120c161ebbf4cf4fab9d3526e821bf",
+    "MECH-force-static.json": "651e945836f4cde12ca0e37c6e61a5ca9efdc4154a1f9ad2c9b7d8da9ed62419",
+    "MECH-undamped.json": "727b9627873a7b9fee965584899d02ade505fab9298e2c6911d3e9db47f2e61f",
+    "REC-nyquist.json": "7dfe8ebe494cfee080957c446cc17d9ae5d3b7a557c7bb72d5c4f927326d315f",
+    "REC-second-order.json": "3fa090e0d62a118a7bf0eba72aa9d54c60182d5e7483f06114d7e97752b2dbda",
+    "RS-missing.json": "e401fa9d68ad3516f255142b0a47db5be09e192d519a0b63284b534e5e9ea8fa",
+    "RS-order.json": "a251c263cae816b3401ff57573f22d845e8b49ea4661eedcc16994be03038af8",
+    "SBC-nominal.json": "18d4520ec40461fff23cbb092d459d6f9523965675873dcfaf11ee2611b125dd",
+    "SBC-supplied.json": "1676c0ed57475593a2b868ce90c26c532168a81274de721cd576f4cac01de28f",
+    "TRANS-closure.json": "3d4fc2cfc178b5d494edb537c4e455f8868ff8876a2fff4382be2e98a80da308",
+    "TRANS-opening.json": "1946b95daa134c485c8c9b7a31a6f7e920f324e92fd6ffa2548073f78001f79e",
+    "TW-negative.json": "2a88c8ecbe0c57bb9084692bef90d454dc0d0cf592434828a39467068a72e6af",
+    "TW-positive.json": "9902c4e46d2777ea82393c1d341729e55ff961a24d2b4a6ccab03d4bd01f1ff8",
+    "direction-summary.json": "e67de4aab779e51e74bc0e19f970a3bd76a3786c399d5c40104b98f422bb8f3a",
+    "integrated-summary.json": "e8d3a48de231723941f5a2d0ba09b9157add40c72f1d9210a3f8a150a4ba3b2d"
+  },
+  "dfg_supplement": {
+    "rows": [
+      {
+        "id": "DFG-100-N20-U0.04",
+        "elapsed": 247.574,
+        "status": "REFERENCE_DISCREPANCY",
+        "metrics": [
+          {
+            "key": "drag_max",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": [
+              3.22,
+              3.24
+            ],
+            "actual": 3.3097264163551805,
+            "signedError": null,
+            "absoluteError": null,
+            "relativeError": null,
+            "limit": null,
+            "verdict": "Outside range",
+            "reference_match": "Outside range"
+          },
+          {
+            "key": "lift_max",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": [
+              0.99,
+              1.01
+            ],
+            "actual": 0.9429407526060866,
+            "signedError": null,
+            "absoluteError": null,
+            "relativeError": null,
+            "limit": null,
+            "verdict": "Outside range",
+            "reference_match": "Outside range"
+          },
+          {
+            "key": "strouhal",
+            "unit": "",
+            "basis": "Fixture",
+            "reference": [
+              0.295,
+              0.305
+            ],
+            "actual": 0.30151919359515045,
+            "signedError": null,
+            "absoluteError": null,
+            "relativeError": null,
+            "limit": null,
+            "verdict": "Pass",
+            "reference_match": "Match"
+          }
+        ],
+        "values": {
+          "reynolds": 100,
+          "cells_per_diameter": 20,
+          "nx": 441,
+          "ny": 82,
+          "fluid_cells": 35850,
+          "diameter_m": 0.1,
+          "channel_length_m": 2.2,
+          "channel_height_m": 0.41000000000000003,
+          "mean_inlet_velocity_m_s": 1,
+          "lattice_mean_velocity": 0.04,
+          "tau": 0.524,
+          "dt_s": 0.0002,
+          "steps": 60000,
+          "time_s": 12,
+          "samples": 401,
+          "drag_mean": 3.2430388565623334,
+          "drag_max": 3.3097264163551805,
+          "lift_mean": -0.021591273555873227,
+          "lift_min": -0.9757433953409235,
+          "lift_max": 0.9429407526060866,
+          "pressure_difference_mean_pa": 2.430018342928107,
+          "pressure_difference_max_pa": 2.4838160496238233,
+          "pressure_difference_quadratic_mean_pa": 2.430018342928107,
+          "pressure_difference_quadratic_max_pa": 2.4838160496238233,
+          "last_complete_cycle_start_s": 11.620000000000001,
+          "last_complete_cycle_end_s": 11.950000000000001,
+          "last_cycle_drag_max": 3.276483350772394,
+          "last_cycle_lift_max": 0.9383398954904655,
+          "last_cycle_pressure_min_pa": 2.3868806857514633,
+          "last_cycle_pressure_max_pa": 2.4666741333791613,
+          "last_cycle_strouhal": 0.303030303030303,
+          "strouhal": 0.30151919359515045,
+          "measured_periods": 11,
+          "max_lattice_mach": 0.20953958966713818,
+          "minimum_lattice_density": 0.8714491899676223,
+          "maximum_lattice_density": 1.1431513477372142,
+          "last_lattice_speed": 0.08826167820608254,
+          "mean_relative_mass_discrepancy": 0.012395852492535638,
+          "inlet_mass_flow_kg_m_s": 0.41146448742404584,
+          "outlet_mass_flow_kg_m_s": 0.41595755896960573,
+          "reference_drag_re20": null,
+          "reference_lift_re20": null,
+          "reference_pressure_re20_pa": null,
+          "reference_drag_max_re100_low": 3.22,
+          "reference_drag_max_re100_high": 3.24,
+          "reference_lift_max_re100_low": 0.99,
+          "reference_lift_max_re100_high": 1.01,
+          "reference_strouhal_re100_low": 0.295,
+          "reference_strouhal_re100_high": 0.305
+        }
+      }
+    ],
+    "errors": [],
+    "blocked": []
+  },
+  "dfg_lowmach_raw_case_sha256": "5a06ae4294871cd1fe85e1e5bde07692482d8aed0c05851089faaae974f626bd",
+  "ci_correction": {
+    "schema": "CFDEI-cv10-ci-correction/1",
+    "hosted_baseline": "5c2322009f85f3d5e792db1375c8f565af1b5846",
+    "pages": {
+      "run": 51413194243,
+      "job": 158862473228,
+      "failure": "Keyboard SVG hotspot focused but common .v0-svg-canvas [role=button]:focus-visible set outline:none; an accessible focus stroke/filter did not meet the keyboard outline contract.",
+      "fix": "Use explicit visible yellow 2px outline plus retained drop shadow for shared SVG and FIT editor controls.",
+      "local_replay": "Passed layout-equivalent 100/125/150% keyboard paths; actual native zoom not verified locally, required in hosted CI."
+    },
+    "native": {
+      "run": 51413194267,
+      "job": 158862473410,
+      "artifact": 17697056613,
+      "actual_receipt": [
+        {
+          "kind": "multi",
+          "view": "desktop",
+          "cells_per_diameter": 8,
+          "status": "FAIL",
+          "error": "Locator.click: Error: strict mode violation: get_by_role(\"button\", name=\"Sign In\") resolved to 2 elements:\n    1) <button type=\"submit\">Sign In</button> aka get_by_role(\"button\", name=\"Sign In\", exact=True)\n    2) <button>Sign in to native backend</button> aka get_by_role(\"button\", name=\"Sign in to native backend\")\n\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Sign In\")\n"
+        },
+        {
+          "kind": "multi",
+          "view": "desktop",
+          "cells_per_diameter": 12,
+          "status": "FAIL",
+          "error": "Locator.click: Error: strict mode violation: get_by_role(\"button\", name=\"Sign In\") resolved to 2 elements:\n    1) <button type=\"submit\">Sign In</button> aka get_by_role(\"button\", name=\"Sign In\", exact=True)\n    2) <button>Sign in to native backend</button> aka get_by_role(\"button\", name=\"Sign in to native backend\")\n\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Sign In\")\n"
+        }
+      ],
+      "root_cause": "Two button names matched non-exact Python Playwright Sign In selector; resolved to legitimate sign-in form and distinct native backend link. Native job never reached submission.",
+      "fix": "Exact Sign In selector in both native browser test drivers; py_compile passed; no production backend/API/solver changes.",
+      "actual_replay": "HOSTED_PENDING"
+    },
+    "engineeringQualified": false
+  }
+}

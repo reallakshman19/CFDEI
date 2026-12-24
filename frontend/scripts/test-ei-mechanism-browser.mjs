@@ -68,8 +68,8 @@ try{
     assert.equal(await field("span_m").inputValue(),"3.93384");
     for(const id of ["MECH","REC","RS"]){
       await choose(id);
-      assert.match(await page.getByRole("tabpanel").textContent(),/Reference only/);
-      assert.equal(await button("Calculate locally").count(),0);
+      assert.match(await page.getByRole("tabpanel").textContent(),/Bounded diagnostic prototype/);
+      assert.equal(await button("Calculate locally").count(),1);
     }
     await page.getByRole("tab",{name:"RS",exact:true}).press("ArrowRight");
     assert.equal(await page.getByRole("tab",{name:"Advanced Diagnostics",exact:true}).getAttribute("aria-selected"),"true");

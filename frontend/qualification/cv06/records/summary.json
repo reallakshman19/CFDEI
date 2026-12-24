@@ -1,0 +1,124 @@
+{
+  "bench": [
+    {
+      "id": "CV06-EI_D5_TYPE1",
+      "status": "REFERENCE_MATCH",
+      "metrics": 2
+    },
+    {
+      "id": "CV06-EI_D6_TYPE2",
+      "status": "REFERENCE_MATCH",
+      "metrics": 2
+    },
+    {
+      "id": "CV06-EI_D7_TYPE3",
+      "status": "SOURCE_DISCREPANCY_HELD",
+      "metrics": 0
+    },
+    {
+      "id": "CV06-EI_D8_TYPE4",
+      "status": "REFERENCE_MATCH",
+      "metrics": 2
+    },
+    {
+      "id": "CV06-HAND_T1_CLASS_1500",
+      "status": "REFERENCE_MATCH",
+      "metrics": 1
+    },
+    {
+      "id": "CV06-SBC-BEAM-POS",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV06-SBC-BEAM-NEG",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "CV06-SBC-BEAM-LONG",
+      "status": "REFERENCE_MATCH",
+      "metrics": 3
+    },
+    {
+      "id": "TW-TT-001",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "method": "Empirical / analytical screening"
+    },
+    {
+      "id": "TW-UNIFORM-BEAM",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "method": "FEA · Euler–Bernoulli beam FEM"
+    },
+    {
+      "id": "TW-CV06-REVERSE",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "method": "FEA · Euler–Bernoulli beam FEM"
+    },
+    {
+      "id": "TW-CV06-LONG",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "method": "FEA · Euler–Bernoulli beam FEM"
+    },
+    {
+      "id": "TW-CV06-WET",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "method": "FEA · Euler–Bernoulli beam FEM"
+    },
+    {
+      "id": "TW-CV06-ZERO",
+      "status": "REFERENCE_REPRODUCED_WITHIN_DECLARED_SCOPE",
+      "method": "FEA · Euler–Bernoulli beam FEM"
+    }
+  ],
+  "quick": [
+    {
+      "tab": "SBC",
+      "i": 1,
+      "actions": 26,
+      "typed": 17,
+      "stress": 3351071.3113177065
+    },
+    {
+      "tab": "SBC",
+      "i": 2,
+      "actions": 25,
+      "typed": 17,
+      "stress": -3351071.3113177065
+    },
+    {
+      "tab": "SBC",
+      "i": 3,
+      "actions": 25,
+      "typed": 17,
+      "stress": 6702142.622635413
+    },
+    {
+      "tab": "TW",
+      "i": 1,
+      "actions": 16,
+      "typed": 12,
+      "actual": 369.7956907652414,
+      "expected": 369.7956877418719
+    },
+    {
+      "tab": "TW",
+      "i": 2,
+      "actions": 16,
+      "typed": 12,
+      "actual": 92.44892269256154,
+      "expected": 92.44892193546798
+    },
+    {
+      "tab": "TW",
+      "i": 3,
+      "actions": 16,
+      "typed": 12,
+      "actual": 354.25040792479933,
+      "expected": 354.2504050316476
+    }
+  ],
+  "downloads": 21,
+  "errors": [],
+  "blocked": []
+}

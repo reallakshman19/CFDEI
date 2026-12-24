@@ -42,7 +42,7 @@ def execute(kind,view,out):
                     fill("Backend API","http://127.0.0.1:8001/api/v1")
                     page.get_by_role("button",name="Connect").click()
                     fill("Username","engineer");fill("Password",os.environ["ADMIN_PASSWORD"])
-                    page.get_by_role("button",name="Sign In").click()
+                    page.get_by_role("button",name="Sign In",exact=True).click()
                     page.get_by_role("heading",name="CFDEI Piping Vibration Workbench").wait_for()
                     page.get_by_role("status").filter(has_text="Authenticated API").wait_for()
                     tab("Native case builder")

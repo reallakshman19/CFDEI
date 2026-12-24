@@ -1,0 +1,322 @@
+{
+  "schema": "CFDEI-transient-graph-validation/1",
+  "benchmark_id": "CV07-HAND_DRY_GAS_CLOSURE",
+  "case_id": "TRANS-11ED744E-B803-41A7-B7E5-85B911B83E48",
+  "run_id": "RUN-8cc097c3-5528-49bd-af84-cd8898f57965",
+  "method_class": "Empirical EI source arithmetic / analytical transient correlation (no engineering LOF)",
+  "source": {
+    "case": "HAND_DRY_GAS_CLOSURE",
+    "commit": "3e4c339689ac9ff2db1fa67bd1a73f1d78760609",
+    "manifestSha256": "9fbeb1a6f681a6021665ab5306f837c1c35aca73c3fdcd616914d4c118f433f1",
+    "sourceSha256": "74bb1aa1497a4d2820be3d328147ac86cb4335c0bf138189cdc3d8e369523b3f",
+    "basis": "HAND"
+  },
+  "reference_draft": {
+    "schema": "CFDEI-transient-reach/1",
+    "revision": 0,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "TRANS-11ED744E-B803-41A7-B7E5-85B911B83E48",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "Event valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "reservoir",
+        "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "idM": "0.1",
+        "odM": "0.12",
+        "wallM": "0.01",
+        "sch40M": "0.01",
+        "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "D1",
+        "idM": "0.1",
+        "odM": "0.12",
+        "wallM": "0.01",
+        "sch40M": "0.01",
+        "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "supports": [],
+    "settings": {
+      "phiTime": "",
+      "operation": "DRY_GAS_CLOSURE",
+      "valve": "V",
+      "reservoir": "R",
+      "caseName": "CV07-HAND_DRY_GAS_CLOSURE",
+      "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.",
+      "confirmed": false,
+      "rho": "",
+      "wave": "",
+      "delta": "",
+      "ramp": "",
+      "duration": "",
+      "initialP": "",
+      "mass": "",
+      "temperature": "",
+      "gamma": "",
+      "molecular": "",
+      "gasConstant": "",
+      "drop": "",
+      "bulk": "",
+      "young": "",
+      "velocity": "",
+      "phi": "",
+      "valveCharacteristic": "",
+      "theta": "",
+      "supportClass": "",
+      "designP": "",
+      "pump": "",
+      "candidateSide": "upstream",
+      "candidateBasis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+    },
+    "sourceNote": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+  },
+  "actual_draft": {
+    "schema": "CFDEI-transient-reach/1",
+    "revision": 1,
+    "graph": {
+      "schema": "CFDEI-network-document/1",
+      "documentId": "TRANS-11ED744E-B803-41A7-B7E5-85B911B83E48",
+      "engineeringRevision": 0,
+      "presentationRevision": 0,
+      "nodes": [
+        {
+          "id": "R",
+          "kind": "boundary",
+          "label": "Declared upstream boundary",
+          "position": {
+            "x": 90,
+            "y": 180
+          }
+        },
+        {
+          "id": "V",
+          "kind": "connection",
+          "label": "Event valve",
+          "position": {
+            "x": 370,
+            "y": 180
+          }
+        },
+        {
+          "id": "B",
+          "kind": "boundary",
+          "label": "Declared downstream boundary",
+          "position": {
+            "x": 650,
+            "y": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "U1",
+          "from": "R",
+          "to": "V",
+          "label": "Upstream reach",
+          "lengthM": 1
+        },
+        {
+          "id": "D1",
+          "from": "V",
+          "to": "B",
+          "label": "Downstream reach",
+          "lengthM": 1
+        }
+      ],
+      "attachments": []
+    },
+    "nodes": [
+      {
+        "id": "R",
+        "role": "reservoir",
+        "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "V",
+        "role": "valve",
+        "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "B",
+        "role": "boundary",
+        "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "edges": [
+      {
+        "id": "U1",
+        "idM": "0.1",
+        "odM": "0.12",
+        "wallM": "0.01",
+        "sch40M": "0.01",
+        "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      },
+      {
+        "id": "D1",
+        "idM": "0.1",
+        "odM": "0.12",
+        "wallM": "0.01",
+        "sch40M": "0.01",
+        "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+      }
+    ],
+    "supports": [],
+    "settings": {
+      "phiTime": "",
+      "operation": "DRY_GAS_CLOSURE",
+      "valve": "V",
+      "reservoir": "R",
+      "caseName": "CV07-HAND_DRY_GAS_CLOSURE",
+      "basis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.",
+      "confirmed": true,
+      "rho": "",
+      "wave": "",
+      "delta": "",
+      "ramp": "",
+      "duration": "",
+      "initialP": "",
+      "mass": "",
+      "temperature": "",
+      "gamma": "",
+      "molecular": "",
+      "gasConstant": "",
+      "drop": "",
+      "bulk": "",
+      "young": "",
+      "velocity": "",
+      "phi": "",
+      "valveCharacteristic": "",
+      "theta": "",
+      "supportClass": "",
+      "designP": "",
+      "pump": "",
+      "candidateSide": "upstream",
+      "candidateBasis": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+    },
+    "sourceNote": "Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment."
+  },
+  "receipt": {
+    "schema": "CFDEI-transient-source-reference/1",
+    "caseId": "TRANS-11ED744E-B803-41A7-B7E5-85B911B83E48",
+    "benchmarkId": "CV07-HAND_DRY_GAS_CLOSURE",
+    "runId": "RUN-8cc097c3-5528-49bd-af84-cd8898f57965",
+    "canonicalInput": "{\"draftKey\":\"{\\\"schema\\\":\\\"CFDEI-transient-reach/1\\\",\\\"graph\\\":{\\\"schema\\\":\\\"CFDEI-network-document/1\\\",\\\"documentId\\\":\\\"TRANS-11ED744E-B803-41A7-B7E5-85B911B83E48\\\",\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"kind\\\":\\\"boundary\\\",\\\"label\\\":\\\"Declared downstream boundary\\\"},{\\\"id\\\":\\\"R\\\",\\\"kind\\\":\\\"boundary\\\",\\\"label\\\":\\\"Declared upstream boundary\\\"},{\\\"id\\\":\\\"V\\\",\\\"kind\\\":\\\"connection\\\",\\\"label\\\":\\\"Event valve\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"from\\\":\\\"V\\\",\\\"to\\\":\\\"B\\\",\\\"label\\\":\\\"Downstream reach\\\",\\\"lengthM\\\":1},{\\\"id\\\":\\\"U1\\\",\\\"from\\\":\\\"R\\\",\\\"to\\\":\\\"V\\\",\\\"label\\\":\\\"Upstream reach\\\",\\\"lengthM\\\":1}],\\\"attachments\\\":[]},\\\"nodes\\\":[{\\\"id\\\":\\\"B\\\",\\\"role\\\":\\\"boundary\\\",\\\"basis\\\":\\\"Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"R\\\",\\\"role\\\":\\\"reservoir\\\",\\\"basis\\\":\\\"Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"V\\\",\\\"role\\\":\\\"valve\\\",\\\"basis\\\":\\\"Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}],\\\"edges\\\":[{\\\"id\\\":\\\"D1\\\",\\\"idM\\\":\\\"0.1\\\",\\\"odM\\\":\\\"0.12\\\",\\\"wallM\\\":\\\"0.01\\\",\\\"sch40M\\\":\\\"0.01\\\",\\\"basis\\\":\\\"Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},{\\\"id\\\":\\\"U1\\\",\\\"idM\\\":\\\"0.1\\\",\\\"odM\\\":\\\"0.12\\\",\\\"wallM\\\":\\\"0.01\\\",\\\"sch40M\\\":\\\"0.01\\\",\\\"basis\\\":\\\"Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}],\\\"supports\\\":[],\\\"settings\\\":{\\\"phiTime\\\":\\\"\\\",\\\"operation\\\":\\\"DRY_GAS_CLOSURE\\\",\\\"valve\\\":\\\"V\\\",\\\"reservoir\\\":\\\"R\\\",\\\"caseName\\\":\\\"CV07-HAND_DRY_GAS_CLOSURE\\\",\\\"basis\\\":\\\"Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\",\\\"confirmed\\\":false,\\\"rho\\\":\\\"\\\",\\\"wave\\\":\\\"\\\",\\\"delta\\\":\\\"\\\",\\\"ramp\\\":\\\"\\\",\\\"duration\\\":\\\"\\\",\\\"initialP\\\":\\\"\\\",\\\"mass\\\":\\\"\\\",\\\"temperature\\\":\\\"\\\",\\\"gamma\\\":\\\"\\\",\\\"molecular\\\":\\\"\\\",\\\"gasConstant\\\":\\\"\\\",\\\"drop\\\":\\\"\\\",\\\"bulk\\\":\\\"\\\",\\\"young\\\":\\\"\\\",\\\"velocity\\\":\\\"\\\",\\\"phi\\\":\\\"\\\",\\\"valveCharacteristic\\\":\\\"\\\",\\\"theta\\\":\\\"\\\",\\\"supportClass\\\":\\\"\\\",\\\"designP\\\":\\\"\\\",\\\"pump\\\":\\\"\\\",\\\"candidateSide\\\":\\\"upstream\\\",\\\"candidateBasis\\\":\\\"Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"},\\\"sourceNote\\\":\\\"Pinned HAND_DRY_GAS_CLOSURE reported quantities only; schematic 1 m reaches where source length absent, no actual support extent/pump/design pressure inferred. Source arithmetic not plant assessment.\\\"}\",\"sourceCanonical\":{\"op\":\"DRY_GAS_CLOSURE\",\"scope\":\"BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS\"}}",
+    "inputSha256": "96d7ac36f6c6b703fcdacb706af5109fe3daa3a833c1c1f5664fa4e75c410d86",
+    "input": {
+      "op": "DRY_GAS_CLOSURE",
+      "scope": "BENCHMARK_ONLY_REPORTED_SOURCE_INPUTS"
+    },
+    "result": {
+      "branch": "SOURCE_DRY_GAS_CLOSURE_RULE",
+      "values": {
+        "c": null,
+        "jP": null,
+        "jFkn": null,
+        "phi": null,
+        "omega": null,
+        "limitKn": null,
+        "forceKn": null,
+        "adjustedPa": null,
+        "lof": 0
+      },
+      "warnings": [
+        "Qualification candidate only; not engineering LOF or hydraulic network solver.",
+        "Historical EI dry-gas closure rule only; not actual pressure transient."
+      ],
+      "candidateLof": 0,
+      "engineeringLof": null,
+      "authority": "BENCHMARK_CANDIDATE_ONLY_NOT_ENGINEERING_SCREENING"
+    },
+    "engineeringQualified": false
+  },
+  "input_sha256": "96d7ac36f6c6b703fcdacb706af5109fe3daa3a833c1c1f5664fa4e75c410d86",
+  "status": "REFERENCE_MATCH",
+  "comparisons": [
+    {
+      "key": "lof",
+      "value": 0,
+      "tolerance": 0,
+      "quantity": "LOF",
+      "actual": 0,
+      "signedError": 0,
+      "status": "MATCH"
+    }
+  ],
+  "disputedD42": {
+    "publishedPressurePa": 54084,
+    "methodPressurePa": 4500,
+    "publishedForceKn": 2.75,
+    "methodForceKn": 0.23,
+    "publishedLof": 0.7,
+    "methodLof": 0.06,
+    "status": "SOURCE_PUBLISHED_CONFLICT_NOT_COMPARED"
+  },
+  "engineeringQualified": false,
+  "engineeringLof": null
+}

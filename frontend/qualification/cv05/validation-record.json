@@ -1,0 +1,183 @@
+{
+  "schema": "CFDEI-cv05-validation/1",
+  "phase": "CV05",
+  "method_classes": [
+    "Empirical EI source correlation",
+    "Analytical attenuation and logarithmic sum",
+    "Empirical EI T2.7 fatigue"
+  ],
+  "D23": [
+    {
+      "quantity": "Source sound power",
+      "unit": "dB",
+      "expected": 164.68326964253205,
+      "actual": 164.68326964253205,
+      "signedError": 0,
+      "tolerance": 1e-06,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Source-to-W1 distance",
+      "unit": "m",
+      "expected": 0.8,
+      "actual": 0.8,
+      "signedError": 0,
+      "tolerance": 1e-10,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Point sound power",
+      "unit": "dB",
+      "expected": 164.37174316278129,
+      "actual": 164.37174316278129,
+      "signedError": 0,
+      "tolerance": 1e-06,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Fatigue curve Lf",
+      "unit": "",
+      "expected": 0.31,
+      "actual": 0.3117451473616555,
+      "signedError": 0.0017451473616554858,
+      "tolerance": 0.005,
+      "status": "MATCH"
+    },
+    {
+      "quantity": "Published FLM1 (known difference)",
+      "unit": "",
+      "expected": 1.2133,
+      "actual": 1.2109758194311824,
+      "signedError": -0.0023241805688176687,
+      "tolerance": 0.0001,
+      "status": "SOURCE_DISCREPANCY"
+    },
+    {
+      "quantity": "T2.7 reported LOF",
+      "unit": "",
+      "expected": 0.29,
+      "actual": 0.29,
+      "signedError": 0,
+      "tolerance": 1e-12,
+      "status": "MATCH"
+    }
+  ],
+  "quick": {
+    "results": [
+      {
+        "name": "Relief .8m",
+        "actions": 42,
+        "typed": 17,
+        "expectedPoint": 164.37174316278129,
+        "actualPoint": 164.37174316278129,
+        "lof": 0.29
+      },
+      {
+        "name": "Control 2m",
+        "actions": 42,
+        "typed": 17,
+        "expectedPoint": 163.90445344315512,
+        "actualPoint": 163.90445344315512,
+        "lof": 0.29
+      },
+      {
+        "name": "Orifice 4m",
+        "actions": 42,
+        "typed": 17,
+        "expectedPoint": 157.10503733049853,
+        "actualPoint": 157.10503733049853,
+        "lof": 0.29
+      },
+      {
+        "name": "Pressure reducing sonic",
+        "actions": 42,
+        "typed": 17,
+        "expectedPoint": 164.35114324950166,
+        "actualPoint": 164.35114324950166,
+        "lof": 0.29
+      },
+      {
+        "name": "Relief gauge",
+        "actions": 46,
+        "typed": 20,
+        "expectedPoint": 164.37174316278129,
+        "actualPoint": 164.37174316278129,
+        "lof": 0.29
+      },
+      {
+        "name": "Other half flow",
+        "actions": 42,
+        "typed": 17,
+        "expectedPoint": 158.35114324950166,
+        "actualPoint": 158.35114324950166,
+        "lof": 0.29
+      }
+    ],
+    "errors": [],
+    "blocked": []
+  },
+  "legacy_browser": {
+    "schema": "CFDEI-v4-aiv-fatigue-browser/1",
+    "passed": 11,
+    "checks": [
+      "Runs offline; fatigue step needs a current point result and an explicit screening acknowledgement",
+      "No defaults: undeclared connections stay unassessed",
+      "Browser result matches the independent high-precision reference for both connections",
+      "Highest LOF appears only after the connection list is confirmed complete",
+      "No page overflow at 100/125/150% equivalent layouts",
+      "Welded support uses the smaller of length and chord, labelled as the accepted support rule",
+      "Main line above 24 in is refused and blocks the highest LOF",
+      "Reopened data keeps dimensions, clears reviews and results; another network's data is refused",
+      "Connection data saves into a named project and reopens",
+      "Current LOF is listed in the result inventory with its screening scope",
+      "A network change marks the LOF out of date and removes it from the drawing"
+    ],
+    "offline": true,
+    "nativeBrowserZoom": false,
+    "pageErrors": 0,
+    "unexpectedNetwork": 0,
+    "plantQualification": "not verified"
+  },
+  "legacy_numeric": {
+    "schema": "CFDEI-v4-aiv-fatigue-numerics/1",
+    "passed": 22,
+    "checks": [
+      "16 independent high-precision vectors: every intermediate and the LOF",
+      "EI D.2.3 published steps: a, s, B, D/d and final LOF",
+      "Published D.2.3 FLM1 1.2133 is recorded, not substituted; it cannot change this LOF",
+      "155 dB cutoff: 0.29 below, curve at and above, step reported",
+      "0.5 reporting step and clamps",
+      "Branch ratio 10 uses the fixed factor; just below uses the curve",
+      "Within limits LOF never falls with more sound power, higher D/T, a weldolet or duplex",
+      "Outside the tested range is refused at any sound power, never extrapolated",
+      "Impossible or undeclared inputs are refused",
+      "D.2.3 from relief valve inputs to LOF 0.29 through all three stages",
+      "Receipt keeps screening authority, exact digests and unchanged V3 input",
+      "Highest LOF only when every connection is assessed and declared complete",
+      "Missing or conflicting point data stays unassessed with a reason",
+      "A fatigue result that relies on a test-only reduction says so",
+      "Tampered point receipt, wrong network and missing acknowledgement refuse",
+      "Any plan or point change makes the result out of date; row order does not",
+      "Plans reopen with reviews cleared; malformed plans reject; updates keep dimensions",
+      "CSV carries every intermediate, authority and warnings, and is formula-safe",
+      "Support rule: smaller of length and chord, monotonic, never above main OD, refused past 180 degrees",
+      "A support scores as the equivalent branch without the weldolet factor",
+      "Corrosion allowance thins only the fatigue wall, must be declared, and can put D/T out of range",
+      "Version 1 plans still open, with reviews cleared and corrosion allowance blank"
+    ],
+    "scope": "screening arithmetic; no native run or plant qualification"
+  },
+  "records": {
+    "Control-2m.json": "0d04a7ea4294d3eaaf3a7a4a965b74be4fc5803db6eea1566c2460257a0f38f6",
+    "Orifice-4m.json": "49e38d64f715596d19ec89ab9f5d5c7b1c150a394d33ae799df113adceb154af",
+    "Other-half-flow.json": "e0f81110f9f08ccfe8e445535cf111a1ecca4ace1863b7477892fbddc1c0f13f",
+    "Pressure-reducing-sonic.json": "032776d5d27e1290ea69ec7afc37b3fdf50c7f6892157694531efb9557cd467d",
+    "Relief-.8m.json": "0c6aa05004ae087b27cf9bfc57d362d1246d44a18f022ebeeca5ce91473801b6",
+    "Relief-gauge.json": "4c6895a874c7e0893ec897e6ad86ae8ef4a53808de746661c36b0bab470af955",
+    "d23-validation.json": "6a834a798bd125bff8c1e53b7152be048b5d3d091c85d23c7508010351938d4f",
+    "summary.json": "f8d56336c2426cad828e2ebcf77b409e06cbda93d257653b8f7a427cd871d756"
+  },
+  "engineeringQualified": false,
+  "solverChanged": false,
+  "note": "Initial gauge quick workflow correctly refused missing gauge reference review. Explicit reference basis/revision fields added and actual gauge replay passed; no weakened gate."
+}
