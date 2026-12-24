@@ -42,5 +42,26 @@
   "engineering_qualified": false,
   "native_ABA_status": "NOT_RUN_LOCALLY_NEW_HOSTED_WORKFLOW",
   "source_qualification": "HELD",
-  "notes": "Seven exact previously frozen cases replayed; these are no longer unseen holdouts. Stage 1 archive originals, full private report and raw private receipts not published. DFG/native engineering qualification separate. Browser development checkpoints and final hosted evidence shall be reconciled to exact head."
+  "notes": "Seven exact previously frozen cases replayed; these are no longer unseen holdouts. Stage 1 archive originals, full private report and raw private receipts not published. DFG/native engineering qualification separate. Browser development checkpoints and final hosted evidence shall be reconciled to exact head.",
+  "browser_local_exact_frontend": {
+    "passed_suites": [
+      "r152 process",
+      "CV07 process",
+      "CV08 dynamics",
+      "IR03-C vector/measurement",
+      "CV10 directions",
+      "CV06 TW/SBC",
+      "CV01 custody",
+      "CV09 inventory",
+      "CV10 integrated",
+      "IR03 synthetic native transfers"
+    ],
+    "scope": "Actual browser UI; synthetic native source/transfer fixture does NOT execute native solver",
+    "dynamic_benchmarks": 13,
+    "fresh_native_transfer_drafts": 9,
+    "fresh_scalar_cases": 20,
+    "physical_projection_modal_runs": 3,
+    "additional_graph_quick_replay": "awaiting final local record"
+  },
+  "hosted_fd38a6f_correction": "Pages CI failed hardcoded catalogue count 64 vs 67; corrected exact count and explicit three new benchmarks independently executed. Original fixtures unchanged. API spec hash moved before dispatch; no numerical native change."
 }
