@@ -72,7 +72,7 @@ def measure_completed_tw(fluid,solid,meta,spec,rec):
     rec.update(coupled_fsi=True,status="PASS",qualification="Short adapter execution only, not wet-mode or full fluid/solid work-balance validation")
 
 
-def native_tw(level,case,timeout,duration=.006,burn=.001):
+def native_tw(level,case,timeout,duration=.006,burn=.001,window_refinement=1):
     case=case.resolve();case.mkdir(parents=True,exist_ok=False)
     rec=dict(status="FAIL",level=level,provenance="NATIVE_TWO_PARTICIPANT_ATTEMPT",coupled_fsi=False)
     try:
@@ -85,7 +85,7 @@ def native_tw(level,case,timeout,duration=.006,burn=.001):
            solid_density_kg_m3=8000.,poisson_ratio=.30,structural_damping_ratio=.0005))
         meta=build_thermowell_viv_case(case,spec,mpi_procs=1,
             mesh_counts=dict(n_side=(4,6,8)[i],n_radial=(5,8,12)[i],n_axial=(8,12,16)[i],n_clear=(3,4,5)[i]),
-            solid_counts=dict(n_axial=(8,12,16)[i],n_sector=(8,16,24)[i]))
+            solid_counts=dict(n_axial=(8,12,16)[i],n_sector=(8,16,24)[i]),explicit_window_refinement=window_refinement)
         cfg=case/"precice-config.xml"
         (case/"fixture.json").write_text(json.dumps(dict(spec=spec,meta=meta),indent=2))
         fluid,solid=case/"Fluid",case/"Solid"
@@ -161,8 +161,8 @@ if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--level",choices=("coarse","medium","fine","tutorial"),required=True)
     p.add_argument("--output",type=Path,required=True);p.add_argument("--tutorial",type=Path)
     p.add_argument("--timeout",type=int,default=1800)
-    p.add_argument("--duration-s",type=float,default=.006);p.add_argument("--burn-in-s",type=float,default=.001);a=p.parse_args()
+    p.add_argument("--duration-s",type=float,default=.006);p.add_argument("--burn-in-s",type=float,default=.001);p.add_argument("--window-refinement",type=int,choices=(1,2,4),default=1);a=p.parse_args()
     if not 0<=a.burn_in_s<a.duration_s:raise ValueError("Invalid coupled observation interval")
     if os.environ.get("WM_PROJECT_VERSION") not in ("2512","v2512"):raise RuntimeError("v2512 required")
     if a.level=="tutorial":tutorial(a.tutorial,a.output,a.timeout)
-    else:native_tw(a.level,a.output,a.timeout,a.duration_s,a.burn_in_s)
+    else:native_tw(a.level,a.output,a.timeout,a.duration_s,a.burn_in_s,a.window_refinement)
