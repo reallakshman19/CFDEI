@@ -1,0 +1,38 @@
+name: IR03-E1 actual matched physical audit
+on:
+  pull_request:
+    branches: [feat/ir03-e-numerical-qualification]
+    paths: ['.github/workflows/ir03-e1-matched-matrix.yml']
+permissions:
+  contents: read
+jobs:
+  matched:
+    if: github.head_ref == 'feat/ir03-e1-matched-audit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {re: 20, n: 30, dt: '0.001'}
+          - {re: 20, n: 30, dt: '0.0005'}
+          - {re: 100, n: 20, dt: '0.0002'}
+          - {re: 100, n: 20, dt: '0.0001'}
+          - {re: 100, n: 30, dt: '0.0004'}
+          - {re: 100, n: 30, dt: '0.0002'}
+          - {re: 100, n: 30, dt: '0.0001'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Actual fixed physical horizon, no shortened substitute
+        working-directory: frontend
+        run: |
+          node --experimental-strip-types scripts/run-ir03-e1-dfg-matrix.mjs ../evidence settled ${{ matrix.re }} BFL ${{ matrix.n }} ${{ matrix.dt }}
+          node -e "const fs=require('fs');const f=fs.readdirSync('../evidence').filter(x=>x.endsWith('-BFL.json'));if(f.length!==1)throw Error('Missing exact completed receipt');const r=JSON.parse(fs.readFileSync('../evidence/'+f[0]));if(!r.series||!r.values)throw Error('Incomplete actual receipt')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matched-Re${{ matrix.re }}-N${{ matrix.n }}-dt${{ matrix.dt }}
+          path: evidence/
+          if-no-files-found: error
