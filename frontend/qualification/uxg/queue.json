@@ -24,32 +24,32 @@
     },
     {
       "id": "UXG-01C",
-      "state": "LOCAL_ENTRY_GATE_PASS_ZOOM_OPEN",
+      "state": "LOCAL_ENTRY_GATE_PASS_NATIVE_ZOOM_OPEN",
       "acceptance": "1440x900 entry canvas top <=200px and >=440px usable; preserve case and selection."
     },
     {
       "id": "UXG-01D",
-      "state": "LOCAL_JOURNEY_PASS_FULL_GATE_OPEN",
+      "state": "LOCAL_GESTURE_REPLAY_PASS_FOCUS_REGRESSION_RECHECK",
       "acceptance": "Typed field, gesture, keyboard, label and context links, no unreviewed physics."
     },
     {
       "id": "UXG-01E",
-      "state": "PARTIAL_SOURCE_CASE_NAV",
+      "state": "PARTIAL_EXACT_SOURCE_CASE_TABLE",
       "acceptance": "Named projects/case and reviewed catalog/source/override workflow through shared shell."
     },
     {
       "id": "UXG-02A\u201302E",
-      "state": "LOCAL_AIV_PASS_OPEN_QUALIFICATION",
+      "state": "LOCAL_AIV_MATRIX_PATH_PASS_OPEN_STAGE_QUALIFICATION",
       "acceptance": "Directed authoring, symbol/filter/inspector, exact source/point paths, error recovery and separately gated stages."
     },
     {
       "id": "UXG-03A\u201303F",
-      "state": "LOCAL_FIV_FIT_PASS_OPEN_QUALIFICATION",
+      "state": "LOCAL_FIV_SOURCE_REGISTER_FIT_RESTRAINT_MATRIX_PASS_OPEN_QUALIFICATION",
       "acceptance": "FIV line/case and FIT UXML physical source/section/mass/restraint/modal workflows, receipt/normalized shape, exact calculation and adoption rules."
     },
     {
       "id": "UXG-04A\u201304C",
-      "state": "LOCAL_FIT_SLUG_LINKS_PASS_FULL_GATE_OPEN",
+      "state": "LOCAL_EXACT_RETURN_FILTER_AND_RECEIPT_PASS_FULL_GATE_OPEN",
       "acceptance": "All result routes represented by separate identities; selected result/entity links, history, trace, export, currentness."
     },
     {
@@ -59,27 +59,27 @@
     },
     {
       "id": "UXG-06A\u201306C",
-      "state": "LOCAL_GRAPH_SHELL_PASS_FULL_GATE_OPEN",
+      "state": "LOCAL_GRAPH_AND_SLUG_SAMPLE_PASS_FULL_GATE_OPEN",
       "acceptance": "Transient/slug, CAV and SBC method-specific control/plot/result link; no inferred source data."
     },
     {
       "id": "UXG-07A\u201307B",
-      "state": "PARTIAL_SOURCE_NAV_REFERENCE_GROUP",
+      "state": "LOCAL_SOURCE_REGISTER_SCALE_PASS_REFERENCE_GATE_OPEN",
       "acceptance": "Plant register scalability and navigation, explicit reference-only and diagnostics/native mode."
     },
     {
       "id": "UXG-08A",
-      "state": "PAIRED_AIV_INTERMEDIATE_PASS_FINAL_OPEN",
+      "state": "PAIRED_AIV_FINAL_PASS_OTHER_JOURNEYS_RUNNING",
       "acceptance": "Paired first-session/warm trusted clicks, keys, scrolls and recovery at actual zoom; >=30% target without omitted reviews."
     },
     {
       "id": "UXG-08B",
-      "state": "LOCAL_SCALE_PARTIAL_NATIVE_ZOOM_OPEN",
+      "state": "LOCAL_SCALE_PASS_NATIVE_ZOOM_ACCESSIBILITY_OPEN",
       "acceptance": "Large-model UI performance, labels, accessibility, zoom and startup budget."
     },
     {
       "id": "UXG-08C",
-      "state": "LOCAL_12_JOURNEYS_PASS_HOSTED_OPEN",
+      "state": "LOCAL_16_JOURNEYS_28_SUITES_PASS_NEW_OFFLINE_HOSTED_OPEN",
       "acceptance": "Exact full numerical/browser/offline and hosted candidate CI, no changed solver defaults."
     },
     {

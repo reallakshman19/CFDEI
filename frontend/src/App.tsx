@@ -720,7 +720,7 @@ function MainApp() {
             <h2 style={{ margin: 0 }}>Results &amp; exports</h2>
             <button onClick={()=>{const section=document.getElementById("external-job-evidence");section?.scrollIntoView({block:"start"});section?.focus({preventScroll:true});}}>Review external job &amp; evidence</button>
           </div>
-          <Suspense fallback={<p>Loading result inventory…</p>}><ResultInventoryPanel openCase={()=>routeWithFocus("local")} openScreen={()=>{setLocalDraft(null);setLocalCase(null);routeWithFocus("screen");}}/></Suspense>
+          <Suspense fallback={<p>Loading result inventory…</p>}><ResultInventoryPanel preserveView={desktopView} openCase={()=>routeWithFocus("local")} openScreen={()=>{setLocalDraft(null);setLocalCase(null);routeWithFocus("screen");}}/></Suspense>
           <section className="result-section" aria-label="Local result">
             <h3>Local result</h3>
             {localCase?<><p>{profiles[localCase.method].title} · {evidenceCategory[localCase.method]} · {methodBasis[localCase.method]}</p>

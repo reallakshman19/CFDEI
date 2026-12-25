@@ -5,11 +5,14 @@ import type {LocalProject} from '../engineering/project';
 import type {ImportedGeometry} from '../engineering/uxml/parse';
 import type {Selection} from '../workspace/networkDocument';
 export type Navigation={sequence:number;family:string;documentId:string;selection?:Selection;method:string};
+export type InventoryView={family:string;state:string;query:string;selected:string;tableScroll:number};
+const emptyInventoryView:InventoryView={family:"",state:"",query:"",selected:"",tableScroll:0};
 type GraphFocus={family:string;documentId:string;selection:Selection};
-type Hub={bundles:Bundle[];assets:SourceAsset[];nav:Navigation|null;graphFocus:GraphFocus|null;noteGraph:(family:string,doc:string,s:Selection|null)=>void;publish:(bundle:Bundle)=>void;detach:(owner:string,doc:string)=>void;go:(row:Row)=>void;focusGraph:(family:string,documentId:string,selection:Selection,method:string)=>void;resetNavigation:()=>void;registerAsset:(geometry:ImportedGeometry)=>void};
-const EMPTY:Hub={bundles:[],assets:[],nav:null,graphFocus:null,noteGraph:()=>{},publish:()=>{},detach:()=>{},go:()=>{},focusGraph:()=>{},resetNavigation:()=>{},registerAsset:()=>{}};
+type Hub={bundles:Bundle[];assets:SourceAsset[];nav:Navigation|null;graphFocus:GraphFocus|null;noteGraph:(family:string,doc:string,s:Selection|null)=>void;publish:(bundle:Bundle)=>void;detach:(owner:string,doc:string)=>void;go:(row:Row)=>void;focusGraph:(family:string,documentId:string,selection:Selection,method:string)=>void;resetNavigation:()=>void;rememberInventoryView:(v:InventoryView)=>void;readInventoryView:()=>InventoryView;registerAsset:(geometry:ImportedGeometry)=>void};
+const EMPTY:Hub={bundles:[],assets:[],nav:null,graphFocus:null,noteGraph:()=>{},publish:()=>{},detach:()=>{},go:()=>{},focusGraph:()=>{},resetNavigation:()=>{},rememberInventoryView:()=>{},readInventoryView:()=>emptyInventoryView,registerAsset:()=>{}};
 const Context=createContext<Hub>(EMPTY);
-export function ResultHubProvider({children}:{children:ReactNode}){const [map,M]=useState<Record<string,Bundle>>({}),[assets,S]=useState<Record<string,SourceAsset>>({}),[nav,N]=useState<Navigation|null>(null),[graphFocus,G]=useState<GraphFocus|null>(null),seq=useRef(0),pending=useRef(new Set<string>());
+export function ResultHubProvider({children}:{children:ReactNode}){const [map,M]=useState<Record<string,Bundle>>({}),[assets,S]=useState<Record<string,SourceAsset>>({}),[nav,N]=useState<Navigation|null>(null),[graphFocus,G]=useState<GraphFocus|null>(null),seq=useRef(0),pending=useRef(new Set<string>()),inventoryView=useRef<InventoryView>(emptyInventoryView);
+ const readInventoryView=useCallback(()=>inventoryView.current,[]),rememberInventoryView=useCallback((v:InventoryView)=>{inventoryView.current={...v}},[]);
  const noteGraph=useCallback((family:string,documentId:string,selection:Selection|null)=>{G(p=>selection?(p?.family===family&&p.documentId===documentId&&p.selection.id===selection.id&&p.selection.kind===selection.kind?p:{family,documentId,selection}):(p?.family===family&&p.documentId===documentId?null:p))},[]);
  const publish=useCallback((b:Bundle)=>M(p=>{const next=reconcile(p[b.owner],b);return JSON.stringify(p[b.owner])===JSON.stringify(next)?p:{...p,[b.owner]:next}}),[]);
  const detach=useCallback((owner:string,doc:string)=>M(p=>p[owner]?.documentId===doc?{...p,[owner]:detached(p[owner])}:p),[]);
@@ -17,7 +20,7 @@ export function ResultHubProvider({children}:{children:ReactNode}){const [map,M]
  const focusGraph=useCallback((family:string,documentId:string,selection:Selection,method:string)=>N({sequence:++seq.current,family,documentId,selection,method}),[]);
  const resetNavigation=useCallback(()=>{N(null);G(null)},[]);
  const registerAsset=useCallback((geometry:ImportedGeometry)=>{const h=geometry.draft.source.sha256;if(pending.current.has(h))return;pending.current.add(h);void import('../workspace/resultInventory').then(m=>m.sourceAsset(geometry.original,geometry.draft.source.fileName,h)).then(a=>S(p=>({...p,[h]:a}))).catch(()=>pending.current.delete(h))},[]);
- const hub=useMemo(()=>({bundles:Object.values(map),assets:Object.values(assets),nav,graphFocus,noteGraph,publish,detach,go,focusGraph,resetNavigation,registerAsset}),[map,assets,nav,graphFocus,noteGraph,publish,detach,go,focusGraph,resetNavigation,registerAsset]);return <Context.Provider value={hub}>{children}</Context.Provider>
+ const hub=useMemo(()=>({bundles:Object.values(map),assets:Object.values(assets),nav,graphFocus,noteGraph,publish,detach,go,focusGraph,resetNavigation,rememberInventoryView,readInventoryView,registerAsset}),[map,assets,nav,graphFocus,noteGraph,publish,detach,go,focusGraph,resetNavigation,rememberInventoryView,readInventoryView,registerAsset]);return <Context.Provider value={hub}>{children}</Context.Provider>
 }
 export const useResultHub=()=>useContext(Context);
 export function useInventoryBundle(bundle:Bundle,geometry?:ImportedGeometry|null){const {publish,detach,registerAsset}=useResultHub(),ref=useRef(bundle);ref.current=bundle;const fingerprint=JSON.stringify(bundle);useEffect(()=>publish(ref.current),[fingerprint,publish]);useEffect(()=>()=>detach(bundle.owner,bundle.documentId),[bundle.owner,bundle.documentId,detach]);useEffect(()=>{if(geometry)registerAsset(geometry)},[geometry,registerAsset])}
