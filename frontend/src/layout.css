@@ -852,3 +852,22 @@ input[type="file"] { width: 100%; }
 .uxg-mechanisms .op-queue,.uxg-mechanisms .op-solve{margin-top:8px;scroll-margin-top:70px}
 .uxg-mechanisms .op-solve h3{color:#fcd34d}
 .uxg-mechanisms .op-solve details p{font-size:12px}
+
+/* Blank pipe authoring workspace: same desktop-first source identity language. */
+.uxg-mechanisms .authoring-workbench{border:1px solid #38506a;background:#142033;color:#dce9f7;padding:8px;border-radius:6px;scroll-margin-top:70px}
+.uxg-mechanisms .authoring-workbench h2{font-size:16px;margin:4px}
+.uxg-mechanisms .author-model-head,.uxg-mechanisms .authoring-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:12px}
+.uxg-mechanisms .author-model-head label{flex:1 1 180px}.uxg-mechanisms .authoring-controls label{display:inline-flex;flex-direction:row;align-items:center;gap:5px;margin:0}.uxg-mechanisms .authoring-controls input[type=number]{width:92px;min-width:0}
+.uxg-mechanisms .authoring-workbench input[type=checkbox]{width:auto;min-width:0}
+.uxg-mechanisms .authoring-grid{display:grid;grid-template-columns:minmax(130px,174px) minmax(0,1fr) minmax(248px,310px);gap:6px;align-items:stretch;margin:6px 0}
+.uxg-mechanisms .authoring-explorer,.uxg-mechanisms .authoring-inspector{background:#162235;border:1px solid #38506a;border-radius:5px;padding:8px;max-height:630px;overflow:auto;min-width:0;font-size:12px}
+.uxg-mechanisms .authoring-explorer h3,.uxg-mechanisms .authoring-inspector h3{font-size:14px;margin:3px 0 6px}
+.uxg-mechanisms .authoring-inspector label{display:block;margin:4px 0}
+.uxg-mechanisms .authoring-inspector input:not([type=checkbox]),.uxg-mechanisms .authoring-inspector select{width:100%;max-width:100%;min-width:0}
+.uxg-mechanisms .authoring-inspector p,.uxg-mechanisms .authoring-inspector small{font-size:11px;overflow-wrap:anywhere;line-height:1.35}
+.uxg-mechanisms .author-list{display:flex;flex-direction:column;gap:3px;max-height:145px;overflow:auto}
+.uxg-mechanisms .author-list button{text-align:left;white-space:normal;font-size:10.5px;padding:3px 5px}
+.uxg-mechanisms .authoring-canvas{background:#101b2a;border:1px solid #38506a;border-radius:5px;overflow:hidden;min-width:0}
+.uxg-mechanisms .authoring-canvas svg{display:block;width:100%;height:clamp(400px,58vh,620px);cursor:crosshair;background:#101b2a}
+.uxg-mechanisms .authoring-canvas svg [role=button]{cursor:pointer}
+@media(max-width:970px){.uxg-mechanisms .authoring-grid{grid-template-columns:minmax(0,1fr)}.uxg-mechanisms .authoring-explorer{max-height:160px}.uxg-mechanisms .authoring-inspector{max-height:none}}
