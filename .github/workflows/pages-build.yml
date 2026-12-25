@@ -1,7 +1,7 @@
 name: Pages static build verification
 on:
   push:
-    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot, dot/cfdei-r13-canvas-first, dot/cfdei-r14-catalog-project, dot/cfdei-r15-visual-adapters, dot/cfdei-r152-process-visual, dot/cfdei-r153-advanced-visual, dot/cfdei-r161-unified-register, dot/cfdei-r161-audit-hardening, dot/cfdei-v0-svg-foundation, dot/cfdei-v1-fit-restraints, dot/cfdei-v2-aiv-flare-network, dot/cfdei-v3-aiv-point-power, dot/cfdei-v5-fip-network, dot/cfdei-v6-thermowell-profile, dot/cfdei-v7-sbc-topology, dot/cfdei-v8-transient-reach, dot/cfdei-v9-cavitation-network, dot/cfdei-v10-results-comparison, dot/cfdei-v12-vibration-source-benchmarks, claude/v21-rebase, dot/cfdei-uxg-desktop-foundation, dot/cfdei-wt01-source-span-selector, dot/cfdei-wt01-3d-network-topology, dot/cfdei-spatial-canvas-topofix, dot/cfdei-wt01-operating-review, dot/cfdei-wt01-2x-authoring, dot/cfdei-catalogue-palette, dot/cfdei-specialty-palette]
+    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot, dot/cfdei-r13-canvas-first, dot/cfdei-r14-catalog-project, dot/cfdei-r15-visual-adapters, dot/cfdei-r152-process-visual, dot/cfdei-r153-advanced-visual, dot/cfdei-r161-unified-register, dot/cfdei-r161-audit-hardening, dot/cfdei-v0-svg-foundation, dot/cfdei-v1-fit-restraints, dot/cfdei-v2-aiv-flare-network, dot/cfdei-v3-aiv-point-power, dot/cfdei-v5-fip-network, dot/cfdei-v6-thermowell-profile, dot/cfdei-v7-sbc-topology, dot/cfdei-v8-transient-reach, dot/cfdei-v9-cavitation-network, dot/cfdei-v10-results-comparison, dot/cfdei-v12-vibration-source-benchmarks, claude/v21-rebase, dot/cfdei-uxg-desktop-foundation, dot/cfdei-wt01-source-span-selector, dot/cfdei-wt01-3d-network-topology, dot/cfdei-spatial-canvas-topofix, dot/cfdei-wt01-operating-review, dot/cfdei-wt01-2x-authoring, dot/cfdei-catalogue-palette, dot/cfdei-specialty-palette, dot/cfdei-cad-authoring]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -191,33 +191,38 @@ jobs:
           mkdir -p browser-evidence/fit-spatial-network
           node --experimental-strip-types scripts/test-fit-spatial-numerics.mjs > browser-evidence/fit-spatial-network/numerics.json
           node scripts/test-fit-spatial-browser.mjs
-          if [ "$GITHUB_REF" = "refs/heads/dot/cfdei-spatial-canvas-topofix" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-wt01-operating-review" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-wt01-2x-authoring" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-catalogue-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-specialty-palette" ]; then
+          if [ "$GITHUB_REF" = "refs/heads/dot/cfdei-spatial-canvas-topofix" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-wt01-operating-review" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-wt01-2x-authoring" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-catalogue-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-specialty-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-cad-authoring" ]; then
             mkdir -p browser-evidence/spatial-topofix-canvas
             node --experimental-strip-types scripts/test-spatial-topofix-numerics.mjs > browser-evidence/spatial-topofix-canvas/numerics.json
             node scripts/test-spatial-topofix-browser.mjs
           fi
-          if [ "$GITHUB_REF" = "refs/heads/dot/cfdei-wt01-operating-review" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-wt01-2x-authoring" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-catalogue-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-specialty-palette" ]; then
+          if [ "$GITHUB_REF" = "refs/heads/dot/cfdei-wt01-operating-review" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-wt01-2x-authoring" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-catalogue-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-specialty-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-cad-authoring" ]; then
             mkdir -p browser-evidence/spatial-operating-review
             node --experimental-strip-types scripts/test-spatial-operating-review-numerics.mjs > browser-evidence/spatial-operating-review/numerics.json
             node scripts/test-spatial-operating-review-browser.mjs
             OPENBLAS_NUM_THREADS=1 python scripts/verify-spatial-reviewed-independent.py browser-evidence/spatial-operating-review/WT01-reviewed-receipt.json browser-evidence/spatial-operating-review/WT01-reviewed-receipt.json > browser-evidence/spatial-operating-review/independent-reference.json
           fi
-          if [ "$GITHUB_REF" = "refs/heads/dot/cfdei-wt01-2x-authoring" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-catalogue-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-specialty-palette" ]; then
+          if [ "$GITHUB_REF" = "refs/heads/dot/cfdei-wt01-2x-authoring" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-catalogue-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-specialty-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-cad-authoring" ]; then
             mkdir -p browser-evidence/wt01-2x-authoring
             node --experimental-strip-types scripts/test-wt01-2x-authoring-numerics.mjs > browser-evidence/wt01-2x-authoring/numerics.json
             node scripts/test-wt01-2x-authoring-browser.mjs
             OPENBLAS_NUM_THREADS=1 python scripts/verify-spatial-reviewed-independent.py browser-evidence/wt01-2x-authoring/WT01-2X-reviewed-receipt.json browser-evidence/wt01-2x-authoring/WT01-2X-reviewed-receipt.json > browser-evidence/wt01-2x-authoring/independent-reference.json
             OPENBLAS_NUM_THREADS=1 python scripts/verify-wt01-2x-similarity.py "$CFDEI_UXML_SOURCE/tests/fixtures/uxml-cii/WT01_C2.uxml" browser-evidence/wt01-2x-authoring/WT01-2X-authored.uxml browser-evidence/spatial-operating-review/WT01-reviewed-receipt.json browser-evidence/wt01-2x-authoring/WT01-2X-reviewed-receipt.json > browser-evidence/wt01-2x-authoring/independent-similarity.json
           fi
-          if [ "$GITHUB_REF" = "refs/heads/dot/cfdei-catalogue-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-specialty-palette" ]; then
+          if [ "$GITHUB_REF" = "refs/heads/dot/cfdei-catalogue-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-specialty-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-cad-authoring" ]; then
             mkdir -p browser-evidence/author-catalogue
             node --experimental-strip-types scripts/test-author-catalogue-numerics.mjs > browser-evidence/author-catalogue/numerics.json
             node scripts/test-author-catalogue-browser.mjs
           fi
-          if [ "$GITHUB_REF" = "refs/heads/dot/cfdei-specialty-palette" ]; then
+          if [ "$GITHUB_REF" = "refs/heads/dot/cfdei-specialty-palette" ] || [ "$GITHUB_REF" = "refs/heads/dot/cfdei-cad-authoring" ]; then
             mkdir -p browser-evidence/specialty-palette
             node --experimental-strip-types scripts/test-specialty-palette-numerics.mjs > browser-evidence/specialty-palette/numerics.json
             node scripts/test-specialty-palette-browser.mjs
+          fi
+          if [ "$GITHUB_REF" = "refs/heads/dot/cfdei-cad-authoring" ]; then
+            mkdir -p browser-evidence/cad-authoring
+            node --experimental-strip-types scripts/test-cad-authoring-numerics.mjs > browser-evidence/cad-authoring/numerics.json
+            node scripts/test-cad-authoring-browser.mjs
           fi
           mkdir -p browser-evidence/v16-fip-shared
           node --experimental-strip-types scripts/test-v16-fip-shared-numerics.mjs > browser-evidence/v16-fip-shared/numerics.json
@@ -254,7 +259,7 @@ jobs:
           node --experimental-strip-types scripts/test-r12-p0-browser.mjs
           node --experimental-strip-types scripts/test-r12-p1-browser.mjs
       - name: Seal exact desktop pilot candidate and rollback manifest
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot' || github.ref == 'refs/heads/dot/cfdei-r13-canvas-first' || github.ref == 'refs/heads/dot/cfdei-r14-catalog-project' || github.ref == 'refs/heads/dot/cfdei-r15-visual-adapters' || github.ref == 'refs/heads/dot/cfdei-r152-process-visual' || github.ref == 'refs/heads/dot/cfdei-r153-advanced-visual' || github.ref == 'refs/heads/dot/cfdei-r161-unified-register' || github.ref == 'refs/heads/dot/cfdei-r161-audit-hardening' || github.ref == 'refs/heads/dot/cfdei-v0-svg-foundation' || github.ref == 'refs/heads/dot/cfdei-v1-fit-restraints' || github.ref == 'refs/heads/dot/cfdei-v2-aiv-flare-network' || github.ref == 'refs/heads/dot/cfdei-v3-aiv-point-power' || github.ref == 'refs/heads/dot/cfdei-v5-fip-network' || github.ref == 'refs/heads/dot/cfdei-v6-thermowell-profile' || github.ref == 'refs/heads/dot/cfdei-v7-sbc-topology' || github.ref == 'refs/heads/dot/cfdei-v8-transient-reach' || github.ref == 'refs/heads/dot/cfdei-v9-cavitation-network' || github.ref == 'refs/heads/dot/cfdei-v10-results-comparison' || github.ref == 'refs/heads/dot/cfdei-v12-vibration-source-benchmarks' || github.ref == 'refs/heads/claude/v21-rebase' || github.ref == 'refs/heads/dot/cfdei-uxg-desktop-foundation' || github.ref == 'refs/heads/dot/cfdei-wt01-source-span-selector' || github.ref == 'refs/heads/dot/cfdei-wt01-3d-network-topology' || github.ref == 'refs/heads/dot/cfdei-spatial-canvas-topofix' || github.ref == 'refs/heads/dot/cfdei-wt01-operating-review' || github.ref == 'refs/heads/dot/cfdei-wt01-2x-authoring' || github.ref == 'refs/heads/dot/cfdei-catalogue-palette' || github.ref == 'refs/heads/dot/cfdei-specialty-palette')
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot' || github.ref == 'refs/heads/dot/cfdei-r13-canvas-first' || github.ref == 'refs/heads/dot/cfdei-r14-catalog-project' || github.ref == 'refs/heads/dot/cfdei-r15-visual-adapters' || github.ref == 'refs/heads/dot/cfdei-r152-process-visual' || github.ref == 'refs/heads/dot/cfdei-r153-advanced-visual' || github.ref == 'refs/heads/dot/cfdei-r161-unified-register' || github.ref == 'refs/heads/dot/cfdei-r161-audit-hardening' || github.ref == 'refs/heads/dot/cfdei-v0-svg-foundation' || github.ref == 'refs/heads/dot/cfdei-v1-fit-restraints' || github.ref == 'refs/heads/dot/cfdei-v2-aiv-flare-network' || github.ref == 'refs/heads/dot/cfdei-v3-aiv-point-power' || github.ref == 'refs/heads/dot/cfdei-v5-fip-network' || github.ref == 'refs/heads/dot/cfdei-v6-thermowell-profile' || github.ref == 'refs/heads/dot/cfdei-v7-sbc-topology' || github.ref == 'refs/heads/dot/cfdei-v8-transient-reach' || github.ref == 'refs/heads/dot/cfdei-v9-cavitation-network' || github.ref == 'refs/heads/dot/cfdei-v10-results-comparison' || github.ref == 'refs/heads/dot/cfdei-v12-vibration-source-benchmarks' || github.ref == 'refs/heads/claude/v21-rebase' || github.ref == 'refs/heads/dot/cfdei-uxg-desktop-foundation' || github.ref == 'refs/heads/dot/cfdei-wt01-source-span-selector' || github.ref == 'refs/heads/dot/cfdei-wt01-3d-network-topology' || github.ref == 'refs/heads/dot/cfdei-spatial-canvas-topofix' || github.ref == 'refs/heads/dot/cfdei-wt01-operating-review' || github.ref == 'refs/heads/dot/cfdei-wt01-2x-authoring' || github.ref == 'refs/heads/dot/cfdei-catalogue-palette' || github.ref == 'refs/heads/dot/cfdei-specialty-palette' || github.ref == 'refs/heads/dot/cfdei-cad-authoring')
         run: node scripts/create-pilot-release-receipt.mjs
       - uses: actions/upload-artifact@v4
         if: always()
