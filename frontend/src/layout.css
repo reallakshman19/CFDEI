@@ -871,3 +871,8 @@ input[type="file"] { width: 100%; }
 .uxg-mechanisms .authoring-canvas svg{display:block;width:100%;height:clamp(400px,58vh,620px);cursor:crosshair;background:#101b2a}
 .uxg-mechanisms .authoring-canvas svg [role=button]{cursor:pointer}
 @media(max-width:970px){.uxg-mechanisms .authoring-grid{grid-template-columns:minmax(0,1fr)}.uxg-mechanisms .authoring-explorer{max-height:160px}.uxg-mechanisms .authoring-inspector{max-height:none}}
+
+/* Source evidence stays readable inside the narrow desktop authoring inspector. */
+.uxg-mechanisms .catalogue-source{display:grid;gap:4px;border:1px solid #3b6078;border-radius:4px;padding:6px;margin:6px 0;background:rgba(20,55,75,.35);overflow-wrap:anywhere}
+.uxg-mechanisms .catalogue-source strong{color:#a5e5fc;font-size:11px;line-height:1.35}
+.uxg-mechanisms .catalogue-source small{display:block}
