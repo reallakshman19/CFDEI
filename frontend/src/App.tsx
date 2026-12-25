@@ -83,6 +83,7 @@ function MainApp() {
   const [connectionOpen,setConnectionOpen]=useState(nativeMode),[screenMethodsOpen,setScreenMethodsOpen]=useState(false);
   const [localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
   const [plantSession,setPlantSession]=useState<PlantSession|null>(null);
+  const [activePlantSource,setActivePlantSource]=useState<{sha:string;index:number;caseId:string}|null>(null),[pendingPlantNext,setPendingPlantNext]=useState<number|null>(null);
   const [plantView,setPlantView]=useState(freshRegisterView);
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
@@ -401,7 +402,7 @@ function MainApp() {
   }
   function connectionSettings(){enableNative();setConnectionOpen(true);requestAnimationFrame(()=>{const target=document.getElementById("connection-settings");target?.scrollIntoView({block:"nearest"});target?.querySelector<HTMLInputElement>('input[type="text"]')?.focus({preventScroll:true});});}
   function routeWithFocus(next:TabId){pendingRouteFocus.current=next;setTab(next);}
-  function openRegisterDraft(draft:LocalDraft){resetNavigation();registerDraftRef.current=draft;setLocalDraft(draft);setLocalEntry(n=>n+1);routeWithFocus("local");}
+  function openRegisterDraft(draft:LocalDraft){resetNavigation();setActivePlantSource(null);setPendingPlantNext(null);registerDraftRef.current=draft;setLocalDraft(draft);setLocalEntry(n=>n+1);routeWithFocus("local");}
   const plantOpenGeneration=useRef(0);
   async function openPlantCase(c:BatchCase,source:BatchSource,index?:number){
     if(!c.method||c.error)return;
@@ -413,8 +414,18 @@ function MainApp() {
     if(generation!==plantOpenGeneration.current)return;
     if(index!==undefined){const {queryRegister}=await import("./workspace/plantRegister");if(generation!==plantOpenGeneration.current)return;setPlantView(v=>{const rows=plantSession?.rows??[];let view=v,at=queryRegister(rows,view).findIndex(x=>x.index===index);if(at<0){view={...v,method:"FIT",status:"ALL",band:"ALL",query:""};at=queryRegister(rows,view).findIndex(x=>x.index===index)}return {...view,selected:index,offset:Math.max(0,Math.floor(at/50)*50),returnFocus:true}})}
     openRegisterDraft({method:c.method,inputs:c.inputs,caseContext,inputOrigin:`Local plant batch ${source.filename}${source.sheet?" / "+source.sheet:""} · row ${c.row} · ${c.id} · SHA256 ${source.sha256}${c.fluidRequest?" · Original manual fields only; recalculate and explicitly adopt pure-fluid properties":""}`});
+    const sourceIndex=index??plantSession?.rows.findIndex(r=>r.case===c);if(desktopView&&sourceIndex!==undefined&&sourceIndex>=0&&c.method==="FIT")setActivePlantSource({sha:source.sha256,index:sourceIndex,caseId:caseContext.id});
   }
 
+  // A source-row shortcut is available only when the original file and exact
+  // working case are still bound. An edited or solved draft requires explicit
+  // confirmation rather than quietly discarding work.
+  const activePlant=desktopView&&plantSession&&activePlantSource?.sha===plantSession.plan.source.sha256&&localCase?.case_context?.id===activePlantSource.caseId&&localDraft?.caseContext?.id===activePlantSource.caseId?activePlantSource:null;
+  const fitSourceRows=activePlant&&plantSession?plantSession.rows.map((r,index)=>({r,index})).filter(({r})=>r.case.method==='FIT'&&!r.case.error):[],sourcePosition=activePlant?fitSourceRows.findIndex(x=>x.index===activePlant.index):-1;
+  const priorSource=fitSourceRows[sourcePosition-1],nextSource=fitSourceRows[sourcePosition+1];
+  const editedPlantDraft=!!(localCase&&localDraft&&(localCase.result||localCase.geometry_binding||localCase.fluid_evidence||localCase.modal_evidence||localCase.catalog_provenance?.length||[...new Set([...Object.keys(localCase.inputs),...Object.keys(localDraft.inputs)])].some(k=>String(localCase.inputs[k]??"")!==String(localDraft.inputs[k]??""))));
+  const openAdjacent=(index:number)=>{if(editedPlantDraft){setPendingPlantNext(index);return}const r=plantSession?.rows[index];if(r&&plantSession)void openPlantCase(r.case,plantSession.plan.source,index)};
+  const quickPlantNav=activePlant&&plantSession&&sourcePosition>=0?<section className="local-actions uxg-plant-quick-nav" aria-label="FIV adjacent source cases"><small>{plantSession.rows[activePlant.index]?.case.lineId} · original source row {plantSession.rows[activePlant.index]?.case.row} · {sourcePosition+1}/{fitSourceRows.length}</small><button disabled={!priorSource} onClick={()=>{if(priorSource)openAdjacent(priorSource.index)}}>{priorSource?'Open previous FIT source case '+priorSource.r.case.id:'No previous source case'}</button><button disabled={!nextSource} onClick={()=>{if(nextSource)openAdjacent(nextSource.index)}}>{nextSource?'Open next FIT source case '+nextSource.r.case.id:'No next source case'}</button>{pendingPlantNext!==null&&<div role="alert"><p>Current working case has changed inputs or a result. Save/export it first if needed; opening a different original source row creates a fresh draft.</p><button onClick={()=>{const r=plantSession.rows[pendingPlantNext];if(r)void openPlantCase(r.case,plantSession.plan.source,pendingPlantNext)}}>Open selected original source row as fresh draft</button><button onClick={()=>setPendingPlantNext(null)}>Keep current working case</button></div>}</section>:null;
   function openNativeBuilder(){setExternalBuilder(false);enableNative();setTab("builder");if(!backendReady)setConnectionOpen(true);}
   function openLocalFit(){resetNavigation();focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
   function downloadLocal(filename:string,content:string,type:string){
@@ -507,7 +518,7 @@ function MainApp() {
       {nativeMode&&(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       <div id="current-workspace" role="region" tabIndex={-1} aria-label="Current workspace" className="workspace-focus-target">
       <div hidden={tab!=="local"}><DesktopWorkspaceProvider value={desktopView}><MechanismWorkbench key={localEntry} scalarMounted={tab==="local"||tab==="exports"} draft={localDraft} temporaryDraft={Boolean(localDraft&&registerDraftRef.current===localDraft)} onCaseChange={setLocalCase}
-        openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>routeWithFocus("exports")} fitPlantNavigator={desktopView?<Suspense fallback={<p role="status">Loading FIV plant navigator…</p>}><FivPlantNavigator session={plantSession} open={(c,s,index)=>void openPlantCase(c,s,index)} openRegister={()=>routeWithFocus("screen")}/></Suspense>:undefined}/></DesktopWorkspaceProvider></div>
+        openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>routeWithFocus("exports")} fitPlantQuickNav={quickPlantNav} fitPlantNavigator={desktopView?<Suspense fallback={<p role="status">Loading FIV plant navigator…</p>}><FivPlantNavigator session={plantSession} open={(c,s,index)=>{if(activePlant)openAdjacent(index);else void openPlantCase(c,s,index)}} openRegister={()=>routeWithFocus("screen")}/></Suspense>:undefined}/></DesktopWorkspaceProvider></div>
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>

@@ -24,32 +24,32 @@
     },
     {
       "id": "UXG-01C",
-      "state": "LOCAL_ENTRY_GATE_PASS_NATIVE_ZOOM_OPEN",
+      "state": "HOSTED_THIRD_ENTRY_AND_NATIVE_ZOOM_PASS_FINAL_RECHECK",
       "acceptance": "1440x900 entry canvas top <=200px and >=440px usable; preserve case and selection."
     },
     {
       "id": "UXG-01D",
-      "state": "LOCAL_GESTURE_REPLAY_PASS_FOCUS_REGRESSION_RECHECK",
+      "state": "HOSTED_THIRD_CONTEXT_REPLAY_PASS_FINAL_RECHECK",
       "acceptance": "Typed field, gesture, keyboard, label and context links, no unreviewed physics."
     },
     {
       "id": "UXG-01E",
-      "state": "PARTIAL_EXACT_SOURCE_CASE_TABLE",
+      "state": "LOCAL_SOURCE_TABLE_ADJACENT_GUARD_PASS_FULL_PROJECT_GATE_OPEN",
       "acceptance": "Named projects/case and reviewed catalog/source/override workflow through shared shell."
     },
     {
       "id": "UXG-02A\u201302E",
-      "state": "LOCAL_AIV_MATRIX_PATH_PASS_OPEN_STAGE_QUALIFICATION",
+      "state": "LOCAL_MATRIX_PATH_SHORTCUT_PASS_STAGE_AUTHORITY_UNCHANGED",
       "acceptance": "Directed authoring, symbol/filter/inspector, exact source/point paths, error recovery and separately gated stages."
     },
     {
       "id": "UXG-03A\u201303F",
-      "state": "LOCAL_FIV_SOURCE_REGISTER_FIT_RESTRAINT_MATRIX_PASS_OPEN_QUALIFICATION",
+      "state": "LOCAL_FIV_FIT_MATRIX_AND_NAVIGATION_PASS_REVIEW_SCOPE_UNCHANGED",
       "acceptance": "FIV line/case and FIT UXML physical source/section/mass/restraint/modal workflows, receipt/normalized shape, exact calculation and adoption rules."
     },
     {
       "id": "UXG-04A\u201304C",
-      "state": "LOCAL_EXACT_RETURN_FILTER_AND_RECEIPT_PASS_FULL_GATE_OPEN",
+      "state": "LOCAL_EXACT_HISTORY_RETURN_AND_EXPORT_PASS_FULL_GATE_OPEN",
       "acceptance": "All result routes represented by separate identities; selected result/entity links, history, trace, export, currentness."
     },
     {
@@ -59,32 +59,32 @@
     },
     {
       "id": "UXG-06A\u201306C",
-      "state": "LOCAL_GRAPH_AND_SLUG_SAMPLE_PASS_FULL_GATE_OPEN",
+      "state": "HOSTED_THIRD_LEGACY_AND_SLUG_SAMPLE_PASS_FINAL_RECHECK",
       "acceptance": "Transient/slug, CAV and SBC method-specific control/plot/result link; no inferred source data."
     },
     {
       "id": "UXG-07A\u201307B",
-      "state": "LOCAL_SOURCE_REGISTER_SCALE_PASS_REFERENCE_GATE_OPEN",
+      "state": "LOCAL_500_ROW_2000_EXPANDED_PRESENTATION_PASS_HOSTED_FINAL_RECHECK",
       "acceptance": "Plant register scalability and navigation, explicit reference-only and diagnostics/native mode."
     },
     {
       "id": "UXG-08A",
-      "state": "PAIRED_AIV_FINAL_PASS_OTHER_JOURNEYS_RUNNING",
+      "state": "LOCAL_SHORTCUT_CANDIDATE_FIRST_AND_WARM_CLICK_TARGET_PASS_FINAL_REPLAY",
       "acceptance": "Paired first-session/warm trusted clicks, keys, scrolls and recovery at actual zoom; >=30% target without omitted reviews."
     },
     {
       "id": "UXG-08B",
-      "state": "LOCAL_SCALE_PASS_NATIVE_ZOOM_ACCESSIBILITY_OPEN",
+      "state": "THIRD_HOSTED_18_ZOOM_PASS_FINAL_2000_PRESENTATION_LOCAL_PASS",
       "acceptance": "Large-model UI performance, labels, accessibility, zoom and startup budget."
     },
     {
       "id": "UXG-08C",
-      "state": "LOCAL_16_JOURNEYS_28_SUITES_PASS_NEW_OFFLINE_HOSTED_OPEN",
+      "state": "LOCAL_20_COMPACT_PASS_THIRD_HOSTED_STATIC_PASS_FINAL_RECHECK",
       "acceptance": "Exact full numerical/browser/offline and hosted candidate CI, no changed solver defaults."
     },
     {
       "id": "UXG-08D",
-      "state": "OPEN",
+      "state": "LOCAL_PR5_OVERLAP_13_CONFLICTS_INDEPENDENT_INTEGRATION_GATE",
       "acceptance": "Fresh main ancestry and overlap review, complete candidate integration evidence and rollback."
     },
     {

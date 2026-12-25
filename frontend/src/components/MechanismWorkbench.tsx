@@ -27,7 +27,7 @@ function initialSelection(draft?:LocalDraft|null){
   return "FIT";
 }
 
-export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,scalarMounted=true,openNative,onCaseChange,openResults,fitPlantNavigator}:{draft?:LocalDraft|null;temporaryDraft?:boolean;screening?:boolean;scalarMounted?:boolean;openNative?:()=>void;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void;fitPlantNavigator?:ReactNode}){
+export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,scalarMounted=true,openNative,onCaseChange,openResults,fitPlantNavigator,fitPlantQuickNav}:{draft?:LocalDraft|null;temporaryDraft?:boolean;screening?:boolean;scalarMounted?:boolean;openNative?:()=>void;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void;fitPlantNavigator?:ReactNode;fitPlantQuickNav?:ReactNode}){
   const desktop=useDesktopWorkspace()&&!screening;
   const [desktopMode,setDesktopMode]=useState<DesktopView>("model"),[dockOpen,setDockOpen]=useState(false);
   const [selected,setSelected]=useState(()=>screening?"FIT":initialSelection(draft));
@@ -127,6 +127,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
     {desktop&&<label className="uxg-reference-picker">Reference<select aria-label="Reference mechanism" value={references.includes(selected)?selected:""} onChange={e=>{if(e.target.value)select(e.target.value)}}><option value="">MECH / REC / RS</option>{references.map(x=><option key={x}>{x}</option>)}</select></label>}
     {desktop&&<DesktopModeBar view={desktopMode} onView={v=>{setDesktopMode(v);setDockOpen(v==="results")}}/>}</div>
     <div role="tabpanel" id={idPrefix+"-panel"} aria-labelledby={idPrefix+"-"+selected}>
+      {desktop&&selected==="FIT"&&!fitNetworkOpen&&fitPlantQuickNav}
       {!screening&&selected==="FIT"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={fitNetworkOpen} onClick={()=>{setFitNetworkMounted(true);setFitNetworkOpen(v=>!v);}}>{fitNetworkOpen?"Return to existing FIT calculator":"Open FIT network modal editor"}</button></div>}
       {!screening&&fitNetworkMounted&&<div hidden={!fitNetworkOpen||selected!=="FIT"}><Suspense fallback={<p>Loading continuous modal candidate…</p>}><FitNetworkModalPanel geometry={sharedGeometry}/></Suspense></div>}
       {!screening&&selected==="AIV"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={flareOpen} onClick={()=>{setFlareMounted(true);setFlareOpen(v=>!v);}}>{flareOpen?"Return to single-device calculator":"Open flare network editor"}</button></div>}

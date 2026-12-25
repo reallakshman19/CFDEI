@@ -15,10 +15,11 @@ export function jumpToWorkspaceAnchor(kind:'model'|'operating'|'review'){
  // calculator or a different project's similarly named field.
  const nodes=Array.from(document.querySelectorAll<HTMLElement>('[data-uxg-anchor]'));
  const visible=nodes.filter(x=>x.getClientRects().length>0&&!x.closest('[hidden]'));
- const el=visible.find(x=>x.dataset.uxgAnchor===kind)??(kind==='operating'?visible.find(x=>x.dataset.uxgAnchor==='inspector'):undefined);
+ const el=(kind==='operating'?visible.find(x=>x.dataset.uxgAnchor===kind&&x instanceof HTMLDetailsElement):undefined)??visible.find(x=>x.dataset.uxgAnchor===kind)??(kind==='operating'?visible.find(x=>x.dataset.uxgAnchor==='inspector'):undefined);
  if(!el)return false;
  const hidden=el.closest('details:not([open])') as HTMLDetailsElement|null;
  if(hidden)hidden.open=true;
+ if(el instanceof HTMLDetailsElement){el.open=true;const strip=document.querySelector<HTMLElement>('.uxg-navigation-strip');el.style.scrollMarginTop=Math.ceil((strip?.getBoundingClientRect().height??38)+8)+'px';}
  el.scrollIntoView({block:'start'});el.focus({preventScroll:true});return true;
 }
 export function DesktopModeBar({view,onView,children}:{view:DesktopView;onView:(v:DesktopView)=>void;children?:ReactNode}){

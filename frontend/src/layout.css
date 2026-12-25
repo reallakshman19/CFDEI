@@ -738,3 +738,21 @@ input[type="file"] { width: 100%; }
 .uxg-result-strip dl{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
 .uxg-result-strip dl div{padding:3px 5px;border:1px solid #49677e;border-radius:4px}
 .uxg-result-strip dd{margin:0;font-weight:600}
+/* Keep spreadsheet-style source identity readable; scroll the matrix rather
+   than crushing its ID/eligibility columns into one-character lines. */
+.uxg-matrix-scroll{overflow-x:auto;overflow-y:auto;min-width:0;max-width:100%;overscroll-behavior:contain}
+.uxg-matrix-scroll table{table-layout:auto;width:max-content;min-width:100%;max-width:none;border-collapse:separate;border-spacing:0}
+.uxg-matrix-scroll th,.uxg-matrix-scroll td{overflow-wrap:normal;word-break:normal;white-space:normal;min-width:112px;max-width:240px}
+.uxg-matrix-scroll th:nth-child(1),.uxg-matrix-scroll td:nth-child(1){position:sticky;left:0;min-width:52px;width:52px;max-width:52px;background:#20354b;z-index:3;text-align:center}
+.uxg-matrix-scroll th:nth-child(2),.uxg-matrix-scroll td:nth-child(2){position:sticky;left:52px;min-width:112px;width:112px;background:#20354b;z-index:3;white-space:nowrap}
+.uxg-matrix-scroll thead th{position:sticky;top:0;z-index:2;background:#20354b}
+.uxg-matrix-scroll thead th:nth-child(-n+2){z-index:4}
+.uxg-matrix-scroll th:nth-last-child(1),.uxg-matrix-scroll td:nth-last-child(1){min-width:210px;max-width:250px}
+.uxg-matrix-scroll th:nth-last-child(2),.uxg-matrix-scroll td:nth-last-child(2){min-width:220px}
+.uxg-matrix-scroll input:not([type=checkbox]),.uxg-matrix-scroll select{min-width:108px;width:108px;max-width:100%;font-variant-numeric:tabular-nums}
+.uxg-matrix-scroll input[type=checkbox]{min-width:0;width:auto;max-width:100%}
+.uxg-matrix-scroll textarea{min-width:205px;width:205px;max-width:100%;min-height:52px}
+.uxg-plant-quick-nav{border:1px solid #48667e;border-radius:4px;background:#13263a;padding:5px 7px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.uxg-plant-quick-nav button{border:1px solid #54738e;border-radius:4px;color:#e2e8f0;background:#20354b;padding:4px 7px;white-space:normal}
+.uxg-plant-quick-nav button:disabled{opacity:.6;cursor:not-allowed}
+.uxg-plant-quick-nav [role=alert]{flex:1 1 100%;padding:4px 6px;border-left:3px solid #fbbf24;background:#3a2b16}
