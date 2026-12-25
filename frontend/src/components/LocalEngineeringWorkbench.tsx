@@ -1,5 +1,4 @@
 import {useDesktopWorkspace} from './DesktopWorkspace';
-import {FitCaseRegister} from './FitCaseRegister';
 import {useLocalInventory,useResultHub} from './ResultHubContext';
 import {lazy,Suspense,useEffect,useMemo,useRef,useState,useId} from "react";
 import {usePreparedCaseExport} from "../hooks/usePreparedCaseExport";
@@ -58,6 +57,7 @@ function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
    return value?.revision===methodRevision&&value.method===method&&value.inputs&&typeof value.inputs==="object"?value:null;
  }catch{return null;}
 }
+const FitCaseRegister=lazy(()=>import("./FitCaseRegister").then(m=>({default:m.FitCaseRegister})));
 export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entryFocus,openNative,hasEntryImport,onCaseChange,openResults,sharedGeometry,onSharedGeometryChange,sharedFitObservation,namedWorkspace=false,catalog}:{draft?:LocalDraft|null;temporaryDraft?:boolean;scope?:Scope;entryFocus?:"benchmark"|"inputs";openNative?:()=>void;hasEntryImport?:boolean;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void;sharedGeometry?:ImportedGeometry|null;onSharedGeometryChange?:(next:ImportedGeometry)=>void;sharedFitObservation?:LocalProject["modal_evidence"];namedWorkspace?:boolean;catalog?:Catalog|null}){
  const desktop=useDesktopWorkspace();
  const allowed=scope?.methods??methods, cases=scope?.cases??benchmarks;
@@ -334,7 +334,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
         })}</div>
       </fieldset>;
     })}</div></div>
-    {desktop&&method==="FIT"&&<FitCaseRegister context={caseContext} fields={inputFields} values={values} effective={effectiveValues} requirements={k=>fieldRequirement(method,inputFields.find(f=>f.key===k)!,values)} catalog={catalogEvidence} origin={inputOrigin} result={visibleResult} focus={k=>{const e=document.getElementById(fieldId+"-"+k);e?.scrollIntoView({block:"nearest"});e?.focus({preventScroll:true})}}/>}
+    {desktop&&method==="FIT"&&<Suspense fallback={<p role="status">Loading FIV register…</p>}><FitCaseRegister context={caseContext} fields={inputFields.map(f=>({...f,label:fieldLabel(f.label)}))} values={values} effective={effectiveValues} requirements={k=>fieldRequirement(method,inputFields.find(f=>f.key===k)!,values)} catalog={catalogEvidence} origin={inputOrigin} result={visibleResult} focus={k=>{const e=document.getElementById(fieldId+"-"+k);e?.scrollIntoView({block:"nearest"});e?.focus({preventScroll:true})}}/></Suspense>}
     {method==="FIT"&&catalog&&<div className="r14-catalog-review" id={fieldId+"-catalog"}><Suspense fallback={<p>Loading catalog preview…</p>}><CatalogSchedulePanel key={catalog.sha256+caseContext.id} pack={catalog} values={values} clearReferenceFrequency={!fitFrequencyManual&&/reference|benchmark/i.test(inputOrigin)&&(values.fn_hz!==undefined||values.fn_rpm!==undefined)} onApply={(next,evidence)=>{edit(next);setGeometryBinding(undefined);setCaseContext(c=>({...c,geometry:undefined}));setModalApplied(false);setModalForm(f=>({...f,engaged:false,revision:f.revision+1}));setCatalogState({caseId:caseContext.id,rows:evidence});setInputOrigin("Explicit catalog schedule · review source properties");setStatus("Catalog dimensions applied explicitly; calculate to verify");}}/></Suspense></div>}
     {(method==="TW"||method==="TW_EI")&&catalog&&<div className="r14-catalog-review" id={fieldId+"-catalog"}><Suspense fallback={<p>Loading nominal parent context…</p>}><TwParentCatalogPanel key={catalog.sha256+caseContext.id+method} pack={catalog} method={method} values={values} onApply={(next,evidence)=>{edit(next);setCatalogState({caseId:caseContext.id,rows:evidence});setInputOrigin("Explicit nominal parent catalog context · not plant geometry");setStatus("Nominal parent context applied explicitly; calculate to verify");}}/></Suspense></div>}
     {(method==="FIT"||method==="TW"||method==="TW_EI")&&catalogEvidence.length>0&&<details className="r14-catalog-review"><summary>Catalog field provenance ({catalogEvidence.length}) · recorded, not independently authenticated</summary><ul>{catalogEvidence.map(e=><li key={e.field}>{e.field} · {e.state} · {e.packId} {e.packVersion} / {e.rowId} · {e.basis} · {e.sources.map(s=>s.title+" "+s.locator).join("; ")}</li>)}</ul></details>}

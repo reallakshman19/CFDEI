@@ -60,4 +60,15 @@ test('Slug currentness rejects wrong receipt mode or changed physical input',()=
  assert.equal(slugRows(s,'history',sr,true,false,false,'').rows[0].raw,null);
  assert.equal(slugRows({...s,reviewed:false},'static',sr,true,false,false,'').rows[0].status,'STALE');
 });
+
+// Plant source row identity: same bytes/sheet/row/method vs explicit different rows.
+const {plantWorkingCaseContext}=await import('../src/workspace/plantCaseIdentity.ts');
+const plant={id:'CASE-A',row:3,lineId:'L-1',method:'FIT',inputs:{od_m:0.1},propertySource:'test',notes:[]},source={filename:'synthetic.csv',format:'csv',sha256:'a'.repeat(64),bytes:99};
+const p1=await plantWorkingCaseContext(plant,source),p2=await plantWorkingCaseContext(plant,source);
+assert.equal(p1.id,p2.id);assert.notEqual(p1.id,(await plantWorkingCaseContext({...plant,row:4},source)).id);assert.notEqual(p1.id,(await plantWorkingCaseContext(plant,{...source,sheet:'OTHER'})).id);assert.notEqual(p1.id,(await plantWorkingCaseContext({...plant,method:'AIV'},source)).id);
+
+const {projectNormalizedMode}=await import('../src/workspace/desktopPresentation.ts');
+const shape=r.result.solution.mesh.at(-1);
+test('Normalized drawing projection uses actual modal station samples and leaves physical data unchanged',()=>{const before=JSON.stringify(d.graph),over={stations:r.result.stations,stationM:shape.nodesM,normalized:shape.normalizedDisplacement};const points=projectNormalizedMode(d.graph,over);assert.equal(points.length,shape.nodesM.length);assert.equal(JSON.stringify(d.graph),before);assert.deepEqual(projectNormalizedMode(d.graph,{...over,normalized:[]}),[]);});
+checks.push("Plant exact source case identity stable across reopen and distinct across sheets, rows or methods");
 console.log(JSON.stringify({passed:checks.length,checks,fitHz:r.result.solution.modeHz,slugStaticBends:bs.rows.length,slugHistoryBends:bh.rows.length},null,2));

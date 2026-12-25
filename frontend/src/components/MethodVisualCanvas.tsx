@@ -1,3 +1,4 @@
+import {useDesktopWorkspace} from './DesktopWorkspace';
 import {useEffect,useMemo,useRef,useState,type KeyboardEvent,type ReactNode,type RefObject} from 'react';
 import type {Field} from '../engineering/profiles';
 import type {Method} from '../engineering/runner';
@@ -36,7 +37,7 @@ const definition:Record<VisualMethod,{title:string;sub:string;keys:string[];resu
  FIP:{title:'Segmented acoustic transmission line',sub:'Primary tube plus ordered additional segments. End correction and terminations are explicit; forcing is separate.',keys:['length_m','diameter_m','end_correction_m','left','right','sound_m_s','density_kg_m3','modes','strouhal','velocity_m_s','throat_m','forcing_hz','source_pressure_pa','attenuation_np_m','forced_termination','termination_r','termination_x'],results:['fundamental_hz','second_mode_hz','excitation_hz','travel_time_s']},
  BRANCH_ACOUSTIC:{title:'Metric acoustic network',sub:'Topology schematic only. Shared junction pressure and natural volume-flow conservation; node and edge properties are explicit.',keys:['modes','tolerance','sweeps'],results:['fundamental_hz','nodes','edges','pressure_dofs','maximum_eigen_residual']},
  TW_EI:{title:'Historical EI thermowell profile',sub:'Historical screening; parent schedule and four-way gussets are categorical inputs, not an inferred spring stiffness.',keys:['shape','length_m','root_od_m','tip_od_m','bore_m','reduced_length_m','parent_schedule','gussets','velocity_m_s','density_kg_m3','young_pa','solid_density'],results:['dry_structural_hz','mounted_frequency_hz','excitation_hz','frequency_ratio','lof']},
- TW:{title:'Thermowell beam model',sub:'Explicit root condition, material, sensor / added mass, signed force. Normalized mode is not absolute deflection.',keys:['geometry','length_m','root_od_m','tip_od_m','bore_m','reduced_length_m','mounting','root_translation_n_m','root_rotation_nm_rad','sensor_point_mass_kg','sensor_point_location_m','sensor_mass_kg_m','added_mass_kg_m','tip_force_n','young_pa','solid_density','elements'],results:['fundamental_hz','dry_frequency_hz','wet_reduced_frequency_hz','tip_deflection_m','nominal_root_bending_pa']},
+ TW:{title:'Thermowell beam model',sub:'Explicit root condition, material, sensor / added mass, signed force. Normalized mode is not absolute deflection.',keys:['geometry','length_m','root_od_m','tip_od_m','bore_m','reduced_length_m','mounting','root_translation_n_m','root_rotation_nm_rad','sensor_point_mass_kg','sensor_point_location_m','sensor_mass_kg_m','added_mass_kg_m','tip_force_n','young_pa','solid_density','elements'],results:['fundamental_hz','dry_frequency_hz','wet_reduced_frequency_hz','shedding_hz','frequency_ratio','tip_deflection_m','nominal_root_bending_pa']},
  SBC:{title:'Small-bore cantilever and EI inputs',sub:'Optional tubular cantilever and independent supplied EI scores. Ideal attachment; no weld fatigue or restraint inference.',keys:['od_m','id_m','length_m','tip_mass_kg','tip_force_n','young_pa','density_kg_m3','geometry_score','location_score','main_lof'],results:['first_rayleigh_hz','tip_displacement_m','nominal_stress_pa','lof']}
 };
 const displayText=(method:Method,f:Field,values:FieldValues,eng:boolean)=>{const u=eng?inputDisplayUnit(method,f.key,values):undefined;return u?displayValue(values[f.key],u):String(values[f.key]??'');};
@@ -44,6 +45,7 @@ function conditionText(raw:unknown){return raw==='open'?'Open · pressure releas
 const finitePositive=(x:number|undefined):x is number=>x!==undefined&&Number.isFinite(x)&&x>0;
 
 export default function MethodVisualCanvas({method,fields,values,engineeringUnits,result,runMode,hasAdoption,effectiveOverlay,onEdit,onInspect,onReviewParentCatalog}:Props){
+ const desktop=useDesktopWorkspace();
  const def=definition[method],fp=fingerprint(values),basis=fp+'|'+engineeringUnits;
  const [editor,setEditor]=useState<Edit|null>(null),[menu,setMenu]=useState<{field:Field;anchor:CanvasMenuAnchor}|null>(null),[networkMenu,setNetworkMenu]=useState<{target:Target;anchor:CanvasMenuAnchor}|null>(null);
  const [target,setTarget]=useState<Target|undefined>(),[selectionSeq,setSelectionSeq]=useState(0),[twParentSeq,twParentOpen]=useState(0),[twParentMenu,twMenu]=useState<CanvasMenuAnchor|null>(null);
@@ -97,8 +99,11 @@ export default function MethodVisualCanvas({method,fields,values,engineeringUnit
  }
  const mode=method==='TW'?result?.series?.find(s=>s.label==='Normalized fundamental mode'):undefined;
  const points=mode&&mode.x.length===mode.y.length&&mode.x.length>1&&mode.x.every(Number.isFinite)&&mode.y.every(Number.isFinite)&&mode.x[mode.x.length-1]!>0?mode.x.map((x,i)=>`${42+426*x/mode.x[mode.x.length-1]!},${71-46*mode.y[i]/Math.max(1,...mode.y.map(Math.abs))}`).join(' '):'';
+ const overlay=desktop&&method==="TW"&&mode&&mode.x.length===mode.y.length&&mode.x.length>1&&mode.x.every(Number.isFinite)&&mode.y.every(Number.isFinite)&&mode.x[mode.x.length-1]!>0?mode.x.map((x,i)=>`${105+305*x/mode.x[mode.x.length-1]!},${119-35*mode.y[i]!/Math.max(1,...mode.y.map(Math.abs))}`).join(" "):"";
+ const visibleMetrics=method==="TW_EI"?["mounted_frequency_hz","excitation_hz","frequency_ratio","lof"]:method==="TW"?["fundamental_hz","shedding_hz","frequency_ratio","tip_deflection_m"]:method==="FIP_EI"?["acoustic_hz","excitation_hz","frequency_ratio","lof"]:def.results.slice(0,4);
+ const metricUnit=(k:string)=>/_hz$/.test(k)?"Hz":/_pa$/.test(k)?"Pa":/_m$/.test(k)?"m":/_db$/.test(k)?"dB":/_n$/.test(k)?"N":k==="frequency_ratio"||k==="lof"?"1":"";
  return <div className="r15-visual-pane" data-method-visual={method}>
-  <div className="canvas-caption"><strong>{def.title}</strong><span>Input schematic · not to scale</span></div><p className="r15-visual-sub">{def.sub}</p>
+  <div className="canvas-caption"><strong>{def.title}</strong><span>Input schematic · not to scale</span></div><p className="r15-visual-sub">{def.sub}</p>{desktop&&<section className="uxg-result-strip" aria-label="Current method result summary"><strong>{result?"Current returned metrics · not engineering approval":"No current result · not assessed"}</strong>{result&&<dl>{visibleMetrics.map(k=><div key={k}><dt>{k.replace(/_/g," ")}</dt><dd>{result.values[k]===null||result.values[k]===undefined?"Not assessed":String(result.values[k])+" "+metricUnit(k)}</dd></div>)}</dl>}</section>}
   {isProcessMethod(method)&&hasAdoption&&effectiveOverlay&&<section className="engineering-receipt" aria-label="Reviewed property overlay in process visual" data-process-overlay><strong>Reviewed fluid properties active</strong><p>Diagram shows retained manual values. Current calculation uses the explicitly reviewed effective fields below; editing the case removes the overlay.</p><ul>{Object.entries(effectiveOverlay).map(([key,v])=><li key={key}>{field(key)?.label??key}: manual {String(values[key]??'not entered')} → effective {String(v??'not entered')} (canonical case units)</li>)}</ul></section>}
   <svg viewBox="0 0 520 247" role="group" aria-label={def.title+' interactive schematic'} className="r15-diagram">
    <rect x="1" y="1" width="518" height="245" rx="7" className="canvas-sheet"/>
@@ -114,7 +119,8 @@ export default function MethodVisualCanvas({method,fields,values,engineeringUnit
      {Number.isFinite(num('tip_force_n'))&&num('tip_force_n')!==0&&<path d={num('tip_force_n')!>0?'M461 55V100l-6 -10m6 10 6 -10':'M461 170V125l-6 10m6 -10 6 10'} className="r15-force"><title>Signed entered tip force, schematic positive down</title></path>}
      <text x="260" y="29" textAnchor="middle" className="r15-axis">{geometryValid?'Profile follows entered diameter / step ratio':'Profile illustrative · incomplete or invalid dimensions'}</text>
     </>}
-  </svg>
+   {overlay&&<polyline pointerEvents="none" data-uxg-tw-normalized-mode="yes" points={overlay} fill="none" stroke="#5eead4" strokeWidth="2.5" strokeDasharray="5 3"><title>Normalized fundamental mode on schematic; arbitrary amplitude, not operating displacement</title></polyline>}
+  </svg>{overlay&&<p className="uxg-mode-legend">Cyan dashed: normalized first mode only, arbitrary visual scale.</p>}
   {method==='DFG2D'&&<p data-dfg-visual-mode={runMode??"reference"} className="engineering-receipt">{runMode==='preview'?"Diagnostic preview inputs · not a reference verdict":"Reference-mode inputs · only explicit benchmark comparison establishes a verdict"}</p>}
   {isDiagnosticMethod(method)&&<DiagnosticPreview method={method} values={values}/>}
   {isProcessMethod(method)&&<ProcessReadouts method={method} values={values} result={result} engineeringUnits={engineeringUnits}/>}

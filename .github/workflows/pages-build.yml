@@ -184,6 +184,7 @@ jobs:
           mkdir -p browser-evidence/uxg-desktop
           node --experimental-strip-types scripts/test-uxg-desktop-presentation.mjs > browser-evidence/uxg-desktop/numerics.json
           CFDEI_UXG_NATIVE_ZOOM=1 node scripts/test-uxg-desktop-browser.mjs
+          node --experimental-strip-types scripts/test-uxg-large-workspace.mjs
           mkdir -p browser-evidence/v16-fip-shared
           node --experimental-strip-types scripts/test-v16-fip-shared-numerics.mjs > browser-evidence/v16-fip-shared/numerics.json
           CFDEI_V16_NATIVE_ZOOM=1 node scripts/test-v16-fip-shared-browser.mjs

@@ -1,23 +1,96 @@
 {
   "baseline": "41b8d4fbefa242373716733d18109d87d073c6e1",
-  "references": {"3D_Converters":"b39688cecb90a11e4045b43e0cfdc63c1a56d177","SteelSections":"4e3824478c11663480709818206017ab4b112e33","separatePR5":"aa938c755b52183d80d1f63071ac0c981a519122"},
-  "release": {"merge":false,"deploy":false,"solverDefaultChange":false,"engineeringQualified":false},
+  "references": {
+    "3D_Converters": "b39688cecb90a11e4045b43e0cfdc63c1a56d177",
+    "SteelSections": "4e3824478c11663480709818206017ab4b112e33",
+    "separatePR5": "aa938c755b52183d80d1f63071ac0c981a519122"
+  },
+  "release": {
+    "merge": false,
+    "deploy": false,
+    "solverDefaultChange": false,
+    "engineeringQualified": false
+  },
   "tasks": [
-    {"id":"UXG-01A","state":"DONE_BASELINE","acceptance":"Pinned main, comparator SHAs, overlap inventory, local baseline build and two actual baseline model receipts."},
-    {"id":"UXG-01B","state":"CANDIDATE","acceptance":"Stable typed entity and receipt IDs; current vs stale vs missing, exact source custody."},
-    {"id":"UXG-01C","state":"CANDIDATE_GATE_OPEN","acceptance":"1440x900 entry canvas top <=200px and >=440px usable; preserve case and selection."},
-    {"id":"UXG-01D","state":"CANDIDATE_GATE_OPEN","acceptance":"Typed field, gesture, keyboard, label and context links, no unreviewed physics."},
-    {"id":"UXG-01E","state":"PARTIAL","acceptance":"Named projects/case and reviewed catalog/source/override workflow through shared shell."},
-    {"id":"UXG-02A–02E","state":"CANDIDATE_GATE_OPEN","acceptance":"Directed authoring, symbol/filter/inspector, exact source/point paths, error recovery and separately gated stages."},
-    {"id":"UXG-03A–03F","state":"CANDIDATE_GATE_OPEN","acceptance":"FIV line/case and FIT UXML physical source/section/mass/restraint/modal workflows, receipt/normalized shape, exact calculation and adoption rules."},
-    {"id":"UXG-04A–04C","state":"CANDIDATE_GATE_OPEN","acceptance":"All result routes represented by separate identities; selected result/entity links, history, trace, export, currentness."},
-    {"id":"UXG-05A–05B","state":"PARTIAL_SHARED_SHELL","acceptance":"FIP/TW method-specific editor and results; unchanged physical requests and results."},
-    {"id":"UXG-06A–06C","state":"PARTIAL_SHARED_SHELL","acceptance":"Transient/slug, CAV and SBC method-specific control/plot/result link; no inferred source data."},
-    {"id":"UXG-07A–07B","state":"OPEN","acceptance":"Plant register scalability and navigation, explicit reference-only and diagnostics/native mode."},
-    {"id":"UXG-08A","state":"OPEN","acceptance":"Paired first-session/warm trusted clicks, keys, scrolls and recovery at actual zoom; >=30% target without omitted reviews."},
-    {"id":"UXG-08B","state":"OPEN","acceptance":"Large-model UI performance, labels, accessibility, zoom and startup budget."},
-    {"id":"UXG-08C","state":"OPEN","acceptance":"Exact full numerical/browser/offline and hosted candidate CI, no changed solver defaults."},
-    {"id":"UXG-08D","state":"OPEN","acceptance":"Fresh main ancestry and overlap review, complete candidate integration evidence and rollback."},
-    {"id":"UXG-08E","state":"OWNER_TRIAL_AND_RELEASE_GATE","acceptance":"Human Windows trial; separate owner merge/deploy/default and engineering approval."}
+    {
+      "id": "UXG-01A",
+      "state": "DONE_BASELINE",
+      "acceptance": "Pinned main, comparator SHAs, overlap inventory, local baseline build and two actual baseline model receipts."
+    },
+    {
+      "id": "UXG-01B",
+      "state": "LOCAL_CONTRACT_PASS",
+      "acceptance": "Stable typed entity and receipt IDs; current vs stale vs missing, exact source custody."
+    },
+    {
+      "id": "UXG-01C",
+      "state": "LOCAL_ENTRY_GATE_PASS_ZOOM_OPEN",
+      "acceptance": "1440x900 entry canvas top <=200px and >=440px usable; preserve case and selection."
+    },
+    {
+      "id": "UXG-01D",
+      "state": "LOCAL_JOURNEY_PASS_FULL_GATE_OPEN",
+      "acceptance": "Typed field, gesture, keyboard, label and context links, no unreviewed physics."
+    },
+    {
+      "id": "UXG-01E",
+      "state": "PARTIAL_SOURCE_CASE_NAV",
+      "acceptance": "Named projects/case and reviewed catalog/source/override workflow through shared shell."
+    },
+    {
+      "id": "UXG-02A\u201302E",
+      "state": "LOCAL_AIV_PASS_OPEN_QUALIFICATION",
+      "acceptance": "Directed authoring, symbol/filter/inspector, exact source/point paths, error recovery and separately gated stages."
+    },
+    {
+      "id": "UXG-03A\u201303F",
+      "state": "LOCAL_FIV_FIT_PASS_OPEN_QUALIFICATION",
+      "acceptance": "FIV line/case and FIT UXML physical source/section/mass/restraint/modal workflows, receipt/normalized shape, exact calculation and adoption rules."
+    },
+    {
+      "id": "UXG-04A\u201304C",
+      "state": "LOCAL_FIT_SLUG_LINKS_PASS_FULL_GATE_OPEN",
+      "acceptance": "All result routes represented by separate identities; selected result/entity links, history, trace, export, currentness."
+    },
+    {
+      "id": "UXG-05A\u201305B",
+      "state": "LOCAL_TW_MODE_FIP_SHELL_PASS_FULL_GATE_OPEN",
+      "acceptance": "FIP/TW method-specific editor and results; unchanged physical requests and results."
+    },
+    {
+      "id": "UXG-06A\u201306C",
+      "state": "LOCAL_GRAPH_SHELL_PASS_FULL_GATE_OPEN",
+      "acceptance": "Transient/slug, CAV and SBC method-specific control/plot/result link; no inferred source data."
+    },
+    {
+      "id": "UXG-07A\u201307B",
+      "state": "PARTIAL_SOURCE_NAV_REFERENCE_GROUP",
+      "acceptance": "Plant register scalability and navigation, explicit reference-only and diagnostics/native mode."
+    },
+    {
+      "id": "UXG-08A",
+      "state": "PAIRED_AIV_INTERMEDIATE_PASS_FINAL_OPEN",
+      "acceptance": "Paired first-session/warm trusted clicks, keys, scrolls and recovery at actual zoom; >=30% target without omitted reviews."
+    },
+    {
+      "id": "UXG-08B",
+      "state": "LOCAL_SCALE_PARTIAL_NATIVE_ZOOM_OPEN",
+      "acceptance": "Large-model UI performance, labels, accessibility, zoom and startup budget."
+    },
+    {
+      "id": "UXG-08C",
+      "state": "LOCAL_12_JOURNEYS_PASS_HOSTED_OPEN",
+      "acceptance": "Exact full numerical/browser/offline and hosted candidate CI, no changed solver defaults."
+    },
+    {
+      "id": "UXG-08D",
+      "state": "OPEN",
+      "acceptance": "Fresh main ancestry and overlap review, complete candidate integration evidence and rollback."
+    },
+    {
+      "id": "UXG-08E",
+      "state": "OWNER_TRIAL_AND_RELEASE_GATE",
+      "acceptance": "Human Windows trial; separate owner merge/deploy/default and engineering approval."
+    }
   ]
 }

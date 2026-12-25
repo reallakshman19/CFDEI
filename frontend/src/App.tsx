@@ -1,5 +1,7 @@
+import {plantWorkingCaseContext} from './workspace/plantCaseIdentity';
+import type {BatchCase,BatchSource} from './engineering/plantBatch';
 import {DesktopWorkspaceProvider} from './components/DesktopWorkspace';
-import {ResultHubProvider} from './components/ResultHubContext';
+import {ResultHubProvider,useResultHub} from './components/ResultHubContext';
 import { OfflineDelivery, useOnlineStatus } from "./components/OfflineDelivery";
 import type { StlInfo, SpoolInput } from "./components/StlSpoolControls";
 import type { ReprocessInput } from "./components/ForceResults";
@@ -27,6 +29,7 @@ import {freshRegisterView} from "./workspace/plantRegisterView";
 import type {ExpectedJob} from "./engineering/nativeBundle";
 import type {LocalStl} from "./engineering/nativeLocalStl";
 import {NativeBenchmarkPicker} from "./components/NativeBenchmarkPicker";
+const FivPlantNavigator=lazy(()=>import("./components/FivPlantNavigator").then(m=>({default:m.FivPlantNavigator})));
 const LocalScreeningBatch=lazy(()=>import("./components/LocalScreeningBatch").then(m=>({default:m.LocalScreeningBatch})));
 const ScreeningMethodDirectory=lazy(()=>import("./components/ScreeningMethodDirectory").then(m=>({default:m.ScreeningMethodDirectory})));
 // Native-case views render only after an STL, preflight or connected job exists;
@@ -46,6 +49,7 @@ type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "st
 const ResultInventoryPanel=lazy(()=>import("./components/ResultInventoryPanel"));
 export default function App(){return <ResultHubProvider><MainApp/></ResultHubProvider>}
 function MainApp() {
+  const {resetNavigation}=useResultHub();
   const online=useOnlineStatus();
   // Presentation opt-in only. Never changes a method, physical draft or solver default.
   const [desktopView,setDesktopView]=useState(()=>{try{return localStorage.getItem("cfdei-desktop-workspace")==="enabled"}catch{return false}});
@@ -55,6 +59,7 @@ function MainApp() {
   const [nativeMode,setNativeMode]=useState(()=>{try{return sessionStorage.getItem("cfdei-native-mode")==="enabled";}catch{return false;}});
   const nativeModeRef=useRef(nativeMode);nativeModeRef.current=nativeMode;
   const [apiBase]=useState(loadApiBase);
+  const [plantDraftError,setPlantDraftError]=useState("");
   const [apiStatus,setApiStatus]=useState(nativeMode?"Checking API":"Static workspace");
   const [error,setError]=useState<string|null>(null);
   const [stl,setStl]=useState<StlInfo|null>(null),[spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
@@ -303,7 +308,7 @@ function MainApp() {
     }else{
       setLocalDraft({method:"FIT",inputs:{...fields,units:"SI",phase:row.fluid_type??undefined,od_m:i.wall_thickness_m===undefined?undefined:i.pipe_id_m+2*i.wall_thickness_m,id_m:i.pipe_id_m,wall_m:i.wall_thickness_m,span_m:i.span_length_m??undefined,support:i.support_class??undefined,fn_hz:i.fit_natural_frequency_hz??undefined,mass_flow_kg_s:i.mass_flow_kg_s??undefined,source:row.fluid_provenance??undefined}});
     }
-    setLocalEntry(n=>n+1);setTab("local");
+    resetNavigation();setLocalEntry(n=>n+1);setTab("local");
   }
   function loadNativeBenchmark(b:NativeBenchmark){
     setCaseType(b.kind);setLineId(b.id);setPipeIdM(b.pipeId);setDensity(b.density);setViscosity(b.viscosity);setVelocity(b.velocity);
@@ -396,9 +401,22 @@ function MainApp() {
   }
   function connectionSettings(){enableNative();setConnectionOpen(true);requestAnimationFrame(()=>{const target=document.getElementById("connection-settings");target?.scrollIntoView({block:"nearest"});target?.querySelector<HTMLInputElement>('input[type="text"]')?.focus({preventScroll:true});});}
   function routeWithFocus(next:TabId){pendingRouteFocus.current=next;setTab(next);}
-  function openRegisterDraft(draft:LocalDraft){registerDraftRef.current=draft;setLocalDraft(draft);setLocalEntry(n=>n+1);routeWithFocus("local");}
+  function openRegisterDraft(draft:LocalDraft){resetNavigation();registerDraftRef.current=draft;setLocalDraft(draft);setLocalEntry(n=>n+1);routeWithFocus("local");}
+  const plantOpenGeneration=useRef(0);
+  async function openPlantCase(c:BatchCase,source:BatchSource,index?:number){
+    if(!c.method||c.error)return;
+    const generation=++plantOpenGeneration.current;setPlantDraftError("");
+    // The compact navigator preserves exact source-row identity, but a
+    // working draft never represents an original batch result or fluid adoption.
+    let caseContext=newCaseContext(c.id);
+    if(desktopView)try{caseContext=await plantWorkingCaseContext(c,source)}catch(error){setPlantDraftError(String(error));return}
+    if(generation!==plantOpenGeneration.current)return;
+    if(index!==undefined){const {queryRegister}=await import("./workspace/plantRegister");if(generation!==plantOpenGeneration.current)return;setPlantView(v=>{const rows=plantSession?.rows??[];let view=v,at=queryRegister(rows,view).findIndex(x=>x.index===index);if(at<0){view={...v,method:"FIT",status:"ALL",band:"ALL",query:""};at=queryRegister(rows,view).findIndex(x=>x.index===index)}return {...view,selected:index,offset:Math.max(0,Math.floor(at/50)*50),returnFocus:true}})}
+    openRegisterDraft({method:c.method,inputs:c.inputs,caseContext,inputOrigin:`Local plant batch ${source.filename}${source.sheet?" / "+source.sheet:""} · row ${c.row} · ${c.id} · SHA256 ${source.sha256}${c.fluidRequest?" · Original manual fields only; recalculate and explicitly adopt pure-fluid properties":""}`});
+  }
+
   function openNativeBuilder(){setExternalBuilder(false);enableNative();setTab("builder");if(!backendReady)setConnectionOpen(true);}
-  function openLocalFit(){focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
+  function openLocalFit(){resetNavigation();focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
   function downloadLocal(filename:string,content:string,type:string){
     const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.hidden=true;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
   }
@@ -485,16 +503,17 @@ function MainApp() {
         </ApiConnection>{authRequired&&!token&&<button onClick={connectionSettings}>Sign in to native backend</button>}</div>}
         <OfflineDelivery reloadBlocked={tab!=="local"}/>
       </div>
+      {plantDraftError&&<p role="alert">{plantDraftError}</p>}
       {nativeMode&&(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       <div id="current-workspace" role="region" tabIndex={-1} aria-label="Current workspace" className="workspace-focus-target">
       <div hidden={tab!=="local"}><DesktopWorkspaceProvider value={desktopView}><MechanismWorkbench key={localEntry} scalarMounted={tab==="local"||tab==="exports"} draft={localDraft} temporaryDraft={Boolean(localDraft&&registerDraftRef.current===localDraft)} onCaseChange={setLocalCase}
-        openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>routeWithFocus("exports")}/></DesktopWorkspaceProvider></div>
+        openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>routeWithFocus("exports")} fitPlantNavigator={desktopView?<Suspense fallback={<p role="status">Loading FIV plant navigator…</p>}><FivPlantNavigator session={plantSession} open={(c,s,index)=>void openPlantCase(c,s,index)} openRegister={()=>routeWithFocus("screen")}/></Suspense>:undefined}/></DesktopWorkspaceProvider></div>
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>EI Screening Register</h2>
           </div>
-          <Suspense fallback={<p>Loading local plant import tools…</p>}><PlantBatchPanel session={plantSession} setSession={setPlantSession} view={plantView} setView={setPlantView} open={(c,source)=>{if(!c.method)return;openRegisterDraft({method:c.method,inputs:c.inputs,caseContext:newCaseContext(c.id),inputOrigin:`Local plant batch ${source.filename}${source.sheet?" / "+source.sheet:""} · row ${c.row} · ${c.id} · SHA256 ${source.sha256}${c.fluidRequest? " · Original manual fields only; recalculate and explicitly adopt pure-fluid properties":""}`});}}/></Suspense>
+          <Suspense fallback={<p>Loading local plant import tools…</p>}><PlantBatchPanel session={plantSession} setSession={setPlantSession} view={plantView} setView={setPlantView} open={(c,source)=>void openPlantCase(c,source)}/></Suspense>
           <Suspense fallback={<p>Loading local screening cases…</p>}><LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>openRegisterDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id})}/></Suspense>
           <details className="connected-section" open={screenMethodsOpen} onToggle={e=>setScreenMethodsOpen(e.currentTarget.open)}><summary>Screening methods and reference views</summary>{screenMethodsOpen&&<Suspense fallback={<p>Loading screening directory…</p>}><ScreeningMethodDirectory open={method=>openRegisterDraft({method,inputs:{},caseContext:newCaseContext(),inputOrigin:"Manual entry from screening method directory"})}/></Suspense>}</details>
           {nativeMode&&<section className="connected-section" aria-label="Connected screening"><h3>Connected screening and native transfers</h3>
