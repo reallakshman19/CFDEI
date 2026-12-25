@@ -767,3 +767,13 @@ input[type="file"] { width: 100%; }
 .uxg-mechanisms .fit-source-span-picker fieldset .uxg-dock-table,.uxg-mechanisms .fit-source-span-picker fieldset p{flex:1 1 100%;min-width:0}
 .uxg-mechanisms .fit-source-span-picker input[type=checkbox]{width:auto;min-width:0}
 .uxg-mechanisms .fit-source-span-picker{scroll-margin-top:75px}
+.uxg-mechanisms .spatial-topology{scroll-margin-top:60px;min-width:0}
+.uxg-mechanisms .spatial-topology h2{font-size:17px;margin:0 6px}
+.uxg-mechanisms .spatial-topology .spatial-connected{background:#12392e;color:#a7f3d0;border:1px solid #237856;padding:5px 8px;border-radius:4px}
+.uxg-mechanisms .spatial-graph-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,290px);gap:7px}
+.uxg-mechanisms .spatial-canvas,.uxg-mechanisms .spatial-inspector{min-width:0}
+.uxg-mechanisms .spatial-inspector{max-height:570px;overflow:auto;font-size:12px}
+.uxg-mechanisms .spatial-inspector select{max-width:100%}
+.uxg-mechanisms .spatial-canvas svg [role=button]{cursor:pointer;outline:0}
+.uxg-mechanisms .spatial-canvas svg [role=button]:focus{filter:drop-shadow(0 0 5px #facc15)}
+@media(max-width:950px){.uxg-mechanisms .spatial-graph-grid{grid-template-columns:minmax(0,1fr)}}
