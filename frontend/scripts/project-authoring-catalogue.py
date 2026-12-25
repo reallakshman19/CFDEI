@@ -42,16 +42,25 @@ for r in load('fittings'):
  if st in ('ELBOW_90','ELBOW_45'):
   angle=pick(r,'dimensions','angleDeg'); cut=pick(r,'dimensions','centerToEndMm')
   if angle and cut: add(r,'fittings','ELBOW',nps,sch,fields={'angleDeg':angle,'tangentMm':cut,'dryMassKg':mass},note='Radius derived from exact center-to-end / tan(angle/2); nominal mass reference only for elbow solver.')
+ elif st=='CAP':
+  length=pick(r,'dimensions','overCapMm')
+  if length: add(r,'fittings','CAP',nps,sch,fields={'overallLengthMm':length,'dryMassKg':mass},note='Terminal single-port cap; axial crown geometry only. No structural stiffness inferred.')
  elif st in ('TEE_STRAIGHT','TEE_REDUCING'):
   a,b=(nps.split('x') if 'x' in nps else (nps,nps))
   run=pick(r,'dimensions','centerToEndMm'); branch=pick(r,'dimensions','branchCenterToEndMm')
   if run and branch: add(r,'fittings','TEE',a,sch,b,sch,{'runCenterMm':run,'branchCenterMm':branch,'dryMassKg':mass})
 for r in load('reducers-expanded'):
- if r.get('reducerType')!='CONCENTRIC': continue # eccentric geometry requires a separate qualified model
+ rt=r.get('reducerType')
+ if rt not in ('CONCENTRIC','ECCENTRIC'): continue
  length=pick(r,'dimensions','overallLengthMm')
- if length: add(r,'reducers-expanded','REDUCER',r.get('largeNps'),r.get('largeSchedule'),r.get('smallNps'),r.get('smallSchedule'),{'lengthMm':length,'dryMassKg':pick(r,'weights','weightKg')})
+ if length: add(r,'reducers-expanded','REDUCER' if rt=='CONCENTRIC' else 'ECCENTRIC_REDUCER',r.get('largeNps'),r.get('largeSchedule'),r.get('smallNps'),r.get('smallSchedule'),{('lengthMm' if rt=='CONCENTRIC' else 'axialLengthMm'):length,'dryMassKg':pick(r,'weights','weightKg')},note='' if rt=='CONCENTRIC' else 'Exact source axial length; lateral offset and actual parallel run geometry require explicit authoring. Geometry-only, not qualified modal stiffness.')
 for r in load('flanges'):
- if r.get('subtype')!='WN' or r.get('unitSystem')!='METRIC': continue
+ if r.get('unitSystem')!='METRIC': continue
+ if r.get('subtype')=='BLIND':
+  length=pick(r,'','blindThicknessMm')
+  if length: add(r,'flanges','BLIND_FLANGE',r.get('nps'),fields={'overallLengthMm':length,'flangeOdMm':pick(r,'','flangeOdMm'),'flangeBoltCircleMm':pick(r,'','pcdMm'),'flangeBoltCount':pick(r,'','boltCount'),'dryMassKg':pick(r,'','weightKg')},note='Terminal blind flange body thickness; bolt-hole diameter and gasket compression not inferred.')
+  continue
+ if r.get('subtype')!='WN': continue
  length=pick(r,'','wnLengthMm')
  if length: add(r,'flanges','FLANGE',r.get('nps'),fields={**{k:pick(r,'',v) for k,v in [('flangeOdMm','flangeOdMm'),('flangeThicknessMm','flangeThicknessMm'),('flangeHubEndOdMm','weldDiaMm'),('flangeBoltCircleMm','pcdMm'),('flangeBoltCount','boltCount'),('dryMassKg','weightKg')]},'lengthMm':length},note='Exact WN flange overall length; bore, hub length and bolt-hole dimensions not inferred from bolt size.')
 for r in load('valves'):
