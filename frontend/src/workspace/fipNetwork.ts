@@ -1,6 +1,6 @@
 // V5 bounded graphical adapter. Never changes existing worker inputs or equations.
 import {emptyNetworkDocument,networkEngineeringKey,readNetworkDocument,type NetworkDocument,type NetworkEdge} from "./networkDocument.ts";
-import {flareFromGeometry,sha256} from "./flareNetwork.ts";
+import {flareFromGeometry,flareFromSharedPiping,sha256} from "./flareNetwork.ts";
 import type {GeometryDraft} from "../engineering/uxml/model.ts";
 import type {FieldValues,EngineeringResult} from "../engineering/values.ts";
 export type FipMethod="FIP_EI"|"FIP"|"BRANCH_ACOUSTIC";
@@ -29,6 +29,7 @@ export function readFip(raw:unknown,reset=false):FipDraft{const r=exact(raw,["sc
  return {schema:"CFDEI-fip-network/1",revision:Number(r.revision),graph,nodes,edges,settings,sourceNote:string(r.sourceNote)};}
 export function adoptGraph(d:FipDraft,g:NetworkDocument):FipDraft{if(networkEngineeringKey(d.graph)===networkEngineeringKey(g))return {...d,graph:g};return readFip({...d,graph:g,revision:d.revision+1,nodes:g.nodes.map(n=>({...d.nodes.find(x=>x.id===n.id)??blankNode(n.id),reviewed:false})),edges:g.edges.map(e=>({...d.edges.find(x=>x.id===e.id)??blankEdge(e.id),reviewed:false})),settings:{...d.settings,reviewed:false}});}
 export function fipFromGeometry(g:GeometryDraft,id:string){const a=flareFromGeometry(g,id),d=adoptGraph(emptyFip(id),a.graph);return {...d,sourceNote:"UXML straight-segment subset only. "+a.importNote,edges:d.edges.map(e=>{const q=a.edgeReviews.find(x=>x.edgeId===e.id);const od=Number(q?.odM),w=Number(q?.wallM);return {...e,idM:od>2*w&&w>0?String(od-2*w):"",basis:"UXML section candidate, ID from OD minus twice wall; review required"};})};}
+export function fipFromSharedPiping(g:GeometryDraft,id:string){const a=flareFromSharedPiping(g,id),d=adoptGraph(emptyFip(id),a.graph);return readFip({...d,sourceNote:'Full shared piping model, '+a.importNote+' No acoustic boundary, density or sound speed inferred.',edges:d.edges.map(e=>{const q=a.edgeReviews.find(x=>x.edgeId===e.id),od=Number(q?.odM),w=Number(q?.wallM);return {...e,idM:od>2*w&&w>0?String(od-2*w):'',basis:'Source geometry nominal ID candidate only; acoustic section/role/mesh and gas state require explicit review'};})});}
 export function exampleFip(id:string,kind:"branch"|"star"|"divided"="branch"):FipDraft{
  const pts=kind==="star"?[["J",400,170],["A",100,170],["B",650,65],["C",650,290]]:kind==="divided"?[["L",100,100],["M",350,100],["R",650,100],["T",350,210],["E",200,300],["Q",520,300]]:[["L",100,100],["M",350,100],["R",650,100],["E",350,290]];
  const links=kind==="star"?[["E1","J","A"],["E2","J","B"],["E3","J","C"]]:kind==="divided"?[["ML","L","M"],["MR","M","R"],["B1","M","T"],["B2","T","E"],["B3","T","Q"]]:[["ML","L","M"],["MR","M","R"],["B1","M","E"]];
@@ -113,3 +114,16 @@ export function editGasEdge(old:EdgeReview,draft:EdgeReview,manualBasis:string):
  const next={...origins};for(const k of changed){num(draft[k],"Individual "+k);next[k]={value:draft[k],kind:"individual manual",basis:manualBasis};}
  return {...draft,basis:gasBasis(draft.basis,next)};
 }
+
+// Optional explicit bulk review of source geometry roles/mesh; unknown IDs or
+// length are never silently filled. Terminal acoustic boundaries stay separate.
+export type SharedReachSetup={role:'main'|'branch';elements:string;basis:string;reviewJunctions:boolean};
+export function previewSharedReachSetup(d:FipDraft,ids:string[],setup:SharedReachSetup){
+ readFip(d);if(!ids.length||new Set(ids).size!==ids.length||ids.some(x=>!d.edges.some(e=>e.id===x))||!setup.basis.trim()||!['main','branch'].includes(setup.role))throw Error('Select existing source reaches and declare explicit role/mesh basis');
+ int(setup.elements,'FEM elements',360);const chosen=new Set(ids);
+ const edges=d.edges.map(e=>{if(!chosen.has(e.id))return e;const g=d.graph.edges.find(x=>x.id===e.id)!;num(g.lengthM,e.id+' exact physical length');num(e.idM,e.id+' reviewed nominal section ID');const base=edgeGasBasis(e);return editGasEdge(e,{...e,role:setup.role,elements:setup.elements,basis:setup.basis+'; '+base.section.slice(0,350),reviewed:false},'')});
+ const junctionIds=setup.reviewJunctions?d.graph.nodes.filter(n=>d.graph.edges.filter(e=>e.from===n.id||e.to===n.id).length>=2&&d.graph.edges.filter(e=>e.from===n.id||e.to===n.id).every(e=>chosen.has(e.id))).map(n=>n.id):[];
+ const nodes=d.nodes.map(n=>junctionIds.includes(n.id)?{...n,condition:'junction' as const,basis:setup.basis+'; explicitly reviewed interior acoustic connection',reviewed:true}:n);
+ return {baseKey:fipKey(d),ids:[...ids],setup:{...setup},junctionIds,next:readFip({...d,revision:d.revision+1,edges,nodes,settings:{...d.settings,reviewed:false}})}
+}
+export function applySharedReachSetup(d:FipDraft,p:ReturnType<typeof previewSharedReachSetup>){if(fipKey(d)!==p.baseKey)throw Error('Reach setup preview stale');const now=previewSharedReachSetup(d,p.ids,p.setup);if(fipKey(now.next)!==fipKey(p.next))throw Error('Reach setup preview mismatch');return now.next;}
