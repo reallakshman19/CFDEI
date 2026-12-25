@@ -1,6 +1,7 @@
 // Blank, source-independent piping authoring. Exact node identity, not proximity,
 // creates port connections. The neutral UXML export is a newly authored model.
 import {normalizeGraph,rec,sections,UXML_PROFILE,UXML_SCHEMA,plus,sub,scale,dot,norm,unit,distance,interpolate,type GeometryDraft,type PointMm,type RawGraph,type RawRecord,type Source} from './model.ts';
+import {validateCatalogueProfile,validateCatalogueComponent,catalogueAttributes,type CatalogueBinding} from './authorCatalogue.ts';
 import {writeEditedUxml} from './write.ts';
 import {buildSourceSpatialTopology} from '../../workspace/sourceSpatialTopology.ts';
 export const componentKinds=['PIPE','ELBOW','TEE','REDUCER','FLANGE','GASKET','VALVE','OLET'] as const;
@@ -8,9 +9,9 @@ export type ComponentKind=typeof componentKinds[number];
 export const supportKinds=['ANCHOR','REST','GUIDE','LINESTOP','SPRING'] as const;
 export type SupportKind=typeof supportKinds[number];
 export const fittingDimensions:Partial<Record<ComponentKind,string[]>>={FLANGE:['flangeOdMm','flangeThicknessMm','flangeBoreMm','flangeHubBaseOdMm','flangeHubEndOdMm','flangeHubLengthMm','flangeBoltCircleMm','flangeBoltHoleMm','flangeBoltCount'],GASKET:['gasketOdMm','gasketBoreMm','gasketThicknessMm'],VALVE:['faceToFaceMm','valveOverallHeightMm','valveHandwheelDiaMm'],OLET:['oletHeightMm','oletOdMm','oletHoleMm']};
-export type AuthorProfile={id:string;description:string;odMm:number;wallMm:number;nominalBoreMm:number;material:string;temperatureC:number;pressureKPa:number;metalDensity:number;fluidDensity:number;insulationMm:number;insulationDensity:number;corrosionMm:number};
+export type AuthorProfile={id:string;description:string;odMm:number;wallMm:number;nominalBoreMm:number;material:string;temperatureC:number;pressureKPa:number;metalDensity:number;fluidDensity:number;insulationMm:number;insulationDensity:number;corrosionMm:number;catalogue?:CatalogueBinding};
 export type AuthorNode={id:string}&PointMm;
-export type AuthorComponent={id:string;kind:ComponentKind;line:string;profileId:string;secondaryProfileId:string;from:string;center:string;to:string;branch:string;radiusMm:number|null;angleDeg:number|null;dryMassKg:number|null;hostPipeId:string;hostStationMm:number|null;dimensions:Record<string,number>;matingFace:string};
+export type AuthorComponent={id:string;kind:ComponentKind;line:string;profileId:string;secondaryProfileId:string;from:string;center:string;to:string;branch:string;radiusMm:number|null;angleDeg:number|null;dryMassKg:number|null;hostPipeId:string;hostStationMm:number|null;dimensions:Record<string,number>;matingFace:string;catalogue?:CatalogueBinding};
 export type AuthorSupportRow={kind:SupportKind;unilateral:boolean;gapMm:number|null;stiffnessNPerMm:number|null;springRateNPerMm:number|null};
 export type AuthorSupport={id:string;hostPipeId:string;stationMm:number;rows:AuthorSupportRow[]};
 export type AuthorDraft={schema:'CFDEI-piping-authoring/1';name:string;basis:string;revision:number;nodes:AuthorNode[];profiles:AuthorProfile[];components:AuthorComponent[];supports:AuthorSupport[]};
@@ -23,14 +24,14 @@ function requireId<T extends {id:string}>(rows:T[],id:string,label:string):T{con
 const node=(d:AuthorDraft,id:string)=>requireId(d.nodes,id,'joint'),prof=(d:AuthorDraft,id:string)=>requireId(d.profiles,id,'profile'),comp=(d:AuthorDraft,id:string)=>requireId(d.components,id,'component');
 function revise(d:AuthorDraft,patch:Partial<AuthorDraft>):AuthorDraft{return {...d,...patch,revision:d.revision+1}}
 export function addAuthorNode(d:AuthorDraft,n:AuthorNode){uniqueId(n.id,d.nodes,'joint');if(![n.x,n.y,n.z].every(finite)||[n.x,n.y,n.z].some(x=>Math.abs(x)>1e8))fail('Enter exact finite XYZ mm within the drawing envelope');if(d.nodes.length>=1000)fail('Authoring envelope of 1,000 exact joints exceeded');return revise(d,{nodes:[...d.nodes,{...n}]})}
-function validateProfile(p:AuthorProfile){if(!p.description.trim()||!p.material.trim()||![p.odMm,p.wallMm,p.nominalBoreMm,p.metalDensity].every(pos)||p.odMm<=2*p.wallMm||![p.temperatureC,p.pressureKPa,p.fluidDensity,p.insulationMm,p.insulationDensity,p.corrosionMm].every(finite)||p.fluidDensity<0||p.insulationMm<0||p.insulationDensity<0||p.corrosionMm<0||p.corrosionMm>=p.wallMm||p.insulationMm>0&&p.insulationDensity<=0)fail('Provide explicit profile, material, positive OD/wall/metal density, fluid and insulation properties, and corrosion allowance below wall');}
+function validateProfile(p:AuthorProfile){validateCatalogueProfile(p);if(!p.description.trim()||!p.material.trim()||![p.odMm,p.wallMm,p.nominalBoreMm,p.metalDensity].every(pos)||p.odMm<=2*p.wallMm||![p.temperatureC,p.pressureKPa,p.fluidDensity,p.insulationMm,p.insulationDensity,p.corrosionMm].every(finite)||p.fluidDensity<0||p.insulationMm<0||p.insulationDensity<0||p.corrosionMm<0||p.corrosionMm>=p.wallMm||p.insulationMm>0&&p.insulationDensity<=0)fail('Provide explicit profile, material, positive OD/wall/metal density, fluid and insulation properties, and corrosion allowance below wall');}
 export function addAuthorProfile(d:AuthorDraft,p:AuthorProfile){uniqueId(p.id,d.profiles,'profile');validateProfile(p);return revise(d,{profiles:[...d.profiles,{...p}]})}
 const physicalRoles=(c:AuthorComponent)=>c.kind==='ELBOW'?[]:c.kind==='TEE'?[c.from,c.to,c.branch]:[c.from,c.to];
 const ownedNodes=(c:AuthorComponent)=>c.kind==='ELBOW'?[c.center]:c.kind==='TEE'?[c.from,c.center,c.to,c.branch]:[c.from,c.to];
 const sectionAt=(d:AuthorDraft,c:AuthorComponent,nid:string)=>prof(d,(c.kind==='TEE'&&nid===c.branch||c.kind==='REDUCER'&&nid===c.to)?c.secondaryProfileId:c.profileId);
 const axial=(a:PointMm,b:PointMm)=>unit(sub(b,a));
 function validateComponent(d:AuthorDraft,c:AuthorComponent,full=false){
- if(!componentKinds.includes(c.kind)||!c.line.trim())fail('Choose a supported component kind and reviewed line identity');const p=prof(d,c.profileId);
+ if(!componentKinds.includes(c.kind)||!c.line.trim())fail('Choose a supported component kind and reviewed line identity');const p=prof(d,c.profileId);validateCatalogueComponent(d,c);
  if(c.kind==='ELBOW'){node(d,c.center);if(!pos(c.radiusMm)||c.radiusMm<=p.odMm/2||!pos(c.angleDeg)||c.angleDeg>=179||c.angleDeg<1)fail('Enter explicit elbow radius > OD/2 and angle 1–179°');return}
  const a=node(d,c.from),b=node(d,c.to),len=distance(a,b);if(len<.002)fail('Component endpoints must be distinct and noncoincident');
  if(c.kind==='TEE'){const centre=node(d,c.center),br=node(d,c.branch);prof(d,c.secondaryProfileId);if(distance(a,centre)<=eps||distance(b,centre)<=eps||distance(br,centre)<=eps||dot(axial(a,centre),axial(centre,b))<1-1e-9||Math.abs(dot(axial(a,centre),axial(centre,br)))>1e-9)fail('Tee requires opposite collinear run ports and an orthogonal explicit branch port')}
@@ -71,7 +72,7 @@ export function validateAuthorDraft(d:AuthorDraft){
  let working={...d,supports:[]} as AuthorDraft;for(const s of d.supports)for(const r of s.rows)working=addAuthorSupportRow(working,s.id,s.hostPipeId,s.stationMm,r);
  return d;
 }
-const profileAttributes=(p:AuthorProfile):RawRecord=>({'CFDEI-AUTHORED':true,'MATERIAL':p.material,'TEMPERATURE-1':p.temperatureC,'PRESSURE-1':p.pressureKPa,'MATERIAL-DENSITY-KG-M3':p.metalDensity,'FLUID-DENSITY-KG-M3':p.fluidDensity,'INSULATION-THICKNESS':p.insulationMm,'INSULATION-DENSITY-KG-M3':p.insulationDensity,'CORROSION-ALLOWANCE':p.corrosionMm,'SIZE':String(p.nominalBoreMm),'PROFILE-BASIS':p.description,'CONNECTION-PROFILE-ID':p.id,'CONNECTION-OD-MM':p.odMm,'CONNECTION-WALL-MM':p.wallMm});
+const profileAttributes=(p:AuthorProfile):RawRecord=>({'CFDEI-AUTHORED':true,'MATERIAL':p.material,'TEMPERATURE-1':p.temperatureC,'PRESSURE-1':p.pressureKPa,'MATERIAL-DENSITY-KG-M3':p.metalDensity,'FLUID-DENSITY-KG-M3':p.fluidDensity,'INSULATION-THICKNESS':p.insulationMm,'INSULATION-DENSITY-KG-M3':p.insulationDensity,'CORROSION-ALLOWANCE':p.corrosionMm,'SIZE':String(p.nominalBoreMm),'PROFILE-BASIS':p.description,'CONNECTION-PROFILE-ID':p.id,'CONNECTION-OD-MM':p.odMm,'CONNECTION-WALL-MM':p.wallMm,...(p.catalogue?catalogueAttributes(p.catalogue,'PROFILE-CATALOGUE'):{})});
 const sectionFields=(p:AuthorProfile)=>({odMm:p.odMm,wallThicknessMm:p.wallMm});
 const segmentType:Record<Exclude<ComponentKind,'ELBOW'>,string>={PIPE:'PIPE_AXIS',TEE:'TEE_MAIN_RUN',REDUCER:'REDUCER_AXIS',FLANGE:'FLANGE_AXIS',GASKET:'GASKET_AXIS',VALVE:'VALVE_AXIS',OLET:'OLET_BRANCH'};
 export function authorRawGraph(d:AuthorDraft):RawGraph{
@@ -82,7 +83,7 @@ export function authorRawGraph(d:AuthorDraft):RawGraph{
  const addPort=(c:RawRecord,role:string,anchorRole:string,nominal:number,joint?:string)=>{const p:RawRecord={id:c.id+':'+role,componentId:c.id,anchorId:c.id+':'+anchorRole,role,bore:nominal,connectsTo:'ENDPOINT',maxDegree:1,diagnostics:[]};g.ports.push(p);(c.portIds as string[]).push(p.id as string);if(joint){const row=portsByJoint.get(joint)??[];row.push(p);portsByJoint.set(joint,row)}};
  const addSegment=(c:RawRecord,type:string,from:string,to:string,length:number|null)=>{const id=c.id+':SEG';g.segments.push({id,componentId:c.id,type,startAnchorId:c.id+':'+from,endAnchorId:to?c.id+':'+to:'',supportAnchorId:'',bore:c.bore,length,lengthUnit:'MM',diagnostics:[]});(c.segmentIds as string[]).push(id)};
  for(const line of [...new Set(d.components.map(c=>c.line))])g.pipelines.push({id:'LINE:'+line,pipelineRef:line,name:line});
- for(const c of d.components){const p=prof(d,c.profileId),branch=c.secondaryProfileId?prof(d,c.secondaryProfileId):undefined,engineering:RawRecord={...(['PIPE','ELBOW','TEE','OLET'].includes(c.kind)?sectionFields(p):{}),...c.dimensions},attrs:RawRecord={};
+ for(const c of d.components){const p=prof(d,c.profileId),branch=c.secondaryProfileId?prof(d,c.secondaryProfileId):undefined,engineering:RawRecord={...(['PIPE','ELBOW','TEE','OLET'].includes(c.kind)?sectionFields(p):{}),...c.dimensions},attrs:RawRecord={...(c.catalogue?catalogueAttributes(c.catalogue,'COMPONENT-CATALOGUE'):{}),...(branch?.catalogue?catalogueAttributes(branch.catalogue,'SECONDARY-PROFILE-CATALOGUE'):{})};
   if(c.kind==='REDUCER'&&branch){engineering.reducerLargeOdMm=p.odMm;engineering.reducerLargeWallThicknessMm=p.wallMm;engineering.reducerSmallOdMm=branch.odMm;engineering.reducerSmallWallThicknessMm=branch.wallMm}
   if(c.kind==='TEE'&&branch){engineering.branchOdMm=branch.odMm;engineering.branchWallThicknessMm=branch.wallMm}
   if(c.matingFace)engineering.flangeMatingFace=c.matingFace;
