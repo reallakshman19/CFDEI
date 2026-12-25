@@ -1,3 +1,4 @@
+import {useDesktopWorkspace,WorkspaceDisclosure,DesktopModeBar,DesktopResultDock,type DesktopView} from './DesktopWorkspace';
 import {useResultHub} from './ResultHubContext';
 import type {ImportedGeometry} from "../engineering/uxml/parse";
 import {useCallback,useEffect,useState,lazy,Suspense} from "react";
@@ -26,6 +27,8 @@ function initialSelection(draft?:LocalDraft|null){
 }
 
 export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,scalarMounted=true,openNative,onCaseChange,openResults}:{draft?:LocalDraft|null;temporaryDraft?:boolean;screening?:boolean;scalarMounted?:boolean;openNative?:()=>void;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void}){
+  const desktop=useDesktopWorkspace()&&!screening;
+  const [desktopMode,setDesktopMode]=useState<DesktopView>("model"),[dockOpen,setDockOpen]=useState(false);
   const [selected,setSelected]=useState(()=>screening?"FIT":initialSelection(draft));
   const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
   const [importError,setImportError]=useState("");
@@ -66,7 +69,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
     choose(family);if(family==="AIV"){setFlareMounted(true);setFlareOpen(true);}if(family==="FIP"){setFipMounted(true);setFipOpen(true);}if(family==="SBC"){setSbcMounted(true);setSbcOpen(true);}if(family==="TRANS"){setTransMounted(true);setTransOpen(true);setSlugOpen(false);}if(family==="CAV_FLASH"){setCavMounted(true);setCavOpen(true);}
   };
   const {nav}=useResultHub();
-  useEffect(()=>{if(screening||!nav)return;const family=nav.family==="BRANCH_ACOUSTIC"?"FIP":nav.family;if(family==="FIT")setFitNetworkOpen(false);
+  useEffect(()=>{if(screening||!nav)return;if(nav.family==="FIT_NETWORK"){showEditor("FIT_NETWORK");return;}if(nav.family==="SLUG"){showEditor("SLUG");return;}const family=nav.family==="BRANCH_ACOUSTIC"?"FIP":nav.family;if(family==="FIT")setFitNetworkOpen(false);
     if(nav.selection&&families.includes(family))showEditor(family);
     else if(!nav.selection&&family===selected){if(family==="AIV")setFlareOpen(false);if(family==="FIP")setFipOpen(false);if(family==="SBC")setSbcOpen(false);if(family==="TRANS")setTransOpen(false);if(family==="CAV_FLASH")setCavOpen(false);}
   },[nav,screening]);
@@ -82,8 +85,9 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:imported}));
     }catch(error){setImportError(error instanceof Error?error.message:String(error));}
   };
-  return <section className="mechanism-workbench" aria-label="EI mechanism modules">
-    {!screening&&<section className="local-workbench local-entry" aria-label="Case entry">
+  return <section className={"mechanism-workbench"+(desktop?" uxg-mechanisms":"")} aria-label="EI mechanism modules">
+    <div className={desktop?"uxg-setup-strip":undefined}>
+    {!screening&&<WorkspaceDisclosure title="Case entry · benchmark, import and project controls"><section className="local-workbench local-entry" aria-label="Case entry">
       <div><h2>Case entry</h2><p>Desktop browser models · no API or login required.</p></div>
       <div className="local-actions">
         <button disabled={!families.includes(selected)||confirmExit} onClick={()=>enter("benchmark")}>Open a benchmark</button>
@@ -97,12 +101,13 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       {namedWorkspace&&<div className="local-actions"><span>Named project workspace · standalone autosave protected.</span><button onClick={()=>setConfirmExit(true)}>Exit named workspace</button></div>}
       {confirmExit&&namedWorkspace&&<div role="alert" className="case-risk"><p>Return to the previous standalone draft? Unsaved named case changes will be discarded. Save an immutable revision or export the current case first. Existing saved revisions remain unchanged.</p><button onClick={exitNamed}>Exit and restore standalone draft</button><button onClick={()=>setConfirmExit(false)}>Keep named workspace</button></div>}
       {importError&&<p role="alert">{importError}</p>}
-    </section>}
+    </section></WorkspaceDisclosure>}
     {!screening&&networkMounted&&<div hidden={!networkOpen}><Suspense fallback={<p role="status">Loading network authoring…</p>}><NetworkFoundationPanel/></Suspense></div>}
     {!screening&&<details className="r14-library-entry" open={libraryOpen} onToggle={e=>{setLibraryOpen(e.currentTarget.open);if(e.currentTarget.open)setLibraryMounted(true);}}><summary>Offline projects and catalogs{namedWorkspace?" · named case workspace":""}</summary>
       {libraryMounted&&<Suspense fallback={<p>Loading local library…</p>}><ProjectCatalogPanel current={currentCase} geometry={sharedGeometry} onCatalog={setCatalog} onShowEditor={f=>{showEditor(f);setLibraryOpen(false);}} onOpen={(d,g)=>{beginNamed();choose(familyFor(d.method));setFitObservation(undefined);setSharedGeometry(g);setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:d}));setLibraryOpen(false);}} onNew={()=>{beginNamed();setSharedGeometry(null);setFitObservation(undefined);if(references.includes(selected)||selected==="all")choose("FIT");setEntry(e=>({sequence:e.sequence+1,focus:"inputs"}));setLibraryOpen(false);}}/></Suspense>}
     </details>}
-    <div className="mechanism-tabs" role="tablist" aria-label="Screening mechanisms">
+    </div>
+    <div className={desktop?"uxg-navigation-strip":undefined}><div className="mechanism-tabs" role="tablist" aria-label="Screening mechanisms">
       {options.map(id=><button key={id} type="button" role="tab" id={idPrefix+"-"+id}
         className={references.includes(id)?"reference-tab":id==="all"?"advanced-tab":undefined}
         aria-selected={selected===id} aria-controls={idPrefix+"-panel"} tabIndex={selected===id?0:-1}
@@ -115,20 +120,21 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
           event.preventDefault();select(options[next]);document.getElementById(idPrefix+"-"+options[next])?.focus();
         }}>{id==="all"?"Advanced Diagnostics":id==="CAV_FLASH"?"CAV/FLASH":id}</button>)}
     </div>
+    {desktop&&<DesktopModeBar view={desktopMode} onView={v=>{setDesktopMode(v);if(v==="results")setDockOpen(true)}}/>}</div>
     <div role="tabpanel" id={idPrefix+"-panel"} aria-labelledby={idPrefix+"-"+selected}>
-      {!screening&&selected==="FIT"&&<div className="local-actions"><button aria-expanded={fitNetworkOpen} onClick={()=>{setFitNetworkMounted(true);setFitNetworkOpen(v=>!v);}}>{fitNetworkOpen?"Return to existing FIT calculator":"Open FIT network modal editor"}</button></div>}
+      {!screening&&selected==="FIT"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={fitNetworkOpen} onClick={()=>{setFitNetworkMounted(true);setFitNetworkOpen(v=>!v);}}>{fitNetworkOpen?"Return to existing FIT calculator":"Open FIT network modal editor"}</button></div>}
       {!screening&&fitNetworkMounted&&<div hidden={!fitNetworkOpen||selected!=="FIT"}><Suspense fallback={<p>Loading continuous modal candidate…</p>}><FitNetworkModalPanel geometry={sharedGeometry}/></Suspense></div>}
-      {!screening&&selected==="AIV"&&<div className="local-actions"><button aria-expanded={flareOpen} onClick={()=>{setFlareMounted(true);setFlareOpen(v=>!v);}}>{flareOpen?"Return to single-device calculator":"Open flare network editor"}</button></div>}
+      {!screening&&selected==="AIV"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={flareOpen} onClick={()=>{setFlareMounted(true);setFlareOpen(v=>!v);}}>{flareOpen?"Return to single-device calculator":"Open flare network editor"}</button></div>}
       {!screening&&flareMounted&&<div hidden={!flareOpen||selected!=="AIV"}><Suspense fallback={<p>Loading local flare workspace…</p>}><FlareNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
-      {!screening&&selected==="FIP"&&<div className="local-actions"><button aria-expanded={fipOpen} onClick={()=>{setFipMounted(true);setFipOpen(v=>!v);}}>{fipOpen?"Return to legacy FIP calculator":"Open FIP acoustic network editor"}</button></div>}
+      {!screening&&selected==="FIP"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={fipOpen} onClick={()=>{setFipMounted(true);setFipOpen(v=>!v);}}>{fipOpen?"Return to legacy FIP calculator":"Open FIP acoustic network editor"}</button></div>}
       {!screening&&fipMounted&&<div hidden={!fipOpen||selected!=="FIP"}><Suspense fallback={<p>Loading FIP workspace…</p>}><FipNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
-      {!screening&&selected==="SBC"&&<div className="local-actions"><button aria-expanded={sbcOpen} onClick={()=>{setSbcMounted(true);setSbcOpen(v=>!v);}}>{sbcOpen?"Return to legacy SBC calculator":"Open SBC topology editor"}</button></div>}
+      {!screening&&selected==="SBC"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={sbcOpen} onClick={()=>{setSbcMounted(true);setSbcOpen(v=>!v);}}>{sbcOpen?"Return to legacy SBC calculator":"Open SBC topology editor"}</button></div>}
       {!screening&&sbcMounted&&<div hidden={!sbcOpen||selected!=="SBC"}><Suspense fallback={<p>Loading SBC workspace…</p>}><SbcTopologyPanel geometry={sharedGeometry} catalog={catalog}/></Suspense></div>}
-      {!screening&&selected==="TRANS"&&<div className="local-actions"><button aria-expanded={transOpen} onClick={()=>{setTransMounted(true);setTransOpen(v=>!v);setSlugOpen(false);}}>{transOpen?"Return to legacy transient calculator":"Open transient reach editor"}</button></div>}
-      {!screening&&selected==="TRANS"&&<div className="local-actions"><button aria-expanded={slugOpen} onClick={()=>{setSlugMounted(true);setSlugOpen(v=>!v);setTransOpen(false);}}>{slugOpen?"Return from slug candidate":"Open slug force and history editor"}</button></div>}
+      {!screening&&selected==="TRANS"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={transOpen} onClick={()=>{setTransMounted(true);setTransOpen(v=>!v);setSlugOpen(false);}}>{transOpen?"Return to legacy transient calculator":"Open transient reach editor"}</button></div>}
+      {!screening&&selected==="TRANS"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={slugOpen} onClick={()=>{setSlugMounted(true);setSlugOpen(v=>!v);setTransOpen(false);}}>{slugOpen?"Return from slug candidate":"Open slug force and history editor"}</button></div>}
       {!screening&&slugMounted&&<div hidden={!slugOpen||selected!=="TRANS"}><Suspense fallback={<p>Loading slug candidate…</p>}><SlugCandidatePanel/></Suspense></div>}
       {!screening&&transMounted&&<div hidden={!transOpen||selected!=="TRANS"}><Suspense fallback={<p>Loading transient workspace…</p>}><TransientReachPanel geometry={sharedGeometry} catalog={catalog}/></Suspense></div>}
-      {!screening&&selected==="CAV_FLASH"&&<div className="local-actions"><button aria-expanded={cavOpen} onClick={()=>{setCavMounted(true);setCavOpen(v=>!v);}}>{cavOpen?"Return to legacy cavitation calculator":"Open cavitation device network"}</button></div>}
+      {!screening&&selected==="CAV_FLASH"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={cavOpen} onClick={()=>{setCavMounted(true);setCavOpen(v=>!v);}}>{cavOpen?"Return to legacy cavitation calculator":"Open cavitation device network"}</button></div>}
       {!screening&&cavMounted&&<div hidden={!cavOpen||selected!=="CAV_FLASH"}><Suspense fallback={<p>Loading pressure-device workspace…</p>}><CavitationNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
       <div hidden={!screening&&(selected==="FIT"&&fitNetworkOpen||selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen||selected==="TRANS"&&(transOpen||slugOpen)||selected==="CAV_FLASH"&&cavOpen)}>
       {mechanism?.reference?<section className="local-workbench">
@@ -138,5 +144,6 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
         scope={mechanism&&{id:mechanism.id,title:mechanism.title,methods:mechanism.methods,cases:mechanismCases(mechanism)}}/>:null}
       </div>
     </div>
+    {desktop&&<DesktopResultDock family={selected} open={dockOpen} onOpen={v=>{setDockOpen(v);if(v)setDesktopMode("results")}} openFull={openResults}/>}
   </section>;
 }

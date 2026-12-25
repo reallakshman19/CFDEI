@@ -1,7 +1,7 @@
 name: Pages static build verification
 on:
   push:
-    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot, dot/cfdei-r13-canvas-first, dot/cfdei-r14-catalog-project, dot/cfdei-r15-visual-adapters, dot/cfdei-r152-process-visual, dot/cfdei-r153-advanced-visual, dot/cfdei-r161-unified-register, dot/cfdei-r161-audit-hardening, dot/cfdei-v0-svg-foundation, dot/cfdei-v1-fit-restraints, dot/cfdei-v2-aiv-flare-network, dot/cfdei-v3-aiv-point-power, dot/cfdei-v5-fip-network, dot/cfdei-v6-thermowell-profile, dot/cfdei-v7-sbc-topology, dot/cfdei-v8-transient-reach, dot/cfdei-v9-cavitation-network, dot/cfdei-v10-results-comparison, dot/cfdei-v12-vibration-source-benchmarks, claude/v21-rebase]
+    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot, dot/cfdei-r13-canvas-first, dot/cfdei-r14-catalog-project, dot/cfdei-r15-visual-adapters, dot/cfdei-r152-process-visual, dot/cfdei-r153-advanced-visual, dot/cfdei-r161-unified-register, dot/cfdei-r161-audit-hardening, dot/cfdei-v0-svg-foundation, dot/cfdei-v1-fit-restraints, dot/cfdei-v2-aiv-flare-network, dot/cfdei-v3-aiv-point-power, dot/cfdei-v5-fip-network, dot/cfdei-v6-thermowell-profile, dot/cfdei-v7-sbc-topology, dot/cfdei-v8-transient-reach, dot/cfdei-v9-cavitation-network, dot/cfdei-v10-results-comparison, dot/cfdei-v12-vibration-source-benchmarks, claude/v21-rebase, dot/cfdei-uxg-desktop-foundation]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -10,7 +10,7 @@ permissions:
 env:
   CFDEI_DESKTOP_ONLY: "1"
   # Commit origin/main must be at while a development branch is verified. Update after main moves.
-  CFDEI_MAIN_BASE: "8c4b6ba49b7d634deaab455b135279160de47415"
+  CFDEI_MAIN_BASE: "41b8d4fbefa242373716733d18109d87d073c6e1"
   # Last Pages build without the offline worker. The rollback rehearsal needs it; do not advance it with main.
   CFDEI_ROLLBACK_BASE: "95bd02b507a274ffb7000c064fa53892f54fc3af"
 jobs:
@@ -181,6 +181,9 @@ jobs:
           mkdir -p browser-evidence/v15-fit-network
           node --experimental-strip-types scripts/test-v15-fit-network-numerics.mjs > browser-evidence/v15-fit-network/numerics.json
           CFDEI_V15_NATIVE_ZOOM=1 node scripts/test-v15-fit-network-browser.mjs
+          mkdir -p browser-evidence/uxg-desktop
+          node --experimental-strip-types scripts/test-uxg-desktop-presentation.mjs > browser-evidence/uxg-desktop/numerics.json
+          CFDEI_UXG_NATIVE_ZOOM=1 node scripts/test-uxg-desktop-browser.mjs
           mkdir -p browser-evidence/v16-fip-shared
           node --experimental-strip-types scripts/test-v16-fip-shared-numerics.mjs > browser-evidence/v16-fip-shared/numerics.json
           CFDEI_V16_NATIVE_ZOOM=1 node scripts/test-v16-fip-shared-browser.mjs
@@ -216,7 +219,7 @@ jobs:
           node --experimental-strip-types scripts/test-r12-p0-browser.mjs
           node --experimental-strip-types scripts/test-r12-p1-browser.mjs
       - name: Seal exact desktop pilot candidate and rollback manifest
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot' || github.ref == 'refs/heads/dot/cfdei-r13-canvas-first' || github.ref == 'refs/heads/dot/cfdei-r14-catalog-project' || github.ref == 'refs/heads/dot/cfdei-r15-visual-adapters' || github.ref == 'refs/heads/dot/cfdei-r152-process-visual' || github.ref == 'refs/heads/dot/cfdei-r153-advanced-visual' || github.ref == 'refs/heads/dot/cfdei-r161-unified-register' || github.ref == 'refs/heads/dot/cfdei-r161-audit-hardening' || github.ref == 'refs/heads/dot/cfdei-v0-svg-foundation' || github.ref == 'refs/heads/dot/cfdei-v1-fit-restraints' || github.ref == 'refs/heads/dot/cfdei-v2-aiv-flare-network' || github.ref == 'refs/heads/dot/cfdei-v3-aiv-point-power' || github.ref == 'refs/heads/dot/cfdei-v5-fip-network' || github.ref == 'refs/heads/dot/cfdei-v6-thermowell-profile' || github.ref == 'refs/heads/dot/cfdei-v7-sbc-topology' || github.ref == 'refs/heads/dot/cfdei-v8-transient-reach' || github.ref == 'refs/heads/dot/cfdei-v9-cavitation-network' || github.ref == 'refs/heads/dot/cfdei-v10-results-comparison' || github.ref == 'refs/heads/dot/cfdei-v12-vibration-source-benchmarks' || github.ref == 'refs/heads/claude/v21-rebase')
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/dot/cfdei-p5-desktop-pilot' || github.ref == 'refs/heads/dot/cfdei-r13-canvas-first' || github.ref == 'refs/heads/dot/cfdei-r14-catalog-project' || github.ref == 'refs/heads/dot/cfdei-r15-visual-adapters' || github.ref == 'refs/heads/dot/cfdei-r152-process-visual' || github.ref == 'refs/heads/dot/cfdei-r153-advanced-visual' || github.ref == 'refs/heads/dot/cfdei-r161-unified-register' || github.ref == 'refs/heads/dot/cfdei-r161-audit-hardening' || github.ref == 'refs/heads/dot/cfdei-v0-svg-foundation' || github.ref == 'refs/heads/dot/cfdei-v1-fit-restraints' || github.ref == 'refs/heads/dot/cfdei-v2-aiv-flare-network' || github.ref == 'refs/heads/dot/cfdei-v3-aiv-point-power' || github.ref == 'refs/heads/dot/cfdei-v5-fip-network' || github.ref == 'refs/heads/dot/cfdei-v6-thermowell-profile' || github.ref == 'refs/heads/dot/cfdei-v7-sbc-topology' || github.ref == 'refs/heads/dot/cfdei-v8-transient-reach' || github.ref == 'refs/heads/dot/cfdei-v9-cavitation-network' || github.ref == 'refs/heads/dot/cfdei-v10-results-comparison' || github.ref == 'refs/heads/dot/cfdei-v12-vibration-source-benchmarks' || github.ref == 'refs/heads/claude/v21-rebase' || github.ref == 'refs/heads/dot/cfdei-uxg-desktop-foundation')
         run: node scripts/create-pilot-release-receipt.mjs
       - uses: actions/upload-artifact@v4
         if: always()

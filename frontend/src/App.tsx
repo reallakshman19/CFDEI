@@ -1,3 +1,4 @@
+import {DesktopWorkspaceProvider} from './components/DesktopWorkspace';
 import {ResultHubProvider} from './components/ResultHubContext';
 import { OfflineDelivery, useOnlineStatus } from "./components/OfflineDelivery";
 import type { StlInfo, SpoolInput } from "./components/StlSpoolControls";
@@ -46,6 +47,10 @@ const ResultInventoryPanel=lazy(()=>import("./components/ResultInventoryPanel"))
 export default function App(){return <ResultHubProvider><MainApp/></ResultHubProvider>}
 function MainApp() {
   const online=useOnlineStatus();
+  // Presentation opt-in only. Never changes a method, physical draft or solver default.
+  const [desktopView,setDesktopView]=useState(()=>{try{return localStorage.getItem("cfdei-desktop-workspace")==="enabled"}catch{return false}});
+  function toggleDesktopView(){setDesktopView(p=>{const next=!p;try{localStorage.setItem("cfdei-desktop-workspace",next?"enabled":"legacy")}catch{}return next})}
+
   // Session-scoped opt-in: a saved endpoint alone never enables network activity.
   const [nativeMode,setNativeMode]=useState(()=>{try{return sessionStorage.getItem("cfdei-native-mode")==="enabled";}catch{return false;}});
   const nativeModeRef=useRef(nativeMode);nativeModeRef.current=nativeMode;
@@ -440,7 +445,7 @@ function MainApp() {
             Launch Solver Job
           </button></div></div>;
   return (
-    <main className="desktop-shell" style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1380, margin: "0 auto", padding: "1rem" }}>
+    <main className={"desktop-shell"+(desktopView&&tab==="local"?" uxg-desktop":"")} style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1380, margin: "0 auto", padding: "1rem" }}>
       <a className="workspace-skip" href="#current-workspace" onClick={e=>{e.preventDefault();const target=document.getElementById("current-workspace");target?.focus();target?.scrollIntoView({block:"start"});}}>Skip to current workspace</a>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
@@ -450,7 +455,7 @@ function MainApp() {
           </div>
         </div>
         <div className="workspace-header-controls">
-          <span data-workspace-mode={nativeMode?"native":"static"}>{nativeMode?"Native mode enabled · remote jobs continue if monitoring stops":"Static workspace · no API or login"}</span>
+          <button type="button" className="uxg-toggle" aria-pressed={desktopView} onClick={toggleDesktopView}>{desktopView?"Legacy workspace layout":"Desktop model workspace"}</button><span data-workspace-mode={nativeMode?"native":"static"}>{nativeMode?"Native mode enabled · remote jobs continue if monitoring stops":"Static workspace · no API or login"}</span>
           <button className="workspace-mode-toggle" type="button" onClick={nativeMode?disableNative:enableNative}>{nativeMode?"Disable Native 3D Mode":"Enable Native 3D Mode"}</button>
           {nativeMode&&<span style={{ color: connected ? "#4ade80" : "#94a3b8" }}>
             Job monitoring: <strong>{connected ? "LIVE" : "IDLE"}</strong>
@@ -482,8 +487,8 @@ function MainApp() {
       </div>
       {nativeMode&&(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       <div id="current-workspace" role="region" tabIndex={-1} aria-label="Current workspace" className="workspace-focus-target">
-      <div hidden={tab!=="local"}><MechanismWorkbench key={localEntry} scalarMounted={tab==="local"||tab==="exports"} draft={localDraft} temporaryDraft={Boolean(localDraft&&registerDraftRef.current===localDraft)} onCaseChange={setLocalCase}
-        openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>routeWithFocus("exports")}/></div>
+      <div hidden={tab!=="local"}><DesktopWorkspaceProvider value={desktopView}><MechanismWorkbench key={localEntry} scalarMounted={tab==="local"||tab==="exports"} draft={localDraft} temporaryDraft={Boolean(localDraft&&registerDraftRef.current===localDraft)} onCaseChange={setLocalCase}
+        openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>routeWithFocus("exports")}/></DesktopWorkspaceProvider></div>
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
