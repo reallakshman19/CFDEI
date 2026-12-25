@@ -1,0 +1,75 @@
+name: UXG desktop native-zoom paired qualification
+on:
+  push:
+    branches: [dot/cfdei-uxg-native-paired-qualification]
+permissions:
+  contents: read
+env:
+  CFDEI_UXG_CANDIDATE: 2ec4bfc502078d8a383c82ce842105690a097978
+  CFDEI_UXG_BASELINE: 41b8d4fbefa242373716733d18109d87d073c6e1
+jobs:
+  paired:
+    name: Paired actual Chromium ${{ matrix.zoom }} percent
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        zoom: [100, 125, 150]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          ref: 41b8d4fbefa242373716733d18109d87d073c6e1
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            candidate/frontend/package-lock.json
+            baseline/frontend/package-lock.json
+      - name: Confirm candidate source custody
+        run: |
+          test "$(git -C candidate rev-parse HEAD^)" = "$CFDEI_UXG_CANDIDATE"
+          test "$(git -C baseline rev-parse HEAD)" = "$CFDEI_UXG_BASELINE"
+          git -C candidate diff --exit-code "$CFDEI_UXG_CANDIDATE" HEAD -- frontend/src frontend/public frontend/package.json frontend/package-lock.json frontend/vite.config.ts backend
+      - name: Build the exact baseline and candidate static packages
+        run: |
+          (cd baseline/frontend && npm ci && npm run build:pages)
+          (cd candidate/frontend && npm ci && npm run build:pages && npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium)
+      - name: Actual Chromium paired journeys at ${{ matrix.zoom }} percent
+        working-directory: candidate/frontend
+        env:
+          CFDEI_UXG_NATIVE_PAIRS: '1'
+          CFDEI_UXG_PAIR_ZOOM: ${{ matrix.zoom }}
+          CFDEI_UXG_BASELINE_URL: http://127.0.0.1:4174/CFDEI/
+          CFDEI_TEST_URL: http://127.0.0.1:4173/CFDEI/
+          CFDEI_BROWSER_EVIDENCE: browser-evidence/uxg-native-paired
+        run: |
+          mkdir -p "$CFDEI_BROWSER_EVIDENCE"
+          (cd ../../baseline/frontend && npm run preview -- --base /CFDEI/ --host 127.0.0.1 --port 4174) &
+          b=$!
+          npm run preview -- --base /CFDEI/ --host 127.0.0.1 --port 4173 &
+          c=$!
+          trap 'kill "$b" "$c" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl --fail --silent "$CFDEI_UXG_BASELINE_URL" >/dev/null && curl --fail --silent "$CFDEI_TEST_URL" >/dev/null && break; sleep 1; done
+          node scripts/measure-uxg-core-browser.mjs
+          node scripts/measure-uxg-aiv-browser.mjs
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const root=process.env.CFDEI_BROWSER_EVIDENCE,zoom=Number(process.env.CFDEI_UXG_PAIR_ZOOM),core=JSON.parse(fs.readFileSync(root+'/uxg-core-paired/report.json','utf8')),aiv=JSON.parse(fs.readFileSync(root+'/uxg-measure/paired-aiv.json','utf8'));
+          for(const r of [core,aiv]){assert.equal(r.exactPhysicalParity,true);assert.equal(r.runs.length,12);assert.ok(r.runs.every(x=>x.zoom?.actual===true&&x.zoom.percent===zoom&&x.zoom.zoom===zoom/100));}
+          const combined=core.summary.map((x,i)=>{const y=aiv.summary[i];assert.equal(x.warm,y.warm);const baseline=x.baselineClicks+y.baselineClicks,candidate=x.candidateClicks+y.candidateClicks;return {warm:x.warm,baseline,candidate,reductionPct:100*(baseline-candidate)/baseline,core:x.each,aiv:y}});
+          fs.writeFileSync(root+'/combined.json',JSON.stringify({zoom,baseline:process.env.CFDEI_UXG_BASELINE,candidate:process.env.CFDEI_UXG_CANDIDATE,qualificationCommit:process.env.GITHUB_SHA,physicalParity:true,combined,limits:'Automated controlled fixture sessions only, not human or engineering qualification. Continuous FIT inventory baseline unavailable, excluded. No omitted case/physical reviews.'},null,2));
+          console.log(JSON.stringify(combined,null,2));assert.ok(combined.every(x=>x.reductionPct>=30),'First and warm click target required at each genuine native zoom');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uxg-native-paired-${{ matrix.zoom }}
+          path: candidate/frontend/browser-evidence/uxg-native-paired/
+          if-no-files-found: warn
