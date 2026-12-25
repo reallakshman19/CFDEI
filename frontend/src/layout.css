@@ -756,3 +756,14 @@ input[type="file"] { width: 100%; }
 .uxg-plant-quick-nav button{border:1px solid #54738e;border-radius:4px;color:#e2e8f0;background:#20354b;padding:4px 7px;white-space:normal}
 .uxg-plant-quick-nav button:disabled{opacity:.6;cursor:not-allowed}
 .uxg-plant-quick-nav [role=alert]{flex:1 1 100%;padding:4px 6px;border-left:3px solid #fbbf24;background:#3a2b16}
+.uxg-mechanisms .fit-source-span-picker{padding:8px;margin:4px 0;min-width:0}
+.uxg-mechanisms .fit-source-span-picker h3{font-size:14px;margin:0 0 4px}
+.uxg-mechanisms .fit-source-span-picker p{font-size:12px;line-height:1.4;margin:4px 0}
+.uxg-mechanisms .fit-source-span-picker .uxg-filter{flex-wrap:wrap;align-items:flex-end}
+.uxg-mechanisms .fit-source-span-picker .uxg-filter label:last-child{flex:2 1 300px;min-width:0}
+.uxg-mechanisms .fit-source-span-picker select{max-width:100%;min-width:0}
+.uxg-mechanisms .fit-source-span-picker .fit-source-span-review{border-top:1px solid #49677e;margin-top:6px;padding-top:5px}
+.uxg-mechanisms .fit-source-span-picker fieldset{display:flex;flex-wrap:wrap;gap:6px;min-width:0;align-items:flex-start}
+.uxg-mechanisms .fit-source-span-picker fieldset .uxg-dock-table,.uxg-mechanisms .fit-source-span-picker fieldset p{flex:1 1 100%;min-width:0}
+.uxg-mechanisms .fit-source-span-picker input[type=checkbox]{width:auto;min-width:0}
+.uxg-mechanisms .fit-source-span-picker{scroll-margin-top:75px}
