@@ -1,6 +1,7 @@
 // V2 AIV-A: directed topology and declared source operating cases. No hydraulic,
 // attenuation, point power, fatigue or LOF solver. Existing AIV worker is used verbatim.
 import {NETWORK_LIMITS,emptyNetworkDocument,networkEngineeringKey,readNetworkDocument,validId,type NetworkDocument,type NetworkEdge,type SourceRef} from "./networkDocument.ts";
+import {fullSharedPipingGraph} from './sharedPipingGraph.ts';
 import type {GeometryDraft} from "../engineering/uxml/model.ts";
 import type {EngineeringResult,FieldValues} from "../engineering/values.ts";
 import {csvCell} from "../engineering/csvSafe.ts";
@@ -129,6 +130,9 @@ export function flareFromGeometry(g:GeometryDraft,id:string):FlareDocument{
  const graph=readNetworkDocument({schema:"CFDEI-network-document/1",documentId:id,engineeringRevision:0,presentationRevision:0,nodes:roots.map(r=>{const a=known.get(r)!;return {id:xid.get(r),kind:"junction",label:r.slice(0,200),position:{x:70+620*(a.pointMm.x-minX)/scale,y:60+260*(a.pointMm.y-minY)/scale},source:ref("Anchor "+r)};}),edges:supported.map((s,i)=>({id:"U-E-"+(i+1),label:s.id.slice(0,200),from:xid.get(find(s.startAnchorId)),to:xid.get(find(s.endAnchorId)),lengthM:typeof s.lengthMm==="number"&&s.lengthMm>0?s.lengthMm/1000:null,source:ref("Segment "+s.id)})),attachments:[]});
  const edgeReviews=supported.map((s,i)=>({...blankEdge("U-E-"+(i+1)),odM:s.section?String(s.section.odMm/1000):"",wallM:s.section?String(s.section.wallMm/1000):"",basis:"Source segment "+s.id.slice(0,400)+"; flow direction unresolved"}));
  return readFlare({schema:FLARE_SCHEMA,revision:0,graph,cases:[],edgeReviews,importNote:"Reviewed UXML straight-segment subset only; "+(g.segments.length-supported.length)+" segments omitted or unresolved. Source orientation not flow direction. Original UXML stays in geometry custody. No source/assessment/vessel tags inferred; review every edge direction and missing continuity."});
+}
+export function flareFromSharedPiping(g:GeometryDraft,id:string):FlareDocument{
+ const model=fullSharedPipingGraph(g,id);return readFlare({schema:FLARE_SCHEMA,revision:0,graph:model.graph,cases:[],edgeReviews:model.reaches.map(r=>({...blankEdge(r.id),lineId:r.line,material:r.material,odM:r.odM,wallM:r.wallM,basis:r.basis})),importNote:model.note});
 }
 // Topology inventory only, not a declaration that the required welded points
 // are complete. A terminal outside an explicit vessel is unresolved.
