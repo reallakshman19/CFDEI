@@ -43,11 +43,12 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   const [networkOpen,setNetworkOpen]=useState(false),[networkMounted,setNetworkMounted]=useState(false);
   const [namedWorkspace,setNamedWorkspace]=useState(false),[currentCase,setCurrentCase]=useState<LocalProject|null>(null),[catalog,setCatalog]=useState<Catalog|null>(null);
   const [sharedGeometry,setSharedGeometry]=useState<ImportedGeometry|null>(null);
+  const [sharedPipingGeometry,sharePipingGeometry]=useState<ImportedGeometry|null>(null);
   const [fitObservation,setFitObservation]=useState<LocalProject["modal_evidence"]>();
-  const [standalone,setStandalone]=useState<{selected:string;geometry:ImportedGeometry|null;fitObservation:LocalProject["modal_evidence"]}|null>(null);
+  const [standalone,setStandalone]=useState<{selected:string;geometry:ImportedGeometry|null;pipingGeometry:ImportedGeometry|null;fitObservation:LocalProject["modal_evidence"]}|null>(null);
   const [confirmExit,setConfirmExit]=useState(false);
-  const beginNamed=()=>{if(!namedWorkspace)setStandalone({selected,geometry:sharedGeometry,fitObservation});setConfirmExit(false);setNamedWorkspace(true);};
-  const exitNamed=()=>{const prior=standalone;setNamedWorkspace(false);setConfirmExit(false);setStandalone(null);setLibraryOpen(false);setSharedGeometry(prior?.geometry??null);setFitObservation(prior?.fitObservation);choose(prior?.selected??"FIT");publishCase(null);setEntry(e=>({sequence:e.sequence+1}));};
+  const beginNamed=()=>{if(!namedWorkspace)setStandalone({selected,geometry:sharedGeometry,pipingGeometry:sharedPipingGeometry,fitObservation});setConfirmExit(false);setNamedWorkspace(true);};
+  const exitNamed=()=>{const prior=standalone;setNamedWorkspace(false);setConfirmExit(false);setStandalone(null);setLibraryOpen(false);setSharedGeometry(prior?.geometry??null);sharePipingGeometry(prior?.pipingGeometry??null);setFitObservation(prior?.fitObservation);choose(prior?.selected??"FIT");publishCase(null);setEntry(e=>({sequence:e.sequence+1}));};
   // Local-only observation of the last FIT run; it is never a field transfer.
   // A fresh/invalidated FIT case supersedes the earlier observation.
   const publishCase=useCallback((p:LocalProject|null)=>{
@@ -108,7 +109,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
     </section></WorkspaceDisclosure>}
     {!screening&&networkMounted&&<div hidden={!networkOpen}><Suspense fallback={<p role="status">Loading network authoring…</p>}><NetworkFoundationPanel/></Suspense></div>}
     {!screening&&<details className="r14-library-entry" open={libraryOpen} onToggle={e=>{setLibraryOpen(e.currentTarget.open);if(e.currentTarget.open)setLibraryMounted(true);}}><summary>Offline projects and catalogs{namedWorkspace?" · named case workspace":""}</summary>
-      {libraryMounted&&<Suspense fallback={<p>Loading local library…</p>}><ProjectCatalogPanel current={currentCase} geometry={sharedGeometry} onCatalog={setCatalog} onShowEditor={f=>{showEditor(f);setLibraryOpen(false);}} onOpen={(d,g)=>{beginNamed();choose(familyFor(d.method));setFitObservation(undefined);setSharedGeometry(g);setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:d}));setLibraryOpen(false);}} onNew={()=>{beginNamed();setSharedGeometry(null);setFitObservation(undefined);if(references.includes(selected)||selected==="all")choose("FIT");setEntry(e=>({sequence:e.sequence+1,focus:"inputs"}));setLibraryOpen(false);}}/></Suspense>}
+      {libraryMounted&&<Suspense fallback={<p>Loading local library…</p>}><ProjectCatalogPanel current={currentCase} geometry={sharedGeometry} onCatalog={setCatalog} onShowEditor={f=>{showEditor(f);setLibraryOpen(false);}} onOpen={(d,g)=>{beginNamed();choose(familyFor(d.method));setFitObservation(undefined);setSharedGeometry(g);sharePipingGeometry(null);setEntry(e=>({sequence:e.sequence+1,focus:"inputs",draft:d}));setLibraryOpen(false);}} onNew={()=>{beginNamed();setSharedGeometry(null);sharePipingGeometry(null);setFitObservation(undefined);if(references.includes(selected)||selected==="all")choose("FIT");setEntry(e=>({sequence:e.sequence+1,focus:"inputs"}));setLibraryOpen(false);}}/></Suspense>}
     </details>}
     </div>
     <div className={desktop?"uxg-navigation-strip":undefined}><div className="mechanism-tabs" role="tablist" aria-label="Screening mechanisms">
@@ -129,9 +130,9 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
     <div role="tabpanel" id={idPrefix+"-panel"} aria-labelledby={idPrefix+"-"+selected}>
       {desktop&&selected==="FIT"&&!fitNetworkOpen&&fitPlantQuickNav}
       {!screening&&selected==="FIT"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={fitNetworkOpen} onClick={()=>{setFitNetworkMounted(true);setFitNetworkOpen(v=>!v);}}>{fitNetworkOpen?"Return to existing FIT calculator":"Open FIT network modal editor"}</button></div>}
-      {!screening&&fitNetworkMounted&&<div hidden={!fitNetworkOpen||selected!=="FIT"}><Suspense fallback={<p>Loading continuous modal candidate…</p>}><FitNetworkModalPanel geometry={sharedGeometry}/></Suspense></div>}
+      {!screening&&fitNetworkMounted&&<div hidden={!fitNetworkOpen||selected!=="FIT"}><Suspense fallback={<p>Loading continuous modal candidate…</p>}><FitNetworkModalPanel geometry={sharedGeometry} onSharePipingGeometry={sharePipingGeometry}/></Suspense></div>}
       {!screening&&selected==="AIV"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={flareOpen} onClick={()=>{setFlareMounted(true);setFlareOpen(v=>!v);}}>{flareOpen?"Return to single-device calculator":"Open flare network editor"}</button></div>}
-      {!screening&&flareMounted&&<div hidden={!flareOpen||selected!=="AIV"}><Suspense fallback={<p>Loading local flare workspace…</p>}><FlareNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
+      {!screening&&flareMounted&&<div hidden={!flareOpen||selected!=="AIV"}><Suspense fallback={<p>Loading local flare workspace…</p>}><FlareNetworkPanel geometry={sharedGeometry} pipingGeometry={sharedPipingGeometry}/></Suspense></div>}
       {!screening&&selected==="FIP"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={fipOpen} onClick={()=>{setFipMounted(true);setFipOpen(v=>!v);}}>{fipOpen?"Return to legacy FIP calculator":"Open FIP acoustic network editor"}</button></div>}
       {!screening&&fipMounted&&<div hidden={!fipOpen||selected!=="FIP"}><Suspense fallback={<p>Loading FIP workspace…</p>}><FipNetworkPanel geometry={sharedGeometry}/></Suspense></div>}
       {!screening&&selected==="SBC"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={sbcOpen} onClick={()=>{setSbcMounted(true);setSbcOpen(v=>!v);}}>{sbcOpen?"Return to legacy SBC calculator":"Open SBC topology editor"}</button></div>}
