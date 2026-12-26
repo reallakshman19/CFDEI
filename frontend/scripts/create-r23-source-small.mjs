@@ -1,0 +1,13 @@
+import {writeFile} from 'node:fs/promises';
+import {blankAuthorDraft,blankAuthorComponent,addAuthorNode,addAuthorProfile,addAuthorComponent,addAuthorSupportRow,authoredExport} from '../src/engineering/uxml/pipingAuthoring.ts';
+let d={...blankAuthorDraft(),name:'Independent nonuniform small authored tree',basis:'Synthetic geometry fixture, no operating inference'};
+const common={temperatureC:20,pressureKPa:100,metalDensity:7850,fluidDensity:0,insulationMm:0,insulationDensity:0,corrosionMm:0};
+d=addAuthorProfile(d,{...common,id:'P-A',description:'Synthetic large tube',material:'Synthetic large tube',odMm:168.3,wallMm:7.11,nominalBoreMm:150});
+d=addAuthorProfile(d,{...common,id:'P-B',description:'Synthetic smaller branch tube',material:'Synthetic smaller branch tube',odMm:114.3,wallMm:6,nominalBoreMm:100,metalDensity:7900});
+for(const [id,x,y] of [['A',0,0],['TIN',2000,0],['CP',2143,0],['TOUT',2286,0],['B',5000,0],['BP',2143,143],['C',2143,1800],['D',2143,3600]])d=addAuthorNode(d,{id,x,y,z:0});
+const pipe=(id,from,to,profileId)=>{d=addAuthorComponent(d,{...blankAuthorComponent('PIPE'),id,from,to,profileId,line:profileId})};
+pipe('MAIN-A','A','TIN','P-A');d=addAuthorComponent(d,{...blankAuthorComponent('TEE'),id:'TEE-1',from:'TIN',center:'CP',to:'TOUT',branch:'BP',line:'P-A',profileId:'P-A',secondaryProfileId:'P-B',dryMassKg:8});pipe('MAIN-B','TOUT','B','P-A');pipe('BR-1','BP','C','P-B');pipe('BR-2','C','D','P-B');
+const rest={kind:'REST',unilateral:false,gapMm:null,stiffnessNPerMm:null,springRateNPerMm:null};
+d=addAuthorSupportRow(d,'S-BR','BR-2',500,rest);d=addAuthorSupportRow(d,'S-MAIN','MAIN-B',1000,rest);
+const g=authoredExport(d);await writeFile(new URL('../tests/fixtures/r23-source-linked/small-nonuniform.uxml',import.meta.url),g.xml);await writeFile(new URL('../tests/fixtures/r23-source-linked/small-nonuniform-draft.json',import.meta.url),JSON.stringify(d,null,2));
+console.log(g.topology.nodes.length,g.topology.edges.length);

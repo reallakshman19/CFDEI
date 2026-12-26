@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import {readFile,writeFile,mkdir} from "node:fs/promises";
+import {resolve,join} from "node:path";
+import {createHash} from "node:crypto";
+import {authoredAivRouteReceipt,traceAuthoredAivRoute} from "../src/engineering/diagnostics/authoredAivRoutes.ts";
+const raw=await readFile(new URL("../tests/fixtures/r23-aiv-source/exact-authored-route-reference.json",import.meta.url));assert.equal(createHash("sha256").update(raw).digest("hex"),"e14a1e8eedfd04e37d8cbee5f37137c0fbcbfbbf84394aa5930b391ff8e0c87c");
+const reference=JSON.parse(raw),base=resolve(process.env.CFDEI_AUTHORED_BATCH_SOURCE??resolve(process.env.CFDEI_BROWSER_EVIDENCE??"browser-evidence","r23-large-authoring")),out=resolve(process.env.CFDEI_BROWSER_EVIDENCE??"browser-evidence","r23-aiv-authored-route");await mkdir(out,{recursive:true});const checks=[],tiers=[],close=(x,y)=>assert.ok(Math.abs(x-y)<1e-8,x+" != "+y);
+for(const t of reference.tiers){
+ const bytes=new Uint8Array(await readFile(join(base,"authored-"+t.authorJoints+".uxml"))),input={tier:t.authorJoints,reviewed:true,caseId:"SYNTHETIC-AUTHORED-AIV",group:"BRANCHES-TO-TRUNK-END"};
+ const r=await authoredAivRouteReceipt(input,bytes,"authored-"+t.authorJoints+".uxml");
+ assert.equal(r.sourceSha256,t.sourceSha256);assert.equal(r.sourceBytes,t.sourceBytes);assert.equal(r.recipeBasis,t.recipe.basis);assert.equal(r.counts.workingNodes,t.workingNodes);assert.equal(r.counts.workingEdges,t.workingEdges);assert.equal(r.counts.supportRows,t.supportRows);assert.equal(r.counts.activeSources,t.activeSources.length);assert.equal(r.counts.sourceRows,t.activeSources.length+1);assert.equal(r.working.nodes.flatMap(n=>n.sourceSupports).length,t.supportRows);assert.equal(r.topologySha256,createHash("sha256").update(JSON.stringify(r.working)).digest("hex"));
+ const inactive=r.inventory.find(s=>s.state==="inactive");assert.equal(inactive.sourceAnchorId,t.inactiveInletAnchorId);assert.equal(inactive.sourcePortId,t.inactiveInletPortId);
+ for(const s of t.activeSources){const inv=r.inventory.find(x=>x.sourceAnchorId===s.sourceAnchorId);assert.equal(inv.sourcePortId,s.sourcePortId);for(const q of s.routes){const point=r.points.find(p=>p.pointAnchorId===q.pointAnchorId),route=point.routes.find(x=>x.sourceAnchorId===s.sourceAnchorId);close(route.distanceM,q.lengthM);route.signedDeltaM.forEach((x,i)=>close(x,q.signedDeltaM[i]));assert.equal(route.status,"UNIQUE_REVIEWED_GEOMETRY");assert.equal(route.pointPwlDb,null);assert.equal(route.lof,null);}}
+ for(const s of [t.activeSources[0],t.activeSources.at(-1)])for(const q of s.routes){const trace=traceAuthoredAivRoute(r,s.sourceAnchorId,q.pointAnchorId);close(trace.distanceM,q.lengthM);trace.signedDeltaM.forEach((x,i)=>close(x,q.signedDeltaM[i]));assert.ok(trace.edgeIds.length>0&&trace.stationRowIds.length>0);}
+ assert.equal(r.engineeringQualified,false);assert.equal(r.pointPwlDb,null);assert.equal(r.lof,null);assert.ok(r.visits===2*r.counts.workingEdges);assert.ok(r.typedBytes<400000);assert.ok(r.elapsedMs<30000);
+ await writeFile(join(out,"route-"+t.authorJoints+".json"),JSON.stringify(r));tiers.push({sourceSha256:r.sourceSha256,topologySha256:r.topologySha256,counts:r.counts,visits:r.visits,typedBytes:r.typedBytes,elapsedMs:r.elapsedMs,pointBounds:r.points.map(p=>({anchorId:p.pointAnchorId,bounds:p.distanceBoundsM}))});
+ if(t.authorJoints===1000){const changed=bytes.slice();changed[100]^=1;await assert.rejects(()=>authoredAivRouteReceipt(input,changed,"tampered.uxml"),/SHA/);await assert.rejects(()=>authoredAivRouteReceipt({...input,reviewed:false},bytes,"same.uxml"),/review/);await assert.rejects(()=>authoredAivRouteReceipt({...input,tier:5000},bytes,"wrong-tier.uxml"),/SHA/);await assert.rejects(()=>authoredAivRouteReceipt({...input,group:"OTHER"},bytes,"same.uxml"),/review/);assert.throws(()=>traceAuthoredAivRoute(r,t.inactiveInletAnchorId,t.pointAnchorIds[0]));}
+}
+checks.push("All exact source SHA, recipe, physical nodes/edges, support stations, source/point port and anchor identities reconciled at 1k/5k/10k");
+checks.push("All independent branch source-to-two-target distances and signed vectors matched; selected route IDs and actual source support station IDs recovered");
+checks.push("Source bytes/tier/case/group/review and inactive route refusal, no point PWL or LOF");
+const report={passed:checks.length,checks,tiers,engineeringQualified:false};await writeFile(join(out,"numerics.json"),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));

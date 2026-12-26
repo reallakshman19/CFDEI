@@ -1,0 +1,476 @@
+{
+  "schema": "CFDEI-R23-actual-source-review-reference/1",
+  "scope": "exact authored source UXML bytes, independent full sparse planar tree, reviewed synthetic dry mass/tee equivalent stiffness/support/load assumptions only",
+  "assumptions": {
+    "pipeEByProfile": {
+      "P-A": 200000000000.0,
+      "P-B": 195000000000.0,
+      "P6": 200000000000.0
+    },
+    "teeLegEAI": [
+      130000000000.0,
+      0.004,
+      7.5e-06
+    ],
+    "teeMass": "declared source dry allocated by leg length",
+    "pipeMass": "nominal source steel section and dry material density; no support mass inferred",
+    "rootClamp": "explicit synthetic global X/Y/Rz at (0,0)",
+    "largeSupport": "all source REST rows explicitly assigned synthetic bilateral springs [8e7,8e7,2e6] except T1 branch rows reviewed inactive (zero); not inferred from REST",
+    "smallSupport": "S-BR [2e6,3e6,1e5]; S-MAIN [4e6,5e6,2e5]",
+    "loads": "exact point coordinates deterministic synthetic signed Fx/Fy/Mz, root fixed loads zero"
+  },
+  "gates": {
+    "freqRel": 1e-06,
+    "staticRel": 1e-07,
+    "staticAbs": 1e-09,
+    "massRel": 1e-11,
+    "normalizedModalResidual": 1e-07,
+    "normalizedStaticResidual": 1e-08,
+    "globalEquilibrium": 1e-08,
+    "orthogonality": 1e-07,
+    "maxTypedArrayBytes": 33554432,
+    "maxTierWallMs": 60000,
+    "maxIterationPerMode": 240,
+    "maxPhysicalNodes": 12000,
+    "maxFreeDof": 36000
+  },
+  "tiers": [
+    {
+      "tag": "small",
+      "sourceSha256": "54f514c60e5296ffed842541775520590075430bb559ee234ac45b4074b602aa",
+      "sourceBytes": 26078,
+      "authoredJoints": 8,
+      "workingNodes": 10,
+      "elements": 9,
+      "freeDof": 27,
+      "fixedDof": 3,
+      "sourceSupportRows": 2,
+      "activeSpringStations": 2,
+      "inactiveSourceStations": 0,
+      "totalMassKg": 196.9859679183076,
+      "pipeDryMassKg": 188.9859679183076,
+      "declaredTeeMassKg": 8,
+      "totalMemberLengthM": 8.6,
+      "signedApplied": [
+        -800.0,
+        -2400.0,
+        -4399.6
+      ],
+      "signedReactions": [
+        800.0000000000069,
+        2400.0000000003206,
+        4399.600000000713
+      ],
+      "staticCompliance": 0.9043597094015003,
+      "staticProbes": [
+        {
+          "pointMm": [
+            2000,
+            0
+          ],
+          "dof": 0,
+          "displacement": -5.211727224133055e-07
+        },
+        {
+          "pointMm": [
+            2000,
+            0
+          ],
+          "dof": 1,
+          "displacement": -0.00025197777069505965
+        },
+        {
+          "pointMm": [
+            2000,
+            0
+          ],
+          "dof": 2,
+          "displacement": -9.461319858263003e-05
+        },
+        {
+          "pointMm": [
+            2143,
+            2300
+          ],
+          "dof": 0,
+          "displacement": -0.0003046538571888237
+        },
+        {
+          "pointMm": [
+            2143,
+            2300
+          ],
+          "dof": 1,
+          "displacement": -0.000259900868508015
+        },
+        {
+          "pointMm": [
+            2143,
+            2300
+          ],
+          "dof": 2,
+          "displacement": 0.0003532676779422572
+        },
+        {
+          "pointMm": [
+            5000,
+            0
+          ],
+          "dof": 0,
+          "displacement": -9.99603824846825e-07
+        },
+        {
+          "pointMm": [
+            5000,
+            0
+          ],
+          "dof": 1,
+          "displacement": -0.00029565930127817806
+        },
+        {
+          "pointMm": [
+            5000,
+            0
+          ],
+          "dof": 2,
+          "displacement": -8.061908622228694e-05
+        }
+      ],
+      "frequencyHz": [
+        24.667337517058865,
+        26.808896667574558,
+        43.076641284506614
+      ],
+      "nextModeHz": 60.216228206111815,
+      "referenceWallMs": 11.008671000126924
+    },
+    {
+      "tag": "1000",
+      "sourceSha256": "22cdf17e6ee49567b4048423a07955e6f9b0b39a2527279af3f7c27955e07049",
+      "sourceBytes": 3561822,
+      "authoredJoints": 1000,
+      "workingNodes": 1101,
+      "elements": 1100,
+      "freeDof": 3300,
+      "fixedDof": 3,
+      "sourceSupportRows": 101,
+      "activeSpringStations": 98,
+      "inactiveSourceStations": 3,
+      "totalMassKg": 28448.192561546563,
+      "pipeDryMassKg": 28085.692561546563,
+      "declaredTeeMassKg": 362.5,
+      "totalMemberLengthM": 1006.1470000000014,
+      "signedApplied": [
+        900.0,
+        -722400.0,
+        -42963539.6
+      ],
+      "signedReactions": [
+        -900.0000000094115,
+        722400.000000014,
+        42963539.60000073
+      ],
+      "staticCompliance": 468.5192626832975,
+      "staticProbes": [
+        {
+          "pointMm": [
+            999.9999999999999,
+            0
+          ],
+          "dof": 0,
+          "displacement": 1.045887727961496e-06
+        },
+        {
+          "pointMm": [
+            999.9999999999999,
+            0
+          ],
+          "dof": 1,
+          "displacement": -0.00017466487507461294
+        },
+        {
+          "pointMm": [
+            999.9999999999999,
+            0
+          ],
+          "dof": 2,
+          "displacement": -0.0008782078205995988
+        },
+        {
+          "pointMm": [
+            60000,
+            3143
+          ],
+          "dof": 0,
+          "displacement": -1.1323314031109015e-05
+        },
+        {
+          "pointMm": [
+            60000,
+            3143
+          ],
+          "dof": 1,
+          "displacement": -0.0002070537377422635
+        },
+        {
+          "pointMm": [
+            60000,
+            3143
+          ],
+          "dof": 2,
+          "displacement": 2.388120268987733e-06
+        },
+        {
+          "pointMm": [
+            120000,
+            0
+          ],
+          "dof": 0,
+          "displacement": -8.865809546393681e-05
+        },
+        {
+          "pointMm": [
+            120000,
+            0
+          ],
+          "dof": 1,
+          "displacement": -0.0031476530880041953
+        },
+        {
+          "pointMm": [
+            120000,
+            0
+          ],
+          "dof": 2,
+          "displacement": -0.0009824294365260648
+        }
+      ],
+      "frequencyHz": [
+        0.15946271851470972,
+        1.002184930251053,
+        2.8120241840067863
+      ],
+      "nextModeHz": 5.517457067451465,
+      "referenceWallMs": 466.72521200025585
+    },
+    {
+      "tag": "5000",
+      "sourceSha256": "c42b6cccc1b697cb10101b1b92030fb5085ecab4f67beeef36f4f392ff4df71f",
+      "sourceBytes": 17920239,
+      "authoredJoints": 5000,
+      "workingNodes": 5514,
+      "elements": 5513,
+      "freeDof": 16539,
+      "fixedDof": 3,
+      "sourceSupportRows": 514,
+      "activeSpringStations": 511,
+      "inactiveSourceStations": 3,
+      "totalMassKg": 142023.6873695034,
+      "pipeDryMassKg": 140186.1873695034,
+      "declaredTeeMassKg": 1837.5,
+      "totalMemberLengthM": 5023.021000000005,
+      "signedApplied": [
+        300.0,
+        -3605000.0,
+        -1064302649.8
+      ],
+      "signedReactions": [
+        -300.0000000152304,
+        3605000.000000046,
+        1064302649.8000135
+      ],
+      "staticCompliance": 1794.4108948779751,
+      "staticProbes": [
+        {
+          "pointMm": [
+            999.9999999999999,
+            0
+          ],
+          "dof": 0,
+          "displacement": 1.0456167124703407e-06
+        },
+        {
+          "pointMm": [
+            999.9999999999999,
+            0
+          ],
+          "dof": 1,
+          "displacement": -0.00016978700576413734
+        },
+        {
+          "pointMm": [
+            999.9999999999999,
+            0
+          ],
+          "dof": 2,
+          "displacement": -0.0008534367648498038
+        },
+        {
+          "pointMm": [
+            292000,
+            16143
+          ],
+          "dof": 0,
+          "displacement": -0.0009034254784115042
+        },
+        {
+          "pointMm": [
+            292000,
+            16143
+          ],
+          "dof": 1,
+          "displacement": -0.0001364176916605669
+        },
+        {
+          "pointMm": [
+            292000,
+            16143
+          ],
+          "dof": 2,
+          "displacement": -0.0002459335837527284
+        },
+        {
+          "pointMm": [
+            592000,
+            0
+          ],
+          "dof": 0,
+          "displacement": -0.00046724018599740834
+        },
+        {
+          "pointMm": [
+            592000,
+            0
+          ],
+          "dof": 1,
+          "displacement": -0.000481988315900689
+        },
+        {
+          "pointMm": [
+            592000,
+            0
+          ],
+          "dof": 2,
+          "displacement": -0.0002985953527117586
+        }
+      ],
+      "frequencyHz": [
+        0.16999692129420102,
+        1.0685780573645123,
+        2.998628041243031
+      ],
+      "nextModeHz": 3.28661034914656,
+      "referenceWallMs": 2416.9187750003402
+    },
+    {
+      "tag": "10000",
+      "sourceSha256": "b55580d9b22d0e44e506f3893e3fc4fd32040e15974fd3a8dd664e6969256d2a",
+      "sourceBytes": 35949605,
+      "authoredJoints": 10000,
+      "workingNodes": 11029,
+      "elements": 11028,
+      "freeDof": 33084,
+      "fixedDof": 3,
+      "sourceSupportRows": 1029,
+      "activeSpringStations": 1026,
+      "inactiveSourceStations": 3,
+      "totalMassKg": 283990.8475719077,
+      "pipeDryMassKg": 280315.8475719077,
+      "declaredTeeMassKg": 3675.0,
+      "totalMemberLengthM": 10044.042000000009,
+      "signedApplied": [
+        700.0,
+        -7204600.0,
+        -4239277782.7000003
+      ],
+      "signedReactions": [
+        -700.0000000385407,
+        7204600.000000095,
+        4239277782.700054
+      ],
+      "staticCompliance": 3455.8475130341667,
+      "staticProbes": [
+        {
+          "pointMm": [
+            999.9999999999999,
+            0
+          ],
+          "dof": 0,
+          "displacement": 1.046100603467889e-06
+        },
+        {
+          "pointMm": [
+            999.9999999999999,
+            0
+          ],
+          "dof": 1,
+          "displacement": -0.0001746648873692536
+        },
+        {
+          "pointMm": [
+            999.9999999999999,
+            0
+          ],
+          "dof": 2,
+          "displacement": -0.0008782078829149309
+        },
+        {
+          "pointMm": [
+            583857,
+            0
+          ],
+          "dof": 0,
+          "displacement": -3.88030065187884e-06
+        },
+        {
+          "pointMm": [
+            583857,
+            0
+          ],
+          "dof": 1,
+          "displacement": -0.00015111288576272203
+        },
+        {
+          "pointMm": [
+            583857,
+            0
+          ],
+          "dof": 2,
+          "displacement": 6.60876166170363e-05
+        },
+        {
+          "pointMm": [
+            1180000,
+            0
+          ],
+          "dof": 0,
+          "displacement": -0.0005940814874360706
+        },
+        {
+          "pointMm": [
+            1180000,
+            0
+          ],
+          "dof": 1,
+          "displacement": -0.00652802092634924
+        },
+        {
+          "pointMm": [
+            1180000,
+            0
+          ],
+          "dof": 2,
+          "displacement": -0.0018165687184289127
+        }
+      ],
+      "frequencyHz": [
+        0.15946271851471075,
+        1.0021849302509194,
+        2.141446109354165
+      ],
+      "nextModeHz": 2.812024184008636,
+      "referenceWallMs": 5874.663794999833
+    }
+  ],
+  "referencePeakRssBytes": 243871744
+}
