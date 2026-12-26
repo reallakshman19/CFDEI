@@ -1,0 +1,61 @@
+name: CFDEI direct modelling qualification
+on:
+  push:
+    branches: [dot/cfdei-direct-modelling]
+  pull_request:
+    branches: [main, dot/cfdei-blank-authoring]
+    paths:
+      - 'frontend/src/components/PipingAuthoringPanel.tsx'
+      - 'frontend/src/components/DirectAuthoringTools.tsx'
+      - 'frontend/src/engineering/uxml/directAuthoring*.ts'
+      - 'frontend/src/engineering/uxml/cadAuthoring.ts'
+      - 'frontend/src/engineering/uxml/pipingAuthoring.ts'
+      - 'frontend/scripts/test-direct-authoring-*.mjs'
+      - '.github/workflows/direct-modelling.yml'
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CFDEI_TEST_URL: http://127.0.0.1:8833/CFDEI/
+      CFDEI_BROWSER_EVIDENCE: browser-evidence/direct-modelling
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preserve solver and deployment source
+        run: |
+          git -C .. merge-base --is-ancestor cb14fd6ab57c46588f09eee069949ff49be2cd7c HEAD
+          git -C .. diff --exit-code cb14fd6ab57c46588f09eee069949ff49be2cd7c HEAD -- backend .github/workflows/deploy.yml frontend/src/engineering/modal
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Direct and existing authoring numerical controls
+        run: |
+          mkdir -p browser-evidence/direct-modelling
+          for test in test-direct-authoring-numerics test-blank-geometry-authoring-numerics test-cad-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-author-topofix-numerics test-author-operating-data-numerics test-spatial-topofix-numerics test-spatial-operating-review-numerics; do
+            node --experimental-strip-types scripts/$test.mjs > browser-evidence/direct-modelling/$test.log
+          done
+      - run: npm run build:pages
+      - run: npm install --no-save --package-lock=false playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - name: Desktop direct gestures and prior authoring journeys
+        run: |
+          npx vite preview --host 127.0.0.1 --port 8833 --strictPort --base /CFDEI/ > browser-evidence/direct-modelling/preview.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8833/CFDEI/ >/dev/null && break; sleep 1; done
+          for test in test-direct-authoring-browser test-blank-geometry-authoring-browser test-cad-authoring-browser test-author-catalogue-browser test-author-support-catalogue-browser test-author-topofix-browser test-author-operating-data-browser test-canvas-workbench-browser; do
+            node scripts/$test.mjs
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-direct-modelling-qualification
+          path: frontend/browser-evidence/direct-modelling/

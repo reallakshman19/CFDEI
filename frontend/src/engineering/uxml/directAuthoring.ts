@@ -1,0 +1,155 @@
+// Direct-model commands: immutable, exact mm, one transaction per gesture.
+// The validated AuthorDraft remains the interchange graph; generated nodes are not UI inputs.
+import {blankAuthorDraft,blankAuthorComponent,addAuthorNode,addAuthorProfile,addAuthorComponent,addAuthorSupportRow,validateAuthorDraft,type AuthorDraft,type AuthorComponent,type AuthorProfile,type AuthorSupportRow,type ComponentKind} from './pipingAuthoring.ts';
+import {previewJointEdit,previewBranchInsertion,axisVector,type SignedAxis} from './cadAuthoring.ts';
+import {distance,plus,sub,scale,dot,norm,unit,interpolate,type PointMm} from './model.ts';
+import {componentValues,bindCatalogue,type Entry} from './authorCatalogue.ts';
+const need=(v:boolean,m:string)=>{if(!v)throw Error(m)};
+export type DirectDefaults={line:string;profileId:string;rating:string;facing:string;valveType:string;elbowRadius:string;supportPreset:string;supportFriction:string;supportGap:string;restUnilateral:boolean;restDirection:string;remember:boolean};
+export const emptyDirectDefaults=():DirectDefaults=>({line:'',profileId:'',rating:'',facing:'',valveType:'',elbowRadius:'',supportPreset:'',supportFriction:'',supportGap:'',restUnilateral:false,restDirection:'',remember:true});
+export type DirectPoint=PointMm&{nodeId?:string};
+export type DirectMode='select'|'pipe'|'component'|'support';
+export const directSupportPresets=['REST','REST+GUIDE','ANCHOR','REST+LINESTOP','GUIDE','LINESTOP','HOLDDOWN'] as const;
+export const directInlineKinds=['RIGID','VALVE','FLANGE','GASKET','REDUCER','COUPLING','UNION','STRAINER','ORIFICE','EXPANSION_JOINT','INSTRUMENT','TEE','OLET'] as const;
+export type DirectInlineKind=typeof directInlineKinds[number];
+const getNode=(d:AuthorDraft,id:string)=>{const n=d.nodes.find(n=>n.id===id);if(!n)throw Error('Unknown exact port '+id);return n};
+const getComponent=(d:AuthorDraft,id:string)=>{const c=d.components.find(c=>c.id===id);if(!c)throw Error('Unknown component '+id);return c};
+const getProfile=(d:AuthorDraft,id:string)=>{const p=d.profiles.find(p=>p.id===id);if(!p)throw Error('Select a reviewed pipe profile in Project setup');return p};
+export function nextDirectId(d:AuthorDraft,prefix:string){let i=1;const used=new Set([...d.nodes,...d.components,...d.supports,...d.profiles].map(x=>x.id));while(used.has(prefix+i))i++;return prefix+i}
+export function directProfile(d:AuthorDraft,p:{nps:string;schedule:string;od:number;wall:number;bore:number;rating:string;facing:string;description:string;catalogue?:AuthorProfile['catalogue']}):{draft:AuthorDraft;profileId:string}{
+ const id=nextDirectId(d,'P');const profile:AuthorProfile={id,geometryOnly:true,geometryUnknownOperating:true,description:p.description,material:'',metalDensity:0,nps:p.nps,schedule:p.schedule,odMm:p.od,wallMm:p.wall,nominalBoreMm:p.bore,pressureClass:p.rating,facing:p.facing,temperatureC:0,pressureKPa:0,fluidDensity:0,insulationMm:0,insulationDensity:0,corrosionMm:0,...(p.catalogue?{catalogue:p.catalogue}:{})};
+ return {draft:addAuthorProfile(d,profile),profileId:id}
+}
+function fullIfComplete(before:AuthorDraft,after:AuthorDraft){try{validateAuthorDraft(before,true)}catch{return after}validateAuthorDraft(after,true);return after}
+function pointPort(d:AuthorDraft,p:DirectPoint,independentCoincident=false):{d:AuthorDraft;id:string}{
+ if(p.nodeId){const n=getNode(d,p.nodeId);need(distance(n,p)<1e-6,'Selected port coordinate changed; reselect');return {d,id:n.id}}
+ need(independentCoincident||!d.nodes.some(n=>distance(n,p)<1e-6),'Coincident distinct port: explicitly select existing port or change coordinate');
+ const id=nextDirectId(d,'J');return {d:addAuthorNode(d,{id,x:p.x,y:p.y,z:p.z}),id}
+}
+function corner(d:AuthorDraft,nodeId:string,profileId:string,line:string,radius:number){
+ const incident=d.components.filter(c=>c.kind==='PIPE'&&(c.from===nodeId||c.to===nodeId));
+ if(incident.length!==2)return d;
+ if(d.components.some(c=>c.kind==='ELBOW'&&c.center===nodeId))return d;
+ const [a,b]=incident; if(!a||!b)return d;
+ need(a.profileId===profileId&&b.profileId===profileId,'Different pipe sections require a reviewed transition');
+ const cp=getNode(d,nodeId),u=unit(sub(getNode(d,a.from===nodeId?a.to:a.from),cp)),v=unit(sub(getNode(d,b.from===nodeId?b.to:b.from),cp));
+ const turn=180-Math.acos(Math.max(-1,Math.min(1,dot(u,v))))*180/Math.PI;
+ if(turn<1e-5)return d;
+ need(turn>=1&&turn<179,'Corner angle outside explicit elbow range');
+ need(Number.isFinite(radius)&&radius>getProfile(d,profileId).odMm/2,'Project setup needs explicit elbow radius for this turn');
+ const id=nextDirectId(d,'EL');return addAuthorComponent(d,{...blankAuthorComponent('ELBOW'),id,line,profileId,center:nodeId,radiusMm:radius,angleDeg:turn,elbowRepresentation:'visual-corner'})
+}
+export function directRoute(d:AuthorDraft,settings:DirectDefaults,points:DirectPoint[]){
+ getProfile(d,settings.profileId);need(!!settings.line.trim(),'Enter active line in Project setup');need(points.length>=2,'Route needs at least two exact points');
+ let next=d;const ids:string[]=[];
+ for(const p of points){const r=pointPort(next,p);next=r.d;ids.push(r.id)}
+ for(let i=1;i<ids.length;i++){
+  const from=ids[i-1]!,to=ids[i]!;need(from!==to,'Zero-length route segment');
+  next=addAuthorComponent(next,{...blankAuthorComponent('PIPE'),id:nextDirectId(next,'E'),line:settings.line,profileId:settings.profileId,from,to});
+ }
+ for(const id of ids)next=corner(next,id,settings.profileId,settings.line,Number(settings.elbowRadius));
+ return fullIfComplete(d,{...next,revision:d.revision+1})
+}
+export function directSupport(d:AuthorDraft,hostId:string,station:number,preset:string,options?:DirectDefaults){
+ need((directSupportPresets as readonly string[]).includes(preset),'Choose reviewed support preset in Project setup');
+ const id=nextDirectId(d,'S');let next=d;
+ for(const kind of preset.split('+')){
+ const gap=kind==='LINESTOP'&&options?.supportGap.trim()?Number(options.supportGap):null;
+ const friction=options?.supportFriction.trim()?Number(options.supportFriction):undefined;
+ next=addAuthorSupportRow(next,id,hostId,station,{kind:kind as AuthorSupportRow['kind'],unilateral:kind==='REST'&&!!options?.restUnilateral,gapMm:gap,stiffnessNPerMm:null,springRateNPerMm:null,...(friction!==undefined?{frictionCoefficient:friction}:{}),...(kind==='REST'&&options?.restDirection?{orientation:{frame:'GLOBAL',direction:options.restDirection}}:kind==='GUIDE'?{orientation:{frame:'PIPE',direction:'LATERAL'}}:kind==='LINESTOP'?{orientation:{frame:'PIPE',direction:'AXIAL'}}:{})})}
+ return {draft:fullIfComplete(d,{...next,revision:d.revision+1}),id}
+}
+export function directMoveSupport(d:AuthorDraft,id:string,station:number){
+ const s=d.supports.find(x=>x.id===id);if(!s)throw Error('Unknown support');
+ let next={...d,supports:d.supports.filter(x=>x.id!==id)};
+ for(const row of s.rows)next=addAuthorSupportRow(next,id,s.hostPipeId,station,row);
+ return fullIfComplete(d,{...next,revision:d.revision+1})
+}
+export function directEditPipeEnd(d:AuthorDraft,id:string,side:'from'|'to',point:PointMm){
+ const c=getComponent(d,id);need(c.kind==='PIPE','Only straight pipe endpoints are editable here; use exact fitting inspector');
+ return fullIfComplete(d,previewJointEdit(d,c[side],point).draft)
+}
+export function directEditPipeLength(d:AuthorDraft,id:string,length:number){
+ const c=getComponent(d,id);need(c.kind==='PIPE'&&Number.isFinite(length)&&length>0,'Choose positive straight pipe length');
+ const a=getNode(d,c.from),b=getNode(d,c.to);
+ return directEditPipeEnd(d,id,'to',plus(a,scale(unit(sub(b,a)),length)))
+}
+export type InlinePlacement={kind:DirectInlineKind;length:number;mass:number|null;secondaryProfileId?:string;branchAxis?:SignedAxis;branchLength?:number;catalogue?:Entry};
+export function directInline(d:AuthorDraft,hostId:string,station:number,s:InlinePlacement){
+ const host=getComponent(d,hostId);need(host.kind==='PIPE','Drop inline fitting onto an exact straight pipe');
+ const a=getNode(d,host.from),b=getNode(d,host.to),L=distance(a,b);
+ need((directInlineKinds as readonly string[]).includes(s.kind)&&Number.isFinite(s.length)&&s.length>.002,'Enter reviewed positive fitting face-to-face length');
+ if(s.kind==='TEE'){
+  need(!!s.branchAxis&&Number.isFinite(s.branchLength)&&s.branchLength!>0,'Choose exact tee branch axis and center-to-end length');
+  getProfile(d,s.secondaryProfileId??'');
+  let i=1;while(d.components.some(c=>c.id.startsWith('BR'+i+'.'))||d.nodes.some(n=>n.id.startsWith('BR'+i+'.')))i++;
+  const prefix='BR'+i,prev=previewBranchInsertion(d,{hostId,stationMm:station,prefix,runCenterMm:s.length/2,branchCenterMm:s.branchLength!,branchAxis:s.branchAxis!,secondaryProfileId:s.secondaryProfileId!,catalogueRow:s.catalogue,dryMassKg:s.mass});
+  return {draft:fullIfComplete(d,prev.draft),id:prefix+'.TEE'}
+ }
+ if(s.kind==='OLET'){
+  need(station>.002&&station<L-.002&&!!s.branchAxis,'Radial outlet requires an interior host station and explicit axis');
+  getProfile(d,s.secondaryProfileId??'');need(!s.catalogue,'Direct radial outlet catalogue mapping requires separately reviewed header/branch binding; use explicit outlet profile and dimensions');const axis=axisVector(s.branchAxis!);need(Math.abs(dot(unit(sub(b,a)),axis))<1e-9,'Outlet axis must be perpendicular to host');
+  const cp=interpolate(a,b,station),root=plus(cp,scale(axis,getProfile(d,host.profileId).odMm/2)),end=plus(root,scale(axis,s.length));
+  let next=d;const one=pointPort(next,root);next=one.d;const two=pointPort(next,end);next=two.d;
+  const id=nextDirectId(next,'F'),cat=s.catalogue?componentValues(s.catalogue):undefined;
+  next=addAuthorComponent(next,{...blankAuthorComponent('OLET'),id,line:host.line,profileId:s.secondaryProfileId!,secondaryProfileId:'',from:one.id,to:two.id,hostPipeId:hostId,hostStationMm:station,dimensions:cat?.dimensions??{oletHeightMm:s.length},dryMassKg:cat?.dryMassKg??s.mass,...(s.catalogue?{catalogue:bindCatalogue(s.catalogue)}:{})});
+  return {draft:fullIfComplete(d,{...next,revision:d.revision+1}),id}
+ }
+ const l=station-s.length/2,r=station+s.length/2;
+ need(l>.002&&r<L-.002,'Component does not fit within straight pipe');
+ need(!d.components.some(c=>c.hostPipeId===hostId&&c.hostStationMm!==null&&c.hostStationMm>=l-1e-6&&c.hostStationMm<=r+1e-6),'Hosted outlet conflicts with drop');
+ need(!d.supports.some(x=>x.hostPipeId===hostId&&x.stationMm>=l-1e-6&&x.stationMm<=r+1e-6),'Hosted support conflicts with drop');
+ // Existing outlet downstream: exact host metadata needs explicit review rather than a silent reassignment.
+ need(!d.components.some(c=>c.hostPipeId===hostId&&c.hostStationMm!==null&&c.hostStationMm>r),'Downstream outlet needs explicit host review');
+ if(s.kind==='REDUCER')getProfile(d,s.secondaryProfileId??'');
+ const id=nextDirectId(d,'F'),tail=nextDirectId(d,'E'),n1=nextDirectId(d,'J');
+ let next=addAuthorNode(d,{id:n1,...interpolate(a,b,l)});const n2=nextDirectId(next,'J');next=addAuthorNode(next,{id:n2,...interpolate(a,b,r)});
+ next={...next,components:next.components.filter(c=>c.id!==hostId),supports:next.supports.filter(x=>x.hostPipeId!==hostId)};
+ next=addAuthorComponent(next,{...host,to:n1});
+ const cat=s.catalogue?componentValues(s.catalogue):undefined;
+ const dimensions=cat?.dimensions??(s.kind==='VALVE'?{faceToFaceMm:s.length}:s.kind==='FLANGE'?{flangeThicknessMm:s.length}:s.kind==='GASKET'?{gasketThicknessMm:s.length}:['COUPLING','UNION','STRAINER','ORIFICE','EXPANSION_JOINT','INSTRUMENT'].includes(s.kind)?{overallLengthMm:s.length}:{});
+ const inserted:AuthorComponent={...blankAuthorComponent(s.kind),id,line:host.line,profileId:host.profileId,secondaryProfileId:s.secondaryProfileId??'',from:n1,to:n2,dryMassKg:cat?.dryMassKg??s.mass,dimensions,...(s.catalogue?{catalogue:bindCatalogue(s.catalogue)}:{})};
+ next=addAuthorComponent(next,inserted);
+ next=addAuthorComponent(next,{...host,id:tail,from:n2,profileId:s.kind==='REDUCER'?s.secondaryProfileId!:host.profileId});
+ for(const support of d.supports.filter(x=>x.hostPipeId===hostId))for(const row of support.rows)next=addAuthorSupportRow(next,support.id,support.stationMm<l?hostId:tail,support.stationMm<l?support.stationMm:support.stationMm-r,row);
+ return {draft:fullIfComplete(d,{...next,revision:d.revision+1}),id}
+}
+
+
+// A physical route schedule is a table of user-entered stations, not a node list,
+// saved model, import or automatic reconstruction. Each row generates the next
+// physical segment. Repeated line/profile fields inherit explicit project setup.
+export type ChainSegment={end:PointMm;kind:'PIPE'|'RIGID'|'REDUCER';profileId?:string;secondaryProfileId?:string;mass?:number|null;reverse?:boolean;elbowRadiusAfter?:number|null};
+export function directChain(d:AuthorDraft,settings:DirectDefaults,start:DirectPoint,segments:ChainSegment[],independentCoincident=false){
+ need(!!settings.line.trim()&&segments.length>0,'Enter active line and physical segment rows');getProfile(d,settings.profileId);
+ let next=d;let from=pointPort(next,start,independentCoincident);next=from.d;
+ const generated:string[]=[];const turns:{id:string;profileId:string;radius:number}[]=[];
+ for(const row of segments){
+  const target=pointPort(next,row.end,independentCoincident);next=target.d;
+  const id=nextDirectId(next,'E'),profileId=row.profileId||settings.profileId;getProfile(next,profileId);
+  if(row.kind==='REDUCER')getProfile(next,row.secondaryProfileId??'');
+  next=addAuthorComponent(next,{...blankAuthorComponent(row.kind),id,line:settings.line,profileId,secondaryProfileId:row.secondaryProfileId??'',from:row.reverse?target.id:from.id,to:row.reverse?from.id:target.id,dryMassKg:row.mass??null});
+  generated.push(id);
+  if(row.elbowRadiusAfter!==undefined&&row.elbowRadiusAfter!==null){turns.push({id:target.id,profileId,radius:row.elbowRadiusAfter})}
+  from=target;
+ }
+ for(const turn of turns){const beforeCount=next.components.length;next=corner(next,turn.id,turn.profileId,settings.line,turn.radius);need(next.components.length>beforeCount,'Declared elbow requires two non-collinear straight pipes at '+turn.id)}
+ return {draft:fullIfComplete(d,{...next,revision:d.revision+1}),generated}
+}
+export type SupportScheduleRow={id:string;hostId:string;stationMm:number;row:AuthorSupportRow};
+export function directSupportSchedule(d:AuthorDraft,rows:SupportScheduleRow[]){
+ need(rows.length>0,'Enter explicit support schedule rows');let next=d;
+ const ids=new Map<string,string>();
+ for(const s of rows){if(!ids.has(s.id))ids.set(s.id,nextDirectId(next,'S'));next=addAuthorSupportRow(next,ids.get(s.id)!,s.hostId,s.stationMm,s.row)}
+ return {draft:fullIfComplete(d,{...next,revision:d.revision+1}),ids}
+}
+
+
+// Group edits rebuild the exact graph through the same primitive validators.
+export function directAssignPipes(d:AuthorDraft,ids:string[],line:string,profileId:string){
+ need(ids.length>0&&!!line.trim(),'Select straight pipes and an explicit line');getProfile(d,profileId);
+ const chosen=new Set(ids);need(ids.every(id=>d.components.some(c=>c.id===id&&c.kind==='PIPE')),'Group profile assignment is limited to straight pipes');
+ const next={...d,components:d.components.map(c=>chosen.has(c.id)?{...c,line,profileId}:c),revision:d.revision+1};
+ let check={...blankAuthorDraft(),name:next.name,basis:next.basis};for(const q of next.nodes)check=addAuthorNode(check,q);for(const q of next.profiles)check=addAuthorProfile(check,q);for(const q of [...next.components.filter(c=>c.kind==='PIPE'),...next.components.filter(c=>c.kind!=='PIPE')])check=addAuthorComponent(check,q);for(const q of next.supports)for(const row of q.rows)check=addAuthorSupportRow(check,q.id,q.hostPipeId,q.stationMm,row);
+ return fullIfComplete(d,next)
+}

@@ -988,3 +988,28 @@ input[type="file"] { width: 100%; }
 .cfdei-floating-body .v2-source-fields label{min-width:0;overflow-wrap:anywhere;font-size:12px}
 .cfdei-floating-body .v2-full{grid-column:1/-1}
 .cfdei-floating-body .v0-preview{overflow-wrap:anywhere}
+
+/* Direct modelling: project defaults, compact palette, one editable physical model. */
+.direct-tools{min-width:0;display:grid;gap:.55rem;font-size:.88rem}
+.direct-tools h3{margin:.4rem 0 .25rem;font-size:.98rem}
+.direct-default-summary{border:1px solid #36556b;padding:.45rem;border-radius:5px;overflow-wrap:anywhere}
+.direct-default-summary small{display:block;color:#a8c8de}
+.direct-setup,.direct-insert{border:1px solid #36556b;padding:.5rem;border-radius:5px}
+.direct-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.direct-fields label{min-width:0}
+.direct-tools input,.direct-tools select,.direct-tools textarea{max-width:100%;min-width:0;width:100%;box-sizing:border-box}
+.direct-tools input[type=checkbox]{width:auto}
+.direct-tools textarea{height:5.5rem}
+.direct-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}
+.direct-palette button{font-size:.73rem;overflow-wrap:anywhere;cursor:grab}
+.direct-master-scroll{max-height:17rem;overflow:auto;border:1px solid #36556b}
+.direct-master-scroll table{font-size:.75rem;width:100%;border-collapse:collapse;table-layout:fixed}
+.direct-master-scroll td,.direct-master-scroll th{padding:.22rem;overflow-wrap:anywhere;text-align:left}
+.direct-master-scroll th{position:sticky;top:0;background:#132739}
+.direct-master-scroll tr[data-selected=yes]{background:#234662;outline:1px solid #facc15}
+.direct-master-scroll button{font-size:.73rem;max-width:100%;overflow-wrap:anywhere}
+
+.authoring-grid.cfdei-direct-grid{grid-template-columns:minmax(0,1fr) minmax(260px,340px)}
+.authoring-grid.cfdei-direct-grid>.authoring-explorer{display:none}
+.authoring-controls output{color:#b7d8e7;overflow-wrap:anywhere;font-size:.78rem}
+@media(max-width:1050px){.authoring-grid.cfdei-direct-grid{grid-template-columns:minmax(0,1fr) minmax(240px,290px)}}
