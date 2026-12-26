@@ -98,7 +98,7 @@ try{
   await openShared();return {expectedDeflectionM:expected,observedDeflectionM:j.result.values.tip_deflection_m,expectedHz:hz,observedHz:j.result.values.fundamental_hz,screenshot:await shot("05-tw-beam")};
  });
  await note("05 Other four mechanism reference benchmarks",async()=>{
-  await benchmark("AIV","EI08-AIV-D2-RELIEF","source_pwl_db");await benchmark("TRANS","EI08-TRANS-D4","joukowsky_dp_pa");await benchmark("CAV/FLASH","EI08-CAV-FLASH-1","lof",.7);await benchmark("SBC","EI08-SBC-D5","lof",.66);
+  await benchmark("AIV","EI08-AIV-D2-RELIEF","source_pwl_db");await benchmark("TRANS","EI08-TRANS-D4","joukowsky_dp_pa");await benchmark("CAV/FLASH","EI08-CAV-FLASH-1","historical_candidate_lof",.7);await benchmark("SBC","EI08-SBC-D5","lof",.66);
   assert.equal(benchmarks.length,7);return {benchmarkCount:benchmarks.length};
  });
  await note("06 Synthetic FIT first mode, failed plane, explicit adoption and reproducible exports",async()=>{

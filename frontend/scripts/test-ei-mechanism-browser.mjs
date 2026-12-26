@@ -10,7 +10,7 @@ const browser=await chromium.launch({executablePath,args:["--no-sandbox","--disa
 const cases=[
  ["FIT","EI08-FIT-SUPPORT-L1","support","stiff"],["FIP","FIP-record-4","lof","1"],
  ["TW","TW-TT-001","lof","0.29"],["AIV","EI08-AIV-D2-RELIEF","source_pwl_db"],
- ["TRANS","EI08-TRANS-D4","joukowsky_dp_pa"],["CAV/FLASH","EI08-CAV-FLASH-1","lof","0.7"],
+ ["TRANS","EI08-TRANS-D4","joukowsky_dp_pa"],["CAV/FLASH","EI08-CAV-FLASH-1","historical_candidate_lof","0.7"],
  ["SBC","EI08-SBC-D5","lof","0.66"],
 ];
 try{
@@ -46,6 +46,7 @@ try{
       const cell=page.locator('[data-result="'+key+'"]');
       await cell.waitFor();
       if(target!==undefined){const shown=(await cell.textContent()).trim(); assert.equal(Number.isNaN(Number(target))?shown:Number(shown),Number.isNaN(Number(target))?target:Number(target),id);}
+      if(tab==="CAV/FLASH"){assert.equal((await page.locator('[data-result="disposition"]').textContent()).trim(),"REVIEW_REQUIRED");}
       assert.ok((await comparison.textContent()).includes("Match"),id);assert.ok(await comparison.locator('[data-reference-match="Pass"]').count(),id);
       assert.doesNotMatch(await comparison.textContent(),/Outside tolerance|Unavailable|Different/,id);
     }
