@@ -949,3 +949,10 @@ input[type="file"] { width: 100%; }
  height:calc(100dvh - 28px)!important;width:100%!important;min-height:0!important;max-height:none!important
 }
 .cfdei-canvas-stage:fullscreen .cfdei-source-model-button,.cfdei-canvas-stage.cfdei-fullscreen-fallback .cfdei-source-model-button{display:none!important}
+
+/* Short desktop physical-source focus uses the same viewport budget. */
+@media(min-width:900px){
+ .spatial-graph-grid.spatial-no-left.spatial-no-right .cfdei-spatial-stage>svg[role=group]{height:calc(100dvh - 100px)!important}
+ .spatial-graph-grid.spatial-no-left.spatial-no-right .cfdei-spatial-stage:fullscreen>svg[role=group],
+ .spatial-graph-grid.spatial-no-left.spatial-no-right .cfdei-spatial-stage.cfdei-fullscreen-fallback>svg[role=group]{height:calc(100dvh - 28px)!important}
+}
