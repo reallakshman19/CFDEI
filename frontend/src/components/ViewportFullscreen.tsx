@@ -3,6 +3,7 @@ import {useEffect,useState,type RefObject} from 'react';
 export function ViewportFullscreen({target}:{target:RefObject<HTMLElement|null>}){
  const [active,A]=useState(false),[fallback,F]=useState(false);
  useEffect(()=>{const sync=()=>A(document.fullscreenElement===target.current);document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync)},[target]);
+ useEffect(()=>{if(!active)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented&&document.fullscreenElement===target.current){e.preventDefault();void document.exitFullscreen().catch(()=>{})}};document.addEventListener('keydown',key,false);return()=>document.removeEventListener('keydown',key,false)},[active,target]);
  useEffect(()=>{const el=target.current;if(!el||!fallback)return;el.classList.add('cfdei-fullscreen-fallback');const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();F(false)}};const exit=()=>F(false);el.addEventListener('cfdei-exit-maximized',exit);document.addEventListener('keydown',key,true);return()=>{el.classList.remove('cfdei-fullscreen-fallback');el.removeEventListener('cfdei-exit-maximized',exit);document.removeEventListener('keydown',key,true)}},[target,fallback]);
  const toggle=async()=>{if(fallback){F(false);return}if(document.fullscreenElement===target.current){await document.exitFullscreen();return}const el=target.current;if(!el)return;try{if(!el.requestFullscreen)throw Error('Unavailable');await el.requestFullscreen()}catch{F(true)}};
  const full=active||fallback;

@@ -460,7 +460,8 @@ input[type="file"] { width: 100%; }
 .v0-edge,.v0-node,.v0-attachment{cursor:pointer}
 .v0-node.v0-origin>circle,.v0-node.v0-origin>path,.v0-node.v0-origin>rect{stroke:#fbbf24;stroke-width:4}
 .v0-selected>circle,.v0-selected>path,.v0-selected>rect,.v0-selected>.v0-edge-line,.v0-selected>.v0-edge-unknown{stroke:#fde68a;stroke-width:4}
-.v0-svg-canvas [role=button]:focus-visible{outline:none;filter:drop-shadow(0 0 5px #fde68a)}
+.v0-svg-canvas [role=button],.v0-svg-canvas [role=button]:focus,.v0-svg-canvas [role=button]:focus-visible{outline:none!important}
+.v0-svg-canvas [role=button]:focus-visible:not(:has(.cfdei-focus-ring)){filter:drop-shadow(0 0 5px #fde68a)}
 .v0-inspector{padding:12px;border:1px solid #475569;border-radius:8px;background:#111d2f}
 .v0-inspector h3{margin:0 0 10px;font-size:16px}.v0-inspector-fields{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .v0-inspector-fields p{font-size:12px;color:#cbd5e1;margin:0}.v0-inspector-fields button{align-self:flex-start;text-align:left}
@@ -520,7 +521,7 @@ input[type="file"] { width: 100%; }
 .v2-source-fields label{min-width:0;font-size:12px}.v2-source-fields textarea{min-height:45px}.v2-full{grid-column:1/-1}
 .v2-source-fields input,.v2-source-fields select{width:100%;font-size:12px;padding:6px}
 .v2-path-highlight .v0-edge-line,.v2-path-highlight .v0-edge-unknown{stroke:#fde68a;stroke-width:5}
-.v2-source-annotation{fill:#c4eaff!important;font-size:11px!important}
+.v2-source-annotation{fill:#c4eaff!important}
 .v2-register{min-width:0}.v2-register table{width:100%;font-size:12px;border-collapse:collapse;table-layout:fixed}
 .v2-register th,.v2-register td{border:1px solid #475569;padding:6px;overflow-wrap:anywhere;text-align:left;vertical-align:top}
 .v2-register table button{font-size:12px;padding:5px;max-width:100%;white-space:normal}
@@ -899,8 +900,7 @@ input[type="file"] { width: 100%; }
  .cfdei-viewport-workbench .v0-legend{margin:3px 6px;font-size:10px}
  .cfdei-viewport-workbench .v0-inspector,.cfdei-viewport-workbench .uxg-explorer{max-height:calc(100dvh - 132px);overflow:auto;min-width:0}
  .cfdei-viewport-workbench .v0-inspector[hidden]{display:none!important}
- .cfdei-viewport-workbench .v0-svg-canvas text{font-size:var(--cfdei-label-size,12px);user-select:none}
- .cfdei-viewport-workbench .v0-node:not(.v0-selected)>circle{r:var(--cfdei-node-radius,13px)}
+ .cfdei-viewport-workbench .v0-svg-canvas text{font-size:12px;user-select:none}
  .cfdei-viewport-workbench .v0-edge-line,.cfdei-viewport-workbench .v0-edge-unknown{vector-effect:non-scaling-stroke;stroke-width:2.2}
  .cfdei-viewport-workbench .uxg-focus-model{min-height:100dvh}
  .cfdei-viewport-workbench.uxg-focus-model .cfdei-canvas-stage .v0-svg-canvas{height:calc(100dvh - 100px)!important}
@@ -1001,6 +1001,8 @@ input[type="file"] { width: 100%; }
 .direct-tools input[type=checkbox]{width:auto}
 .direct-tools textarea{height:5.5rem}
 .direct-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}
+.cfdei-cad-dock-left .direct-palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cfdei-cad-dock-left .direct-palette button { font-size: 10.5px; padding: 4px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .direct-palette button{font-size:.73rem;overflow-wrap:anywhere;cursor:grab}
 .direct-master-scroll{max-height:17rem;overflow:auto;border:1px solid #36556b}
 .direct-master-scroll table{font-size:.75rem;width:100%;border-collapse:collapse;table-layout:fixed}
@@ -1013,3 +1015,68 @@ input[type="file"] { width: 100%; }
 .authoring-grid.cfdei-direct-grid>.authoring-explorer{display:none}
 .authoring-controls output{color:#b7d8e7;overflow-wrap:anywhere;font-size:.78rem}
 @media(max-width:1050px){.authoring-grid.cfdei-direct-grid{grid-template-columns:minmax(0,1fr) minmax(240px,290px)}}
+
+/* Unified screen-space CAD glyphs, decoupled labels, and crisp geometry-only focus rings */
+.cfdei-cad-svg [role=button],
+.cfdei-cad-svg [role=button]:focus,
+.cfdei-cad-svg [role=button]:focus-visible,
+.uxg-mechanisms svg [role=button],
+.uxg-mechanisms svg [role=button]:focus,
+.uxg-mechanisms svg [role=button]:focus-visible,
+.v0-svg-canvas [role=button],
+.v0-svg-canvas [role=button]:focus,
+.v0-svg-canvas [role=button]:focus-visible,
+svg g[tabindex]:focus,
+svg g[tabindex]:focus-visible {
+ outline: 0 none transparent !important;
+ outline-width: 0 !important;
+ outline-offset: 0 !important;
+ box-shadow: none !important;
+}
+.cfdei-focus-ring { opacity: 0; transition: opacity 90ms ease-out; }
+.cfdei-cad-svg [role=button]:focus-visible .cfdei-focus-ring,
+.cfdei-cad-svg [role=button]:focus-visible > .cfdei-focus-ring,
+.uxg-mechanisms svg [role=button]:focus-visible .cfdei-focus-ring { opacity: 1; }
+.cfdei-cad-svg [role=button]:focus-visible:not(:has(.cfdei-focus-ring)) polyline:not([stroke=transparent]),
+.cfdei-cad-svg [role=button]:focus-visible:not(:has(.cfdei-focus-ring)) line:not([stroke=transparent]) {
+ stroke: #7dd3fc;
+ filter: drop-shadow(0 0 3px #7dd3fc);
+}
+.cfdei-screen-glyph { cursor: pointer; }
+.cfdei-screen-label, .cfdei-cad-svg text { user-select: none; paint-order: stroke; stroke: #0b1526; stroke-width: 3px; stroke-linejoin: round; }
+.cfdei-triad-axis { cursor: pointer; }
+.cfdei-triad-axis:hover text { text-decoration: underline; }
+
+/* Unified viewport-first CAD workbench docks (>=70% canvas unobstructed by default) */
+.desktop-shell:has(.cfdei-cad-workbench:not([hidden])) { max-width: none !important; padding-inline: 10px !important; }
+.uxg-mechanisms .cfdei-cad-workbench { display: flex; flex-direction: column; gap: 5px; padding: 4px !important; min-width: 0; }
+.cfdei-cad-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 4px 8px; background: #101b2d; border: 1px solid #354c64; border-radius: 6px; }
+.cfdei-cad-header h2 { margin: 0; font-size: 14px; line-height: 1.2; white-space: nowrap; }
+.cfdei-cad-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; flex: 1 1 auto; }
+.cfdei-cad-toolbar button, .cfdei-cad-toolbar select { font-size: 11px; padding: 3px 7px; min-height: 24px; }
+.cfdei-cad-toolbar button[aria-pressed=true] { background: #075985; border-color: #7dd3fc; color: #f0f9ff; }
+.cfdei-dock-sep { width: 1px; height: 18px; background: #334155; margin-inline: 2px; }
+.uxg-mechanisms .authoring-grid.cfdei-cad-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-items: stretch; min-width: 0; margin: 0; }
+.uxg-mechanisms .authoring-grid.cfdei-cad-body.has-left { grid-template-columns: minmax(205px, 235px) minmax(0, 1fr); }
+.uxg-mechanisms .authoring-grid.cfdei-cad-body.has-right { grid-template-columns: minmax(0, 1fr) minmax(255px, 310px); }
+.uxg-mechanisms .authoring-grid.cfdei-cad-body.has-left.has-right { grid-template-columns: minmax(195px, 225px) minmax(0, 1fr) minmax(250px, 300px); }
+.cfdei-cad-dock-left, .cfdei-cad-dock-right { min-width: 0; background: #122033; border: 1px solid #38506a; border-radius: 6px; padding: 8px; max-height: calc(100dvh - 118px); overflow: auto; font-size: 12px; scrollbar-width: thin; }
+.cfdei-cad-dock-bottom { background: #111d2f; border: 1px solid #38506a; border-radius: 6px; padding: 8px; max-height: 260px; overflow: auto; font-size: 12px; }
+.uxg-mechanisms .authoring-canvas.cfdei-cad-stage { position: relative; min-width: 0; background: #0b1526; border: 1px solid #334155; border-radius: 6px; overflow: hidden; }
+.uxg-mechanisms .authoring-canvas.cfdei-cad-stage > svg[role=group] { display: block; width: 100%; height: clamp(380px, calc(100dvh - 112px), 840px) !important; min-height: 380px; cursor: crosshair; }
+.uxg-mechanisms .authoring-grid.cfdei-cad-body:is(.has-left, .has-right) .authoring-canvas.cfdei-cad-stage > svg[role=group],
+.uxg-mechanisms .cfdei-cad-workbench:has(.cfdei-cad-dock-bottom) .authoring-canvas.cfdei-cad-stage > svg[role=group] { height: clamp(360px, 50dvh, 520px) !important; min-height: 360px; }
+.cfdei-cad-svg *, .v0-svg-canvas *, svg[data-direct-canvas] *, svg[data-spatial-canvas] * { scroll-margin-top: 72px; scroll-margin-bottom: 48px; }
+.uxg-mechanisms .authoring-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; margin: 0; }
+.uxg-mechanisms .authoring-controls label { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; margin: 0; white-space: nowrap; }
+.uxg-mechanisms .authoring-controls input[type=number], .uxg-mechanisms .authoring-controls select { width: 64px; padding: 1px 4px; font-size: 11px; }
+.cfdei-cad-stage:fullscreen, .cfdei-cad-stage.cfdei-fullscreen-fallback { width: 100vw !important; height: 100dvh !important; border: 0; border-radius: 0; }
+.uxg-mechanisms .cfdei-cad-stage:fullscreen > svg[role=group], .uxg-mechanisms .cfdei-cad-stage.cfdei-fullscreen-fallback > svg[role=group] { height: calc(100dvh - 28px) !important; min-height: 0 !important; }
+.cfdei-cad-stage-hud-top { position: absolute; top: 8px; left: 8px; z-index: 5; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; background: #0f172ae0; padding: 4px 6px; border: 1px solid #334155; border-radius: 5px; max-width: calc(100% - 16px); }
+.cfdei-cad-stage-hud-right { position: absolute; top: 8px; right: 8px; z-index: 5; display: flex; align-items: center; gap: 4px; background: #0f172ae0; padding: 4px; border: 1px solid #334155; border-radius: 5px; }
+.cfdei-route-pill { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; background: #0f172af0; border: 1px solid #38bdf8; border-radius: 6px; padding: 4px 10px; color: #e0f2fe; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px #0008; }
+.cfdei-dock-bottom-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; background: #101b2d; border: 1px solid #354c64; border-radius: 5px; font-size: 12px; }
+@media(max-width:900px) {
+ .uxg-mechanisms .authoring-grid.cfdei-cad-body.has-left, .uxg-mechanisms .authoring-grid.cfdei-cad-body.has-right, .uxg-mechanisms .authoring-grid.cfdei-cad-body.has-left.has-right { grid-template-columns: minmax(0, 1fr); }
+ .uxg-mechanisms .authoring-canvas.cfdei-cad-stage > svg[role=group] { height: clamp(360px, 68dvh, 720px) !important; }
+}

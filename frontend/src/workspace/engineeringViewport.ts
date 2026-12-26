@@ -31,6 +31,14 @@ export function zoomViewport(v:ViewportBox,f:number,anchor:Point={x:v.x+v.width/
 export function resizeViewport(v:ViewportBox,aspect:number):ViewportBox{
  const height=v.width/aspect;return {...v,y:v.y+(v.height-height)/2,height};
 }
+// Uniform SVG user-unit to CSS-pixel scale for preserveAspectRatio="xMidYMid meet".
+export function viewportScreenScale(v:ViewportBox,size:ViewportSize):number{
+ if(!Number.isFinite(size.width)||!Number.isFinite(size.height)||size.width<=0||size.height<=0||v.width<=0||v.height<=0)return 1;
+ return Math.min(size.width/v.width,size.height/v.height);
+}
+export function viewportInvScale(v:ViewportBox,size:ViewportSize):number{
+ return 1/Math.max(1e-6,viewportScreenScale(v,size));
+}
 // Uniform normalization for display glyph units, with stable XYZ-based scale
 // independent of camera orientation. The precise originals remain untouched.
 export function projectNetwork(points:ReadonlyMap<string,XYZ>,orientation:Orientation,yaw=ISO_YAW,pitch=ISO_PITCH):Map<string,Point>{

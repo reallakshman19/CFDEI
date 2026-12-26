@@ -2,12 +2,20 @@ import {createStore} from 'zustand/vanilla';
 import {blankAuthorDraft,type AuthorDraft} from './pipingAuthoring.ts';
 import {emptyDirectDefaults,type DirectDefaults} from './directAuthoring.ts';
 export type DirectSelection={kind:'node'|'component'|'support';id:string}|null;
-export type AuthorStore={draft:AuthorDraft;history:AuthorDraft[];future:AuthorDraft[];selection:DirectSelection;defaults:DirectDefaults;projectDefaults:DirectDefaults;lineDefaults:Record<string,DirectDefaults>;defaultSource:string;epoch:number;commit:(next:AuthorDraft,expected:AuthorDraft)=>void;undo:()=>void;redo:()=>void;select:(s:DirectSelection)=>void;setDefaults:(x:Partial<DirectDefaults>)=>void};
+export type MethodScope='DIRECT'|'FIT'|'FIP'|'AIV'|'SBC'|'TRANS'|'CAV_FLASH'|'TW';
+export type OverlaySeverity='normal'|'caution'|'critical'|'unknown'|'held';
+export type MethodOverlayRecord={method:Exclude<MethodScope,'DIRECT'>;modelRevision:number;computedAtEpoch:number;status:'current'|'held'|'unknown';summary:string;nodeStatus?:Record<string,{label:string;severity:OverlaySeverity;value?:string}>;edgeStatus?:Record<string,{label:string;severity:OverlaySeverity;value?:string}>};
+export type DockLayoutState={paletteOpen:boolean;paletteTab:'components'|'supports'|'search';inspectorOpen:boolean;tableOpen:boolean;tableHeightPx:number;focusMode:boolean};
+export const defaultDockLayout=():DockLayoutState=>({paletteOpen:false,paletteTab:'components',inspectorOpen:false,tableOpen:false,tableHeightPx:240,focusMode:false});
+const sameDraftContent=(a:AuthorDraft,b:AuthorDraft)=>a===b||(a.name===b.name&&a.basis===b.basis&&a.nodes.length===b.nodes.length&&a.profiles.length===b.profiles.length&&a.components.length===b.components.length&&a.supports.length===b.supports.length&&JSON.stringify([a.nodes,a.profiles,a.components,a.supports,a.topologyRepairs??null])===JSON.stringify([b.nodes,b.profiles,b.components,b.supports,b.topologyRepairs??null]));
+const hasSelectedEntity=(d:AuthorDraft,sel:DirectSelection)=>!sel||(sel.kind==='node'?d.nodes.some(x=>x.id===sel.id):sel.kind==='component'?d.components.some(x=>x.id===sel.id):d.supports.some(x=>x.id===sel.id));
+export const isMethodOverlayCurrent=(overlay:MethodOverlayRecord|undefined,draftRevision:number)=>!!overlay&&overlay.modelRevision===draftRevision;
+export type AuthorStore={draft:AuthorDraft;history:AuthorDraft[];future:AuthorDraft[];selection:DirectSelection;defaults:DirectDefaults;projectDefaults:DirectDefaults;lineDefaults:Record<string,DirectDefaults>;defaultSource:string;epoch:number;activeMethod:MethodScope;methodOverlays:Partial<Record<Exclude<MethodScope,'DIRECT'>,MethodOverlayRecord>>;docks:DockLayoutState;commit:(next:AuthorDraft,expected:AuthorDraft)=>void;undo:()=>void;redo:()=>void;select:(s:DirectSelection)=>void;setDefaults:(x:Partial<DirectDefaults>)=>void;resetLineDefaults:(line?:string)=>void;setActiveMethod:(m:MethodScope)=>void;setMethodOverlay:(m:Exclude<MethodScope,'DIRECT'>,overlay:Omit<MethodOverlayRecord,'method'|'modelRevision'|'computedAtEpoch'>&{modelRevision?:number})=>void;clearMethodOverlay:(m?:Exclude<MethodScope,'DIRECT'>)=>void;setDockState:(patch:Partial<DockLayoutState>)=>void;toggleFocusMode:(force?:boolean)=>void;replaceDraft:(next:AuthorDraft,resetHistory?:boolean)=>void};
 export const createAuthorStore=()=>createStore<AuthorStore>()((set,get)=>({
- draft:blankAuthorDraft(),history:[],future:[],selection:null,defaults:emptyDirectDefaults(),projectDefaults:emptyDirectDefaults(),lineDefaults:{},defaultSource:"Project setup",epoch:0,
- commit:(next,expected)=>{const s=get();if(s.draft!==expected)throw Error('Model changed; repeat the proposed transaction');set({draft:next,history:[...s.history.slice(-99),s.draft],future:[],epoch:s.epoch+1})},
- undo:()=>{const s=get();if(!s.history.length)return;set({draft:s.history[s.history.length-1]!,history:s.history.slice(0,-1),future:[s.draft,...s.future],selection:null,epoch:s.epoch+1})},
- redo:()=>{const s=get();if(!s.future.length)return;set({draft:s.future[0]!,history:[...s.history,s.draft],future:s.future.slice(1),selection:null,epoch:s.epoch+1})},
+ draft:blankAuthorDraft(),history:[],future:[],selection:null,defaults:emptyDirectDefaults(),projectDefaults:emptyDirectDefaults(),lineDefaults:{},defaultSource:"Project setup",epoch:0,activeMethod:'DIRECT',methodOverlays:{},docks:defaultDockLayout(),
+ commit:(next,expected)=>{const s=get();if(s.draft!==expected)throw Error('Model changed; repeat the proposed transaction');if(sameDraftContent(s.draft,next))return;const committed=next.revision>s.draft.revision?next:{...next,revision:s.draft.revision+1};set({draft:committed,history:[...s.history.slice(-99),s.draft],future:[],selection:hasSelectedEntity(committed,s.selection)?s.selection:null,epoch:s.epoch+1})},
+ undo:()=>{const s=get();if(!s.history.length)return;const target=s.history[s.history.length-1]!;set({draft:target,history:s.history.slice(0,-1),future:[s.draft,...s.future],selection:null,epoch:s.epoch+1})},
+ redo:()=>{const s=get();if(!s.future.length)return;const target=s.future[0]!;set({draft:target,history:[...s.history,s.draft],future:s.future.slice(1),selection:null,epoch:s.epoch+1})},
  select:selection=>set({selection}),setDefaults:x=>set(s=>{
   const line=(x.line??s.defaults.line).trim(),switching=line!==s.defaults.line.trim(),oldLine=s.defaults.line.trim();
   const lineDefaults={...s.lineDefaults,...(oldLine?{[oldLine]:s.defaults}:{})};
@@ -15,7 +23,20 @@ export const createAuthorStore=()=>createStore<AuthorStore>()((set,get)=>({
   const defaults={...inherited,...x,line};
   if(line)lineDefaults[line]=defaults;
   return {defaults,lineDefaults,projectDefaults:line?s.projectDefaults:{...defaults,line:''},defaultSource:switching?(remembered?'Last used for this line':'Project setup inherited'):(line?'Line preference / override':'Project setup')}
- })
+ }),
+ resetLineDefaults:lineArg=>set(s=>{
+  const target=(lineArg??s.defaults.line).trim();
+  if(!target)return {defaults:{...s.projectDefaults},defaultSource:'Project setup'};
+  const lineDefaults={...s.lineDefaults};delete lineDefaults[target];
+  if(target!==s.defaults.line.trim())return {lineDefaults};
+  return {lineDefaults,defaults:{...s.projectDefaults,line:target},defaultSource:'Project setup inherited'};
+ }),
+ setActiveMethod:activeMethod=>set({activeMethod}),
+ setMethodOverlay:(m,overlay)=>set(s=>({methodOverlays:{...s.methodOverlays,[m]:{...overlay,method:m,modelRevision:overlay.modelRevision??s.draft.revision,computedAtEpoch:s.epoch}}})),
+ clearMethodOverlay:m=>set(s=>{if(!m)return {methodOverlays:{}};const next={...s.methodOverlays};delete next[m];return {methodOverlays:next}}),
+ setDockState:patch=>set(s=>({docks:{...s.docks,...patch}})),
+ toggleFocusMode:force=>set(s=>({docks:{...s.docks,focusMode:force??!s.docks.focusMode}})),
+ replaceDraft:(next,resetHistory=false)=>set(s=>sameDraftContent(s.draft,next)&&!resetHistory?s:{draft:next,history:resetHistory?[]:[...s.history.slice(-99),s.draft],future:[],selection:hasSelectedEntity(next,s.selection)?s.selection:null,epoch:s.epoch+1,methodOverlays:resetHistory?{}:s.methodOverlays})
 }));
 export type AuthorStoreApi=ReturnType<typeof createAuthorStore>;
 const settingsKey=(name:string)=>'CFDEI-direct-project-1:'+encodeURIComponent(name.trim());
