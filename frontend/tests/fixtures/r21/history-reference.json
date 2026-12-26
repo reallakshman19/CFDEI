@@ -1,0 +1,29 @@
+{
+  "source": {
+    "id": "B-HIST-01",
+    "mechanism": "HISTORY",
+    "title": "Single sinusoid variable conversions",
+    "inputs": {
+      "acceleration_peak_m_s2": 2.0,
+      "f_hz": 10.0
+    },
+    "expected": {
+      "accel_rms_m_s2": 1.414213562373095,
+      "velocity_rms_m_s": 0.022507907903927652,
+      "displacement_rms_m": 0.0003582244801567227
+    },
+    "derivation": "Harmonic signal only: a_peak/sqrt(2), division by angular frequency for velocity and its square for displacement.",
+    "proposed_gate": "RMS and integrated PSD <=1% after coherent sampling; no broadband conversion using one frequency.",
+    "authority": "analytic synthetic"
+  },
+  "sampling": {
+    "fsHz": 100,
+    "n": 400,
+    "blockSamples": 100,
+    "antiAliasHz": 40
+  },
+  "signedPhaseControlDeg": -45,
+  "coherence": 1,
+  "meanSquare": 2,
+  "extraBroadbandAmplitude": 0.5
+}

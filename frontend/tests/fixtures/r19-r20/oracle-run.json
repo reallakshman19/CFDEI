@@ -1,0 +1,83 @@
+{
+  "input_sha256": "bdcbe9df7b25f4f8d58a9e519de7c688c6bd24561106448cdace9c23980e4549",
+  "r19": [
+    {
+      "id": "B-TW-01-dry",
+      "first_frequency_hz": 676.0324366641862,
+      "basis_change": 1.060151966214562e-12,
+      "tip_deflection_m": 7.350135918652802e-06,
+      "nominal_root_stress_pa": 1960036.2449740805
+    },
+    {
+      "id": "B-TW-01-wet",
+      "first_frequency_hz": 645.5862076031183,
+      "basis_change": 1.0594858323997869e-12,
+      "tip_deflection_m": 7.350135918652802e-06,
+      "nominal_root_stress_pa": 1960036.2449740805
+    },
+    {
+      "id": "TW-02-taper-audit",
+      "first_frequency_hz": 268.9142792487809,
+      "basis_change": 6.491092441329727e-09,
+      "tip_deflection_m": 0.00010468462633384444,
+      "nominal_root_stress_pa": 4446945.469531314
+    },
+    {
+      "id": "TW-uniform-flex-root-tip-mass",
+      "first_frequency_hz": 86.49303774851312,
+      "basis_change": 5.928590951498336e-13,
+      "tip_deflection_m": 0.0006110078330006992,
+      "nominal_root_stress_pa": 5096094.23693261
+    },
+    {
+      "id": "TW-taper-flex-root-tip-mass",
+      "first_frequency_hz": 50.604887797805674,
+      "basis_change": 7.309663985211046e-11,
+      "tip_deflection_m": 0.0012446846263338444,
+      "nominal_root_stress_pa": 4446945.469531314
+    },
+    {
+      "id": "TW-stepped-flex-root-tip-mass",
+      "first_frequency_hz": 83.50313974762095,
+      "basis_change": 3.1954806083422937e-06,
+      "tip_deflection_m": 0.0005974203094754704,
+      "nominal_root_stress_pa": 3766749.879707716
+    }
+  ],
+  "limiting": {
+    "no_tip_rotary_first_hz": 86.55902394414504,
+    "clamp_with_tip_mass_first_hz": 553.5282091180065,
+    "flex_root_tip_rotary_first_hz": 86.49303774851312
+  },
+  "sbc_type1": {
+    "rayleigh": 58.517095419734694,
+    "exact_hz": 58.47253645352744,
+    "flex_root_rotary_hz": 16.947523233531573
+  },
+  "type2_first_modes_hz": [
+    106.21362261091518,
+    462.5144099193527,
+    675.9193640735485
+  ],
+  "type3_reactions": [
+    {
+      "tip_m": -0.0010596410095158708,
+      "root_force_on_pipe_n": 42.85714285714303,
+      "root_moment_on_pipe_nm": 7.142857142857196,
+      "reviewed_support_reactions_n": {
+        "S1": -171.42857142857167,
+        "S2": 228.57142857142864
+      }
+    },
+    {
+      "tip_m": -0.006276335210209379,
+      "root_force_on_pipe_n": -300.0,
+      "root_moment_on_pipe_nm": -50.0,
+      "reviewed_support_reactions_n": {
+        "S1": 400.0
+      }
+    }
+  ],
+  "type4_complex_amplitude_change": 8.491358486351075e-07,
+  "type4_complex_phase_change_deg": 3.7439046966749463e-06
+}

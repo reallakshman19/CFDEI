@@ -1,6 +1,6 @@
 {
   "schema": "CFDEI-cumulative-engineering-stage-qualification/1",
-  "through": 18,
+  "through": 23,
   "stages": [
     {
       "phaseIds": [
@@ -258,6 +258,128 @@
           "runner": "node",
           "args": [
             "scripts/test-r18-stage-evidence-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R19"
+      ],
+      "scope": "Reviewed tip inertia and static load first bending diagnostic; PTC/wake/plant authority held",
+      "tests": [
+        {
+          "id": "r19-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r19-reviewed-thermowell.mjs"
+          ]
+        },
+        {
+          "id": "r19-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r19-reviewed-thermowell-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R20"
+      ],
+      "scope": "Planar SBC diagnostics with explicit prescribed parent motion; real attachment/parent authority and fatigue held",
+      "tests": [
+        {
+          "id": "r20-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r20-reviewed-sbc.mjs"
+          ]
+        },
+        {
+          "id": "r20-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r20-reviewed-sbc-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R21"
+      ],
+      "scope": "Reviewed uniformly sampled calibrated history diagnostics only; measured asset authority held",
+      "tests": [
+        {
+          "id": "r21-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r21-history-numerics.mjs"
+          ]
+        },
+        {
+          "id": "r21-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r21-history-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R22"
+      ],
+      "scope": "Signed reviewed stress cycles, S-N and duty evidence; field weld/code authority held",
+      "tests": [
+        {
+          "id": "r22-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r22-fatigue-numerics.mjs"
+          ]
+        },
+        {
+          "id": "r22-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r22-fatigue-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R23"
+      ],
+      "scope": "1k authored geometry and isolated synthetic 1k/5k/10k scalar DOF; full branched industrial solve and user trial held",
+      "tests": [
+        {
+          "id": "r23-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r23-bounded-scale.mjs"
+          ]
+        },
+        {
+          "id": "r23-independent-geometry",
+          "runner": "node",
+          "args": [
+            "scripts/verify-r23-scale-stage.mjs"
+          ]
+        },
+        {
+          "id": "r23-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-scale-browser.mjs"
           ]
         }
       ]

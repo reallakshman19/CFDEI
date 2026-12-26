@@ -1,0 +1,21 @@
+import {useState} from "react";
+import {fatigueBenchmark,cycleBenchmark,stressDiagnosticReceipt} from "../engineering/fatigue/stressDiagnostic";
+type Receipt=Awaited<ReturnType<typeof stressDiagnosticReceipt>>;
+const fmt=(v:number)=>v.toPrecision(8);
+export default function StressDamageDiagnosticPanel(){
+ const [raw,setRaw]=useState(""),[receipt,setReceipt]=useState<Receipt|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
+ const current=receipt?.canonicalInput===raw;
+ async function run(){setBusy(true);setError("");try{setReceipt(await stressDiagnosticReceipt(raw));}catch(e){setReceipt(null);setError(String(e));}finally{setBusy(false);}}
+ function save(){if(!current||!receipt)return;const u=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="cfdei-r22-stress-diagnostic.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),0);}
+ return <details className="local-workbench"><summary>R22 · Signed stress cycle and damage diagnostics</summary><h3>Scalar rainflow and declared Miner arithmetic</h3>
+ <p>Supply a single signed stress history in MPa or explicit pre-counted range bins, one location and nominal, structural or notch basis. Supply a reviewed synthetic or traceable supplied curve in matching stress-range units and stress basis, mean-stress applicability, and explicit duty multiplier. Half cycles at record endpoints are retained; repetitions multiply independent counted blocks, not an inferred concatenated history. Curve interpolation is log-log within its declared range only. No weld classification, fatigue life or plant acceptance.</p>
+ <div className="local-actions"><button disabled={busy} onClick={()=>setRaw(JSON.stringify(fatigueBenchmark(),null,2))}>Load synthetic B-FAT-01</button><button disabled={busy} onClick={()=>setRaw(JSON.stringify(cycleBenchmark(),null,2))}>Load signed cycle benchmark</button><label>Import R22 stress JSON<input type="file" accept=".json,application/json" aria-label="Import R22 stress JSON" disabled={busy} onChange={async e=>{const f=e.target.files?.[0];e.target.value="";if(f){if(f.size>12000000){setError("File exceeds 12 MB");return;}setRaw(await f.text());}}}/></label></div>
+ <label>Signed stress input JSON<textarea aria-label="R22 stress input JSON" rows={10} style={{width:"100%"}} value={raw} disabled={busy} onChange={e=>setRaw(e.target.value)}/></label>
+ <div className="local-actions"><button disabled={busy||!raw.trim()} onClick={()=>void run()}>Calculate stress damage diagnostic</button><button disabled={!current||busy} onClick={save}>Export R22 stress receipt</button></div>
+ {error&&<p role="alert">{error}</p>}{receipt&&<section data-r22-current={current?"yes":"no"}><p>{current?"Current diagnostic only":"Stale diagnostic; export refused"} · {receipt.result.stressBasis} stress basis · {receipt.result.curveKind} curve</p>
+ <p>Declared Miner sum: <strong data-r22-damage={receipt.result.syntheticOrDeclaredDamage}>{fmt(receipt.result.syntheticOrDeclaredDamage)}</strong> · not a life or acceptance verdict.</p>
+ <table aria-label="R22 stress cycle damage bins"><thead><tr><th>Range MPa</th><th>Record cycle count</th><th>Duty cycles</th><th>Allowable cycles</th><th>Damage n/N</th></tr></thead><tbody>{receipt.result.rows.slice(0,500).map((c,i)=><tr key={i}><th>{fmt(c.rangeMPa)}</th><td>{fmt(c.cycles)}</td><td>{fmt(c.dutyCycles)}</td><td>{fmt(c.allowableCycles)}</td><td>{fmt(c.damage)}</td></tr>)}</tbody></table>
+ {receipt.result.rows.length>500&&<p>First 500 range bins displayed. Receipt contains all bins.</p>}{receipt.result.cycles&&<><p>{receipt.result.cycles.length} counted ranges including half cycles. First 500 displayed; receipt contains all.</p><table aria-label="R22 signed counted cycles"><thead><tr><th>From MPa / index</th><th>To MPa / index</th><th>Range MPa</th><th>Mean MPa</th><th>Count</th></tr></thead><tbody>{receipt.result.cycles.slice(0,500).map((c,i)=><tr key={i}><td>{fmt(c.fromMPa)} / {c.fromIndex}</td><td>{fmt(c.toMPa)} / {c.toIndex}</td><td>{fmt(c.rangeMPa)}</td><td>{fmt(c.meanMPa)}</td><td>{c.count}</td></tr>)}</tbody></table></>}
+ <p>{receipt.result.holds.join(" ")}</p></section>}
+ </details>;
+}
