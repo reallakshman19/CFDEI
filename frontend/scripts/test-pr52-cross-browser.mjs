@@ -123,18 +123,59 @@ try{
    assert.ok(ratio>.90,`fullscreen canvas too small: ${ratio}; ${JSON.stringify(metrics)}`);
    // A nested source dialog has first refusal on Escape and must not exit fullscreen.
    await btn('Source repair').click();const dialog=spatial.getByRole('dialog',{name:'Source repair'});await dialog.waitFor();
-   await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});assert.equal(await isFull(),true,'first Escape closed fullscreen rather than just the dialog');
+   const autofocus=await dialog.evaluate(el=>el.contains(document.activeElement));
+   await dialog.getByRole('button',{name:'Close Source repair',exact:true}).focus();
+   const before=await dialog.evaluate(el=>({focusInside:el.contains(document.activeElement),active:document.activeElement?.outerHTML.slice(0,300),fullscreen:!!document.fullscreenElement}));
+   assert.equal(before.focusInside,true,'nested dialog must receive keyboard focus before Escape');
+   await page.evaluate(()=>{window.__pr52Escape=[];for(const capture of [true,false])document.addEventListener('keydown',e=>{if(e.key==='Escape')window.__pr52Escape.push({phase:capture?'capture':'bubble',target:e.target?.outerHTML?.slice(0,300),defaultPrevented:e.defaultPrevented})},{capture,once:true})});
+   await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>{const stage=document.querySelector('.cfdei-spatial-stage');const full=document.fullscreenElement===stage||stage?.classList.contains('cfdei-fullscreen-fallback');return !full||!stage?.querySelector('.cfdei-floating-form')},null,{timeout:2000}).catch(()=>{});
+   const after={dialogOpen:await dialog.count()>0,fullscreen:await isFull(),dom:await page.evaluate(()=>({active:document.activeElement?.outerHTML.slice(0,300),events:window.__pr52Escape}))};
+   Object.assign(report.fullscreen[report.fullscreen.length-1],{nestedEscape:{autofocus,before,after}});
+   const nativeExited=mode==='native'&&!after.fullscreen;
+   if(nativeExited){
+    // Native Escape is reserved by some browsers and may exit fullscreen before
+    // the application receives it. Record the events and close any remaining form.
+    if(after.dialogOpen)await dialog.getByRole('button',{name:'Close Source repair',exact:true}).click();
+    await enter();
+   }else{
+    assert.equal(after.dialogOpen,false,'Escape did not close focused nested dialog: '+JSON.stringify({autofocus,before,after}));
+    assert.equal(after.fullscreen,true,'fallback fullscreen exited before nested dialog: '+JSON.stringify({autofocus,before,after}));
+   }
    await svg.focus();await page.keyboard.press('Escape');await exit();
    assert.equal(await btn('Full screen canvas').getAttribute('aria-pressed'),'false');
    // Also exercise Escape from the fullscreen toolbar button, not just the SVG.
    await enter();const exitButton=spatial.getByRole('button',{name:/^(Exit full screen|Exit maximized canvas)$/});await exitButton.focus();
    await page.keyboard.press('Escape');await exit();
-   return {mode,ratio,reached,metrics,nestedDialogFirstEscape:true,svgEscape:true,toolbarEscape:true};
+   return {mode,ratio,reached,metrics,nestedEscapeOutcome:nativeExited?'native-fullscreen-exited':'dialog-closed-first',svgEscape:true,toolbarEscape:true};
   } finally {
    // Clean up after an observed failure so later read-only checks still run.
    if(await page.evaluate(()=>!!document.fullscreenElement))await page.evaluate(()=>document.exitFullscreen());
    const fallback=spatial.getByRole('button',{name:'Exit maximized canvas',exact:true});
    if(await fallback.count())await fallback.click();
+  }
+ });
+ await check('fallback fullscreen honors nested dialog and SVG Escape',async()=>{
+  const stage=spatial.locator('.cfdei-spatial-stage');
+  // Simulate a browser refusing the fullscreen capability; no model data changes.
+  await stage.evaluate(el=>{window.__pr52FullscreenDescriptor=Object.getOwnPropertyDescriptor(el,'requestFullscreen');Object.defineProperty(el,'requestFullscreen',{configurable:true,value:()=>Promise.reject(new Error('fullscreen unavailable in capability test'))})});
+  try{
+   await btn('Full screen canvas').click();
+   await page.waitForFunction(()=>!!document.querySelector('.cfdei-spatial-stage.cfdei-fullscreen-fallback'));
+   await btn('Source repair').click();const dialog=spatial.getByRole('dialog',{name:'Source repair'});await dialog.waitFor();
+   await dialog.getByRole('button',{name:'Close Source repair',exact:true}).focus();
+   assert.equal(await dialog.evaluate(el=>el.contains(document.activeElement)),true);
+   await page.keyboard.press('Escape');await dialog.waitFor({state:'detached',timeout:5000});
+   assert.equal(await stage.evaluate(el=>el.classList.contains('cfdei-fullscreen-fallback')),true,'first Escape must retain fallback fullscreen');
+   await svg.focus();await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>!document.querySelector('.cfdei-spatial-stage.cfdei-fullscreen-fallback'),null,{timeout:5000});
+   assert.equal(await btn('Full screen canvas').getAttribute('aria-pressed'),'false');
+   report.fullscreen.push({mode:'capability-simulated-fallback',dialogClosedFirst:true,svgEscape:true});
+   return {mode:'capability-simulated-fallback',dialogClosedFirst:true,svgEscape:true};
+  } finally {
+   const fallback=spatial.getByRole('button',{name:'Exit maximized canvas',exact:true});
+   if(await fallback.count())await fallback.click();
+   await stage.evaluate(el=>{const descriptor=window.__pr52FullscreenDescriptor;if(descriptor)Object.defineProperty(el,'requestFullscreen',descriptor);else delete el.requestFullscreen;delete window.__pr52FullscreenDescriptor});
   }
  });
  await check('source UXML remains byte-identical',async()=>{
