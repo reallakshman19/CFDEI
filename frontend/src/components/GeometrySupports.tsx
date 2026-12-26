@@ -1,11 +1,12 @@
-import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
+import {lazy,Suspense,useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {CanvasContextMenu,menuFromControl,type CanvasMenuAnchor,type CanvasMenuItem} from "./CanvasContextMenu";
 import type {ImportedGeometry} from "../engineering/uxml/parse";
 import {type GeometryDraft,type PointMm,type SupportRecord,MAX_UXML_BYTES,GeometryError,plus,scale,sub,unit,normalizeGraph} from "../engineering/uxml/model";
 import {addStraight,addElbow,addTee,addSupport,moveSupport,editStraight,fitSpan,undoGeometry,dependencyLocked,type FitSpanSelection,type SupportEdit} from "../engineering/uxml/edit";
 import {saveGeometry,restoreGeometry} from "../engineering/uxml/storage";
-import {SupportDiagram,type DiagramObject} from "./SupportDiagram";
-import {SupportInspector} from "./SupportInspector";
+import type {DiagramObject} from "./SupportDiagram";
+const SupportDiagram=lazy(()=>import("./SupportDiagram").then(m=>({default:m.SupportDiagram})));
+const SupportInspector=lazy(()=>import("./SupportInspector").then(m=>({default:m.SupportInspector})));
 import type {ViewMode} from "../engineering/geometry/supportGraphics";
 import {updateSupportQuantities} from "../engineering/geometry/supportEdits";
 function download(fileName:string,blob:Blob){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -116,7 +117,7 @@ export function GeometrySupports({caseId,scalarCanvas,onApply,onGeometryChange,i
   <h3>Geometry &amp; Supports · browser UXML</h3>
   {d&&entryControls}
   {message&&<p role="status" data-uxml-status>{message}</p>}{error&&<p role="alert" data-uxml-error>{error}</p>}
-  {!d?<>{scalarCanvas}{entryControls}</>:<>
+  {!d?<>{scalarCanvas}{entryControls}</>:<Suspense fallback={<p role="status">Loading source geometry workspace…</p>}>
    <p data-uxml-summary>{d.source.fileName} · {d.components.length} components · {d.anchors.length} anchors · {d.ports.length} ports · {d.segments.length} segments · {d.supports.length} supports · revision {d.revision}</p>
    <p>SHA-256: <code>{d.source.sha256}</code> · {d.axes.stated?`Source ${d.axes.source?.format} ${d.axes.source?.up}, map ${d.axes.source?.map}`:"AXES_NOT_STATED: effective Z-up mm legacy assumption"} · stored right-handed PSI116_XYZ_MM. No second coordinate transform.</p>
    {preview&&<div className="geometry-preview-review" ref={previewFocus} tabIndex={-1} role="region" aria-label="Proposed geometry revision" onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();cancelPreview();}}}>
@@ -132,7 +133,7 @@ export function GeometrySupports({caseId,scalarCanvas,onApply,onGeometryChange,i
    </div><div className="uxml-inspector" tabIndex={-1} ref={inspector}>
     <h4>Selected element inspector</h4>{c&&<><p className="inspector-id">{c.kind} · {elementLabels.get(c.id)} · {c.geometryStatus}</p><details className="inspector-provenance"><summary>Full element identifier and provenance</summary><p className="uxml-break">{c.id}</p><p>Geometry source SHA-256: {d.source.sha256} · revision {d.revision}</p></details>{c.section&&<p>Physical OD {fmt(c.section.odMm)} mm · wall {fmt(c.section.wallMm)} mm · ID {fmt(c.section.idMm)} mm ({c.section.basis}); nominal bore {String(c.raw.bore??"—")} is not physical ID.</p>}{c.branchSection&&<p>Branch physical OD {fmt(c.branchSection.odMm)} · wall {fmt(c.branchSection.wallMm)} · ID {fmt(c.branchSection.idMm)} mm.</p>}
     {c.arc&&<p>Verified centerline arc radius {fmt(c.arc.radiusMm)} mm, length {fmt(c.arc.lengthMm)} mm; geometry only, native orientation/node mapping and solver use not qualified.</p>}
-    {selectedSupport&&<SupportInspector draft={d} support={selectedSupport} rowId={selectedRow} onSelectRow={setSelectedRow} onEditQuantities={dependencyLocked(d)||preview?undefined:(row,gap,rate)=>change(()=>updateSupportQuantities(d,selectedSupport.id,row,gap,rate))}/>}
+    {selectedSupport&&<Suspense fallback={<p role="status">Loading source support details…</p>}><SupportInspector draft={d} support={selectedSupport} rowId={selectedRow} onSelectRow={setSelectedRow} onEditQuantities={dependencyLocked(d)||preview?undefined:(row,gap,rate)=>change(()=>updateSupportQuantities(d,selectedSupport.id,row,gap,rate))}/></Suspense>}
     {seg&&<>
       <p>Explicit straight axis EP1 → EP2 · length {fmt(seg.lengthMm)} mm</p>
       <label>FIT span basis<select ref={spanControl} aria-label="FIT span basis" value={spanMode} onChange={e=>setSpanMode(e.target.value)}><option value="whole">Whole straight segment (explicit user assumption)</option><option value="pair">Two accepted support stations</option></select></label>
@@ -163,7 +164,7 @@ export function GeometrySupports({caseId,scalarCanvas,onApply,onGeometryChange,i
    <details><summary>Display-only and diagnostic records ({unsupported.length} components; {d.diagnostics.length} diagnostics)</summary><div className="uxml-scroll">{d.diagnostics.map((x,i)=><p key={i}>{x.code} · {x.recordId||"document"} · {x.field} · {x.fix}</p>)}</div></details>
    <div className="local-actions"><button onClick={()=>download(d.source.fileName,loaded!.original)}>Download original UXML</button><button onClick={()=>download("cfdei-geometry-draft.json",new Blob([JSON.stringify(d,null,2)],{type:"application/json"}))}>Export geometry draft JSON</button><button disabled={!d.revision||!!d.exportLocks.length} onClick={exportEdited}>Export edited UXML</button></div>
    {!!d.exportLocks.length&&<div data-uxml-export-lock><strong>Edited UXML export blocked</strong><ul>{d.exportLocks.map(x=><li key={x}>{x}</li>)}</ul><p>Original bytes and geometry JSON remain available.</p></div>}
-  </>}
+  </Suspense>}
   {menu&&<CanvasContextMenu title={menu.object.rowId?"Source support row":menu.object.endpoint?menu.object.endpoint+" endpoint":"Geometry element"} anchor={menu.anchor} items={contextItems(menu.object)} onClose={()=>setMenu(null)}/>}
  </section>;
 }

@@ -19,7 +19,7 @@ import {FitScalarCanvas} from "./FitScalarCanvas";
 import {FitModalPanel} from "./FitModalPanel";
 import {parseModalForm,buildModalScenario,modalSpanBasis,currentReceipt,type ModalForm} from "../engineering/modal/scenario";
 import type {ModalReceipt} from "../engineering/modal/pipeModes";
-import {SupportReferencePanel} from "./SupportReferencePanel";
+const SupportReferencePanel=lazy(()=>import("./SupportReferencePanel").then(m=>({default:m.SupportReferencePanel})));
 import type {ImportedGeometry} from "../engineering/uxml/parse";
 import type {FitSpanSelection} from "../engineering/uxml/edit";
 import {LocalResult} from "./LocalResult";
@@ -363,7 +363,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
         onRemove={()=>invalidateAppliedModal("Model frequency removed; calculate with retained manual/measured input")}/></div>
       {activeModal&&<p className="engineering-receipt" data-fit-model-frequency={modalReceipt!.solution!.modeHz}>Effective FIT frequency: {modalReceipt!.solution!.modeHz.toPrecision(7)} Hz · verified pipe modal run. Manual Hz/rpm fields are retained but not used while model adoption is active.</p>}
     </>}
-    {hasEntryImport&&method!=="FIT"&&["FIT_SUPPORT","FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC","AIV","TRANS","CAV_FLASH"].includes(method)&&<SupportReferencePanel namedWorkspace={namedWorkspace} geometry={sharedGeometry??null} onChange={onSharedGeometryChange} modalEvidence={sharedFitObservation} method={method}/>}
+    {hasEntryImport&&method!=="FIT"&&["FIT_SUPPORT","FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC","AIV","TRANS","CAV_FLASH"].includes(method)&&<Suspense fallback={<p role="status">Loading shared source reference…</p>}><SupportReferencePanel namedWorkspace={namedWorkspace} geometry={sharedGeometry??null} onChange={onSharedGeometryChange} modalEvidence={sharedFitObservation} method={method}/></Suspense>}
     {FLUID_METHODS.includes(method)&&<div id={fieldId+"-fluid"} className="case-review-target" tabIndex={-1}><FluidPropertyPanel key={fluidEpoch} method={method} values={values} active={fluidAdoption} disabled={running||modalBusy} onApply={a=>{if(busy.current||modalBusy)return;setFluidAdoption(a);setLoadedBenchmark(null);setResult(null);setElapsed(undefined);setTiming({});setRenderStarted(null);setHistory(undefined);setStatus("Reviewed pure-fluid properties applied; calculate locally to use them");}} onRemove={removeFluid}/></div>}
     {fluidAdoption&&<p className="engineering-receipt" data-fluid-active>Active pure-fluid property overlay: {fluidAdoption.receipt.input.fluid} · {fluidAdoption.receipt.input.T_K} K · {fluidAdoption.receipt.input.P_MPa_abs} MPa abs. Manual input fields are retained; effective fields: {Object.entries(fluidAdoption.applied).map(([k,v])=>k+" = "+(typeof v==="number"?v.toPrecision(8):v)).join("; ")}. Editing any case input removes this overlay.</p>}
     {method==="DFG2D"&&<section aria-label="DFG run plan">

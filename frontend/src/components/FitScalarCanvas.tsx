@@ -1,3 +1,4 @@
+import {ViewportFullscreen} from './ViewportFullscreen';
 import {useEffect,useRef,useState,type KeyboardEvent} from "react";
 import type {FieldValues} from "../engineering/values";
 import {canonicalValue,displayValue,inputDisplayUnit} from "../engineering/workbenchPresentation";
@@ -57,7 +58,8 @@ export function FitScalarCanvas({values,engineeringUnits,sourceBound,activeAdopt
     <rect x={bx} y={by} width={width} height="34" rx="5"/><text x={bx+8} y={by+13} className="scalar-badge-name">{labelFor(key)}</text><text x={bx+8} y={by+27} className="scalar-badge-value">{readout(key).slice(0,27)}</text><title>{labelFor(key)}: {readout(key)}. Open exact editor.</title>
   </g>;
  };
- return <div className="fit-scalar-canvas" data-fit-scalar-canvas>
+ const fullscreenRef=useRef<HTMLDivElement>(null);
+ return <div ref={fullscreenRef} className="cfdei-detail-canvas fit-scalar-canvas" data-fit-scalar-canvas><div className="cfdei-detail-fullscreen"><ViewportFullscreen target={fullscreenRef}/></div>
    <div className="canvas-caption"><strong>Scalar span · input schematic</strong><span>{proportion?"Longitudinal scale follows entered dimensions":"Not to scale · dimensions absent or exaggerated"}</span></div>
    <svg viewBox="0 0 520 246" role="group" aria-label="Interactive scalar pipe span">
     <rect x="1" y="1" width="518" height="244" rx="7" className="canvas-sheet"/>

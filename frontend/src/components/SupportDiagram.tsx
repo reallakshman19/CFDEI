@@ -1,3 +1,4 @@
+import {ViewportFullscreen} from './ViewportFullscreen';
 import {useEffect,useLayoutEffect,useMemo,useRef} from "react";
 import {menuFromControl,menuFromPointer,menuKey,type CanvasMenuAnchor} from "./CanvasContextMenu";
 import type {FitSpanSelection} from "../engineering/uxml/edit";
@@ -58,7 +59,7 @@ function OrientationCue({mode,selectedText}:{mode:ViewMode;selectedText?:string}
 }
 export type DiagramObject={componentId:string;rowId?:string;endpoint?:"EP1"|"EP2"};
 export function SupportDiagram({draft,selected,onSelect,selectedRow,onSelectRow,mode,showLabels=true,zoom=1,onZoom,pan=false,span,onContext}:{draft:GeometryDraft;selected:string;onSelect:(id:string)=>void;selectedRow?:string;onSelectRow?:(id:string)=>void;mode:ViewMode;showLabels?:boolean;zoom?:number;onZoom?:(next:number)=>void;pan?:boolean;span?:FitSpanSelection;onContext?:(object:DiagramObject,anchor:CanvasMenuAnchor)=>void}){
- const viewport=useRef<HTMLDivElement>(null),drag=useRef<{id:number;x:number;y:number;left:number;top:number}|null>(null),zoomAnchor=useRef<{x:number;y:number;rx:number;ry:number}|null>(null);
+ const viewport=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null),drag=useRef<{id:number;x:number;y:number;left:number;top:number}|null>(null),zoomAnchor=useRef<{x:number;y:number;rx:number;ry:number}|null>(null);
  useEffect(()=>{
   const el=viewport.current;if(!el||!onZoom)return;
   const wheel=(e:WheelEvent)=>{if(!e.ctrlKey)return;e.preventDefault();const levels=[.75,1,1.25,1.5,2,3],i=levels.indexOf(zoom),next=levels[Math.max(0,Math.min(levels.length-1,i+(e.deltaY<0?1:-1)))];if(next===zoom)return;
@@ -85,7 +86,7 @@ export function SupportDiagram({draft,selected,onSelect,selectedRow,onSelectRow,
  const selectedGraphic=graphics.find(g=>g.row.rowId===selectedRow);
  const selectedText=selectedGraphic?`Selected ${shortLabels.get(selectedGraphic.row.supportId)} · ${selectedGraphic.row.rowIndex===0?"Primary":"Additional "+selectedGraphic.row.rowIndex} ${selectedGraphic.row.sourceKind} · gap ${quantityLabel(selectedGraphic.row.gap,"gap")} · engagement not inferred`:undefined;
  const select=(g:SupportGraphic)=>{onSelect(g.row.componentId);onSelectRow?.(g.row.rowId);};
- return <><OrientationCue mode={mode} selectedText={selectedText}/>{onContext&&<p className="viewport-hint">Select object · right-click or Shift+F10 for actions · Ctrl+wheel zoom · Pan view for drag</p>}
+ return <div ref={frame} className="cfdei-support-canvas"><div className="cfdei-support-canvas-toolbar"><ViewportFullscreen target={frame}/></div><OrientationCue mode={mode} selectedText={selectedText}/>{onContext&&<p className="viewport-hint">Select object · right-click or Shift+F10 for actions · Ctrl+wheel zoom · Pan view for drag</p>}
   <div ref={viewport} className={"uxml-viewport"+(pan?" canvas-pan":"")} role="region" aria-label="Scrollable piping geometry viewport" tabIndex={0}
    onPointerDown={e=>{if(!pan||e.button!==0)return;const el=e.currentTarget;e.preventDefault();el.setPointerCapture(e.pointerId);drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:el.scrollLeft,top:el.scrollTop};}}
    onPointerMove={e=>{const q=drag.current;if(q?.id!==e.pointerId)return;e.currentTarget.scrollLeft=q.left-(e.clientX-q.x);e.currentTarget.scrollTop=q.top-(e.clientY-q.y);}}
@@ -126,5 +127,5 @@ export function SupportDiagram({draft,selected,onSelect,selectedRow,onSelectRow,
     </g>;
   })}
   <text x="14" y="22" fill="#cbd5e1" fontSize="13">{mode} · canonical Z-up mm · {graphics.length} source restraint rows</text>
- </svg></div><p className="uxml-legend">Arrows = reaction cues · circles = end-on · ! = unresolved / warning · display offsets ≠ restraints</p></>;
+ </svg></div><p className="uxml-legend">Arrows = reaction cues · circles = end-on · ! = unresolved / warning · display offsets ≠ restraints</p></div>;
 }

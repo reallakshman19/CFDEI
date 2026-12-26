@@ -1,0 +1,71 @@
+name: CFDEI shared viewport desktop qualification
+on:
+  push:
+    branches: [dot/cfdei-canvas-workbench]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/src/components/**'
+      - 'frontend/src/workspace/engineeringViewport.ts'
+      - 'frontend/src/layout.css'
+      - 'frontend/scripts/test-*browser.mjs'
+      - 'frontend/scripts/test-engineering-viewport.mjs'
+      - '.github/workflows/canvas-workbench.yml'
+permissions:
+  contents: read
+jobs:
+  viewport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CFDEI_DESKTOP_ONLY: '1'
+      CFDEI_TEST_URL: http://127.0.0.1:8820/CFDEI/
+      CFDEI_BROWSER_EVIDENCE: browser-evidence/canvas
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preserve reviewed mechanics and deployment boundary
+        run: |
+          git -C .. merge-base --is-ancestor 93bae689fef7dba0f112b6109ef4573bbc07cd36 HEAD
+          git -C .. diff --exit-code 93bae689fef7dba0f112b6109ef4573bbc07cd36 HEAD -- backend .github/workflows/deploy.yml frontend/src/engineering
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: node --experimental-strip-types scripts/test-engineering-viewport.mjs
+      - run: npm run build:pages
+      - run: npm install --no-save --package-lock=false playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - name: Retrieve exact existing source fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/cfdei-uxml-source"
+          git init -q "$RUNNER_TEMP/cfdei-uxml-source"
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" fetch --depth 1 https://github.com/reallakshman19/3D_Converters.git e9a4d6435b65b82a540c14cddf46aeeea669c25e
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" checkout --detach FETCH_HEAD
+          echo "1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70b1088d95c  $RUNNER_TEMP/cfdei-uxml-source/tests/fixtures/uxml-cii/WT01_C2.uxml" | sha256sum -c
+          echo "CFDEI_UXML_SOURCE=$RUNNER_TEMP/cfdei-uxml-source" >> "$GITHUB_ENV"
+      - name: Actual browser qualification and existing regression
+        run: |
+          npm run preview -- --base /CFDEI/ --host 127.0.0.1 --port 8820 --strictPort &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl --fail --silent "$CFDEI_TEST_URL" >/dev/null && break; sleep 1; done
+          curl --fail --silent "$CFDEI_TEST_URL" >/dev/null
+          mkdir -p "$CFDEI_BROWSER_EVIDENCE"
+          status=0
+          for s in test-canvas-workbench-browser test-fit-source-span-browser test-uxg-desktop-browser test-v0-network-browser test-static-first-browser test-ir04-fix-browser test-r23-acoustic-tree-browser test-v5-fip-browser test-v7-sbc-browser test-v8-trans-browser test-v9-cav-browser test-v6-tw-browser test-v3-aiv-point-browser; do
+            node "scripts/$s.mjs" > "$CFDEI_BROWSER_EVIDENCE/$s.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/$s.log"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-shared-viewport-qualification
+          path: frontend/browser-evidence/canvas

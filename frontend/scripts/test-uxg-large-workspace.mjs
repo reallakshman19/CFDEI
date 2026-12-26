@@ -17,7 +17,7 @@ try{
   await p.evaluate(()=>{window.uxgSamples=[];if(window.uxgMeasureInstalled)return;window.uxgMeasureInstalled=true;document.addEventListener('click',e=>{if(!e.isTrusted||!e.target.closest?.('.uxg-entity-list button'))return;const t=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>window.uxgSamples.push(performance.now()-t)))},{once:false})});
   for(let i=0;i<20;i++){const b=root.locator('.uxg-entity-list button').nth(i%2);await b.click();await p.waitForFunction(n=>document.querySelector('[data-v0-editor] [aria-label="Select graph object"]')?.value==='node:N'+n,i%2);await p.waitForTimeout(40);}
   const samples=(await p.evaluate(()=>window.uxgSamples)).slice(-20).sort((a,b)=>a-b);assert.equal(samples.length,20);
-  assert.ok(samples[18]<=150,`Selection p95 ${samples[18]}ms exceeds 150ms for ${n} entities`);const rect=await root.locator('svg').boundingBox();results.push({entities:n,nodes:raw.nodes.length,edges:raw.edges.length,attachments:raw.attachments.length,selectionP50Ms:samples[9],selectionP95Ms:samples[18],within150ms:samples[18]<=150,canvas:rect});await p.screenshot({path:join(out,'graph-'+n+'.png')});
+  assert.ok(samples[18]<=150,`Selection p95 ${samples[18]}ms exceeds 150ms for ${n} entities`);const rect=await root.getByRole('group',{name:'Network authoring SVG',exact:true}).boundingBox();results.push({entities:n,nodes:raw.nodes.length,edges:raw.edges.length,attachments:raw.attachments.length,selectionP50Ms:samples[9],selectionP95Ms:samples[18],within150ms:samples[18]<=150,canvas:rect});await p.screenshot({path:join(out,'graph-'+n+'.png')});
  }
  // Presentation bounds are unchanged; do not turn a 1000-entity canvas into a
  // claim that 1000 physical nodes or plant solver cases are permitted.

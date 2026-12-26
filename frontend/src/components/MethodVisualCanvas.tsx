@@ -1,3 +1,4 @@
+import {ViewportFullscreen} from './ViewportFullscreen';
 import {useDesktopWorkspace} from './DesktopWorkspace';
 import {useEffect,useMemo,useRef,useState,type KeyboardEvent,type ReactNode,type RefObject} from 'react';
 import type {Field} from '../engineering/profiles';
@@ -102,7 +103,8 @@ export default function MethodVisualCanvas({method,fields,values,engineeringUnit
  const overlay=desktop&&method==="TW"&&mode&&mode.x.length===mode.y.length&&mode.x.length>1&&mode.x.every(Number.isFinite)&&mode.y.every(Number.isFinite)&&mode.x[mode.x.length-1]!>0?mode.x.map((x,i)=>`${105+305*x/mode.x[mode.x.length-1]!},${119-35*mode.y[i]!/Math.max(1,...mode.y.map(Math.abs))}`).join(" "):"";
  const visibleMetrics=method==="TW_EI"?["mounted_frequency_hz","excitation_hz","frequency_ratio","lof"]:method==="TW"?["fundamental_hz","shedding_hz","frequency_ratio","tip_deflection_m"]:method==="FIP_EI"?["acoustic_hz","excitation_hz","frequency_ratio","lof"]:def.results.slice(0,4);
  const metricUnit=(k:string)=>/_hz$/.test(k)?"Hz":/_pa$/.test(k)?"Pa":/_m$/.test(k)?"m":/_db$/.test(k)?"dB":/_n$/.test(k)?"N":k==="frequency_ratio"||k==="lof"?"1":"";
- return <div className="r15-visual-pane" data-method-visual={method}>
+ const fullscreenRef=useRef<HTMLDivElement>(null);
+ return <div ref={fullscreenRef} className="cfdei-detail-canvas r15-visual-pane" data-method-visual={method}><div className="cfdei-detail-fullscreen"><ViewportFullscreen target={fullscreenRef}/></div>
   <div className="canvas-caption"><strong>{def.title}</strong><span>Input schematic · not to scale</span></div><p className="r15-visual-sub">{def.sub}</p>{desktop&&<section className="uxg-result-strip" aria-label="Current method result summary"><strong>{result?"Current returned metrics · not engineering approval":"No current result · not assessed"}</strong>{result&&<dl>{visibleMetrics.map(k=><div key={k}><dt>{k.replace(/_/g," ")}</dt><dd>{result.values[k]===null||result.values[k]===undefined?"Not assessed":String(result.values[k])+" "+metricUnit(k)}</dd></div>)}</dl>}</section>}
   {isProcessMethod(method)&&hasAdoption&&effectiveOverlay&&<section className="engineering-receipt" aria-label="Reviewed property overlay in process visual" data-process-overlay><strong>Reviewed fluid properties active</strong><p>Diagram shows retained manual values. Current calculation uses the explicitly reviewed effective fields below; editing the case removes the overlay.</p><ul>{Object.entries(effectiveOverlay).map(([key,v])=><li key={key}>{field(key)?.label??key}: manual {String(values[key]??'not entered')} → effective {String(v??'not entered')} (canonical case units)</li>)}</ul></section>}
   <svg viewBox="0 0 520 247" role="group" aria-label={def.title+' interactive schematic'} className="r15-diagram">

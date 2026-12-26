@@ -22,8 +22,8 @@ export function CanvasContextMenu({anchor,title,items,onClose}:{anchor:CanvasMen
    (el.querySelector<HTMLElement>('button:not([disabled])')??el).focus();
    const outside=(e:PointerEvent)=>{if(!el.contains(e.target as Node)){callback.current();}};
    const resize=()=>close(true);
-   document.addEventListener("pointerdown",outside,true);window.addEventListener("resize",resize);
-   return ()=>{document.removeEventListener("pointerdown",outside,true);window.removeEventListener("resize",resize);};
+   document.addEventListener("pointerdown",outside,true);window.addEventListener("resize",resize);document.addEventListener("fullscreenchange",resize);
+   return ()=>{document.removeEventListener("pointerdown",outside,true);window.removeEventListener("resize",resize);document.removeEventListener("fullscreenchange",resize);};
  },[anchor]);
  function navigate(e:KeyboardEvent){
   if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close(true);return;}
@@ -36,5 +36,5 @@ export function CanvasContextMenu({anchor,title,items,onClose}:{anchor:CanvasMen
  return createPortal(<div ref={box} role="menu" aria-label={title} tabIndex={-1} className="canvas-context-menu" style={place} onKeyDown={navigate}>
   <strong>{title}</strong>
   {items.map(item=><button key={item.id??item.label} data-graph-command={item.id} role="menuitem" disabled={item.disabled} title={item.disabled?item.reason:undefined} onClick={()=>{close(true);item.run();}}>{item.label}{item.disabled&&item.reason&&<small>{item.reason}</small>}</button>)}
- </div>,document.body);
+ </div>,document.fullscreenElement??document.body);
 }
