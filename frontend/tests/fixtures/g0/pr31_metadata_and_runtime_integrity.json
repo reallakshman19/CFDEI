@@ -1,0 +1,100 @@
+{
+  "candidate": "d33626aff5a2fbd4fa5eff1e3f063e2fdee6d0d6",
+  "base": "ff5525bdf4c65229c74a3ef9c9f59419da6ea610",
+  "main_at_review": "41b8d4fbefa242373716733d18109d87d073c6e1",
+  "status_at_review": {
+    "check_runs": 0,
+    "workflow_runs": 0,
+    "combined_status": "pending"
+  },
+  "runtime_blobs": [
+    {
+      "path": "frontend/src/engineering/aivFatigueLof.ts",
+      "sha": "e0c2c4006426298d4d99d216ce26656a9ccaa924",
+      "verified_against_local_runtime_blob": true
+    },
+    {
+      "path": "frontend/src/engineering/beam.ts",
+      "sha": "d5a6383b27b8779bd8cce8a5eb43d252d19630a2",
+      "verified_against_local_runtime_blob": true
+    },
+    {
+      "path": "frontend/src/engineering/branchedAcoustic.ts",
+      "sha": "c31bea629ecb59ce99141dec94adf8212d70f3a3",
+      "verified_against_local_runtime_blob": true
+    },
+    {
+      "path": "frontend/src/engineering/eiFip.ts",
+      "sha": "c7e3bc67002c83e553b1721593d814c1ab42dac7",
+      "verified_against_local_runtime_blob": true
+    },
+    {
+      "path": "frontend/src/engineering/eiTw.ts",
+      "sha": "f0c87c822f1777c8a663d5e2bc06d9e3d1cebf1f",
+      "verified_against_local_runtime_blob": true
+    },
+    {
+      "path": "frontend/src/engineering/fit.ts",
+      "sha": "1eca2de5d7457151afc53f7d00945a578c20436b",
+      "verified_against_local_runtime_blob": true
+    },
+    {
+      "path": "frontend/src/engineering/linear.ts",
+      "sha": "c630f986dc49245a87df89cc24fdcb2d69cddf17",
+      "verified_against_local_runtime_blob": true
+    },
+    {
+      "path": "frontend/src/engineering/localEiScreening.ts",
+      "sha": "7b80d7216ebfce4f984cabc5d9fbce42f67f5c16",
+      "verified_against_local_runtime_blob": true
+    },
+    {
+      "path": "frontend/src/engineering/values.ts",
+      "sha": "aaee3ec70d4d6a07f55486e8066e43508f1715a7",
+      "verified_against_local_runtime_blob": true
+    },
+    {
+      "path": "frontend/src/workspace/sharedFiv.ts",
+      "sha": "11aeada561797099aac00c2c8dff5ce141b97fb0",
+      "verified_against_local_runtime_blob": true
+    }
+  ],
+  "pr": {
+    "url": "https://github.com/reallakshman19/CFDEI/pull/31",
+    "number": 31,
+    "state": "open",
+    "merged": false,
+    "mergeable": true,
+    "draft": true,
+    "body": "Draft remediation PR addressing the architectural findings from the PR #30 audit report using the normalized `PST-3D` catalogue (`454dfc8c3337a67bfdd2bebd803efef75b86fcf8`). **Do not merge.**\n\n## Summary of Changes\n\n1. **Full `PST-3D` 9,125-Row Catalogue Projection & Legacy Migration**\n   - Updated `frontend/scripts/project-authoring-catalogue.py` and regenerated `frontend/src/engineering/uxml/catalogue/` to **9,125 canonical READY rows** across 14 families (`BLIND_FLANGE`: 418, `CAP`: 394, `COUPLING`: 120, `CROSS`: 66, `ECCENTRIC_REDUCER`: 1429, `ELBOW`: 844, `FLANGE`: 428, `GASKET`: 675, `LINE_BLANK`: 222, `OLET`: 131, `PIPE`: 381, `REDUCER`: 1429, `TEE`: 2215, `VALVE`: 373), including B16.47 large flanges, 300# lug butterfly valves, `FLAT_RING` / `SPIRAL_WOUND` / `R` & `RX` `RTJ` gaskets, Figure-8 blinds, crosses, couplings, and olets.\n   - Added structured NPS / Schedule / Class / Facing / Subtype filtering in `authorCatalogue.ts` and `PipingAuthoringPanel.tsx`.\n   - Added explicit 1-click `25f7dcf8 -> 454dfc8c` legacy draft migration (`rebindDraftLegacyCatalogue`) while rejecting tampered `sourceRow` metadata.\n\n2. **True-Arc Elbows (`EP1`/`CP`/`EP2`), Shared AIV/FIP Safety & Equipment Boundaries**\n   - Added native true-arc `ELBOW` geometry (`BEND_END_1`, `BEND_END_2`, `BEND_CHORD`), `autoInsertElbow`, and `previewConvertVisualElbowsToTrueArc` in `pipingAuthoring.ts` & `cadAuthoring.ts`, wired through `operatingCatalog` / `buildReviewedOperatingModel` / `sourceSpatialScenario`.\n   - Split `computeTangentArcGeometry` from strict `deriveTangentArc` in `spatialOperatingReview.ts` and added `computeCenterlineArcForSharedNetwork` in `sharedPipingGraph.ts` so AIV/FIP topology previews omit CP-sitting supports with explicit warnings instead of throwing `Corner support or ambiguous elbow`, while keeping structural 3D review strict and surfacing CP-overlap alerts (`cornerSupportConflicts`) during authoring.\n   - Added `LINE_BLANK`, `CROSS`, `EQUIPMENT` (`DATUM_A`/`DATUM_B`), `NOZZLE` (`NOZZLE_END_1`/`NOZZLE_SHELL_PORT`), `CROSS_LEG`, and `NOZZLE_AXIS` / `equipmentTerminal` boundary annotation (`kind: 'boundary'` in `sharedPipingGraph.ts`, `role: 'vessel-connection'` in `flareNetwork.ts`).\n\n3. **3D Group Isolation, Support Carry-Over, SVG Symbols & Legacy Mode Parity**\n   - Added `scopeTopologyToGroup` in `sourceSpatialTopology.ts` and per-group `\"Isolate G{i+1} for 3D Modal\"` workflow across `SpatialNetworkPanel.tsx`, `SpatialModalReview.tsx`, and `SpatialOperatingReview.tsx`.\n   - Added `attachSourceSupportsToFitDraft`, `proposeRestraintFromSupportLabel`, intermediate station preselection in `FitSourceSpanPicker.tsx`, L/OD < 10 3D guidance, non-engaged restraint proposals in `FitRestraintMatrix.tsx`, and engineering SVG symbols in `PipingSvgSymbols.tsx` (with >400-component LOD toggle).\n   - Removed `compact&&` gating on FIT authoring / shared workflows (`FitNetworkModalPanel.tsx`) and shared AIV preview (`FlareNetworkPanel.tsx`).\n\n## Verification (post-final edit)\n\n- `npx.cmd tsc --noEmit`: passed (0 errors)\n- `npm.cmd run build:pages`: built cleanly in 8.05s; all **8/8 immutable worker SHA256 hashes** in `frontend/tests/fixtures/authoring/worker-sha256-baseline.json` matched byte-for-byte\n- **All 11 numerics suites passed** (`test-author-catalogue-numerics`, `test-specialty-palette-numerics`, `test-cad-authoring-numerics`, `test-wt01-2x-authoring-numerics` [`WT01-2X` preserved], `test-spatial-operating-review-numerics`, `test-fit-spatial-numerics`, `test-shared-aiv-network-numerics`, `test-shared-fip-fiv-numerics`, `test-v15-fit-network-numerics`, `test-integrated-authoring-scale` [1000-joint `33a70998...`], `test-audit-remediation-numerics` [incl. real `SKETCH_12IN_300_CFDEI.json`])\n- **Headless Chromium browser suites passed**:\n  - `test-audit-remediation-browser.mjs` (6/6 checks: Legacy entry, 300# lug butterfly & spiral gasket filters, true-arc auto-elbow + V-101/N1 vessel/nozzle CAD, G1 3D modal isolation, shared AIV boundary preview, real `SKETCH_12IN_300_CFDEI.json` migration + FIP recovery)\n  - `test-author-catalogue-browser.mjs` (3/3), `test-specialty-palette-browser.mjs` (3/3), `test-cad-authoring-browser.mjs` (4/4), `test-wt01-2x-authoring-browser.mjs` (3/3; `authoredSha256: 318796403da7e18e791a5bb5a8e38a43662d1ca667ec08aee2f3449521fdf627`)\n  - `test-fit-nonplanar-reference-browser.mjs` (3/3), `test-shared-aiv-network-browser.mjs` (4/4), `test-shared-fip-fiv-browser.mjs` (5/5), `test-integrated-authoring-scale-browser.mjs` (3/3), `verify-integrated-cross-module.mjs` (5/5)\n  - `test-uxg-desktop-browser.mjs` (19/19), `test-uxg-desktop-presentation.mjs` (12/12), `test-author-support-catalogue-browser.mjs` (3/3), `test-author-operating-data-browser.mjs` (3/3), `test-author-topofix-browser.mjs` (4/4), `verify-offline-desktop.mjs` (`exit 0`)\n- Tests requiring external proprietary `CFDEI_UXML_SOURCE` / `WT01_C2.uxml` (`test-spatial-operating-review-browser.mjs`, `test-fit-source-span-browser.mjs`, `test-v1-fit-restraint-browser.mjs`, `test-v2-flare-browser.mjs`, and the post-`WT01_C2.uxml` section of `test-v15-fit-network-browser.mjs` after its 8 public checks passed) did not run to completion locally because that fixture is outside this workspace.\n",
+    "title": "Remediate PR #30 findings: PST-3D 9,125-row catalogue, true-arc elbows, group 3D isolation & AIV/FIP safety",
+    "base": "dot/cfdei-integrated-authoring-qualification",
+    "base_sha": "ff5525bdf4c65229c74a3ef9c9f59419da6ea610",
+    "head": "dot/cfdei-audit-remediation",
+    "head_sha": "d33626aff5a2fbd4fa5eff1e3f063e2fdee6d0d6",
+    "head_repo_id": 1503329074,
+    "head_repo_full_name": "reallakshman19/CFDEI",
+    "merge_commit_sha": "825d38dec7b141f21a89fdf37b3c1897541a6d7a",
+    "user": {
+      "login": "reallakshman19",
+      "name": "reallakshman19",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/277598171?v=4",
+      "id": 277598171
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-12-26T00:57:25Z",
+    "updated_at": "2026-12-26T00:57:25Z",
+    "closed_at": null,
+    "merged_at": null,
+    "commits": 1,
+    "changed_files": 68,
+    "additions": 1402,
+    "deletions": 276,
+    "display_url": "https://github.com/reallakshman19/CFDEI/pull/31",
+    "display_title": "Remediate PR #30 findings: PST-3D 9,125-row catalogue, true-arc elbows, group 3D isolation & AIV/FIP safety"
+  }
+}

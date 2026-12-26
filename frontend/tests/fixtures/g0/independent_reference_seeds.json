@@ -1,0 +1,471 @@
+{
+  "schema": "cfdei-independent-reference-seeds/1",
+  "review_status": "PROPOSED_FREEZE_REQUIRED",
+  "purpose": "Verification seeds only, not executed against new candidate, not engineering or standards acceptance",
+  "seed_count": 21,
+  "benchmarks": [
+    {
+      "id": "B-FIP-01",
+      "mechanism": "FIP",
+      "title": "Uniform open-rigid pressure eigenmodes",
+      "inputs": {
+        "length_m": 1.0,
+        "sound_speed_m_s": 360.0,
+        "area_m2": 0.01,
+        "density_kg_m3": 1.2
+      },
+      "expected": {
+        "frequencies_hz": [
+          90.0,
+          270.0,
+          450.0
+        ]
+      },
+      "derivation": "Pressure release at x=0, zero volume velocity at x=L. f_n=(2n-1)c/(4L).",
+      "proposed_gate": "Each mode relative error <=0.5% at refined mesh; final change <=1%; scaled eigen residual <=1e-6; loose tolerance cannot weaken gate.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-FIP-02",
+      "mechanism": "FIP",
+      "title": "Uniform two like-ended pressure modes",
+      "inputs": {
+        "length_m": 1.0,
+        "sound_speed_m_s": 360.0
+      },
+      "expected": {
+        "positive_frequencies_hz": [
+          180.0,
+          360.0,
+          540.0
+        ],
+        "rigid_rigid_zero_modes": 1,
+        "open_open_zero_modes": 0
+      },
+      "derivation": "Both pressure-release or both rigid have positive f_n=nc/(2L); all-rigid has one constant pressure null mode.",
+      "proposed_gate": "Classify nullspace; no zero as positive mode. <=0.5% frequency and residual <=1e-6.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-FIP-03",
+      "mechanism": "FIP/REC",
+      "title": "Lossless area impedance step",
+      "inputs": {
+        "area_ratio_A2_A1": 2,
+        "same_rho_and_c": true,
+        "normalized_Z1": 1.0,
+        "normalized_Z2": 0.5
+      },
+      "expected": {
+        "pressure_reflection": -0.3333333333333333,
+        "pressure_transmission": 0.6666666666666667,
+        "reflected_power_fraction": 0.1111111111111111,
+        "transmitted_power_fraction": 0.8888888888888891,
+        "power_balance": 1.0000000000000002
+      },
+      "derivation": "Z=rho*c/A for volume flow; R=(Z2-Z1)/(Z2+Z1), T=1+R; power p_rms^2/Z.",
+      "proposed_gate": "Pressure coefficients abs error <=1e-3; power balance absolute error <=1e-3.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-REC-01",
+      "mechanism": "REC",
+      "title": "Lumped Helmholtz resonator",
+      "inputs": {
+        "c_m_s": 360.0,
+        "neck_area_m2": 0.01,
+        "cavity_volume_m3": 0.1,
+        "effective_neck_length_m": 0.1
+      },
+      "expected": {
+        "frequency_hz": 57.295779513082316
+      },
+      "derivation": "Ideal lumped acoustics, f=c/(2pi)*sqrt(A/(V*L_eff)); no mean flow/loss.",
+      "proposed_gate": "Lumped implementation <=0.5%; distributed model comparison only if compactness justified.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-FIT-01",
+      "mechanism": "FIT",
+      "title": "Uniform steel tube modal limits",
+      "inputs": {
+        "E_pa": 200000000000.0,
+        "OD_m": 0.1683,
+        "wall_m": 0.00711,
+        "solid_density_kg_m3": 7850.0,
+        "length_m": 6.0,
+        "fluid_density_kg_m3": 1000.0
+      },
+      "expected": {
+        "area_m2": 0.0036004565040065085,
+        "inertia_m4": 1.1716231197872976e-05,
+        "dry_kg_m": 28.263583556451092,
+        "filled_kg_m": 46.90944363687933,
+        "dry_hz": {
+          "cantilever": 4.47572850768499,
+          "simply_supported": 12.563560281799441,
+          "fixed_fixed": 28.480181069628234
+        },
+        "filled_hz": {
+          "cantilever": 3.474139128118884,
+          "simply_supported": 9.752056293972098,
+          "fixed_fixed": 22.10681708240692
+        },
+        "wet_dry_frequency_ratio": 0.776217574893933
+      },
+      "derivation": "Euler-Bernoulli prismatic linear beam. f=beta^2/(2pi L^2)*sqrt(EI/m'); mass ratio changes inertia only.",
+      "proposed_gate": "Mass rel <=1e-6; each f <=0.5%; mesh <=1%; residual <=1e-6.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-FIT-02",
+      "mechanism": "FIT/SBC",
+      "title": "Static elastic force controls",
+      "inputs": {
+        "E_pa": 200000000000.0,
+        "OD_m": 0.1683,
+        "ID_m": 0.15408,
+        "L_m": 6.0,
+        "force_n": 1000.0
+      },
+      "expected": {
+        "cantilever_tip_m": 0.030726604308163208,
+        "cantilever_root_moment_nm": 6000.0,
+        "cantilever_root_stress_pa": 43094062.542198904,
+        "ss_midspan_m": 0.0019204127692602005,
+        "ss_reaction_each_n": 500.0,
+        "ss_midspan_moment_nm": 1500.0
+      },
+      "derivation": "Tip load cantilever and centre point load simple supports. Nominal stress M*OD/2I.",
+      "proposed_gate": "Displacements/stress <=0.5%; reaction balance normalized <=1e-6.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-MECH-01",
+      "mechanism": "MECH/FIT",
+      "title": "Force and base-motion FRF at resonance",
+      "inputs": {
+        "mass_kg": 10.0,
+        "stiffness_n_m": 10000.0,
+        "damping_ratio": 0.02,
+        "force_peak_n": 1.0,
+        "base_displacement_peak_m": 1e-05
+      },
+      "expected": {
+        "natural_frequency_hz": 5.032921210448704,
+        "damping_ns_m": 12.649110640673518,
+        "static_displacement_m": 0.0001,
+        "force_response_peak_m": 0.0025,
+        "force_phase_deg": -89.99999999999974,
+        "relative_base_response_peak_m": 0.00025,
+        "absolute_base_response_peak_m": 0.0002501999200639361
+      },
+      "derivation": "H=(k-m*w^2+i*c*w)^-1; relative base motion z=H*m*w^2*Y, x=z+Y (same phase convention).",
+      "proposed_gate": "Amplitude <=1%; phase abs <=1 deg when nonzero, frequency <=0.5%. Test 0.5/1/2 times resonance.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-MECH-02",
+      "mechanism": "MECH/REC",
+      "title": "Two coherent force or volume-flow sources",
+      "inputs": {
+        "amplitude_each": 1,
+        "phase_sets_deg": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            180
+          ]
+        ]
+      },
+      "expected": {
+        "in_phase_amplitude": 2,
+        "opposed_amplitude": 0
+      },
+      "derivation": "Complex amplitude addition; coherent cancellation is phase-dependent.",
+      "proposed_gate": "Absolute tolerance <=1e-9 times sum of magnitudes for zero; no cancellation inference when phase undefined.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-MECH-03",
+      "mechanism": "MECH/RS",
+      "title": "Measured order and speed",
+      "inputs": {
+        "shaft_speed_rpm": 1500,
+        "declared_order": 2,
+        "mode_hz": 50,
+        "illustrative_stall_speed_rpm": 3000,
+        "measured_stall_order": 0.4
+      },
+      "expected": {
+        "shaft_excitation_hz": 50,
+        "coincident_mode": true,
+        "measured_stall_hz": 20
+      },
+      "derivation": "Frequency=declared order*rpm/60. Stall order is synthetic measured evidence, not a universal correlation.",
+      "proposed_gate": "Frequency arithmetic <=1e-9 relative; missing stall evidence refuses prediction.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-AIV-01",
+      "mechanism": "AIV",
+      "title": "Incoherent source-power addition",
+      "inputs": {
+        "source_pwl_db": [
+          160,
+          160
+        ],
+        "unequal_source_pwl_db": [
+          160,
+          150
+        ],
+        "same_case_simultaneous": true
+      },
+      "expected": {
+        "equal_total_db": 163.0102999566398,
+        "unequal_total_db": 160.41392685158226
+      },
+      "derivation": "Sum linear powers, then convert to decibels. Not coherent pressure amplitude addition.",
+      "proposed_gate": "dB absolute error <=1e-6; different case or unknown simultaneity cannot sum.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-AIV-02",
+      "mechanism": "AIV",
+      "title": "Declared legacy attenuation arithmetic",
+      "inputs": {
+        "L_m": 20,
+        "ID_mm": 200,
+        "source_pwl_db": 160
+      },
+      "expected": {
+        "attenuation_db": 6.0,
+        "point_pwl_db": 154.0
+      },
+      "derivation": "Evaluate audit-described 60 L(m)/ID(mm) arithmetic only; independent formula authority not established.",
+      "proposed_gate": "Arithmetic <=1e-6 dB; do not promote empirical propagation without controlled-source review.",
+      "authority": "candidate-formula arithmetic regression only"
+    },
+    {
+      "id": "B-TRANS-01",
+      "mechanism": "TRANS",
+      "title": "Fast velocity reduction pressure and time",
+      "inputs": {
+        "rho_kg_m3": 1000.0,
+        "pipe_wave_speed_m_s": 1000.0,
+        "L_m": 100.0,
+        "delta_velocity_m_s": -1.0
+      },
+      "expected": {
+        "delta_pressure_pa": 1000000.0,
+        "one_way_s": 0.1,
+        "round_trip_s": 0.2
+      },
+      "derivation": "Linear single-phase Joukowsky and travel time; sign defined at controlled valve.",
+      "proposed_gate": "Pressure <=0.5% for fast event; arrival time <=1 time step and <=1% after refinement. No full network force inference.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-TRANS-02",
+      "mechanism": "TRANS",
+      "title": "Audit vapor-crossing falsifier",
+      "inputs": {
+        "rho_kg_m3": 1000.0,
+        "a_m_s": 1000.0,
+        "L_m": 100.0,
+        "delta_velocity_m_s": -0.09,
+        "ramp_s": 0.01,
+        "initial_abs_pa": 100000.0,
+        "illustrative_Pv_abs_pa": 20000
+      },
+      "expected": {
+        "linear_amplitude_pa": 90000.0,
+        "linear_reflected_min_pa": 10000.0,
+        "valid_single_phase": false
+      },
+      "derivation": "Lossless reservoir-reflected diagnostic with symmetric amplitude; 10 kPa minimum falls below illustrative 20 kPa vapor limit.",
+      "proposed_gate": "Exact domain refusal; separately labeled diagnostic only. No clipped pressure or accepted surge load.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-SLUG-01",
+      "mechanism": "SLUG",
+      "title": "Prescribed momentum bend vector",
+      "inputs": {
+        "rho_kg_m3": 800.0,
+        "A_m2": 0.01,
+        "U_m_s": 4.0,
+        "e_in": [
+          1,
+          0,
+          0
+        ],
+        "e_out": [
+          0,
+          1,
+          0
+        ],
+        "DLF": 1,
+        "path_between_points_m": 10
+      },
+      "expected": {
+        "reaction_on_pipe_n": [
+          128.0,
+          -128.0,
+          0
+        ],
+        "magnitude_n": 181.01933598375618,
+        "arrival_separation_s": 2.5
+      },
+      "derivation": "Fluid momentum flux reaction on pipe = rho*A*U^2*(e_in-e_out); excludes pressure thrust.",
+      "proposed_gate": "Vector rel <=1e-6 (abs normalized for zeros); reverse/rotate consistently; time <=1e-6 s.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-CAV-01",
+      "mechanism": "CAV",
+      "title": "Local sub-saturation with downstream recovery",
+      "inputs": {
+        "P1_abs_pa": 1000000,
+        "P2_abs_pa": 990000,
+        "Pmin_abs_pa": 90000,
+        "Pv_abs_pa": 100000,
+        "FL": 0.9
+      },
+      "expected": {
+        "physical_regime": "POSSIBLE_RECOVERY_CAVITATION",
+        "review_required": true,
+        "engineering_safe": false
+      },
+      "derivation": "Known Pmin<Pv and downstream>Pv; physical possibility, not severity probability.",
+      "proposed_gate": "Exact category and review; legacy candidate score may be preserved only as non-governing.",
+      "authority": "physical pressure inequality"
+    },
+    {
+      "id": "B-CAV-02",
+      "mechanism": "CAV",
+      "title": "Downstream sub-saturation",
+      "inputs": {
+        "P1_abs_pa": 200000,
+        "P2_abs_pa": 99000,
+        "Pv_abs_pa": 100000,
+        "FL": 1
+      },
+      "expected": {
+        "physical_regime": "POSSIBLE_FLASHING",
+        "review_required": true,
+        "engineering_safe": false
+      },
+      "derivation": "P2<Pv for declared liquid state. No absolute severity inferred.",
+      "proposed_gate": "Exact category and review; never zero-risk disposition.",
+      "authority": "physical pressure inequality"
+    },
+    {
+      "id": "B-TW-01",
+      "mechanism": "TW",
+      "title": "Uniform annular cantilever without/with added mass",
+      "inputs": {
+        "E_pa": 200000000000.0,
+        "length_m": 0.15,
+        "OD_m": 0.02,
+        "ID_m": 0.008,
+        "solid_density_kg_m3": 7850.0,
+        "illustrative_uniform_added_mass_kg_m": 0.2
+      },
+      "expected": {
+        "dry_hz": 676.0324366641859,
+        "added_mass_hz": 645.5862076031182,
+        "frequency_ratio": 0.9549633606172782
+      },
+      "derivation": "EB mathematical model, rigid root, uniform mass. Not ASME PTC thermowell verification.",
+      "proposed_gate": "Refined f error <=0.5%; residual <=1e-6; ratio <=0.5%; no code pass from beam alone.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-SBC-01",
+      "mechanism": "SBC",
+      "title": "Type-1 cantilever, explicit approximate Rayleigh control",
+      "inputs": {
+        "OD_m": 0.0334,
+        "ID_m": 0.0266,
+        "E_pa": 200000000000.0,
+        "solid_density_kg_m3": 7850.0,
+        "L_m": 0.5,
+        "tip_mass_kg": 1.0,
+        "tip_force_n": 100.0
+      },
+      "expected": {
+        "root_moment_nm": 50.0,
+        "nominal_root_bending_pa": 22868683.20229017,
+        "tip_displacement_m": 0.0005705759282008525,
+        "rayleigh_approximate_hz": 58.5170954197347
+      },
+      "derivation": "Static exact EB controls plus Rayleigh assumed shape: effective beam mass 33/140 mbeam; not exact eigenvalue or weld fatigue.",
+      "proposed_gate": "Static <=0.5%; historical approximate frequency arithmetic <=1e-6 relative. Separate exact FEM oracle for generalized model.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-FAT-01",
+      "mechanism": "FATIGUE",
+      "title": "Synthetic cumulative damage controls",
+      "inputs": {
+        "stress_bins": [
+          {
+            "cycles": 100000,
+            "allowable_cycles": 1000000
+          },
+          {
+            "cycles": 50000,
+            "allowable_cycles": 2000000
+          }
+        ]
+      },
+      "expected": {
+        "synthetic_damage": 0.125
+      },
+      "derivation": "Miner sum with explicitly synthetic allowable cycle counts, not a code curve.",
+      "proposed_gate": "Damage error <=1e-6 relative; invalid/missing curve or stress basis blocks disposition.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-HIST-01",
+      "mechanism": "HISTORY",
+      "title": "Single sinusoid variable conversions",
+      "inputs": {
+        "acceleration_peak_m_s2": 2.0,
+        "f_hz": 10.0
+      },
+      "expected": {
+        "accel_rms_m_s2": 1.414213562373095,
+        "velocity_rms_m_s": 0.022507907903927652,
+        "displacement_rms_m": 0.0003582244801567227
+      },
+      "derivation": "Harmonic signal only: a_peak/sqrt(2), division by angular frequency for velocity and its square for displacement.",
+      "proposed_gate": "RMS and integrated PSD <=1% after coherent sampling; no broadband conversion using one frequency.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-FIT-PSD-01",
+      "mechanism": "FIT",
+      "title": "Synthetic one-sided PSD transfer integral",
+      "inputs": {
+        "constant_force_psd_n2_hz": 3,
+        "constant_transfer_m_n": 2,
+        "band_hz": [
+          10,
+          15
+        ]
+      },
+      "expected": {
+        "variance_m2": 60,
+        "rms_m": 7.745966692414834
+      },
+      "derivation": "Unit test of S_x=|H|^2 S_F and integral over one-sided band; transfer gain abstract, not physical pipe.",
+      "proposed_gate": "Variance <=0.5%, RMS <=0.5%; reject non-Hermitian/non-PSD cross spectra.",
+      "authority": "analytic synthetic"
+    }
+  ]
+}

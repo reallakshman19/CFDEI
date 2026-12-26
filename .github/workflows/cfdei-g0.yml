@@ -1,0 +1,67 @@
+name: CFDEI G0 desktop integration qualification
+on:
+  push:
+    branches: [dot/cfdei-g0-qualification]
+  pull_request:
+    branches: [dot/cfdei-audit-remediation]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CFDEI_DESKTOP_ONLY: "1"
+  CFDEI_MAIN_BASE: "41b8d4fbefa242373716733d18109d87d073c6e1"
+  CFDEI_ROLLBACK_BASE: "95bd02b507a274ffb7000c064fa53892f54fc3af"
+jobs:
+  g0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate pinned authoring baseline and unchanged deployment scope
+        run: |
+          test "$(git rev-parse origin/main)" = "$CFDEI_MAIN_BASE"
+          git merge-base --is-ancestor d33626aff5a2fbd4fa5eff1e3f063e2fdee6d0d6 HEAD
+          git diff --exit-code d33626aff5a2fbd4fa5eff1e3f063e2fdee6d0d6 HEAD -- ../backend ../.github/workflows/deploy.yml
+          git cat-file -e "$CFDEI_ROLLBACK_BASE^{commit}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build:pages
+      - run: npm install --no-save --package-lock=false playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - name: Pin existing WT01 receiver fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/cfdei-uxml-source"
+          git init -q "$RUNNER_TEMP/cfdei-uxml-source"
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" fetch --depth 1 https://github.com/reallakshman19/3D_Converters.git e9a4d6435b65b82a540c14cddf46aeeea669c25e
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" checkout --detach FETCH_HEAD
+          echo "1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70b1088d95c  $RUNNER_TEMP/cfdei-uxml-source/tests/fixtures/uxml-cii/WT01_C2.uxml" | sha256sum -c
+          echo "CFDEI_UXML_SOURCE=$RUNNER_TEMP/cfdei-uxml-source" >> "$GITHUB_ENV"
+      - name: Run all targeted G0 suites (continue collecting failures)
+        run: |
+          npm run preview -- --base /CFDEI/ --host 127.0.0.1 --port 4173 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:4173/CFDEI/ >/dev/null && break
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/CFDEI/ >/dev/null
+          node scripts/run-g0-qualification.mjs
+      - name: Enforce public G0 evidence (full evidence remains held separately)
+        if: always()
+        run: node scripts/run-g0-qualification.mjs --require-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-g0-qualification-evidence
+          path: frontend/browser-evidence/
+          if-no-files-found: error

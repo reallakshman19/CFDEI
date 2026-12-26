@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {existsSync} from 'node:fs';
+
 import {createHash} from 'node:crypto';
 import {blankAuthorDraft,blankAuthorComponent,addAuthorNode,addAuthorProfile,addAuthorComponent,addAuthorSupportRow,cornerSupportConflicts,authoredExport} from '../src/engineering/uxml/pipingAuthoring.ts';
 import {unpackCatalogue,bindCatalogue,profileDimensions,componentValues,eligibleComponentEntries,rebindDraftLegacyCatalogue,previousCatalogueRevision,catalogueRevision} from '../src/engineering/uxml/authorCatalogue.ts';
@@ -21,7 +21,7 @@ const read=async n=>JSON.parse(await readFile(new URL(n,dir),'utf8'));
 const manifest=await read('published.json');
 const rows=(await Promise.all(manifest.chunks.map(read))).flatMap(unpackCatalogue);
 const find=id=>{const r=rows.find(r=>r.id===id);assert.ok(r,id);return r};
-const checks=[];
+const checks=[],fixtures=[];
 
 // 1. Catalogue 9,125 canonical rows, READY gaskets, 300# lug butterfly, B16.47 large flange, Figure-8 blank
 assert.equal(manifest.commit,catalogueRevision);
@@ -63,8 +63,12 @@ checks.push('Full PST-3D 9,125-row catalogue, 675 READY gaskets (spiral/flat/RTJ
   const convExp=authoredExport(conv.draft);
   assert.equal(convExp.topology.edges.filter(e=>e.structural==='arc-review').length,1);
 
-  const realSketchPath='d:/CodeH/2.5d4/SKETCH_12IN_300_CFDEI.json';
-  if(existsSync(realSketchPath)){
+  const realSketchPath=process.env.CFDEI_SKETCH_SOURCE;
+  if(realSketchPath){
+    // An explicitly supplied but missing/altered fixture is a failure, never a skip.
+    const sketchSha256=createHash('sha256').update(await readFile(realSketchPath)).digest('hex');
+    assert.match(process.env.CFDEI_SKETCH_SHA256??'',/^[0-9a-f]{64}$/,'Pin the authorized SKETCH fixture SHA256');
+    assert.equal(sketchSha256,process.env.CFDEI_SKETCH_SHA256,'Authorized SKETCH fixture digest');
     const rawSketch=JSON.parse(await readFile(realSketchPath,'utf8'));
     assert.equal(rawSketch.profiles[0].catalogue.commit,previousCatalogueRevision);
     const mig=rebindDraftLegacyCatalogue(rawSketch,rows);
@@ -83,9 +87,11 @@ checks.push('Full PST-3D 9,125-row catalogue, 675 READY gaskets (spiral/flat/RTJ
     assert.ok(sketchFlare.graph.edges.length>10&&sketchFip.graph.edges.length>10);
     const sketchConverted=previewConvertVisualElbowsToTrueArc(mig.draft);
     assert.equal(cornerSupportConflicts(sketchConverted.draft).length,0);
-  }
+    fixtures.push({id:'SKETCH_12IN_300',status:'PASS',sha256:sketchSha256});
+    checks.push('Authorized SKETCH_12IN_300 fixture migrated and recovered');
+  }else fixtures.push({id:'SKETCH_12IN_300',status:'HELD',reason:'CFDEI_SKETCH_SOURCE and CFDEI_SKETCH_SHA256 not supplied'});
 }
-checks.push('Corner-support crash resolved in shared AIV/FIP overlays while keeping structural deriveTangentArc strict; real SKETCH_12IN_300 recovered');
+checks.push('Corner-support crash resolved in shared AIV/FIP overlays while keeping structural deriveTangentArc strict; synthetic case only');
 
 // 3. True-arc Auto-Elbow Route Pipe end-to-end (CAD -> UXML -> Topology -> Operating Review -> Modal Solver)
 {
@@ -144,7 +150,8 @@ checks.push('True-arc EP1/CP/EP2 auto-elbow route solves end-to-end across CAD, 
   assert.ok(eqNode&&eqNode.label.includes('V-101'));
   const gMod=structuredClone(flare.graph);
   const srcNode=gMod.nodes.find(n=>n.id!==eqNode.id&&n.source.locator.includes('G1_P1:EP1'));
-  if(srcNode){
+  assert.ok(srcNode,'Expected vessel train upstream source anchor');
+  {
     srcNode.kind='source';
     const doc=readFlare({...flare,graph:gMod,edgeReviews:flare.edgeReviews.map(e=>({...e,role:e.role||'header',directionReviewed:true,basis:'Reviewed flow to V-101'}))});
     const ext=extentReview(doc,srcNode.id);
@@ -160,4 +167,4 @@ checks.push('True-arc EP1/CP/EP2 auto-elbow route solves end-to-end across CAD, 
 }
 checks.push('Group-scoped 3D modal isolation, Vessel/Nozzle automatic AIV boundary extent, and FIT support carry-over verified');
 
-console.log(JSON.stringify({passed:checks.length,checks},null,2));
+console.log(JSON.stringify({passed:checks.length,checks,fixtures},null,2));
