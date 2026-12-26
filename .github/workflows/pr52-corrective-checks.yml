@@ -2,12 +2,6 @@ name: CFDEI PR52 corrective checks
 on:
   push:
     branches: [dot/cfdei-unified-cad-workbench]
-  pull_request:
-    branches: [dot/cfdei-direct-modelling]
-    paths:
-      - 'frontend/src/**'
-      - 'frontend/scripts/**'
-      - '.github/workflows/pr52-corrective-checks.yml'
 permissions:
   contents: read
 jobs:
@@ -35,7 +29,7 @@ jobs:
       - name: Engineering and state falsifiers
         run: |
           mkdir -p "$CFDEI_BROWSER_EVIDENCE"
-          for test in test-pr52-physical-custody test-pr52-viewport-falsifiers test-p02-direct-cad-store test-p02-holdouts-b02 test-direct-authoring-numerics test-cad-authoring-numerics test-blank-geometry-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-engineering-viewport test-spatial-topofix-numerics; do
+          for test in test-pr52-physical-custody test-pr52-scale-model test-pr52-viewport-falsifiers test-p02-direct-cad-store test-p02-holdouts-b02 test-direct-authoring-numerics test-cad-authoring-numerics test-blank-geometry-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-engineering-viewport test-spatial-topofix-numerics; do
             node --experimental-strip-types "scripts/$test.mjs" | tee "$CFDEI_BROWSER_EVIDENCE/$test.log"
           done
       - name: Typecheck and build static application

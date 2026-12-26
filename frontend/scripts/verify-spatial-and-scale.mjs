@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
+import {makeSyntheticDraft} from './pr52-scale-fixture.mjs';
 
 const base = process.env.CFDEI_TEST_URL ?? 'http://127.0.0.1:8845/CFDEI/';
 const out = resolve(process.env.CFDEI_BROWSER_EVIDENCE ?? 'D:/cfdei-tmp/evidence-p09');
@@ -13,52 +14,6 @@ const quantile = (arr, q) => {
   return s.length ? Number(s[Math.max(0, Math.min(s.length - 1, Math.ceil(q * s.length) - 1))].toFixed(2)) : 0;
 };
 
-function makeSyntheticDraft(nodeCount) {
-  const nodes = [];
-  const components = [];
-  const supports = [];
-  const cols = Math.ceil(Math.sqrt(nodeCount));
-  for (let i = 0; i < nodeCount; i++) {
-    const col = i % cols, row = Math.floor(i / cols);
-    nodes.push({id: `J${i + 1}`, x: col * 1000, y: row * 1000, z: 0});
-  }
-  const prof = {
-    id: 'P1', geometryOnly: true, geometryUnknownOperating: true,
-    description: 'Synthetic 4in stress profile', material: '', metalDensity: 0,
-    nps: '4', schedule: '40', odMm: 114.3, wallMm: 6.02, nominalBoreMm: 102,
-    temperatureC: 0, pressureKPa: 0, fluidDensity: 0, insulationMm: 0, insulationDensity: 0, corrosionMm: 0,
-  };
-  // Connect a single continuous snake/serpentine path (degree <= 2 at every joint, alternating XYZ orthogonal bends)
-  const ordered = [];
-  for (let i = 0; i < nodeCount; i++) {
-    const col = i % cols, row = Math.floor(i / cols);
-    const xCol = row % 2 === 0 ? col : (cols - 1 - col);
-    ordered.push({id: `J${i + 1}`, x: xCol * 1000, y: row * 1000, z: 0});
-  }
-  nodes.splice(0, nodes.length, ...ordered);
-  for (let i = 0; i < nodeCount - 1; i++) {
-    const id = `E${i + 1}`;
-    components.push({
-      id, kind: 'PIPE', line: 'STRESS-L1', profileId: 'P1', secondaryProfileId: '',
-      from: `J${i + 1}`, center: '', to: `J${i + 2}`, branch: '',
-      radiusMm: null, angleDeg: null, dryMassKg: null, hostPipeId: '', hostStationMm: null,
-      dimensions: {}, matingFace: '',
-    });
-    if ((i + 1) % 10 === 0) {
-      supports.push({
-        id: `S${supports.length + 1}`, hostPipeId: id, stationMm: 500,
-        rows: [{kind: 'REST', unilateral: false, gapMm: null, stiffnessNPerMm: null, springRateNPerMm: null}],
-      });
-    }
-  }
-  return {
-    schema: 'CFDEI-piping-authoring/1',
-    name: `Stress-${nodeCount}`,
-    basis: 'Synthetic B03 benchmark',
-    revision: 1,
-    nodes, profiles: [prof], components, supports,
-  };
-}
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE,
@@ -92,7 +47,7 @@ try {
     const loadMs = Number((performance.now() - tLoad0).toFixed(1));
     await workbench.getByRole('button', {name: 'Collapse docks', exact: true}).click().catch(() => {});
 
-    // 20 zoom + pan interactions
+    // 20 wheel zoom interactions
     const sbox = await svg.boundingBox();
     await p.mouse.move(sbox.x + sbox.width / 2, sbox.y + sbox.height / 2);
     const samples = [];
@@ -114,7 +69,14 @@ try {
   // Replay the 1,000-node authored model in the actual SpatialNetworkPanel.
   await workbench.getByRole('button', {name: 'Review / export', exact: true}).click();
   await workbench.getByRole('button', {name: 'Validate geometry-only export', exact: true}).click();
-  await workbench.getByRole('button', {name: 'Open authored model for review', exact: true}).click({timeout: 60000});
+  const reviewButton = workbench.getByRole('button', {name: 'Open authored model for review', exact: true});
+  const alert = workbench.getByRole('alert').first();
+  const outcome = await Promise.race([
+    reviewButton.waitFor({timeout: 60000}).then(() => 'ready'),
+    alert.waitFor({timeout: 60000}).then(() => 'error'),
+  ]);
+  if (outcome === 'error') throw new Error(`1000-node geometry export: ${await alert.innerText()}`);
+  await reviewButton.click();
   const fit = p.locator('[data-v15-fit]');
   await fit.getByRole('button', {name: 'Confirm modal replacement', exact: true}).click({timeout: 60000});
   await fit.getByRole('button', {name: 'Open full 3D source network', exact: true}).click({timeout: 60000});

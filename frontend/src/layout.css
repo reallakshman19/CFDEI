@@ -249,7 +249,7 @@
 .uxg-mechanisms .spatial-canvas,.uxg-mechanisms .spatial-inspector{min-width:0}
 .uxg-mechanisms .spatial-inspector{max-height:570px;overflow:auto;font-size:12px}
 .uxg-mechanisms .spatial-inspector select{max-width:100%}
-.uxg-mechanisms .spatial-canvas svg [role=button]{cursor:pointer;outline:0}
+.uxg-mechanisms .spatial-canvas svg [role=button]{cursor:pointer}
 .uxg-mechanisms .spatial-canvas svg [role=button]:focus{filter:drop-shadow(0 0 5px #facc15)}
 @media(max-width:950px){.uxg-mechanisms .spatial-graph-grid{grid-template-columns:minmax(0,1fr)}}
 
@@ -489,8 +489,8 @@
 @media(max-width:1050px){.authoring-grid.cfdei-direct-grid{grid-template-columns:minmax(0,1fr) minmax(240px,290px)}}
 
 /* Unified screen-space CAD glyphs, decoupled labels, and crisp geometry-only focus rings */
-.cfdei-cad-svg [role=button]:has(> .cfdei-focus-ring):focus-visible,
-.uxg-mechanisms svg [role=button]:has(> .cfdei-focus-ring):focus-visible {
+.cfdei-cad-svg [role=button]:has(> .cfdei-focus-ring):focus,
+.uxg-mechanisms svg [role=button]:has(> .cfdei-focus-ring):focus {
  outline: 0 none transparent;
  box-shadow: none;
 }

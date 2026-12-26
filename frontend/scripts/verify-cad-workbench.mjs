@@ -154,6 +154,7 @@ try {
   const firstAtt = fitSvg.locator('[data-layer="attachments"] [data-network-entity]').first();
   await firstAtt.focus();
   await p.keyboard.press('Enter');
+  await p.keyboard.press('Tab'); // establish keyboard focus modality
   await firstAtt.focus();
   await p.waitForTimeout(150);
   const focusMetrics = await fitSvg.evaluate(svg => {
@@ -165,10 +166,14 @@ try {
       outlineStyle: cs.outlineStyle,
       outlineWidth: cs.outlineWidth,
       focusRingOpacity: Number(getComputedStyle(a1.querySelector('.cfdei-focus-ring')).opacity),
+      focused: document.activeElement === a1,
+      focusVisible: a1.matches(':focus-visible'),
       entityBbox: {w: Number(br.width.toFixed(2)), h: Number(br.height.toFixed(2))},
       selectedGlyphShape: {w: Number(selShape.width.toFixed(2)), h: Number(selShape.height.toFixed(2))},
     };
   });
+  assert.equal(focusMetrics.focused, true, 'Attachment must receive keyboard focus');
+  assert.equal(focusMetrics.focusVisible, true, 'Attachment must match :focus-visible');
   assert.equal(focusMetrics.outlineWidth, '0px');
   assert.equal(focusMetrics.focusRingOpacity, 1, 'Keyboard focus must show a visible replacement ring');
   assert.ok(focusMetrics.entityBbox.w <= 36 && focusMetrics.entityBbox.h <= 36, `Focus box too large: ${JSON.stringify(focusMetrics.entityBbox)}`);
