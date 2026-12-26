@@ -28,11 +28,16 @@ function validateCurve(curve:Curve,stressBasis:StressBasis){
  if(sorted.some((p,i)=>i>0&&(p.rangeMPa===sorted[i-1].rangeMPa||p.allowableCycles>sorted[i-1].allowableCycles)))fail("Curve range points must be unique and nonincreasing in allowable cycles");
  return sorted;
 }
+// Do not form a ratio spanning hundreds of decades (it can overflow to
+// Infinity or underflow to zero). Use log1p for closely spaced points.
+const logRatio=(a:number,b:number):number=>a>=b&&a/b<2?Math.log1p((a-b)/b):b>a&&b/a<2?-Math.log1p((b-a)/a):Math.log(a)-Math.log(b);
 function allowable(range:number,points:ReturnType<typeof validateCurve>){
  if(range<points[0].rangeMPa||range>points[points.length-1].rangeMPa)fail("Stress range outside declared curve domain; no extrapolation/endurance inference");
  const upper=points.findIndex(p=>p.rangeMPa>=range),p=points[upper];if(p.rangeMPa===range)return p.allowableCycles;
- const lower=points[upper-1],fraction=Math.log(range/lower.rangeMPa)/Math.log(p.rangeMPa/lower.rangeMPa);
- return Math.exp(Math.log(lower.allowableCycles)+fraction*Math.log(p.allowableCycles/lower.allowableCycles));
+ const lower=points[upper-1],fraction=logRatio(range,lower.rangeMPa)/logRatio(p.rangeMPa,lower.rangeMPa);
+ const n=Math.exp(Math.log(lower.allowableCycles)+fraction*logRatio(p.allowableCycles,lower.allowableCycles));
+ if(!valid(fraction)||fraction<0||fraction>1||!positive(n))fail("Curve interpolation exceeds numerical domain");
+ return n;
 }
 export function stressDiagnostic(input:StressInput){
  if(!input||!["history","bins"].includes(input.mode)||input.stressUnit!=="MPa"||!basis(input.stressBasis)||!text(input.source)||!text(input.site)||!text(input.signConvention)||!text(input.dutyBasis)||!positive(input.blockRepetitions))fail("Declared scalar stress source, MPa, nominal/structural/notch basis, site, sign convention and explicit positive duty required");
@@ -45,7 +50,7 @@ export function stressDiagnostic(input:StressInput){
   if(input.history!==undefined||!Array.isArray(input.bins)||!input.bins.length||input.bins.length>10000||input.bins.some(b=>!b||!positive(b.rangeMPa)||!positive(b.cycles)))fail("Explicit positive stress range and cycle-count bins required; no mixed history");
   bins=input.bins!;
  }
- const rows=bins.map(b=>{const n=allowable(b.rangeMPa,points),cycles=b.cycles*input.blockRepetitions,damage=cycles/n;if(!valid(cycles)||!valid(damage))fail("Cycle count or damage outside numerical domain");return {...b,dutyCycles:cycles,allowableCycles:n,damage}});
+ const rows=bins.map(b=>{const n=allowable(b.rangeMPa,points),cycles=b.cycles*input.blockRepetitions,damage=cycles/n;if(!positive(n)||!positive(cycles)||!positive(damage))fail("Positive cycle count or damage outside numerical domain");return {...b,dutyCycles:cycles,allowableCycles:n,damage}});
  const damage=rows.reduce((s,r)=>s+r.damage,0);if(!valid(damage))fail("Cumulative damage outside numerical domain");
  return {engineeringQualified:false as const,authority:"BOUNDED_MINER_DIAGNOSTIC_NOT_LIFE_OR_ACCEPTANCE",stressBasis:input.stressBasis,curveKind:input.curve.kind,cycles,rows,syntheticOrDeclaredDamage:damage,blockRepetitions:input.blockRepetitions,holds:["No weld classification, notch conversion, mean stress correction, compatible-load inference, stress synthesis, life prediction or design acceptance. Declared source, curve and duty are not authenticated."]};
 }

@@ -30,8 +30,13 @@ export function buildSparseTreeFixture(input:TreeInput):FrameModel{
 }
 type Buffer=Float64Array;
 const dot=(a:Buffer,b:Buffer)=>{let v=0;for(let i=0;i<a.length;i++)v+=a[i]*b[i];return v};
-const norm=(a:Buffer)=>Math.sqrt(dot(a,a));
-function componentNorm(a:Buffer,j:number){let sum=0;for(let i=j;i<a.length;i+=3)sum+=a[i]*a[i];return Math.sqrt(sum)}
+// A numerical report must never serialize NaN/Infinity as JSON null, nor
+// turn an overflowing denominator into an apparently zero normalized residual.
+const finite=(x:number,label:string)=>{if(!Number.isFinite(x))fail('Non-finite '+label+'; numerical domain exceeded');return x};
+const finiteVector=(a:Buffer,label:string)=>{if(!a.every(Number.isFinite))fail('Non-finite '+label+'; numerical domain exceeded')};
+const norm=(a:Buffer)=>finite(Math.sqrt(dot(a,a)),'vector norm');
+const normalized=(numerator:number,denominator:number,floor:number)=>finite(numerator/Math.max(finite(denominator,'residual scale'),floor),'normalized residual');
+function componentNorm(a:Buffer,j:number){let sum=0;for(let i=j;i<a.length;i+=3)sum+=a[i]*a[i];return finite(Math.sqrt(sum),'component norm')}
 const maxAbs=(a:Buffer)=>{let m=0;for(let i=0;i<a.length;i++)m=Math.max(m,Math.abs(a[i]));return m};
 type Blocks={diag:Buffer;off:Buffer};
 function matvec(m:Blocks,nodes:Node[],x:Buffer,y:Buffer){
@@ -77,6 +82,8 @@ function assembly(model:FrameModel,alloc:(n:number)=>Buffer,maxNodes=5000){
   place(m,[1,2,4,5],[156,22*L,54,-13*L,22*L,4*L*L,13*L,-3*L*L,54,13*L,156,-22*L,-13*L,-3*L*L,-22*L,4*L*L],props.mu*L/420);
   transform(k,K,p,i);transform(m,M,p,i);
  }
+ finite(lengthM,'total member length');finite(totalMassKg,'total mass');
+ for(const [b,label] of [[K,'stiffness'],[M,'mass']] as const){finiteVector(b.diag,label+' diagonal');finiteVector(b.off,label+' coupling')}
  return {K,M,lengthM,totalMassKg,springs,free};
 }
 function factor(K:Blocks,nodes:Node[],alloc:(n:number)=>Buffer){
@@ -125,9 +132,12 @@ function solveFrameCore(model:FrameModel,options:{freeDof:number;maxNodes:number
  for(let i=0;i<nodes.length;i++){const vals=nodes[i].load??[(i%7-3)*100,-(i%5+1)*200,(i%3-1)*25];for(let j=0;j<3;j++)if(!nodes[i].fixed[j])f[3*i+j]=vals[j]}
  const applyK=(x:Buffer,y:Buffer,masked=true)=>{matvec(K,nodes,x,y);for(let i=0;i<nodes.length;i++)for(let j=0;j<3;j++)y[3*i+j]+=springAt(nodes[i],j)*x[3*i+j];if(masked)mask(nodes,y)};
  const applyM=(x:Buffer,y:Buffer)=>{matvec(M,nodes,x,y);mask(nodes,y)};
- solve(f,u);applyK(u,ku,false);
+ solve(f,u);finiteVector(u,'static displacement');applyK(u,ku,false);finiteVector(ku,'static internal forces');
  for(let i=0;i<dim;i++){res[i]=nodes[Math.floor(i/3)].fixed[i%3]?0:ku[i]-f[i];reaction[i]=nodes[Math.floor(i/3)].fixed[i%3]?ku[i]-f[i]:-springAt(nodes[Math.floor(i/3)],i%3)*u[i]}
- const staticResidual=norm(res)/Math.max(norm(f),1e-30),staticResidualByComponent=[0,1,2].map(j=>componentNorm(res,j)/Math.max(componentNorm(f,j),1e-30)),F=sums(nodes,f),R=sums(nodes,reaction),globalEquilibrium=F.signed.map((v,j)=>Math.abs(v+R.signed[j])/Math.max(F.abs[j]+R.abs[j],1));
+ finiteVector(reaction,'static reactions');finiteVector(res,'static residual vector');
+ const staticResidual=normalized(norm(res),norm(f),1e-30),staticResidualByComponent=[0,1,2].map(j=>normalized(componentNorm(res,j),componentNorm(f,j),1e-30)),F=sums(nodes,f),R=sums(nodes,reaction),globalEquilibrium=F.signed.map((v,j)=>normalized(Math.abs(v+R.signed[j]),F.abs[j]+R.abs[j],1));
+ const staticCompliance=finite(dot(f,u),'static compliance');
+ if(staticCompliance<0)fail('Negative static compliance');
  if(staticResidual>options.staticTolerance||staticResidualByComponent.some(v=>v>options.staticTolerance)||globalEquilibrium.some(v=>v>options.equilibriumTolerance))fail('Static residual or signed global equilibrium gate failed');
  const staticProbes=[...new Set([0,1,2,3,4,5,Math.floor(freeIds.length/2),freeIds.length-1].map(i=>freeIds[i]).filter(i=>i!==undefined))].sort((a,b)=>a-b).map(globalDof=>({globalDof,displacement:u[globalDof]}));
  const x=alloc(dim),y=alloc(dim),mx=alloc(dim),kx=alloc(dim),my=alloc(dim);
@@ -137,7 +147,7 @@ function solveFrameCore(model:FrameModel,options:{freeDof:number;maxNodes:number
  let crossModuleProbe={sourceGlobalDof:3,targetGlobalDof:15,sourceDisplacementM:0,targetDisplacementM:0,ratio:0};
  if(options.crossProbe){x.fill(0);x[3]=1;solve(x,y);
  crossModuleProbe={sourceGlobalDof:3,targetGlobalDof:15,sourceDisplacementM:y[3],targetDisplacementM:y[15],ratio:y[15]/y[3]};
- if(!positive(crossModuleProbe.sourceDisplacementM)||!positive(crossModuleProbe.targetDisplacementM)||crossModuleProbe.ratio<1e-3)fail('Connected frame failed adjacent module influence control');}
+ if(!positive(crossModuleProbe.sourceDisplacementM)||!positive(crossModuleProbe.targetDisplacementM)||!positive(crossModuleProbe.ratio)||crossModuleProbe.ratio<1e-3)fail('Connected frame failed adjacent module influence control');}
  let vectors:Buffer[]=[],massVectors:Buffer[]=[],modes:{mode:number;frequencyHz:number;eigenvalue:number;normalizedKMRResidual:number;normalizedKMRResidualByComponent:number[];iterations:number;modalMass:number}[]=[];
  if(options.modeCount===3&&!options.crossProbe){
   // Block inverse-subspace iteration with explicit Rayleigh–Ritz of the tiny
@@ -175,7 +185,7 @@ function solveFrameCore(model:FrameModel,options:{freeDof:number;maxNodes:number
    modes=[];converged=true;
    for(let k=0;k<3;k++){const v=V[k],mv=MV[k];applyK(v,kx);const modalMass=dot(v,mv),lambda=dot(v,kx)/modalMass;if(!positive(lambda))fail('Nonpositive Ritz eigenvalue');
     for(let i=0;i<dim;i++)res[i]=kx[i]-lambda*mv[i];
-    const residual=norm(res)/Math.max(norm(kx)+lambda*norm(mv),1e-30),parts=[0,1,2].map(j=>componentNorm(res,j)/Math.max(componentNorm(kx,j)+lambda*componentNorm(mv,j),1e-30));
+    const residual=normalized(norm(res),norm(kx)+lambda*norm(mv),1e-30),parts=[0,1,2].map(j=>normalized(componentNorm(res,j),componentNorm(kx,j)+lambda*componentNorm(mv,j),1e-30));
     modes.push({mode:k+1,frequencyHz:Math.sqrt(lambda)/(2*Math.PI),eigenvalue:lambda,normalizedKMRResidual:residual,normalizedKMRResidualByComponent:parts,iterations:its,modalMass});
     if(residual>=options.modalStop||parts.some(x=>x>1e-7))converged=false;
    }
@@ -195,21 +205,21 @@ function solveFrameCore(model:FrameModel,options:{freeDof:number;maxNodes:number
    const scale=1/Math.sqrt(mass);for(let i=0;i<dim;i++){x[i]=y[i]*scale;mx[i]=my[i]*scale}
    applyK(x,kx);lambda=dot(x,kx);if(!positive(lambda))fail('Nonpositive modal eigenvalue');
    for(let i=0;i<dim;i++)res[i]=kx[i]-lambda*mx[i];
-   residual=norm(res)/Math.max(norm(kx)+lambda*norm(mx),1e-30);
-   if(residual<options.modalStop&&[0,1,2].every(j=>componentNorm(res,j)/Math.max(componentNorm(kx,j)+lambda*componentNorm(mx,j),1e-30)<=1e-7))break;
+   residual=normalized(norm(res),norm(kx)+lambda*norm(mx),1e-30);
+   if(residual<options.modalStop&&[0,1,2].every(j=>normalized(componentNorm(res,j),componentNorm(kx,j)+lambda*componentNorm(mx,j),1e-30)<=1e-7))break;
   }
   if(its>options.maxIteration||residual>1e-7)fail('Sparse inverse iteration did not meet modal residual gate for mode '+(k+1)+' residual '+residual+' after '+(its-1)+' iterations');
   const v=alloc(dim),mv=alloc(dim);v.set(x);mv.set(mx);vectors.push(v);massVectors.push(mv);
-  const residualByComponent=[0,1,2].map(j=>componentNorm(res,j)/Math.max(componentNorm(kx,j)+lambda*componentNorm(mx,j),1e-30));
+  const residualByComponent=[0,1,2].map(j=>normalized(componentNorm(res,j),componentNorm(kx,j)+lambda*componentNorm(mx,j),1e-30));
   if(residualByComponent.some(v=>v>1e-7))fail('Componentwise modal residual gate failed');
   modes.push({mode:k+1,frequencyHz:Math.sqrt(lambda)/(2*Math.PI),eigenvalue:lambda,normalizedKMRResidual:residual,normalizedKMRResidualByComponent:residualByComponent,iterations:its,modalMass:dot(v,mv)});
  }
 
  }
  let orthogonality=0;for(let i=0;i<vectors.length;i++)for(let j=0;j<i;j++)orthogonality=Math.max(orthogonality,Math.abs(dot(vectors[i],massVectors[j])));
- if(orthogonality>1e-7||modes.some(m=>Math.abs(m.modalMass-1)>1e-7))fail('Modal mass orthogonality gate failed');
+ if(!Number.isFinite(orthogonality)||orthogonality>1e-7||modes.some(m=>!Number.isFinite(m.modalMass)||Math.abs(m.modalMass-1)>1e-7))fail('Modal mass orthogonality gate failed');
  const elapsedMs=performance.now()-started;if(allocatedBytes>32*1024*1024||elapsedMs>options.maxWallMs)fail('Predeclared sparse diagnostic resource envelope exceeded');
- return {physicalNodes:nodes.length,elements:nodes.length-1,connectedGroups:1,freeDofStiffnessGraphConnected:freeConnected,freeDof:free,fixedDof:dim-free,groundSpringCount:springs,lengthM,totalMassKg,signedApplied:F.signed,signedReactions:R.signed,globalEquilibrium,staticResidual,staticResidualByComponent,maxAbsDisplacement:maxAbs(u),staticCompliance:dot(f,u),staticProbes,crossModuleProbe,modes,orthogonality,allocatedBytes,elapsedMs,displacements:u};
+ return {physicalNodes:nodes.length,elements:nodes.length-1,connectedGroups:1,freeDofStiffnessGraphConnected:freeConnected,freeDof:free,fixedDof:dim-free,groundSpringCount:springs,lengthM,totalMassKg,signedApplied:F.signed,signedReactions:R.signed,globalEquilibrium,staticResidual,staticResidualByComponent,maxAbsDisplacement:maxAbs(u),staticCompliance,staticProbes,crossModuleProbe,modes,orthogonality,allocatedBytes,elapsedMs,displacements:u};
 }
 export function solveSparseTreeFrame(input:TreeInput){
  const model=buildSparseTreeFixture(input),{displacements,...r}=solveFrameCore(model,{freeDof:input.freeDof,maxNodes:5000,maxIteration:120,maxWallMs:10000,staticTolerance:1e-9,equilibriumTolerance:1e-9,modalStop:2e-9,crossProbe:true});
