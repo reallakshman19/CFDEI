@@ -2,8 +2,8 @@
 // adapter, not a network solver or an assertion about operating restraints.
 import {rec,str,finite,type GeometryDraft,type Segment,type Component} from '../engineering/uxml/model.ts';
 import {mapSourceSupports,type SourceSupportRow} from '../engineering/geometry/supportMapping.ts';
-import {emptyFitNetwork,readFitNetwork,blankRestraint,type NetworkModalDraft,type Triple} from './fitNetworkCandidate.ts';
-import {readNetworkDocument,type NetworkAttachment,type SourceRef} from './networkDocument.ts';
+import {emptyFitNetwork,readFitNetwork,adoptFitNetworkGraph,blankRestraint,type NetworkModalDraft,type Restraint,type Triple} from './fitNetworkCandidate.ts';
+import {readNetworkDocument,NETWORK_LIMITS,type NetworkAttachment,type SourceRef} from './networkDocument.ts';
 type Value={value:number|null;basis:string;warning?:string};
 export type SourceStation={key:string;stationMm:number;rows:SourceSupportRow[];label:string};
 export type SourceSpanOption={segment:Segment;component:Component;line:string;index:number;lengthM:number|null;ratio:number|null;reason:string;eligible:boolean;metal:Value;fluid:Value;fluidName:string;stations:SourceStation[];temperatureC:number|null;insulationMm:number|null;corrosionMm:number|null};
@@ -30,6 +30,30 @@ export function listFitSourceSpans(g:GeometryDraft):SourceSpanOption[]{
   options.push({segment:s,component:c,line:str(c.raw.pipelineRef)||str(rec(c.raw.rawAttributes)['PIPELINE-REFERENCE'])||'No source line tag',index:a.i+1,lengthM,ratio,reason,eligible:!reason,...v,stations:groups.sort((x,y)=>x.stationMm-y.stationMm)});
  }
  return options;
+}
+export function attachSourceSupportsToFitDraft(g:GeometryDraft,d:NetworkModalDraft):NetworkModalDraft{
+ const spans=listFitSourceSpans(g),bySeg=new Map(spans.map(s=>['Segment '+s.segment.id,s.stations]));
+ const attachments:NetworkAttachment[]=[...d.graph.attachments];
+ const ref=(locator:string):SourceRef=>({sha256:g.source.sha256,locator:locator.slice(0,200),revision:String(g.revision)});
+ for(const edge of d.graph.edges){
+  const stations=bySeg.get(edge.source?.locator??'');if(!stations?.length)continue;
+  for(const st of stations){
+   if(attachments.length>=NETWORK_LIMITS.attachments)break;
+   const locator='Support rows '+st.rows.map(r=>r.rowId).join(' | ');
+   attachments.push({id:'SRC-'+(attachments.length+1),hostEdgeId:edge.id,stationM:st.stationMm/1000,kind:'support-reference',label:st.label.slice(0,200),source:ref(locator)});
+  }
+ }
+ if(attachments.length===d.graph.attachments.length)return d;
+ const nextGraph=readNetworkDocument({...d.graph,attachments});
+ const migrated=adoptFitNetworkGraph(d,nextGraph);
+ return readFitNetwork({...migrated,restraints:nextGraph.attachments.map(a=>migrated.restraints.find(r=>r.id===a.id)??{...blankRestraint(a.id),basis:a.source?'Carried-over source support reference only; condition and operating engagement require explicit review':''})});
+}
+export function proposeRestraintFromSupportLabel(label:string):{condition:Restraint['condition'];stiffness:string;note:string}|null{
+ const u=label.toUpperCase();
+ if(u.includes('ANCHOR'))return {condition:'clamp',stiffness:'',note:'Candidate: source ANCHOR → review clamp (all translation & rotation)'};
+ if(u.includes('SPRING')){const m=label.match(/stiffness\s+([\d.]+)/i);return {condition:'spring',stiffness:m?.[1]??'',note:'Candidate: source SPRING → review bilateral spring rate'}}
+ if(u.includes('GUIDE')||u.includes('REST')||u.includes('LINESTOP')||u.includes('LIMITSTOP')||u.includes('HOLDDOWN'))return {condition:'pin',stiffness:'',note:'Candidate: source '+u.split(/\s+/)[1]+' → review lateral/transverse pin (non-engaged until checked)'};
+ return null;
 }
 export type SourceSpanChoice={segmentId:string;cutReferences:boolean;sourceStationKeys:string[];mass:''|'dry'|'filled'};
 export function draftSelectedSourceSpan(g:GeometryDraft,id:string,choice:SourceSpanChoice):NetworkModalDraft{
