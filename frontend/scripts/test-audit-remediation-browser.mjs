@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
-import {existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+
 import {resolve,join} from 'node:path';
 
 const base=process.env.CFDEI_TEST_URL??'http://127.0.0.1:4173/CFDEI/';
@@ -9,7 +10,7 @@ const out=resolve(process.env.CFDEI_BROWSER_EVIDENCE??'browser-evidence','audit-
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']});
 const c=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true}),p=await c.newPage();
-const errors=[],external=[],checks=[];
+const errors=[],external=[],checks=[],fixtures=[];
 p.on('pageerror',e=>errors.push(e.message));
 await c.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===new URL(base).origin&&u.pathname.startsWith('/CFDEI/')&&!u.pathname.includes('/api/')?r.continue():(external.push(u.href),r.abort())});
 const btn=(n,root=p)=>root.getByRole('button',{name:n,exact:true});
@@ -137,8 +138,12 @@ try{
   checks.push('Shared AIV preview accepts true-arc elbow + vessel/nozzle boundary');
 
   // 5. Real SKETCH_12IN_300_CFDEI.json migration + corner-support recovery across AIV & FIP
-  const sketchPath='d:/CodeH/2.5d4/SKETCH_12IN_300_CFDEI.json';
-  if(existsSync(sketchPath)){
+  const sketchPath=process.env.CFDEI_SKETCH_SOURCE;
+  if(sketchPath){
+    // An explicitly supplied but missing/altered fixture is a failure, never a skip.
+    const sketchSha256=createHash('sha256').update(await readFile(sketchPath)).digest('hex');
+    assert.match(process.env.CFDEI_SKETCH_SHA256??'',/^[0-9a-f]{64}$/,'Pin the authorized SKETCH fixture SHA256');
+    assert.equal(sketchSha256,process.env.CFDEI_SKETCH_SHA256,'Authorized SKETCH fixture digest');
     await p.getByRole('tab',{name:'FIT',exact:true}).click();
     await click('Draw new 3D piping model',fit);
     await author.waitFor();
@@ -164,12 +169,13 @@ try{
     assert.equal(await fip.getByRole('alert').filter({hasText:'Corner support'}).count(),0);
     await p.screenshot({path:join(out,'03-sketch-12in-fip-recovered.png')});
     checks.push('Real SKETCH_12IN_300_CFDEI.json migrated, warned on CP support, and loaded cleanly into AIV & FIP without crash');
-  }
+    fixtures.push({id:'SKETCH_12IN_300',status:'PASS',sha256:sketchSha256});
+  }else fixtures.push({id:'SKETCH_12IN_300',status:'HELD',reason:'CFDEI_SKETCH_SOURCE and CFDEI_SKETCH_SHA256 not supplied'});
 
   assert.deepEqual(errors,[]);
   assert.deepEqual(external,[]);
-  await writeFile(join(out,'report.json'),JSON.stringify({passed:checks.length,checks,errors,external},null,2));
-  console.log(JSON.stringify({passed:checks.length,checks},null,2));
+  await writeFile(join(out,'report.json'),JSON.stringify({passed:checks.length,checks,fixtures,errors,external},null,2));
+  console.log(JSON.stringify({passed:checks.length,checks,fixtures},null,2));
 }catch(e){
   await p.screenshot({path:join(out,'failure.png')}).catch(()=>{});
   await writeFile(join(out,'failure.json'),JSON.stringify({error:String(e),body:(await p.locator('body').innerText().catch(()=>'')).slice(-22000),errors,external},null,2));
