@@ -50,7 +50,14 @@ export function stressDiagnostic(input:StressInput){
   if(input.history!==undefined||!Array.isArray(input.bins)||!input.bins.length||input.bins.length>10000||input.bins.some(b=>!b||!positive(b.rangeMPa)||!positive(b.cycles)))fail("Explicit positive stress range and cycle-count bins required; no mixed history");
   bins=input.bins!;
  }
- const rows=bins.map(b=>{const n=allowable(b.rangeMPa,points),cycles=b.cycles*input.blockRepetitions,damage=cycles/n;if(!positive(n)||!positive(cycles)||!positive(damage))fail("Positive cycle count or damage outside numerical domain");return {...b,dutyCycles:cycles,allowableCycles:n,damage}});
+ // The receipt promises an ordinary numeric dutyCycles as well as damage.
+ // A subnormal computed intermediate can lose most significant digits even
+ // when damage is normal, so refuse instead of returning a rounded number.
+ const minNormal=2**-1022;
+ const rows=bins.map(b=>{const n=allowable(b.rangeMPa,points),cycles=b.cycles*input.blockRepetitions;
+  if(!positive(n)||!positive(cycles)||cycles<minNormal)fail("Positive cycle count outside numerical domain; duty intermediate cannot retain declared precision");
+  const damage=cycles/n;if(!positive(damage)||damage<minNormal)fail("Positive damage outside numerical domain; numerical precision not verified");
+  return {...b,dutyCycles:cycles,allowableCycles:n,damage}});
  const damage=rows.reduce((s,r)=>s+r.damage,0);if(!valid(damage))fail("Cumulative damage outside numerical domain");
  return {engineeringQualified:false as const,authority:"BOUNDED_MINER_DIAGNOSTIC_NOT_LIFE_OR_ACCEPTANCE",stressBasis:input.stressBasis,curveKind:input.curve.kind,cycles,rows,syntheticOrDeclaredDamage:damage,blockRepetitions:input.blockRepetitions,holds:["No weld classification, notch conversion, mean stress correction, compatible-load inference, stress synthesis, life prediction or design acceptance. Declared source, curve and duty are not authenticated."]};
 }

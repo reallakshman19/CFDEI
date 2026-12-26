@@ -8,9 +8,18 @@ const dir=fileURLToPath(new URL('../tests/fixtures/authoring/',import.meta.url))
 const read=n=>readFile(join(dir,n)),original=JSON.parse(await read(entry)),checks=[];
 const verify=await verifyWorkerManifest({manifestDir:dir,distAssets:dist});assert.ok(verify.workers.length>=8);assert.equal(verify.steps[0].manifest,anchorName);checks.push('Exact current built asset list, SHA256 and recursive G0 ancestry');
 const reject=async(fn,rx)=>{const m=structuredClone(original);fn(m);await assert.rejects(()=>validateWorkerLineage(n=>n===entry?Buffer.from(JSON.stringify(m)):read(n)),rx);};
-await reject(m=>{m.workers[Object.keys(m.workers).find(n=>!m.changedWorkers?.some(c=>c.new===n))]='0'.repeat(64)},/Unrelated worker changed/);
+// A campaign can intentionally replace every compiled Worker. Still challenge
+// the frozen unrelated-inventory invariant on the first lineage stage with
+// an unchanged worker, never weaken or skip that adverse check.
+let unrelatedName=entry,unrelated=original;
+while(!Object.keys(unrelated.workers).some(n=>!unrelated.changedWorkers?.some(c=>c.new===n))){
+ unrelatedName=unrelated.previousManifest;assert.ok(unrelatedName);unrelated=JSON.parse(await read(unrelatedName));
+}
+const unrelatedWorker=Object.keys(unrelated.workers).find(n=>!unrelated.changedWorkers?.some(c=>c.new===n));assert.ok(unrelatedWorker);
+const unrelatedReject=async(fn,rx)=>{const m=structuredClone(unrelated);fn(m);await assert.rejects(()=>validateWorkerLineage(n=>n===unrelatedName?Buffer.from(JSON.stringify(m)):read(n)),rx)};
+await unrelatedReject(m=>{m.workers[unrelatedWorker]='0'.repeat(64)},/Unrelated worker changed/);
 await reject(m=>{m.workers['unmanifestedWorker-TEST.js']='1'.repeat(64)},/Undeclared worker/);
-await reject(m=>{delete m.workers[Object.keys(m.workers).find(n=>!m.changedWorkers?.some(c=>c.new===n))]},/Undeclared worker/);
+await unrelatedReject(m=>{delete m.workers[unrelatedWorker]},/Undeclared worker/);
 await reject(m=>{m.previousManifest=entry},/must reach frozen/);
 await reject(m=>{m.previousManifest='../worker-sha256-g0.json'},/Unsafe/);
 await reject(m=>{m.changedWorkers=[...(m.changedWorkers??[]),{old:null,new:Object.keys(m.workers)[0],reason:'duplicate existing worker'}]},/must introduce one new name/);

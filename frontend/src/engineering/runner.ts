@@ -11,7 +11,11 @@ import {helmholtz} from "./helmholtz.ts";
 import type {FieldValues,EngineeringResult} from "./values.ts";
 export type Method="AIV"|"TRANS"|"CAV_FLASH"|"SBC"|"FIT_SUPPORT"|"FIT"|"FIP_EI"|"FIP"|"TW_EI"|"TW"|"FLOW2D"|"ACOUSTIC2D"|"DFG2D"|"BRANCH_ACOUSTIC";
 export const methods:Method[]=["FIT","FIT_SUPPORT","FIP_EI","FIP","TW_EI","TW","FLOW2D","ACOUSTIC2D","DFG2D","BRANCH_ACOUSTIC","AIV","TRANS","CAV_FLASH","SBC"];
+import {checkedEngineeringResult} from "./numericalResult.ts";
 export function run(method:Method,v:FieldValues,onProgress?:DfgProgress):EngineeringResult {
+ return checkedEngineeringResult(compute(method,v,onProgress));
+}
+function compute(method:Method,v:FieldValues,onProgress?:DfgProgress):EngineeringResult {
   switch(method){case "AIV":return aiv(v);case "TRANS":return transient(v);case "CAV_FLASH":return cavFlash(v);case "SBC":return sbc(v);case "FIT":return fit(v);case "FIT_SUPPORT":return fitSupport(v);case "FIP_EI":return eiFip(v);case "TW_EI":return eiTw(v);case "FIP":return acoustic(v);case "TW":return beam(v);case "FLOW2D":return flow(v);case "ACOUSTIC2D":return helmholtz(v);case "DFG2D":return dfgFlow(v,onProgress);case "BRANCH_ACOUSTIC":return branchedAcoustic(v);}
   throw Error("Unknown solver method");
 }

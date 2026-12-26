@@ -43,7 +43,8 @@ function download(filename:string,content:string,type:string){
  const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.hidden=true;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
 }
 type Scope={id:string;title:string;methods:readonly Method[];cases:readonly Benchmark[]};
-type Snapshot={revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;
+import {checkedEngineeringResult,safeEngineeringResult,NUMERICAL_RESULT_REVISION} from "../engineering/numericalResult.ts";
+type Snapshot={revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;numericalContract?:typeof NUMERICAL_RESULT_REVISION;
  selectedBenchmark:string;loadedId?:string;status:string;mode?:"preview"|"reference";recordedRun?:LocalDraft["recordedRun"];historySource?:"Imported"|"Recorded"|"Saved";inputOrigin?:string;geometryBinding?:GeometryBinding;fitFrequencyManual?:boolean;modalForm?:ModalForm;modalApplied?:boolean;fluidApplied?:boolean;caseContext?:CaseContext;catalogProvenance?:FieldEvidence[]};
 const interrupted="Previous browser run interrupted; inputs retained";
 function contextFromDraft(saved:CaseContext|undefined,benchmarkId?:string,binding?:GeometryBinding):CaseContext{
@@ -63,6 +64,7 @@ function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
     if(!valid){value.result=null;value.status="Prior FIP result not current under R01 safeguards; inputs retained, recalculate.";}
    }
    if(value?.result&&method==="TRANS"&&!validTransientResult(value.inputs,value.result)){value.result=null;value.status="Prior transient result not current under R03 phase guard; inputs retained, recalculate."; }
+   if(value?.result&&(value.numericalContract!==NUMERICAL_RESULT_REVISION||!safeEngineeringResult(value.result))){value.result=null;value.status="Prior numerical result not current under IR04 safeguards; inputs retained, recalculate.";}
    return value?.revision===methodRevision&&value.method===method&&value.inputs&&typeof value.inputs==="object"?value:null;
  }catch{return null;}
 }
@@ -120,7 +122,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
  useEffect(()=>{
    if(!method||temporary||namedWorkspace)return;
    const persistResult=method==="DFG2D"||fluidAdoption||modalApplied&&!modalCurrent?null:result;
-   const snapshot:Snapshot={revision:methodRevision,method,inputs:values,result:persistResult,selectedBenchmark,
+   const snapshot:Snapshot={revision:methodRevision,method,inputs:values,result:persistResult?safeEngineeringResult(persistResult):null,numericalContract:NUMERICAL_RESULT_REVISION,selectedBenchmark,
      loadedId:loadedBenchmark?.id,mode,inputOrigin,caseContext,catalogProvenance:catalogEvidence,geometryBinding,fitFrequencyManual,fluidApplied:Boolean(fluidAdoption),modalForm:method==="FIT"?modalForm:undefined,modalApplied:method==="FIT"?activeModal:undefined,recordedRun:method==="DFG2D"&&result?
        {revision:methodRevision,mode,completedSeconds:Number(result.values.time_s),elapsedMs:elapsed}:history,
      historySource:method==="DFG2D"&&result?"Recorded":historySource,
@@ -208,7 +210,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
        setTiming(t=>({...t,solve:msg.solveMs}));
        setProgress(null);setRunning(false);busy.current=false;releaseRun.current?.();releaseRun.current=null;
        if(msg.type==="failed"){setError(msg.error);setStatus("Review input");}
-       else {setRenderStarted(performance.now());actualInventoryResult.current=msg.result;setResult(msg.result);setStatus("Calculated");}
+       else {try{const verified=checkedEngineeringResult(msg.result);setRenderStarted(performance.now());actualInventoryResult.current=verified;setResult(verified);setStatus("Calculated");}catch(err){actualInventoryResult.current=null;setResult(null);setError(err instanceof Error?err.message:String(err));setStatus("Review input");}}
      };
      w.onerror=e=>{if(id!==generation.current)return;terminate();setError(e.message||"Worker execution failed");setStatus("Worker error");};
      w.postMessage({id,method,values:effectiveValues,telemetry:true});

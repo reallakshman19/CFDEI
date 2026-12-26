@@ -1,3 +1,4 @@
+import {checkedNumericalPayload} from "./numericalResult.ts";
 /// <reference lib="webworker" />
 import domain from '../../qualification/fluid/domain.json';
 import reference from '../../qualification/fluid/reference.json';
@@ -26,6 +27,6 @@ async function init():Promise<Engine>{
 }
 self.onmessage=async(e:MessageEvent<{id:number;state:FluidState}>)=>{
  const {id,state}=e.data;
- try{const engine=await(loading??=init());const result=engine.calculate(state);self.postMessage({id,result});}
+ try{const engine=await(loading??=init());const result=engine.calculate(state);self.postMessage({id,result:checkedNumericalPayload(result)});}
  catch(error){self.postMessage({id,error:error instanceof Error?error.message:String(error)});}
 };

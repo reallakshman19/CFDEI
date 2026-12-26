@@ -1,0 +1,20 @@
+{
+  "schema": "CFDEI-IR04-corrective-tests/1",
+  "tests": [
+    {
+      "id": "ir04-fix-numerics",
+      "runner": "node",
+      "args": [
+        "--experimental-strip-types",
+        "scripts/test-ir04-fix-numerics.mjs"
+      ]
+    },
+    {
+      "id": "ir04-fix-browser",
+      "runner": "node",
+      "args": [
+        "scripts/test-ir04-fix-browser.mjs"
+      ]
+    }
+  ]
+}
