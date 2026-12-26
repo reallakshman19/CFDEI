@@ -1,9 +1,9 @@
 name: CFDEI G0 desktop integration qualification
 on:
   push:
-    branches: [dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0]
+    branches: [dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0, dot/cfdei-r05-fiv-p0]
   pull_request:
-    branches: [dot/cfdei-audit-remediation, dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0]
+    branches: [dot/cfdei-audit-remediation, dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0]
   workflow_dispatch:
 permissions:
   contents: read

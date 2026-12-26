@@ -84,9 +84,9 @@ assert.equal(rebindLegacyCatalogueBinding({...binding,fields:{...binding.fields,
 checks.push({id:'G0-06-PINNED-LEGACY',status:'PASS',catalogueId:pipe.id});
 
 // The historical falsifier output is a sealed baseline, not a successful engineering acceptance test.
-const current=JSON.parse(execFileSync(process.execPath,['--experimental-strip-types','audit-falsifiers-r04.mjs'],{encoding:'utf8',maxBuffer:4*1024*1024}));
+const current=JSON.parse(execFileSync(process.execPath,['--experimental-strip-types','audit-falsifiers-r05.mjs'],{encoding:'utf8',maxBuffer:4*1024*1024}));
 const previousResults=await json('../tests/fixtures/g0/pr30-audit-falsifiers-results.json',import.meta.url);
-const fixed=new Set(['FIP-01','FIP-02','CAV-01','CAV-02','TRANS-01','TW-01','TW-02']);
+const fixed=new Set(['FIP-01','FIP-02','CAV-01','CAV-02','TRANS-01','TW-01','TW-02','FIV-01']);
 assert.deepEqual(current.filter(r=>!fixed.has(r.id)),previousResults.filter(r=>!fixed.has(r.id)),'Unrelated prior audit replay changed; investigate');
 const fip=current.find(r=>r.id==='FIP-01').actual.values;
 assert.ok(Math.abs(fip.fundamental_hz/90-1)<=.005&&fip.maximum_scaled_eigen_residual<=1e-6&&fip.maximum_relative_mesh_change<=.01);
@@ -95,6 +95,7 @@ for(const [id,regime] of [['CAV-01','POSSIBLE_RECOVERY_CAVITATION'],['CAV-02','P
 
 const tr=current.find(r=>r.id==='TRANS-01').actual.values;assert.equal(tr.phase_disposition,'DIAGNOSTIC_ONLY');assert.equal(tr.fast_force_n,null);assert.equal(tr.min_abs_pa,10000);
 assert.equal(current.find(r=>r.id==='TW-01').actual.status,'OUT_OF_DOMAIN');assert.equal(current.find(r=>r.id==='TW-02').actual.status,'NUMERICAL_INVALID');
+assert.equal(current.find(r=>r.id==='FIV-01').actual.status,'SOURCE_BINDING_INVALID');
 const audit=current.map(r=>({id:r.id,status:fixed.has(r.id)?'FIX_VERIFIED':['FIP-01','CAV-01','CAV-02','TRANS-01','TW-02','FIV-01','TW-01','FIP-02'].includes(r.id)?'KNOWN_DEFECT':r.id==='AIV-01'?'SENSITIVITY':'CONTROL'}));
 const out=resolve(process.env.CFDEI_BROWSER_EVIDENCE??'browser-evidence','g0');await mkdir(out,{recursive:true});
 await writeFile(join(out,'audit-replay.json'),JSON.stringify(current,null,2));
