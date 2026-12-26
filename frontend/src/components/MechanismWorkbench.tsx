@@ -14,6 +14,8 @@ const DesktopResultDock=lazy(()=>import("./DesktopWorkspacePanels").then(m=>({de
 const ProjectCatalogPanel=lazy(()=>import("./ProjectCatalogPanel"));
 const NetworkFoundationPanel=lazy(()=>import("./NetworkFoundationPanel"));
 const CavitationNetworkPanel=lazy(()=>import("./CavitationNetworkPanel"));
+const PrescribedSlugPanel=lazy(()=>import("./PrescribedSlugPanel"));
+const LosslessMocPanel=lazy(()=>import("./LosslessMocPanel"));
 const TransientReachPanel=lazy(()=>import("./TransientReachPanel"));
 const SlugCandidatePanel=lazy(()=>import("./SlugCandidatePanel"));
 const FitNetworkModalPanel=lazy(()=>import("./FitNetworkModalPanel"));
@@ -41,6 +43,8 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   const [libraryOpen,setLibraryOpen]=useState(false),[libraryMounted,setLibraryMounted]=useState(false);
   const [cavOpen,setCavOpen]=useState(false),[cavMounted,setCavMounted]=useState(false);
   const [fitNetworkOpen,setFitNetworkOpen]=useState(false),[fitNetworkMounted,setFitNetworkMounted]=useState(false);
+  const [prescribedSlugOpen,setPrescribedSlugOpen]=useState(false);
+  const [mocOpen,setMocOpen]=useState(false);
   const [transOpen,setTransOpen]=useState(false),[transMounted,setTransMounted]=useState(false),[slugOpen,setSlugOpen]=useState(false),[slugMounted,setSlugMounted]=useState(false);
   const [sbcOpen,setSbcOpen]=useState(false),[sbcMounted,setSbcMounted]=useState(false);
   const [fipOpen,setFipOpen]=useState(false),[fipMounted,setFipMounted]=useState(false);
@@ -153,6 +157,10 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       {!screening&&fipMounted&&<div hidden={!fipOpen||selected!=="FIP"}><Suspense fallback={<p>Loading FIP workspace…</p>}><FipNetworkPanel geometry={sharedGeometry} pipingGeometry={sharedPipingGeometry}/></Suspense></div>}
       {!screening&&selected==="SBC"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={sbcOpen} onClick={()=>{setSbcMounted(true);setSbcOpen(v=>!v);}}>{sbcOpen?"Return to legacy SBC calculator":"Open SBC topology editor"}</button></div>}
       {!screening&&sbcMounted&&<div hidden={!sbcOpen||selected!=="SBC"}><Suspense fallback={<p>Loading SBC workspace…</p>}><SbcTopologyPanel geometry={sharedGeometry} catalog={catalog}/></Suspense></div>}
+      {!screening&&selected==="TRANS"&&<div className="local-actions"><button aria-expanded={prescribedSlugOpen} onClick={()=>setPrescribedSlugOpen(v=>!v)}>{prescribedSlugOpen?"Close prescribed slug momentum diagnostic":"Open prescribed slug momentum diagnostic"}</button></div>}
+      {!screening&&selected==="TRANS"&&prescribedSlugOpen&&<Suspense fallback={<p>Loading prescribed slug…</p>}><PrescribedSlugPanel/></Suspense>}
+      {!screening&&selected==="TRANS"&&<div className="local-actions"><button aria-expanded={mocOpen} onClick={()=>setMocOpen(v=>!v)}>{mocOpen?"Close bounded lossless MOC diagnostic":"Open bounded lossless MOC diagnostic"}</button></div>}
+      {!screening&&selected==="TRANS"&&mocOpen&&<Suspense fallback={<p>Loading bounded MOC…</p>}><LosslessMocPanel/></Suspense>}
       {!screening&&selected==="TRANS"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={transOpen} onClick={()=>{setTransMounted(true);setTransOpen(v=>!v);setSlugOpen(false);}}>{transOpen?"Return to legacy transient calculator":"Open transient reach editor"}</button></div>}
       {!screening&&selected==="TRANS"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={slugOpen} onClick={()=>{setSlugMounted(true);setSlugOpen(v=>!v);setTransOpen(false);}}>{slugOpen?"Return from slug candidate":"Open slug force and history editor"}</button></div>}
       {!screening&&slugMounted&&<div hidden={!slugOpen||selected!=="TRANS"}><Suspense fallback={<p>Loading slug candidate…</p>}><SlugCandidatePanel/></Suspense></div>}

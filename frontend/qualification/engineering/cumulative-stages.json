@@ -1,6 +1,6 @@
 {
   "schema": "CFDEI-cumulative-engineering-stage-qualification/1",
-  "through": 15,
+  "through": 18,
   "stages": [
     {
       "phaseIds": [
@@ -182,6 +182,82 @@
           "runner": "node",
           "args": [
             "scripts/test-r13-r15-source-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R16"
+      ],
+      "scope": "Bounded ideal lossless MOC, explicit vapor stop; nonlinear/multiphase surge and field validation held",
+      "tests": [
+        {
+          "id": "r16-r17-frozen-reference-integrity",
+          "runner": "node",
+          "args": [
+            "scripts/verify-r16-r17-frozen.mjs"
+          ]
+        },
+        {
+          "id": "r16-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r16-moc-independent.mjs"
+          ]
+        },
+        {
+          "id": "r16-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r16-moc-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R17"
+      ],
+      "scope": "Prescribed signed slug momentum and separate pressure thrust diagnostic; no slug prediction or load adoption",
+      "tests": [
+        {
+          "id": "r17-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r17-slug-independent.mjs"
+          ]
+        },
+        {
+          "id": "r17-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r17-slug-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R18"
+      ],
+      "scope": "Explicit reviewed stages and downstream pressure evidence; vendor/IEC/choke/noise/erosion authority held",
+      "tests": [
+        {
+          "id": "r18-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r18-stage-evidence.mjs"
+          ]
+        },
+        {
+          "id": "r18-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r18-stage-evidence-browser.mjs"
           ]
         }
       ]

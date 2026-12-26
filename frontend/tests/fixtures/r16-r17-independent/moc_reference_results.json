@@ -1,0 +1,105 @@
+{
+  "schema": "CFDEI-R16-independent-oracle-results/1",
+  "status": "SYNTHETIC_ORACLE_VERIFICATION_ONLY",
+  "passed": 5,
+  "results": [
+    {
+      "id": "R16-MOC-01",
+      "disposition": "WITHIN_DECLARED_LIQUID_PHASE_BOUND",
+      "reservoir_arrival_s": 0.1,
+      "return_s": 0.2,
+      "pre_return_abs_pa": 3000000.0,
+      "return_abs_pa": 1000000.0,
+      "max_mass_residual_m3_s": 0.0,
+      "refined_dt": 0.0005,
+      "status": "PASS"
+    },
+    {
+      "id": "R16-MOC-02",
+      "analytic_linear_min_abs_pa": 10000,
+      "analytic_first_crossing_s": 0.20944444444444446,
+      "refinements": [
+        {
+          "dt": 0.001,
+          "first_guard_sample_s": 0.21,
+          "first_guard_interpolation_s": 0.20944444444444443,
+          "terminal_diagnostic_min_abs_pa": 10000.000000000113,
+          "disposition": "DOMAIN_INVALID"
+        },
+        {
+          "dt": 0.0005,
+          "first_guard_sample_s": 0.2095,
+          "first_guard_interpolation_s": 0.20944444444444446,
+          "terminal_diagnostic_min_abs_pa": 19000.000000000233,
+          "disposition": "DOMAIN_INVALID"
+        },
+        {
+          "dt": 0.00025,
+          "first_guard_sample_s": 0.2095,
+          "first_guard_interpolation_s": 0.20944444444444443,
+          "terminal_diagnostic_min_abs_pa": 18999.99999999994,
+          "disposition": "DOMAIN_INVALID"
+        }
+      ],
+      "governing_load": null,
+      "status": "PASS"
+    },
+    {
+      "id": "R16-MOC-03",
+      "status": "PASS",
+      "R": 0.3333333333333348,
+      "T": 1.3333333333333348,
+      "junction_dp_pa": 133333.3333333335,
+      "junction_flow_m3_s": {
+        "IN": 0.0013333333333333396,
+        "B": 0.0013333333333333348
+      },
+      "junction_arrival_s": 0.1,
+      "downstream_probe_arrival_s": [
+        0.14
+      ],
+      "upstream_probe_reflected_dp_pa": 33333.33333333302,
+      "power_balance": 1.0000000000000029,
+      "max_mass_residual_m3_s": 6.98491930961609e-18,
+      "independently_reconstructed_pressure_continuity_pa": 0.0,
+      "independently_reconstructed_mass_balance_m3_s": 6.98491930961609e-18,
+      "refined_dt": 0.0005,
+      "reversed_edge_and_row_order_invariant": true
+    },
+    {
+      "id": "R16-MOC-04",
+      "status": "PASS",
+      "R": -0.27272727272727293,
+      "T": 0.7272727272727271,
+      "junction_dp_pa": 72727.2727272727,
+      "junction_flow_m3_s": {
+        "IN": 0.002545454545454546,
+        "B": 0.000727272727272727,
+        "C": 0.0018181818181818177
+      },
+      "junction_arrival_s": 0.1,
+      "downstream_probe_arrival_s": [
+        0.14,
+        0.14
+      ],
+      "upstream_probe_reflected_dp_pa": -27272.727272727294,
+      "power_balance": 0.9999999999999994,
+      "max_mass_residual_m3_s": 1.3010426069826053e-18,
+      "independently_reconstructed_pressure_continuity_pa": 0.0,
+      "independently_reconstructed_mass_balance_m3_s": 1.3010426069826053e-18,
+      "refined_dt": 0.0005,
+      "reversed_edge_and_row_order_invariant": true
+    },
+    {
+      "id": "R16-NEGATIVE-CONTROLS",
+      "status": "PASS",
+      "checks": [
+        "missing Pv",
+        "gas/multiphase",
+        "initial saturation",
+        "CFL=1 explicit grid"
+      ]
+    }
+  ],
+  "engineeringQualified": false
+}
