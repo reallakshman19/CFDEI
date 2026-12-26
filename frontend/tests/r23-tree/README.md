@@ -1,0 +1,11 @@
+# R23 isolated opt-in bounded acoustic tree scale candidate
+Frozen matched-tree generator and gates committed before candidate source. Actual 1,000/5,000/10,000-node graphs have 499/2,499/4,999 true binary branching junctions, independently computable plane-wave pressure/volume flow at every node/reach and explicit matched passive loads. Orientation reversal on every third reach. Source is explicit prescribed root pressure. Eight existing independent R11 forced benchmark cases cover finite impedance, reflection, multiple complex sources, pressure-release/rigid and signed orientation. Fourteen frozen and one extra adverse cases fail closed, no output. Frozen reference tolerances unchanged. No inferred geometry, gas properties, source phase, impedance or UXML acoustic fitting equivalent.
+
+Run from frontend:
+```
+(cd tests/r23-tree && sha256sum -c SHA256SUMS)
+node --expose-gc --experimental-strip-types tests/r23-tree/replay.mjs /tmp/tree-results.json
+```
+Small existing independent comparator: `python tests/r23-tree/compare-small.py /tmp/tree-results.json` invokes the frozen R11 comparator unchanged on all eight forced cases. Browser test: `node scripts/test-r23-acoustic-tree-browser.mjs` with static build served under /CFDEI/, CFDEI_TEST_URL, CHROMIUM_EXECUTABLE, CFDEI_BROWSER_EVIDENCE. Browser actual worker downloads all three large trees, verifies every node/reach output/digest against frozen analytic reference, validates refusal/stale and original FIP method.
+
+Algorithm is sparse O(N) iterative tree traversal; bottom-up affine pressure/flow input impedance and explicit source reduction; top-down propagation with signed original edge orientation. Passive loads, junction flow balance and real power checks. Conservative local denominator or global root resonance refusal, even if a different global formulation could resolve an intermediate local pole. No cyclic network, mean flow, loss, transverse-mode validity, field measurement, fitting equivalence, fatigue, EI/API or plant/engineering qualification. Bounded 10,000 nodes and 10 MB input file. Full receipts include exact input/output; UI renders only up to 12 matching nodes and reaches. Separate worker; existing R11/legacy FIP defaults and methods untouched. No merge/deploy.

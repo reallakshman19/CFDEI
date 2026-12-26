@@ -358,7 +358,7 @@
       "phaseIds": [
         "R23"
       ],
-      "scope": "1k authored geometry and isolated synthetic 1k/5k/10k scalar DOF; full branched industrial solve and user trial held",
+      "scope": "Normal 1k/1500/10MiB caps retained; fixed source-independent batch recipe actual branched UXML 1k/5k/10k joints + separate coupled planar/ideal acoustic branched and reviewed AIV route diagnostic scale. Arbitrary interactive large CAD, general 3D/cyclic/real operating source-linked full-network qualification held.",
       "tests": [
         {
           "id": "r23-numerical",
@@ -380,6 +380,72 @@
           "runner": "node",
           "args": [
             "scripts/test-r23-scale-browser.mjs"
+          ]
+        },
+        {
+          "id": "r23-sparse-branch-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r23-sparse-tree.mjs"
+          ]
+        },
+        {
+          "id": "r23-sparse-branch-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-sparse-tree-browser.mjs"
+          ]
+        },
+        {
+          "id": "r23-acoustic-branch-frozen",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-acoustic-tree-frozen.mjs"
+          ]
+        },
+        {
+          "id": "r23-acoustic-branch-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-acoustic-tree-browser.mjs"
+          ]
+        },
+        {
+          "id": "r23-aiv-route-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r23-aiv-route-scale.mjs"
+          ]
+        },
+        {
+          "id": "r23-aiv-route-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-aiv-route-browser.mjs"
+          ]
+        },
+        {
+          "id": "r23-large-authored-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r23-large-authoring.mjs"
+          ]
+        },
+        {
+          "id": "r23-large-authored-independent",
+          "runner": "python",
+          "args": [
+            "scripts/verify-r23-large-authoring-independent.py"
+          ]
+        },
+        {
+          "id": "r23-large-authored-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-large-authoring-browser.mjs"
           ]
         }
       ]
