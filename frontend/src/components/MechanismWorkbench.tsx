@@ -9,6 +9,7 @@ import {readProject,type LocalDraft,type LocalProject} from "../engineering/proj
 import type {Catalog} from "../workspace/catalog";
 import {LocalEngineeringWorkbench} from "./LocalEngineeringWorkbench";
 
+const ExcitationSourcePanel=lazy(()=>import('./ExcitationSourcePanel'));
 const DesktopResultDock=lazy(()=>import("./DesktopWorkspacePanels").then(m=>({default:m.DesktopResultDock})));
 const ProjectCatalogPanel=lazy(()=>import("./ProjectCatalogPanel"));
 const NetworkFoundationPanel=lazy(()=>import("./NetworkFoundationPanel"));
@@ -161,6 +162,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       <div hidden={!screening&&(selected==="FIT"&&fitNetworkOpen||selected==="AIV"&&flareOpen||selected==="FIP"&&fipOpen||selected==="SBC"&&sbcOpen||selected==="TRANS"&&(transOpen||slugOpen)||selected==="CAV_FLASH"&&cavOpen)}>
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>{!screening&&selected==="MECH"&&<><button aria-expanded={dynamicOpen} onClick={()=>setDynamicOpen(v=>!v)}>{dynamicOpen?"Close independent dynamic matrix diagnostic":"Open independent dynamic matrix diagnostic"}</button>{dynamicOpen&&<Suspense fallback={<p role="status">Loading matrix diagnostic…</p>}><DynamicMatrixDiagnosticPanel/></Suspense>}</>}
+        {!screening&&(selected==="MECH"||selected==="REC"||selected==="RS")&&<Suspense fallback={<p>Loading reviewed source diagnostics…</p>}><ExcitationSourcePanel key={selected} mechanism={selected}/></Suspense>}
       </section>:scalarMounted?<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={Boolean(temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
         namedWorkspace={namedWorkspace} catalog={catalog} onCaseChange={publishCase} openResults={openResults} sharedFitObservation={screening?undefined:fitObservation} sharedGeometry={screening?null:sharedGeometry} onSharedGeometryChange={screening?undefined:setSharedGeometry}
         scope={mechanism&&{id:mechanism.id,title:mechanism.title,methods:mechanism.methods,cases:mechanismCases(mechanism)}}/>:null}

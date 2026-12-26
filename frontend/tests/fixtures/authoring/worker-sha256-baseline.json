@@ -1,11 +1,11 @@
 {
-  "sourceBase": "R09 independent opt-in matrix response diagnostic",
-  "previousManifest": "worker-sha256-r08.json",
+  "sourceBase": "R11 separate reviewed ideal acoustic diagnostic",
+  "previousManifest": "worker-sha256-r10.json",
   "changedWorkers": [
     {
       "old": null,
-      "new": "dynamicResponseWorker-DtcgpyIm.js",
-      "reason": "Separate already-constrained matrix diagnostic. All eight previous workers unchanged."
+      "new": "r11AcousticWorker-6u5a_KJE.js",
+      "reason": "Independent opt-in acoustic worker; inherited workers unchanged"
     }
   ],
   "workers": {
@@ -17,6 +17,7 @@
     "spatialFrameWorker-PQCnon9B.js": "7d3087aa863a291e786676320ffb8478c72758028de09755528eab9384268914",
     "worker-BI3P-f-Y.js": "2125b152e868dbd421055a48a7e0eb5d3982307fbaa638b842231acb33fb34d7",
     "spatialReviewedWorker-DjK5gIeV.js": "831228af730dbd3c6c8035e73a29fda64e2637157b141f4390cb5d272012fbe7",
-    "dynamicResponseWorker-DtcgpyIm.js": "67626d0790955293f64b124bfbc6a4188d4ad2670a6468eb8fb7ed76b3f951e9"
+    "dynamicResponseWorker-DtcgpyIm.js": "67626d0790955293f64b124bfbc6a4188d4ad2670a6468eb8fb7ed76b3f951e9",
+    "r11AcousticWorker-6u5a_KJE.js": "9ea1e758d28500e744b6f481b9e3126e84261631d238b34751e98ae723f39ac8"
   }
 }
