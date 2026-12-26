@@ -1,6 +1,6 @@
 {
   "schema": "CFDEI-cumulative-engineering-stage-qualification/1",
-  "through": 10,
+  "through": 15,
   "stages": [
     {
       "phaseIds": [
@@ -104,6 +104,84 @@
           "runner": "node",
           "args": [
             "scripts/test-r10-physical-spans-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R11"
+      ],
+      "scope": "Reviewed ideal lossless acoustic diagnostic; frozen direct and hybrid actual browser comparator, no mean flow/loss or field qualification",
+      "tests": [
+        {
+          "id": "r11-acoustic-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r11-acoustic-browser.mjs"
+          ]
+        },
+        {
+          "id": "r11-frozen-comparator",
+          "runner": "node",
+          "args": [
+            "scripts/test-r11-frozen-comparator.mjs"
+          ]
+        },
+        {
+          "id": "r11-extra-controls",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "tests/r11/extra-controls.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R12"
+      ],
+      "scope": "Reviewed AIV source and uncertainty; no automatic source combination or shell/design qualification",
+      "tests": [
+        {
+          "id": "r12-aiv-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r12-aiv-numerics.mjs"
+          ]
+        },
+        {
+          "id": "r12-aiv-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r12-aiv-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R13",
+        "R14",
+        "R15"
+      ],
+      "scope": "Explicit reviewed MECH/REC/RS source-only excitation evidence; no automatic forced response or plant authority",
+      "tests": [
+        {
+          "id": "r13-r15-source-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r13-r15-source-numerics.mjs"
+          ]
+        },
+        {
+          "id": "r13-r15-source-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r13-r15-source-browser.mjs"
           ]
         }
       ]

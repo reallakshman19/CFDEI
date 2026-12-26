@@ -1,0 +1,20 @@
+# R12 bounded AIV source inventory and uncertainty review
+
+Provisional source baseline: PR #38 `917a4c1298f6856b9f51c5f5e53b93354c6b7d86`. Integration must replay after R07/R11. Scope: desktop browser local, screening only. No worker code, numerical defaults, deployment, or production acceptance changes.
+
+## Implemented
+
+- Additional R12 review in the existing flare point workbench after source and point calculation: explicit operating case/group, all source states, device/ideal nozzle declaration, actual sonic state, source PWL (not point LOF), pressure and mass flow, source evidence locator, and review of simultaneous/incoherent case, pressure, flow, PWL, device boundary/stage accounting and connection inventory. Each active source requires exact existing source evidence SHA/locator/revision. Existing R13-style device-plan independent flow/pressure conservation and explicit trim accounting remain unchanged; no automatic trim or child source-to-point propagation.
+- Replays the exact existing directed point calculation from source and point plan, verifies source/point receipt hashes and content, complete point inventory, reviewed applicable routes and same case/group/point. Unreviewed simultaneity, unknown or unassessed sources, missing provenance or unresolved route reject the additional reviewed sum rather than emitting a partial sum. Legacy directed screening is explicitly labeled legacy, not a generalized acoustic-domain solution.
+- Declared asymmetric nonnegative dB uncertainty interval and evidence basis. If the interval spans below and at/above 155 dB, R12 labels REVIEW_CUTOFF, with escalation reason. No interpolation, smoothing, or modification of the existing EI step. A zero interval at exactly 155 dB is AT_OR_ABOVE_CUTOFF, not below. The review's LOF remains null; existing fatigue screening stays separate. A test-only trim is identified in the receipt.
+- Export is available only for matching current source and point receipts and exact review inputs. Changed source/case/point or review invalidates the result. Export includes underlying complete source inventory, review inputs, canonical input and SHA256, independent reviewed point arithmetic, uncertainty state and explicit engineering holds. Existing screening remains an explicitly separate legacy result.
+
+## Independent benchmark and regression
+
+Frozen `frontend/tests/fixtures/r12/aiv-reference.json` SHA256 `0e66e3554a710dba38b344add78cf58ad4d10a7daadb356ef148617d4cab6393`. Independent power addition 160+160 dB = 163.0102999566398 dB; directed single-ID attenuation regression 160 - 60*20/200 = 154 dB. AIV-01: 154.99 to 155.00 dB with OD 600 mm, D/T 95.6, branch OD 60 mm, weldolet and duplex. Existing scalar LOF remains 0.29 below and 0.9232394817589515 at cutoff. R12 review flags the crossing, retains method discontinuity, and does not issue design LOF.
+
+Local Node `--experimental-strip-types`: 6 R12 test groups, plus 33 V2 source, 32 V3 point, 22 V4 fatigue, 12 V13 source-device and 4 shared-network groups = 109 total. Existing eight compiled worker hashes matched baseline exactly for initial build. Actual Chromium desktop workflow initial run: 3 R12 groups, three downloads, zero page errors and zero external/blocked requests; unknown review provenance refused, reviewed two-source power with crossing interval exported, changed evidence invalidated export. Final integration must rerun these tests and all release-gate regressions.
+
+## Explicit holds and residual limits
+
+Controlled source authority, actual valve/nozzle sizing and trim, advanced upstream/reflected/acoustic-domain and mean-flow propagation, connection inventory completeness from real as-built drawings, welded/encirclement local stress, spectra, duty, independent engineering authority and real fixtures remain unqualified. Review evidence is a declaration, not verification of its physical authenticity. Existing source device-plan mass/pressure controls are preserved, not a new coupled acoustic solve. No plant operating qualification, engineering LOF, release approval, merge or deployment. Real-fixture checks held separately.

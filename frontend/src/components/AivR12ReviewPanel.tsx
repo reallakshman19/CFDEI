@@ -1,0 +1,22 @@
+import {useState} from "react";
+import {assessR12,blankR12Review,r12Current,R12_HOLDS,type R12Receipt,type R12Review} from "../workspace/aivR12Review";
+import type {FlareDocument,FlareReceipt} from "../workspace/flareNetwork";
+import type {PointReceipt} from "../workspace/aivPointCandidate";
+export default function AivR12ReviewPanel({doc,caseId,source,point,pointCurrent,locked}:{doc:FlareDocument;caseId:string;source:FlareReceipt|null;point:PointReceipt|null;pointCurrent:boolean;locked:boolean}){
+ const [review,setReview]=useState(blankR12Review),[receipt,setReceipt]=useState<R12Receipt|null>(null),[error,setError]=useState(""),[running,setRunning]=useState(false);
+ const current=r12Current(doc,caseId,source,point,pointCurrent,review,receipt);
+ const fields: [Exclude<keyof R12Review,"simultaneousReviewed">,string][]=[["simultaneityBasis","Simultaneous incoherent case evidence"],["pressureBasis","Pressure basis and revision"],["flowBasis","Flow accounting and revision"],["pwlBasis","Source PWL provenance"],["boundaryBasis","Device / nozzle boundary and stage accounting"],["connectionInventoryBasis","Connection and support inventory evidence"],["uncertaintyMinusDb","Lower uncertainty (dB)"],["uncertaintyPlusDb","Upper uncertainty (dB)"],["uncertaintyBasis","Uncertainty evidence and revision"]];
+ async function run(){if(!source||!point)return;setRunning(true);setError("");try{setReceipt(await assessR12(doc,caseId,source,point,pointCurrent,review));}catch(e){setError(String(e));}finally{setRunning(false);}}
+ function download(){if(!current||!receipt)return;const u=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="cfdei-aiv-r12-review.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),0);}
+ return <details aria-label="R12 source inventory and uncertainty review" className="v3-review-card"><summary>R12 source inventory · independent simultaneous-case and 155 dB uncertainty review</summary>
+ <p>Additional review of legacy directed single-path point screening. Source PWL is not a fatigue LOF. This review does not qualify a controlled source, local shell stress, or design acceptance.</p>
+ <p>Case: {caseId} · group: {point?.group||"unassessed"}</p>
+ <table aria-label="R12 source inventory"><thead><tr><th>Source / case</th><th>State / device</th><th>Source PWL dB</th><th>Ideal nozzle / device sonic declaration</th><th>Pressure / flow evidence</th></tr></thead><tbody>{source?.caseId===caseId&&pointCurrent&&source.sources.map(s=><tr key={s.sourceId}><th>{s.sourceId} / {caseId}</th><td>{s.declaration.state} / {s.declaration.device||"unknown"}</td><td>{s.result?.values.source_pwl_db??"unassessed"}</td><td>{s.result?.values.ideal_nozzle??"unknown"} / {s.inputs.sonic_factor??"unknown"}</td><td>{s.inputs.pressure_basis??"unknown"} / {s.inputs.mass_kg_s??"unknown"} kg/s · {s.declaration.evidence?.locator??"missing exact evidence"}</td></tr>)}</tbody></table>
+ <fieldset disabled={locked||running||!pointCurrent} className="v3-fields"><legend>Explicit review evidence</legend>{fields.map(([key,label])=><label key={key}>{label}<input aria-label={"R12 "+label} value={review[key]} onChange={e=>setReview(x=>({...x,[key]:e.target.value,simultaneousReviewed:false}))}/></label>)}
+ <label><input aria-label="R12 review simultaneous incoherent contributions" type="checkbox" checked={review.simultaneousReviewed} onChange={e=>setReview(x=>({...x,simultaneousReviewed:e.target.checked}))}/> I have reviewed same-case simultaneity, incoherence and the stated evidence</label>
+ <button onClick={()=>void run()}>Calculate R12 review</button></fieldset>
+ <button disabled={!current||locked||running} onClick={download}>Export R12 review receipt</button>
+ {error&&<p role="alert">{error}</p>}
+ {receipt&&<div data-r12-current={current?"yes":"no"}><p>{current?"Current bounded review":"Stale review; export disabled"}</p><table aria-label="R12 uncertainty results"><thead><tr><th>Point</th><th>Reviewed power dB</th><th>Interval dB</th><th>Review state</th></tr></thead><tbody>{receipt.points.map(p=><tr key={p.pointId}><th>{p.pointId}</th><td>{p.combinedDb??"unassessed"}</td><td>{p.interval?String(p.interval.lowerDb)+" – "+String(p.interval.upperDb):"unassessed"}</td><td>{p.status}: {p.reason}</td></tr>)}</tbody></table></div>}
+ <ul>{R12_HOLDS.map(s=><li key={s}>{s}</li>)}</ul></details>;
+}

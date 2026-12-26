@@ -1,0 +1,7 @@
+{
+  "basis": "Independent arithmetic: P=10^(L/10), same case incoherent source powers add; 10 log10(2)=3.010299956639812; separate directed attenuation regression uses 60*20/200=6 dB.",
+  "equal160": {"inputs":[160,160],"expected":163.0102999566398,"absoluteTolerance":1e-10},
+  "attenuation": {"sourcePwlDb":160,"distanceM":20,"insideDiameterMm":200,"expected":154},
+  "threshold": {"nominalDb":154.99,"minusDb":0.01,"plusDb":0.01,"expected":"REVIEW_CUTOFF","cutoffDb":155,"mainOdMm":600,"mainWallMm":6.276150627615063,"branchOdMm":60,"weldolet":true,"duplex":true},
+  "refusal":["unknown source","unreviewed simultaneous group","different case","different point","different group","unreviewed route","duplicate source","missing interval basis","missing evidence","unqualified controlled source"]
+}
