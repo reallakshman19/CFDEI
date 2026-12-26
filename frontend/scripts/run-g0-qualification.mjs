@@ -15,14 +15,15 @@ if(process.argv.includes('--require-complete')){
  process.exit(0);
 }
 const suites=[],held=[];
-const run=(name,args=['--experimental-strip-types','scripts/'+name+'.mjs'])=>{
- const r=spawnSync(process.execPath,args,{encoding:'utf8',timeout:180000,maxBuffer:32*1024*1024,env:{...process.env,CFDEI_BROWSER_EVIDENCE:root}});
+const run=(name,args=['--experimental-strip-types','scripts/'+name+'.mjs'],executable=process.execPath)=>{
+ const r=spawnSync(executable,args,{encoding:'utf8',timeout:180000,maxBuffer:32*1024*1024,env:{...process.env,CFDEI_BROWSER_EVIDENCE:root}});
  const log=(r.stdout??'')+'\n'+(r.stderr??'')+(r.error?'\n'+String(r.error):'');
  suites.push({id:name,status:r.status===0?'PASS':'FAIL',exitCode:r.status,signal:r.signal??null,log:name+'.log'});
  console.log(name,suites.at(-1).status);
  return Promise.all([writeFile(join(out,name+'.log'),log),writeFile(join(out,name+'.stdout'),r.stdout??'')]);
 };
 for(const name of ['test-g0-independent','test-author-catalogue-numerics','test-specialty-palette-numerics','test-cad-authoring-numerics','test-wt01-2x-authoring-numerics','test-spatial-operating-review-numerics','test-fit-spatial-numerics','test-shared-aiv-network-numerics','test-shared-fip-fiv-numerics','test-v15-fit-network-numerics','test-integrated-authoring-scale','test-audit-remediation-numerics','test-uxg-desktop-presentation'])await run(name);
+await run('verify-g0-scale-independent',['scripts/verify-g0-scale-independent.py',join(root,'integrated-authoring','industrial-1000-expected.uxml')],process.env.PYTHON??'python3');
 for(const name of ['test-audit-remediation-browser','test-author-catalogue-browser','test-specialty-palette-browser','test-cad-authoring-browser','test-spatial-operating-review-browser','test-wt01-2x-authoring-browser','test-fit-nonplanar-reference-browser','test-shared-aiv-network-browser','test-shared-fip-fiv-browser','test-integrated-authoring-scale-browser','test-uxg-desktop-browser','test-author-support-catalogue-browser','test-author-operating-data-browser','test-author-topofix-browser','test-fit-source-span-browser','test-v1-fit-restraint-browser','test-v2-flare-browser','test-v15-fit-network-browser','verify-integrated-cross-module','verify-offline-desktop'])await run(name);
 const manifest=await read(new URL('../tests/fixtures/authoring/worker-sha256-baseline.json',import.meta.url));
 const workers=[];for(const [name,expected] of Object.entries(manifest.workers)){
@@ -36,7 +37,7 @@ for(const [name,path] of [['SKETCH_NUMERICS',join(out,'test-audit-remediation-nu
 // Physical line-blank/valve state, actual nozzle impedance/stiffness, full independent
 // topology/mass comparison and source-row mapping cannot be inferred from UI success.
 held.push({id:'G0-05-OPERATING-STATE',status:'HELD',reason:'Independent reviewed line-blank/valve state and nozzle boundary qualification outstanding'});
-held.push({id:'G0-07-INDEPENDENT-SCALE-RECONCILIATION',status:'HELD',reason:'Independent complete geometry / mass reconciliation required; synthetic scale checksum is a regression comparator'});
+// G0-07 now has a separate mandatory Python source-geometry and nominal dry-mass oracle. Installed/operating/support mass is explicitly outside this synthetic authoring fixture.
 const failed=[...suites,...workers].filter(s=>s.status==='FAIL');
 const result={schema:'CFDEI-G0-qualification/1',candidate,hostedRunId:process.env.GITHUB_RUN_ID??null,publicStatus:failed.length?'FAIL':'PASS',status:failed.length?'FAIL':held.length?'HELD':'PASS',engineeringRelease:'WITHHELD',audit:independent?.audit??[],suites,workers,failed,held};
 await writeFile(reportPath,JSON.stringify(result,null,2));console.log(JSON.stringify({candidate,status:result.status,publicStatus:result.publicStatus,failed,held},null,2));
