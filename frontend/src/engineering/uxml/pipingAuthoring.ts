@@ -204,8 +204,8 @@ function serializeAuthorGraph(d:AuthorDraft,geometryOnly=false,warnings:string[]
  }
  return g
 }
-export function authoredGeometry(d:AuthorDraft,geometryOnly=false):GeometryDraft{
+export function authoredGeometry(d:AuthorDraft,geometryOnly=false):GeometryDraft & {engineeringQualified?:false}{
  const g=authorRawGraph(d,geometryOnly),source:Source={fileName:d.name.replace(/[^a-z0-9_.-]/gi,'-')+'.uxml',sha256:'authored-preview-not-final-file-digest',sizeBytes:0,profile:UXML_PROFILE,assumptions:[],unknownXml:[],synthetic:true};const normalized=normalizeGraph(g,source,'authored-'+d.name,d.revision,[],['Created from blank component authoring; no imported source']);
- if(normalized.supports.some(s=>!s.acceptedHost&&!(geometryOnly&&rec(s.raw).hostCandidates&&d.supports.some(r=>r.id===s.componentId&&d.components.some(c=>c.id===r.hostPipeId&&c.kind==='RIGID')&&r.rows.every(x=>x.kind==='ANCHOR'))))||normalized.segments.some(s=>s.kind==='PIPE_AXIS'&&!s.straightEligible))fail('Authored source failed exact normalized geometry/support validation');return normalized
+ if(normalized.supports.some(s=>!s.acceptedHost&&!(geometryOnly&&rec(s.raw).hostCandidates&&d.supports.some(r=>r.id===s.componentId&&d.components.some(c=>c.id===r.hostPipeId&&c.kind==='RIGID')&&r.rows.every(x=>x.kind==='ANCHOR'))))||normalized.segments.some(s=>s.kind==='PIPE_AXIS'&&!s.straightEligible))fail('Authored source failed exact normalized geometry/support validation');return geometryOnly?{...normalized,engineeringQualified:false}:normalized
 }
 export function authoredExport(d:AuthorDraft,geometryOnly=false){const geometry=authoredGeometry(d,geometryOnly),topology=buildSourceSpatialTopology(geometry),xml=writeEditedUxml(geometry);return {geometry,topology,xml,fileName:geometry.source.fileName}}

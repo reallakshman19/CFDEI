@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {viewportScreenPoint,viewportScreenScale,visibleLabels} from '../src/workspace/engineeringViewport.ts';
+import {buildSpatialHitGrid} from '../src/workspace/spatialHitGrid.ts';
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+const wide={x:10,y:20,width:1000,height:500},square={width:1000,height:1000};
+assert.equal(viewportScreenScale(wide,square),1);
+let p=viewportScreenPoint(wide,square,{x:42,y:958});close(p.x,52);close(p.y,728);
+p=viewportScreenPoint({x:-50,y:-100,width:500,height:1000},square,{x:958,y:42});close(p.x,658);close(p.y,-58);
+let result=visibleLabels([{id:'visible-letterbox',x:400,y:-200,text:'A',priority:100},{id:'offscreen',x:400,y:-350,text:'B',priority:100}],{x:0,y:0,width:1000,height:500},square);
+assert.equal(result.has('visible-letterbox'),true);assert.equal(result.has('offscreen'),false);
+let grid=buildSpatialHitGrid([{id:'a',x:0,y:0},{id:'b',x:6,y:0},{id:'c',x:100,y:0}],1);
+close(grid.hitRadiusPx('a'),4);close(grid.hitRadiusPx('c'),14);assert.deepEqual(grid.nearby('a').map(x=>x.id),['a','b']);
+grid=buildSpatialHitGrid([{id:'a',x:0,y:0},{id:'b',x:6,y:0}],2);assert.equal(grid.nearby('a',2).length,1);assert.equal(grid.nearby('a',4).length,2);
+const points=Array.from({length:1000},(_,i)=>({id:String(i),x:0,y:0}));
+const start=performance.now();grid=buildSpatialHitGrid(points,1);for(const v of points)assert.equal(grid.hitRadiusPx(v.id),4);
+const elapsedMs=performance.now()-start;assert.equal(grid.nearby('0').length,1000);
+console.log(JSON.stringify({pass:9,cases:['letterbox x','letterbox y','label visibility','close hit','isolated hit','exact identities','scaled distance','dense overlap chooser','bounded dense hit scan'],dense1000Ms:Number(elapsedMs.toFixed(2))}));
