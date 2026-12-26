@@ -26,7 +26,12 @@ jobs:
         run: |
           test "$(git rev-parse origin/main)" = "$CFDEI_MAIN_BASE"
           git merge-base --is-ancestor d33626aff5a2fbd4fa5eff1e3f063e2fdee6d0d6 HEAD
-          git diff --exit-code d33626aff5a2fbd4fa5eff1e3f063e2fdee6d0d6 HEAD -- ../backend ../.github/workflows/deploy.yml
+          # Keep production backend/deployment frozen. This exact reviewed test harness is the only exception.
+          git -C .. diff --exit-code d33626aff5a2fbd4fa5eff1e3f063e2fdee6d0d6 HEAD -- backend .github/workflows/deploy.yml ':(exclude)backend/scripts/run_prototype_browser.py'
+          case "$(git -C .. rev-parse HEAD:backend/scripts/run_prototype_browser.py)" in
+            a2c67bea049607163e6f445a9efdec5be3a837c5|3c5255f03a2e3f17ea995502762030aa3c69664e) ;;
+            *) echo "Unreviewed native browser harness delta"; exit 1 ;;
+          esac
           git cat-file -e "$CFDEI_ROLLBACK_BASE^{commit}"
       - uses: actions/setup-node@v4
         with:
@@ -34,6 +39,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: node scripts/test-pinned-fluid-file.mjs
       - run: npm run build:pages
       - run: npm install --no-save --package-lock=false playwright@1.66.1
       - run: npx playwright install --with-deps chromium
