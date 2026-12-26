@@ -3,6 +3,8 @@ import {useLocalInventory,useResultHub} from './ResultHubContext';
 import {lazy,Suspense,useEffect,useMemo,useRef,useState,useId} from "react";
 import {usePreparedCaseExport} from "../hooks/usePreparedCaseExport";
 import {beginBrowserRun} from "../engineering/browserRuns";
+import {validGraphNumerics} from "../engineering/branchedAcoustic";
+import {eiFip} from "../engineering/eiFip";
 import {methods,type Method} from "../engineering/runner";
 import {methodBasis,inputGroup,evidenceCategory,methodLimit} from "../engineering/guidedCase";
 import {dfgCellCounts,dfgPlan,readDfgInputs} from "../engineering/dfgFlow";
@@ -54,6 +56,11 @@ function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
  try {
    const value=JSON.parse(localStorage.getItem("cfdei-draft/"+(scope?.id??"all")+"/"+method)??"null") as Snapshot|null;
    if(value?.catalogProvenance)try{value.catalogProvenance=readCatalogEvidence(value.catalogProvenance,value.inputs,method);}catch{value.catalogProvenance=undefined;value.result=null;value.status="Stored catalog metadata invalid; inputs retained for review";}
+   if(value?.result&&(method==="BRANCH_ACOUSTIC"||method==="FIP_EI")){
+    let valid=false;
+    try{valid=method==="BRANCH_ACOUSTIC"?validGraphNumerics(value.result,Number(value.inputs.modes),Number(value.inputs.tolerance)):JSON.stringify(value.result.values)===JSON.stringify(eiFip(value.inputs).values);}catch{/* Invalid prior EI domain or numerical result. */}
+    if(!valid){value.result=null;value.status="Prior FIP result not current under R01 safeguards; inputs retained, recalculate.";}
+   }
    return value?.revision===methodRevision&&value.method===method&&value.inputs&&typeof value.inputs==="object"?value:null;
  }catch{return null;}
 }
