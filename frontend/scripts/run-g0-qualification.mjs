@@ -31,13 +31,14 @@ const run=(name,args=['--experimental-strip-types','scripts/'+name+'.mjs'],execu
  const r=spawnSync(executable,args,{encoding:'utf8',timeout:180000,maxBuffer:32*1024*1024,env:{...process.env,CFDEI_BROWSER_EVIDENCE:root}});
  const log=(r.stdout??'')+'\n'+(r.stderr??'')+(r.error?'\n'+String(r.error):'');
  suites.push({id:name,status:r.status===0?'PASS':'FAIL',exitCode:r.status,signal:r.signal??null,log:name+'.log'});
- console.log(name,suites.at(-1).status);
+ console.log(name,suites.at(-1).status);if(r.status!==0)console.error(log.slice(-6000));
  return Promise.all([writeFile(join(out,name+'.log'),log),writeFile(join(out,name+'.stdout'),r.stdout??'')]);
 };
 for(const name of ['test-g0-independent','test-r01-fip-independent','test-r02-cav-independent','test-r05-fiv-binding-numerics','test-r04-tw-independent','test-r03-transient-independent','test-v9-cav-numerics','test-v5-fip-numerics','test-author-catalogue-numerics','test-specialty-palette-numerics','test-cad-authoring-numerics','test-wt01-2x-authoring-numerics','test-spatial-operating-review-numerics','test-fit-spatial-numerics','test-shared-aiv-network-numerics','test-shared-fip-fiv-numerics','test-v15-fit-network-numerics','test-integrated-authoring-scale','test-audit-remediation-numerics','test-uxg-desktop-presentation'])await run(name);
 await run('verify-r04-taper-independent',['scripts/verify-r04-taper-independent.py'],process.env.PYTHON??'python3');
 await run('verify-g0-scale-independent',['scripts/verify-g0-scale-independent.py',join(root,'integrated-authoring','industrial-1000-expected.uxml')],process.env.PYTHON??'python3');
 for(const name of ['test-audit-remediation-browser','test-author-catalogue-browser','test-specialty-palette-browser','test-cad-authoring-browser','test-spatial-operating-review-browser','test-wt01-2x-authoring-browser','test-fit-nonplanar-reference-browser','test-shared-aiv-network-browser','test-shared-fip-fiv-browser','test-integrated-authoring-scale-browser','test-uxg-desktop-browser','test-author-support-catalogue-browser','test-author-operating-data-browser','test-author-topofix-browser','test-fit-source-span-browser','test-fit-spatial-browser','test-r01-fip-browser','test-r02-cav-browser','test-r05-fiv-binding-browser','test-r04-tw-browser','test-r03-transient-browser','test-v1-fit-restraint-browser','test-v2-flare-browser','test-v15-fit-network-browser','verify-integrated-cross-module','verify-offline-desktop'])await run(name);
+await run('run-engineering-stage',['scripts/run-engineering-stage.mjs']);
 const manifest=await read(new URL('../tests/fixtures/authoring/worker-sha256-baseline.json',import.meta.url));
 const workers=[];for(const [name,expected] of Object.entries(manifest.workers)){
  let actual=null;try{actual=createHash('sha256').update(await readFile(new URL('../dist/assets/'+name,import.meta.url))).digest('hex')}catch{}
