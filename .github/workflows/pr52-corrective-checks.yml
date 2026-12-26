@@ -7,7 +7,7 @@ permissions:
 jobs:
   corrective:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: frontend
@@ -37,7 +37,21 @@ jobs:
       - name: Install browser
         run: |
           npm install --no-save --package-lock=false playwright@1.66.1
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Prepare isolated local replay runtime
+        run: |
+          runtime_dir="$RUNNER_TEMP/cfdei-review-runtime"
+          mkdir -p "$runtime_dir/node_modules" "$runtime_dir/browser"
+          cp -a dist "$runtime_dir/dist"
+          cp -a node_modules/playwright node_modules/playwright-core "$runtime_dir/node_modules/"
+          cp -a "$HOME"/.cache/ms-playwright/chromium_headless_shell-* "$runtime_dir/browser/"
+          tar -czf "$RUNNER_TEMP/cfdei-review-runtime.tar.gz" -C "$runtime_dir" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cfdei-pr52-local-review-runtime
+          path: ${{ runner.temp }}/cfdei-review-runtime.tar.gz
+          retention-days: 1
+          compression-level: 0
       - name: Retrieve pinned real source fixture
         run: |
           git init -q "$RUNNER_TEMP/cfdei-uxml-source"
@@ -53,9 +67,13 @@ jobs:
           for i in {1..30}; do curl -fsS "$CFDEI_TEST_URL" >/dev/null && break; sleep 1; done
           curl -fsS "$CFDEI_TEST_URL" >/dev/null
           status=0
-          for test in verify-cad-workbench verify-methods-and-spatial verify-spatial-and-scale test-pr52-state-interaction-browser test-direct-authoring-browser test-canvas-workbench-browser test-spatial-topofix-browser test-v9-cav-browser; do
+          for test in verify-cad-workbench verify-methods-and-spatial verify-spatial-and-scale test-pr52-state-interaction-browser test-direct-authoring-browser test-canvas-workbench-browser test-spatial-topofix-browser test-v9-cav-browser test-pr52-spatial-performance; do
             node "scripts/$test.mjs" > "$CFDEI_BROWSER_EVIDENCE/$test.log" 2>&1 || status=1
             cat "$CFDEI_BROWSER_EVIDENCE/$test.log"
+          done
+          for engine in chromium firefox webkit; do
+            CFDEI_BROWSER="$engine" node scripts/test-pr52-cross-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/cross-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/cross-$engine.log"
           done
           exit "$status"
       - uses: actions/upload-artifact@v4
