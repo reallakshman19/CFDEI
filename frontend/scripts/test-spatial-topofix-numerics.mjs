@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {normalizeGraph} from '../src/engineering/uxml/model.ts';
-import {buildSourceSpatialTopology,scanSpatialTopoFix,previewTopoFixBatch,applyTopoFixBatch,previewSpatialRepair} from '../src/workspace/sourceSpatialTopology.ts';
+import {buildSourceSpatialTopology,scanSpatialTopoFix,previewTopoFixBatch,applyTopoFixBatch,previewSpatialRepair,spatialGroups} from '../src/workspace/sourceSpatialTopology.ts';
 import {recoverCiiRigidTopology,coincidentSourceBoundaries,applyHypotheticalCoincidentBoundary} from '../src/workspace/sourceTopologyRepairReview.ts';
 const raw=JSON.parse(await readFile(new URL('../tests/fixtures/uxml/synthetic-straight.json',import.meta.url),'utf8'));
 const source={fileName:'synthetic',sha256:'a'.repeat(64),sizeBytes:1000,profile:'UXML-TOPOLOGY-FULL',assumptions:[],unknownXml:[],synthetic:true};
@@ -32,6 +32,10 @@ assert.equal(omitted.groups.length,2);assert.equal(recovered.groups.length,1);as
 const other=structuredClone(cii.graph);other.components[1].rawAttributes['CII-ELEMENT-TYPE']='PIPE';assert.equal(recoverCiiRigidTopology(normalizeGraph(other,source,'WRONG')).edges.length,2);
 const cb=buildSourceSpatialTopology(model([{a:[0,0,0],b:[1000,0,0],line:'A'},{a:[1000,0,0],b:[2000,0,0],line:'B'}])),pairs=coincidentSourceBoundaries(cb);assert.equal(pairs.length,1);const exact=pairs[0],joined=applyHypotheticalCoincidentBoundary(cb,exact.a,exact.b,'Hypothetical continuity only');assert.equal(joined.groups.length,1);assert.equal(joined.edges.length,cb.edges.length);assert.deepEqual(joined.edges.map(e=>e.lengthMm),cb.edges.map(e=>e.lengthMm));assert.equal(joined.repairs[0].distanceMm,0);assert.ok(joined.issues.some(x=>x.startsWith('Hypothetical geometry-only continuity')));assert.throws(()=>applyHypotheticalCoincidentBoundary(cb,exact.a,exact.b,''));assert.throws(()=>applyHypotheticalCoincidentBoundary(joined,exact.a,exact.b,'stale'));
 const blockedBoundary=structuredClone(cb);blockedBoundary.nodes.find(x=>x.id===exact.a).protectedSource=['explicit independent source'];assert.throws(()=>applyHypotheticalCoincidentBoundary(blockedBoundary,exact.a,exact.b,'protected'),/Protected/);
+const triple=buildSourceSpatialTopology(model([{a:[0,0,0],b:[1000,0,0]},{a:[1000,0,0],b:[2000,0,0]},{a:[1000,0,0],b:[1000,1000,0]}])),tripleRows=coincidentSourceBoundaries(triple);assert.equal(triple.groups.length,3);assert.equal(tripleRows.length,1);assert.equal(tripleRows[0].status,'HELD');assert.equal(tripleRows[0].competingIds.length,3);assert.throws(()=>applyHypotheticalCoincidentBoundary(triple,tripleRows[0].a,tripleRows[0].b,'hypothetical'),/Ambiguous/);
+// Construct an already-connected joint in one group and a separate terminal at the same physical location.
+const interior=structuredClone(triple);const heldTriple=tripleRows[0],j=heldTriple.competingIds[0],k=heldTriple.competingIds[1];interior.nodes=interior.nodes.filter(n=>n.id!==k);interior.edges=interior.edges.map(e=>({...e,from:e.from===k?j:e.from,to:e.to===k?j:e.to}));interior.groups=spatialGroups(interior.nodes,interior.edges);const remaining=coincidentSourceBoundaries(interior);assert.equal(interior.groups.length,2);assert.equal(remaining.length,1);assert.equal(remaining[0].status,'HELD');assert.equal(remaining[0].competingIds.length,2);assert.throws(()=>applyHypotheticalCoincidentBoundary(interior,remaining[0].a,remaining[0].b,'hypothetical'),/already-connected/);
+checks.push('Three-way competing ends and terminal/interior coincidences remain visible as held evidence; no ambiguous hypothetical join');
 checks.push('Explicit CII rigid source recovery is opt-in, geometry-only and rejects wrong source types; exact coincident cross-line hypothetical review preserves length and source, rejects protected and stale boundaries');
 
 console.log(JSON.stringify({passed:checks.length,checks,largeScanMs:elapsed,batchGroups:[batch.beforeGroups,batch.afterGroups]},null,2));

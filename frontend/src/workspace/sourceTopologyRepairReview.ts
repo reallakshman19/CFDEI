@@ -27,15 +27,22 @@ export function recoverCiiRigidTopology(g:GeometryDraft):SpatialTopology{
  const attached=new Set(edges.flatMap(e=>[e.from,e.to])),active=nodes.filter(n=>attached.has(n.id));
  return {...base,nodes:active,edges,groups:spatialGroups(active,edges),issues:[...new Set(issues.filter(x=>!x.startsWith('Unsupported source component UNKNOWN ')||!accepted.has(x.slice('Unsupported source component UNKNOWN '.length))))],issueOwners};
 }
-export type CoincidentBoundary={a:string;b:string;anchorsA:string[];anchorsB:string[];lineA:string;lineB:string;gapMm:number};
+export type CoincidentBoundary={a:string;b:string;anchorsA:string[];anchorsB:string[];lineA:string;lineB:string;gapMm:number;status:'HYPOTHETICAL_REVIEW'|'HELD';reason:string;competingIds:string[];competingAnchors:string[]};
 export function coincidentSourceBoundaries(g:SpatialTopology):CoincidentBoundary[]{
- const group=new Map(g.groups.flatMap((ids,i)=>ids.map(id=>[id,i] as const))),ends=terminalNodes(g),edges=new Map<string,SpatialEdge>();
- for(const e of g.edges){edges.set(e.from,e);edges.set(e.to,e)}
+ const group=new Map(g.groups.flatMap((ids,i)=>ids.map(id=>[id,i] as const))),ends=new Set(terminalNodes(g).map(n=>n.id)),lines=new Map<string,Set<string>>();
+ for(const e of g.edges)for(const id of [e.from,e.to]){const set=lines.get(id)??new Set<string>();set.add(e.line);lines.set(id,set)}
  const bins=new Map<string,SpatialNode[]>(),out:CoincidentBoundary[]=[];
- for(const n of ends){
-  const key=[n.pointMm.x,n.pointMm.y,n.pointMm.z].join('|'),bin=bins.get(key)??[];
-  for(const m of bin)if(group.get(m.id)!==group.get(n.id))out.push({a:m.id,b:n.id,anchorsA:m.anchors,anchorsB:n.anchors,lineA:edges.get(m.id)?.line??'',lineB:edges.get(n.id)?.line??'',gapMm:0});
-  bin.push(n);bins.set(key,bin);
+ // Include already-connected joints as visible held evidence, not as weld candidates.
+ for(const n of g.nodes){const key=[n.pointMm.x,n.pointMm.y,n.pointMm.z].join('|'),bin=bins.get(key)??[];bin.push(n);bins.set(key,bin)}
+ const protectedNode=(n:SpatialNode)=>!!(n.sourceSupports.length||n.equipmentTerminal||n.protectedSource?.length);
+ for(const bin of bins.values()){
+  if(bin.length<2)continue;
+  const terminal=bin.find(n=>ends.has(n.id));if(!terminal)continue;
+  const other=bin.find(n=>group.get(n.id)!==group.get(terminal.id));if(!other)continue;
+  // A single held row names every exact competing identity rather than enumerating O(n²) pairs.
+  const reason=bin.length>2?'Ambiguous coincident cluster: three or more source identities; resolve from source evidence':!ends.has(other.id)?'Terminal coincides with an already-connected joint; source authoring review required':protectedNode(terminal)||protectedNode(other)?'Protected source endpoint: source authoring review required':'Exact two terminal identities; hypothetical geometry-only continuity may be previewed';
+  const eligible=bin.length===2&&ends.has(other.id)&&!protectedNode(terminal)&&!protectedNode(other);
+  out.push({a:terminal.id,b:other.id,anchorsA:terminal.anchors,anchorsB:other.anchors,lineA:[...(lines.get(terminal.id)??[])].join(' / '),lineB:[...(lines.get(other.id)??[])].join(' / '),gapMm:0,status:eligible?'HYPOTHETICAL_REVIEW':'HELD',reason,competingIds:bin.map(n=>n.id),competingAnchors:bin.flatMap(n=>n.anchors)});
  }
  return out;
 }
@@ -43,6 +50,7 @@ export function coincidentSourceBoundaries(g:SpatialTopology):CoincidentBoundary
 export function applyHypotheticalCoincidentBoundary(g:SpatialTopology,a:string,b:string,basis:string):SpatialTopology{
  const pair=coincidentSourceBoundaries(g).find(x=>x.a===a&&x.b===b||x.a===b&&x.b===a);
  if(!pair||!basis.trim())throw Error('Select exact current coincident boundary and record a review basis');
+ if(pair.status==='HELD')throw Error(pair.reason);
  const n=g.nodes.find(x=>x.id===a)!,m=g.nodes.find(x=>x.id===b)!;
  if(n.sourceSupports.length||m.sourceSupports.length||n.equipmentTerminal||m.equipmentTerminal||n.protectedSource?.length||m.protectedSource?.length)throw Error('Protected source endpoint: source authoring review required');
  const nodes=g.nodes.filter(x=>x.id!==b).map(x=>x.id===a?{...x,anchors:[...x.anchors,...m.anchors],label:x.label+' / '+m.label}:x);
