@@ -11,7 +11,7 @@ export function CanvasFloatingForm({title,onClose,children}:{title:string;onClos
  },[]);
 
  return <div ref={root} className="cfdei-floating-form" role="dialog" aria-modal="false" aria-label={title} style={offset?{left:offset.left,top:offset.top,right:'auto'}:undefined}
- onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();onClose()}}} onPointerDown={e=>e.stopPropagation()}>
+ onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();onClose()}}} onPointerDown={e=>e.stopPropagation()}>
   <header className="cfdei-floating-title" onPointerDown={e=>{if(e.button!==0||(e.target as Element).closest('button'))return;const box=root.current!.getBoundingClientRect(),parent=root.current!.parentElement!.getBoundingClientRect();drag.current={x:e.clientX,y:e.clientY,left:box.left-parent.left,top:box.top-parent.top};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault()}}
    onPointerMove={e=>{const d=drag.current,el=root.current;if(!d||!el)return;const box=el.getBoundingClientRect(),parent=el.parentElement!.getBoundingClientRect();Offset({left:Math.max(0,Math.min(parent.width-box.width,d.left+e.clientX-d.x)),top:Math.max(0,Math.min(parent.height-box.height,innerHeight-parent.top-box.height-40,d.top+e.clientY-d.y))})}}
    onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}}>

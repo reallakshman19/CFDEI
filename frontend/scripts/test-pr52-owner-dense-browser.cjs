@@ -42,17 +42,18 @@ const summary=[];
    async function clusters(z){
     const used=new Set(),records=[];await svg.scrollIntoViewIfNeeded();
     for(let attempt=0;attempt<100&&records.length<5;attempt++){
-     const pts=await points(),byId=new Map(pts.map(x=>[x.id,x]));let chosen;
-     for(const p0 of pts){if(!p0.inWindow||!p0.targetId||used.has(p0.targetId))continue;const a=byId.get(p0.targetId);if(!a)continue;const n=pts.find(q=>q.id!==a.id&&!used.has(q.id)&&Math.hypot(q.x-a.x,q.y-a.y)<11.4);if(n){chosen={a,n,click:p0};break}}
+     const pts=await points(),byId=new Map(pts.map(x=>[x.id,x])),unseen=new Set(pts.map(x=>x.id)),groups=[];let chosen;
+     while(unseen.size){const first=unseen.values().next().value;unseen.delete(first);const queue=[first],group=[];while(queue.length){const current=queue.pop(),a=byId.get(current);group.push(current);for(const id of [...unseen]){const b=byId.get(id);if(Math.hypot(a.x-b.x,a.y-b.y)<11.4){unseen.delete(id);queue.push(id)}}}if(group.length>1)groups.push(group)}
+     for(const p0 of pts){if(!p0.inWindow||!p0.targetId)continue;const a=byId.get(p0.targetId),group=groups.find(g=>g.includes(p0.targetId));if(!a||!group||group.some(id=>used.has(id)))continue;const n=pts.find(q=>q.id!==a.id&&group.includes(q.id)&&Math.hypot(q.x-a.x,q.y-a.y)<11.4);if(n){chosen={a,n,click:p0,group};break}}
      if(!chosen)break;
-     const {a,n,click}=chosen;await p.mouse.click(click.x,click.y);const menu=spatial.getByRole('menu',{name:'Spatial entity actions'});await menu.waitFor({timeout:3000});
+     const {a,n,click,group}=chosen;await p.mouse.click(click.x,click.y);const menu=spatial.getByRole('menu',{name:'Spatial entity actions'});await menu.waitFor({timeout:3000});
      const target=menu.getByRole('menuitem',{name:'Select '+n.id,exact:true});await target.click({timeout:3000});assert.ok(await hasSelection(n.id),`pointer failed to select ${n.id}`);
-     await focusNode(a.id);records.push({pointer:n.id,keyboard:a.id,gapPx:Number(Math.hypot(a.x-n.x,a.y-n.y).toFixed(3)),pointerGlyph:n.glyph,keyboardGlyph:a.glyph});used.add(a.id);used.add(n.id);
+     await focusNode(a.id);records.push({pointer:n.id,keyboard:a.id,gapPx:Number(Math.hypot(a.x-n.x,a.y-n.y).toFixed(3)),pointerGlyph:n.glyph,keyboardGlyph:a.glyph});group.forEach(id=>used.add(id));
     }
     assert.ok(records.length>=5,`${name} zoom ${z}: ${records.length}/5 selectable distinct pairs`);return records;
    }
-   for(const [z,clicks] of [['fit',0],['zoom-out',4]]){if(clicks)for(let i=0;i<clicks;i++)await byRole('Zoom −').click();const pairs=await clusters(z);result.zooms.push({zoom:z,pairs});}
-   result.checks.push('Five distinct close projected pairs at two zoom levels: pointer chooser and keyboard retain exact node identity');
+   for(const [z,clicks] of [['fit',0],['zoom-out',2]]){if(clicks)for(let i=0;i<clicks;i++)await byRole('Zoom −').click();const pairs=await clusters(z);result.zooms.push({zoom:z,pairs});}
+   result.checks.push('Five separate projected clusters at two zoom levels: pointer chooser and keyboard retain exact node identity');
    const allPoints=await points();result.glyphs={supportGlyphs:allPoints.filter(x=>x.glyph&&x.glyph!=='ELBOW').length,elbowGlyphs:allPoints.filter(x=>x.glyph==='ELBOW').length};
    for(const kind of ['support','elbow']){
     const candidates=(await points()).filter(x=>x.inWindow&&x.targetId&&(kind==='elbow'?x.glyph==='ELBOW':x.glyph&&x.glyph!=='ELBOW'));

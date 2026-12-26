@@ -87,6 +87,10 @@ try{
  await check('keyboard joint selection',async()=>{
   await joint.press('Enter');assert.equal(await joint.locator(':scope > .cfdei-selection-halo').count(),1);return {joint:'J1'};
  });
+ await check('Escape outside fullscreen clears spatial selection',async()=>{
+  await svg.focus();await page.keyboard.press('Escape');
+  assert.equal(await joint.locator(':scope > .cfdei-selection-halo').count(),0);
+ });
  await check('triad changes view with keyboard and pointer',async()=>{
   const axis=svg.getByRole('button',{name:'X axis view',exact:true});await axis.focus();await axis.press('Enter');
   assert.equal(await btn('Elevation XZ').getAttribute('aria-pressed'),'true');
@@ -104,15 +108,28 @@ try{
  });
  await check('fullscreen expands and Escape restores',async()=>{
   await svg.scrollIntoViewIfNeeded();const stage=spatial.locator('.cfdei-spatial-stage');
-  await btn('Full screen canvas').click();
+  const isFull=()=>page.evaluate(()=>!!document.fullscreenElement||!!document.querySelector('.cfdei-spatial-stage.cfdei-fullscreen-fallback'));
+  const enter=async()=>{await btn('Full screen canvas').click();await page.waitForFunction(()=>!!document.fullscreenElement||!!document.querySelector('.cfdei-spatial-stage.cfdei-fullscreen-fallback'))};
+  const exit=async()=>page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('.cfdei-spatial-stage.cfdei-fullscreen-fallback'),null,{timeout:5000});
+  await enter();
   try {
-   await page.waitForFunction(()=>!!document.fullscreenElement||!!document.querySelector('.cfdei-spatial-stage.cfdei-fullscreen-fallback'));
    const mode=await stage.evaluate(el=>document.fullscreenElement===el?'native':el.classList.contains('cfdei-fullscreen-fallback')?'fallback':'unknown');
-   const box=await svg.boundingBox();const ratio=box.width*box.height/(1440*900);report.fullscreen.push({mode,ratio});
-   assert.ok(ratio>.90,`fullscreen canvas too small: ${ratio}`);
-   await page.keyboard.press('Escape');
-   await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('.cfdei-spatial-stage.cfdei-fullscreen-fallback'),null,{timeout:5000});
-   assert.equal(await btn('Full screen canvas').getAttribute('aria-pressed'),'false');return {mode,ratio};
+   // Firefox can expose fullscreenElement before the fullscreen layout is painted.
+   // Wait up to five seconds for the unchanged 90% target; record actual state on timeout.
+   const reached=await page.waitForFunction(()=>{const e=document.querySelector('.cfdei-spatial-stage svg[data-spatial-canvas]');if(!e)return false;const r=e.getBoundingClientRect();return r.width*r.height/(innerWidth*innerHeight)>.90},null,{timeout:5000}).then(()=>true).catch(()=>false);
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const metrics=await stage.evaluate(el=>{const s=el.querySelector('svg[data-spatial-canvas]'),a=el.getBoundingClientRect(),b=s.getBoundingClientRect(),css=getComputedStyle(s);return {viewport:{width:innerWidth,height:innerHeight},stage:{x:a.x,y:a.y,width:a.width,height:a.height},svg:{x:b.x,y:b.y,width:b.width,height:b.height},height:css.height,minHeight:css.minHeight,maxHeight:css.maxHeight}});
+   const ratio=metrics.svg.width*metrics.svg.height/(metrics.viewport.width*metrics.viewport.height);report.fullscreen.push({mode,ratio,reached,metrics});
+   assert.ok(ratio>.90,`fullscreen canvas too small: ${ratio}; ${JSON.stringify(metrics)}`);
+   // A nested source dialog has first refusal on Escape and must not exit fullscreen.
+   await btn('Source repair').click();const dialog=spatial.getByRole('dialog',{name:'Source repair'});await dialog.waitFor();
+   await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});assert.equal(await isFull(),true,'first Escape closed fullscreen rather than just the dialog');
+   await svg.focus();await page.keyboard.press('Escape');await exit();
+   assert.equal(await btn('Full screen canvas').getAttribute('aria-pressed'),'false');
+   // Also exercise Escape from the fullscreen toolbar button, not just the SVG.
+   await enter();const exitButton=spatial.getByRole('button',{name:/^(Exit full screen|Exit maximized canvas)$/});await exitButton.focus();
+   await page.keyboard.press('Escape');await exit();
+   return {mode,ratio,reached,metrics,nestedDialogFirstEscape:true,svgEscape:true,toolbarEscape:true};
   } finally {
    // Clean up after an observed failure so later read-only checks still run.
    if(await page.evaluate(()=>!!document.fullscreenElement))await page.evaluate(()=>document.exitFullscreen());

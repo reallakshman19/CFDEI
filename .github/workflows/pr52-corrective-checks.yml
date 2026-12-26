@@ -38,20 +38,11 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.66.1
           npx playwright install --with-deps chromium firefox webkit
-      - name: Prepare isolated local replay runtime
-        run: |
-          runtime_dir="$RUNNER_TEMP/cfdei-review-runtime"
-          mkdir -p "$runtime_dir/node_modules" "$runtime_dir/browser"
-          cp -a dist "$runtime_dir/dist"
-          cp -a node_modules/playwright node_modules/playwright-core "$runtime_dir/node_modules/"
-          cp -a "$HOME"/.cache/ms-playwright/chromium_headless_shell-* "$runtime_dir/browser/"
-          tar -czf "$RUNNER_TEMP/cfdei-review-runtime.tar.gz" -C "$runtime_dir" .
       - uses: actions/upload-artifact@v4
         with:
-          name: cfdei-pr52-local-review-runtime
-          path: ${{ runner.temp }}/cfdei-review-runtime.tar.gz
+          name: cfdei-pr52-review-dist
+          path: frontend/dist/
           retention-days: 1
-          compression-level: 0
       - name: Retrieve pinned real source fixture
         run: |
           git init -q "$RUNNER_TEMP/cfdei-uxml-source"
