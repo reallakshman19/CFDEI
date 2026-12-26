@@ -17,7 +17,7 @@ function buildContext(g:GeometryDraft):SourcePlanarContext{
 export function inspectPlanarSourceTree(g:GeometryDraft){return buildContext(g)}
 // Private context validates exact current source topology; never adopt an arbitrary
 // imported "analysis-ready" graph or caller-supplied source hash.
-export function solveSourcePlanarTree(g:GeometryDraft,review:ReviewedPlanarTree){
+export function solveSourcePlanarTree(g:GeometryDraft,review:ReviewedPlanarTree,includeModeShapes=false){
  const ctx=buildContext(g),t=ctx.topology;
  if(review.reviewed!==true||review.sourceSha256!==ctx.sourceSha256||review.sourceRevision!==ctx.sourceRevision||review.topologySha256!==ctx.topologySha256)fail('Source/revision/topology changed or review missing; source review must be rebuilt');
  if(review.authoredJoints!==t.nodes.filter(n=>n.kind==='joint').length)fail('Authored joint count disagrees with exact physical source joints');
@@ -44,6 +44,6 @@ export function solveSourcePlanarTree(g:GeometryDraft,review:ReviewedPlanarTree)
   }
  }
  for(const [id,mass] of teeMass){const c=components.get(id)!,declared=Number(rec(c.raw.rawAttributes)['DRY-MASS-KG']);if(!Number.isFinite(declared)||declared<=0||!near(mass,declared))fail('Explicit equivalent tee leg dry masses must close exactly against declared source fitting mass '+id)}
- const out=solveReviewedPlanarTree(review);
+ const out=solveReviewedPlanarTree(review,includeModeShapes);
  return {...out,sourceSupportRows:rowIds.size,sourceFile:g.source.fileName,sourceBytes:g.source.sizeBytes,sourceScope:'EXACT_SYNTHETIC_SOURCE_REVIEW_ONLY' as const};
 }

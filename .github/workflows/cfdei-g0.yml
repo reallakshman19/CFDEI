@@ -1,9 +1,9 @@
 name: CFDEI G0 desktop integration qualification
 on:
   push:
-    branches: [dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0, dot/cfdei-r05-fiv-p0, dot/cfdei-r06-integrated-p0, "dot/cfdei-r0[7-9]-*", "dot/cfdei-r1[0-9]-*", "dot/cfdei-r2[0-3]-*"]
+    branches: [dot/cfdei-ir04-corrective, dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0, dot/cfdei-r05-fiv-p0, dot/cfdei-r06-integrated-p0, "dot/cfdei-r0[7-9]-*", "dot/cfdei-r1[0-9]-*", "dot/cfdei-r2[0-3]-*"]
   pull_request:
-    branches: [dot/cfdei-audit-remediation, dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0, dot/cfdei-r05-fiv-p0, dot/cfdei-r06-integrated-p0, "dot/cfdei-r0[7-9]-*", "dot/cfdei-r1[0-9]-*", "dot/cfdei-r2[0-3]-*"]
+    branches: [dot/cfdei-ir04-corrective, dot/cfdei-audit-remediation, dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0, dot/cfdei-r05-fiv-p0, dot/cfdei-r06-integrated-p0, "dot/cfdei-r0[7-9]-*", "dot/cfdei-r1[0-9]-*", "dot/cfdei-r2[0-3]-*"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -60,9 +60,9 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4173/CFDEI/ >/dev/null
           node scripts/run-g0-qualification.mjs
-      - name: Enforce public G0 evidence (full evidence remains held separately)
+      - name: Validate self-attested G0 candidate evidence (hosted artifact later independently verified)
         if: always()
-        run: node scripts/run-g0-qualification.mjs --require-public
+        run: node scripts/run-g0-qualification.mjs --require-candidate
       - name: Seal integrated R06 P0 evidence
         run: node scripts/verify-r06-p0-integration.mjs
       - uses: actions/upload-artifact@v4

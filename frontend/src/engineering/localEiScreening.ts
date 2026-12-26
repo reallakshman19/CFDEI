@@ -1,18 +1,21 @@
 import {number,optional,selection,type EngineeringResult,type FieldValues} from "./values.ts";
+import {checkedEngineeringResult,finiteNumber,positiveNumber,NumericalResultError} from "./numericalResult.ts";
 import {physicalCavitation} from "./cavitationDisposition.ts";
 import {transientInitialPressure,transientPhaseGate} from "./transientPhase.ts";
 
 export function aiv(v:FieldValues):EngineeringResult {
   const basis=selection(v,"pressure_basis",["absolute","gauge"] as const);
   const gamma=optional(v,"gamma",1,true);
-  const critical=gamma===undefined?null:(2/(gamma+1))**(gamma/(gamma-1));
+  const critical=gamma===undefined?null:positiveNumber(Math.exp(-gamma/(gamma-1)*Math.log1p((gamma-1)/2)),"ideal nozzle critical pressure ratio");
   const offset=basis==="absolute"?0:optional(v,"reference_pa",0,true);
   const values:EngineeringResult["values"]={critical_ratio:critical,p_up_abs_pa:null,p_down_abs_pa:null,
     pressure_ratio:null,ideal_nozzle:null,source_pwl_db:null,lof:null};
   if(offset===undefined)return {values,warnings:["Supply the gauge reference pressure to compare operating pressures."]};
-  const up=number(v,"up_pa")+offset,down=number(v,"down_pa")+offset;
+  const rawUp=number(v,"up_pa"),rawDown=number(v,"down_pa");
+  const up=finiteNumber(rawUp+offset,"AIV absolute upstream pressure"),down=finiteNumber(rawDown+offset,"AIV absolute downstream pressure");
+  if(rawUp!==rawDown&&up===down)throw new NumericalResultError("pressure datum conversion lost the declared pressure difference");
   if(up<=0||down<=0||down>up)throw Error("Require positive absolute pressures with downstream at or below upstream");
-  const ratio=down/up;
+  const ratio=positiveNumber(down/up,"AIV absolute pressure ratio");
   Object.assign(values,{p_up_abs_pa:up,p_down_abs_pa:down,pressure_ratio:ratio,
     ideal_nozzle:critical===null?null:Math.abs(ratio-critical)<=1e-12?"boundary":ratio<critical?"choked":"subcritical"});
   const warnings=["The ideal nozzle pressure ratio and the EI gas-device source power are separate screening observables."];
@@ -23,11 +26,17 @@ export function aiv(v:FieldValues):EngineeringResult {
       warnings.push("Source power requires gas mass flow, temperature, molar mass and a positive pressure drop.");
     } else {
       const sonic=selection(v,"sonic_factor",["nonsonic","sonic","upper_estimate"] as const);
-      values.source_pwl_db=126.1+36*Math.log10((up-down)/up)+20*Math.log10(flow)+12*Math.log10(temp/molar)+(sonic==="nonsonic"?0:6);
+      // Compute logs without ratios spanning unsupported numerical range.
+      // Domain witness rejects unrepresentable ratios rather than silently
+      // extrapolating the source model far outside finite arithmetic.
+      const drop=positiveNumber(up-down,"AIV pressure drop");
+      positiveNumber(drop/up,"AIV fractional pressure drop");
+      positiveNumber(temp/molar,"AIV temperature/molar ratio");
+      values.source_pwl_db=finiteNumber(126.1+36*(Math.log10(drop)-Math.log10(up))+20*Math.log10(flow)+12*(Math.log10(temp)-Math.log10(molar))+(sonic==="nonsonic"?0:6),"AIV source PWL");
       if(sonic==="upper_estimate")warnings.push("Sonic state unknown. Source power uses the +6 dB upper estimate.");
     }
-  } catch(e) {warnings.push(String(e));}
-  return {values,warnings};
+  } catch(e) {if(e instanceof NumericalResultError)throw e;warnings.push(String(e));}
+  return checkedEngineeringResult({values,warnings});
 }
 
 export function transient(v:FieldValues):EngineeringResult {

@@ -1,9 +1,9 @@
 name: Pages static build verification
 on:
   push:
-    branches: [dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot, dot/cfdei-r13-canvas-first, dot/cfdei-r14-catalog-project, dot/cfdei-r15-visual-adapters, dot/cfdei-r152-process-visual, dot/cfdei-r153-advanced-visual, dot/cfdei-r161-unified-register, dot/cfdei-r161-audit-hardening, dot/cfdei-v0-svg-foundation, dot/cfdei-v1-fit-restraints, dot/cfdei-v2-aiv-flare-network, dot/cfdei-v3-aiv-point-power, dot/cfdei-v5-fip-network, dot/cfdei-v6-thermowell-profile, dot/cfdei-v7-sbc-topology, dot/cfdei-v8-transient-reach, dot/cfdei-v9-cavitation-network, dot/cfdei-v10-results-comparison, dot/cfdei-v12-vibration-source-benchmarks, claude/v21-rebase, dot/cfdei-uxg-desktop-foundation, dot/cfdei-wt01-source-span-selector, dot/cfdei-wt01-3d-network-topology, dot/cfdei-spatial-canvas-topofix, dot/cfdei-wt01-operating-review, dot/cfdei-wt01-2x-authoring, dot/cfdei-catalogue-palette, dot/cfdei-specialty-palette, dot/cfdei-cad-authoring, dot/cfdei-support-catalogue, dot/cfdei-author-topofix, dot/cfdei-operating-manager, dot/cfdei-fit-network-qualification, dot/cfdei-shared-aiv-network, dot/cfdei-shared-fip-fiv, dot/cfdei-integrated-authoring-qualification, dot/cfdei-audit-remediation, dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0, dot/cfdei-r05-fiv-p0, dot/cfdei-r06-integrated-p0, "dot/cfdei-r0[7-9]-*", "dot/cfdei-r1[0-9]-*", "dot/cfdei-r2[0-3]-*"]
+    branches: [dot/cfdei-ir04-corrective, dot/cfdei-pages-release-candidate, dot/cfdei-p0-desktop, dot/cfdei-p1-desktop, dot/cfdei-p2-uxml, dot/cfdei-p3-supports, dot/cfdei-p4-fit-modes, dot/cfdei-p5-desktop-pilot, dot/cfdei-r13-canvas-first, dot/cfdei-r14-catalog-project, dot/cfdei-r15-visual-adapters, dot/cfdei-r152-process-visual, dot/cfdei-r153-advanced-visual, dot/cfdei-r161-unified-register, dot/cfdei-r161-audit-hardening, dot/cfdei-v0-svg-foundation, dot/cfdei-v1-fit-restraints, dot/cfdei-v2-aiv-flare-network, dot/cfdei-v3-aiv-point-power, dot/cfdei-v5-fip-network, dot/cfdei-v6-thermowell-profile, dot/cfdei-v7-sbc-topology, dot/cfdei-v8-transient-reach, dot/cfdei-v9-cavitation-network, dot/cfdei-v10-results-comparison, dot/cfdei-v12-vibration-source-benchmarks, claude/v21-rebase, dot/cfdei-uxg-desktop-foundation, dot/cfdei-wt01-source-span-selector, dot/cfdei-wt01-3d-network-topology, dot/cfdei-spatial-canvas-topofix, dot/cfdei-wt01-operating-review, dot/cfdei-wt01-2x-authoring, dot/cfdei-catalogue-palette, dot/cfdei-specialty-palette, dot/cfdei-cad-authoring, dot/cfdei-support-catalogue, dot/cfdei-author-topofix, dot/cfdei-operating-manager, dot/cfdei-fit-network-qualification, dot/cfdei-shared-aiv-network, dot/cfdei-shared-fip-fiv, dot/cfdei-integrated-authoring-qualification, dot/cfdei-audit-remediation, dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0, dot/cfdei-r05-fiv-p0, dot/cfdei-r06-integrated-p0, "dot/cfdei-r0[7-9]-*", "dot/cfdei-r1[0-9]-*", "dot/cfdei-r2[0-3]-*"]
   pull_request:
-    branches: [main, dot/cfdei-integrated-authoring-qualification, dot/cfdei-audit-remediation, dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0, dot/cfdei-r05-fiv-p0, dot/cfdei-r06-integrated-p0, "dot/cfdei-r0[7-9]-*", "dot/cfdei-r1[0-9]-*", "dot/cfdei-r2[0-3]-*"]
+    branches: [dot/cfdei-ir04-corrective, main, dot/cfdei-integrated-authoring-qualification, dot/cfdei-audit-remediation, dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0, dot/cfdei-r05-fiv-p0, dot/cfdei-r06-integrated-p0, "dot/cfdei-r0[7-9]-*", "dot/cfdei-r1[0-9]-*", "dot/cfdei-r2[0-3]-*"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -92,9 +92,9 @@ jobs:
           node --experimental-strip-types scripts/test-native-preflight-browser.mjs
           node --experimental-strip-types scripts/test-prototype-browser.mjs
       - name: Desktop offline and update journeys
-        run: node scripts/verify-offline-desktop.mjs
+        run: node scripts/verify-offline-desktop.mjs --repeat=5
       - name: Rollback browser rehearsal and artifact
-        run: node scripts/verify-pages-rollback.mjs "$CFDEI_ROLLBACK_BASE" rollback-pages
+        run: node scripts/verify-pages-rollback.mjs "$CFDEI_ROLLBACK_BASE" rollback-pages --repeat=5
       - name: Actual static browser journeys
         run: |
           npm run preview -- --base /CFDEI/ --host 127.0.0.1 --port 4173 &

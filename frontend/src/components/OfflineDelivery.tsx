@@ -12,7 +12,7 @@ const readOnline=()=>navigator.onLine;
 export const useOnlineStatus=()=>useSyncExternalStore(subscribeOnline,readOnline,()=>true);
 const appBuild=()=>document.querySelector<HTMLMetaElement>('meta[name="cfdei-offline-build"]')?.content;
 
-function send(worker:ServiceWorker,type:NetworkMessage){
+function send(worker:ServiceWorker,type:NetworkMessage,expectedVersion?:string){
   return new Promise<Reply>((resolve,reject)=>{
     const channel=new MessageChannel();
     const finish=()=>{window.clearTimeout(timer);channel.port1.close();};
@@ -20,7 +20,7 @@ function send(worker:ServiceWorker,type:NetworkMessage){
       type==="CFDEI_PREPARE"?120000:5000);
     channel.port1.onmessage=e=>{finish();resolve(e.data);};
     channel.port1.onmessageerror=()=>{finish();reject(new Error("Unable to read offline worker state"));};
-    try{worker.postMessage({type},[channel.port2]);}catch(error){finish();reject(error);}
+    try{worker.postMessage({type,...(expectedVersion?{expectedVersion}:{})},[channel.port2]);}catch(error){finish();reject(error);}
   });
 }
 
@@ -29,6 +29,7 @@ export function OfflineDelivery({reloadBlocked=false}:{reloadBlocked?:boolean}){
   const supported=window.isSecureContext&&"serviceWorker" in navigator&&"caches" in window;
   const online=useOnlineStatus(),busy=useSyncExternalStore(onBrowserRunsChange,anyBrowserRun,()=>false);
   const registration=useRef<ServiceWorkerRegistration|null>(null);
+  const blockedNow=useRef(reloadBlocked);blockedNow.current=reloadBlocked;
   const inspect=useRef<()=>void>(()=>{});
   const observe=useRef<(r:ServiceWorkerRegistration)=>void>(()=>{});
   const [current,setCurrent]=useState<Reply|null>(null);
@@ -61,8 +62,7 @@ export function OfflineDelivery({reloadBlocked=false}:{reloadBlocked?:boolean}){
       void sync();
     };
     const watch=()=>{
-      const worker=observed?.installing;
-      if(worker&&!watched.has(worker)){watched.add(worker);worker.addEventListener("statechange",onWorkerState);}
+      for(const worker of [observed?.installing,observed?.waiting,observed?.active])if(worker&&!watched.has(worker)){watched.add(worker);worker.addEventListener("statechange",onWorkerState);}
       void sync();
     };
     const onInstall=(e:Event)=>{e.preventDefault();if(alive)setInstall(e as InstallEvent);};
@@ -138,7 +138,10 @@ export function OfflineDelivery({reloadBlocked=false}:{reloadBlocked?:boolean}){
     if(!worker||anyBrowserRun()||reloadBlocked||working)return;
     setWorking(true);setNote("");
     try{
-      const answer=await send(worker,"CFDEI_ACTIVATE");
+      const target=await send(worker,"CFDEI_STATUS");
+      if(!target.ok||!target.complete||!target.version||target.version===build||registration.current?.waiting!==worker||anyBrowserRun()||blockedNow.current){setNote("Update identity, verified cache or safe reload state changed; check again. This tab was not reloaded.");return;}
+      const answer=await send(worker,"CFDEI_ACTIVATE",target.version);
+      if(answer.ok&&answer.version!==undefined&&(answer.version!==target.version||!answer.complete)){setNote("Update acknowledgement does not match the reviewed cache; check again. This tab was not reloaded.");return;}
       if(!answer.ok)setNote(answer.reason==="other-tabs"
         ?"Close other CFDEI tabs or windows before applying the update. Their work was not interrupted."
         :"The update could not be applied. This tab was not reloaded.");

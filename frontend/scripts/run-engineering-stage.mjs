@@ -1,15 +1,22 @@
-// Cumulative post-P0 engineering development test ledger. No silent optional
-// suite skip and no claim of engineering acceptance for draft candidates.
+// Execute the immutable R07–R23 suite plus separate IR04 corrective controls.
 import assert from 'node:assert/strict';
-import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile} from 'node:fs/promises';
 import {spawnSync,execFileSync} from 'node:child_process';
 import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
-const root=resolve(process.env.CFDEI_BROWSER_EVIDENCE??'browser-evidence'),out=join(root,'engineering-stage'),raw=await readFile('qualification/engineering/cumulative-stages.json'),manifest=JSON.parse(raw);await mkdir(out,{recursive:true});
-const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();const candidate=git('rev-parse','HEAD'),tree=git('rev-parse','HEAD^{tree}'),ref=process.env.GITHUB_HEAD_REF||process.env.GITHUB_REF_NAME||git('branch','--show-current'),phase=ref.match(/(?:^|\/)cfdei-r(0[7-9]|1[0-9]|2[0-3])-/)?.[1];
-assert.equal(manifest.schema,'CFDEI-cumulative-engineering-stage-qualification/1');assert.ok(Number.isInteger(manifest.through)&&manifest.through>=7&&manifest.through<=23);
-if(phase)assert.equal(manifest.through,Number(phase),'Branch-specific expected stage missing');
-const ids=manifest.stages.flatMap(s=>s.phaseIds);assert.deepEqual(ids,Array.from({length:manifest.through-6},(_,i)=>'R'+String(i+7).padStart(2,'0')),'Missing or duplicate declared engineering stage');
-const tests=manifest.stages.flatMap(s=>s.tests.map(t=>({...t,phaseIds:s.phaseIds})));assert.ok(manifest.stages.every(s=>s.tests.length>0&&s.scope));assert.equal(new Set(tests.map(t=>t.id)).size,tests.length);
-const results=[];for(const t of tests){assert.match(t.id,/^[a-zA-Z0-9_-]+$/);assert.ok(['node','python'].includes(t.runner)&&Array.isArray(t.args)&&t.args.length&&t.args.every(x=>typeof x==='string'));const executable=t.runner==='node'?process.execPath:(process.env.PYTHON??'python3'),r=spawnSync(executable,t.args,{encoding:'utf8',timeout:240000,maxBuffer:32*1024*1024,env:{...process.env,CFDEI_BROWSER_EVIDENCE:root,CFDEI_FULL_QUALIFICATION:'1',CFDEI_TEST_URL:process.env.CFDEI_TEST_URL??"http://127.0.0.1:4173/CFDEI/"}}),log=(r.stdout??'')+'\n'+(r.stderr??'')+(r.error?'\n'+String(r.error):'');await writeFile(join(out,t.id+'.log'),log);await writeFile(join(out,t.id+'.stdout'),r.stdout??'');const status=r.status===0?'PASS':'FAIL';results.push({id:t.id,phases:t.phaseIds,status,exitCode:r.status,logSha256:createHash('sha256').update(log).digest('hex')});console.log(t.id,status);if(status==='FAIL')console.error(log.slice(-6000))}
-const failed=results.filter(s=>s.status==='FAIL'),report={schema:'CFDEI-engineering-stage-receipt/1',candidate,tree,through:manifest.through,manifestSha256:createHash('sha256').update(raw).digest('hex'),scope:manifest.stages.map(s=>({phaseIds:s.phaseIds,scope:s.scope})),results,status:failed.length?'FAIL':'PASS',engineeringRelease:'WITHHELD'};await writeFile(join(out,'qualification.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({candidate,tree,through:manifest.through,tests:results.length,status:report.status,engineeringRelease:report.engineeringRelease}));if(failed.length)process.exitCode=1;
+import {stageContract,stageSummary} from './ir04-stage-contract.mjs';
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const root=resolve(process.env.CFDEI_BROWSER_EVIDENCE??'browser-evidence'),out=join(root,'engineering-stage'),contract=await stageContract();await mkdir(out,{recursive:true});
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim(),candidate=git('rev-parse','HEAD'),tree=git('rev-parse','HEAD^{tree}'),hostedRunId=process.env.GITHUB_RUN_ID??null;
+const results=[];
+for(const t of contract.tests){
+ const executable=t.runner==='node'?process.execPath:(process.env.PYTHON??'python3');
+ const r=spawnSync(executable,t.args,{encoding:'utf8',timeout:240000,maxBuffer:32*1024*1024,env:{...process.env,CFDEI_BROWSER_EVIDENCE:root,CFDEI_FULL_QUALIFICATION:'1',CFDEI_TEST_URL:process.env.CFDEI_TEST_URL??'http://127.0.0.1:4173/CFDEI/'}});
+ const stdout=r.stdout??'',log=stdout+'\n'+(r.stderr??'')+(r.error?'\n'+String(r.error):'');
+ await writeFile(join(out,t.id+'.log'),log);await writeFile(join(out,t.id+'.stdout'),stdout);
+ const status=r.status===0&&stdout.length>0?'PASS':'FAIL';
+ results.push({id:t.id,phases:t.phases,runner:t.runner,args:t.args,status,exitCode:r.status,signal:r.signal??null,logSha256:sha(log),stdoutSha256:sha(stdout)});
+ console.log(t.id,status);if(status==='FAIL')console.error(log.slice(-6000));
+}
+const report={schema:'CFDEI-engineering-stage-receipt/2',candidate,tree,hostedRunId,through:contract.through,originalCount:contract.originalCount,manifestSha256:contract.manifestSha256,correctiveManifestSha256:contract.correctiveManifestSha256,scope:contract.scope,results,status:results.some(r=>r.status==='FAIL')?'FAIL':'PASS',engineeringRelease:'WITHHELD',evidenceAuthority:'SELF_ATTESTED_DEVELOPMENT'};
+const bytes=JSON.stringify(report,null,2);await writeFile(join(out,'qualification.json'),bytes);console.log(JSON.stringify(stageSummary(report,sha(bytes))));if(report.status==='FAIL')process.exitCode=1;
