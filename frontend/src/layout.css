@@ -963,3 +963,16 @@ input[type="file"] { width: 100%; }
  .cfdei-viewport-workbench .cfdei-viewport-layout:not(.uxg-explorer-visible):not(.uxg-inspector-visible) .cfdei-canvas-stage:fullscreen .v0-svg-canvas,
  .cfdei-viewport-workbench .cfdei-viewport-layout:not(.uxg-explorer-visible):not(.uxg-inspector-visible) .cfdei-canvas-stage.cfdei-fullscreen-fallback .v0-svg-canvas{height:calc(100dvh - 28px)!important}
 }
+
+.cfdei-support-canvas{position:relative;min-width:0}
+.cfdei-support-canvas-toolbar{position:absolute;right:5px;top:4px;z-index:4}
+.cfdei-support-canvas:fullscreen,.cfdei-support-canvas.cfdei-fullscreen-fallback{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;background:#0f172a;overflow:auto}
+.cfdei-support-canvas:fullscreen .uxml-viewport,.cfdei-support-canvas.cfdei-fullscreen-fallback .uxml-viewport{max-height:none!important;height:calc(100dvh - 110px);overflow:auto}
+.cfdei-support-canvas:fullscreen .uxml-diagram,.cfdei-support-canvas.cfdei-fullscreen-fallback .uxml-diagram{min-height:100%}
+
+.cfdei-authoring-stage{position:relative;min-width:0}
+.authoring-grid.cfdei-authoring-focus{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+.authoring-grid.cfdei-authoring-focus .authoring-explorer,.authoring-grid.cfdei-authoring-focus .authoring-inspector{display:none!important}
+.authoring-grid.cfdei-authoring-focus .cfdei-authoring-stage>svg[role=group]{width:100%;height:calc(100dvh - 100px)!important;max-height:none!important}
+.cfdei-authoring-stage:fullscreen,.cfdei-authoring-stage.cfdei-fullscreen-fallback{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;background:#101b2a!important;overflow:hidden}
+.cfdei-authoring-stage:fullscreen>svg[role=group],.cfdei-authoring-stage.cfdei-fullscreen-fallback>svg[role=group],.authoring-grid.cfdei-authoring-focus .cfdei-authoring-stage:fullscreen>svg[role=group],.authoring-grid.cfdei-authoring-focus .cfdei-authoring-stage.cfdei-fullscreen-fallback>svg[role=group]{width:100%;height:calc(100dvh - 55px)!important;max-height:none!important}

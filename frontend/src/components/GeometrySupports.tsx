@@ -117,7 +117,7 @@ export function GeometrySupports({caseId,scalarCanvas,onApply,onGeometryChange,i
   <h3>Geometry &amp; Supports · browser UXML</h3>
   {d&&entryControls}
   {message&&<p role="status" data-uxml-status>{message}</p>}{error&&<p role="alert" data-uxml-error>{error}</p>}
-  {!d?<>{scalarCanvas}{entryControls}</>:<>
+  {!d?<>{scalarCanvas}{entryControls}</>:<Suspense fallback={<p role="status">Loading source geometry workspace…</p>}>
    <p data-uxml-summary>{d.source.fileName} · {d.components.length} components · {d.anchors.length} anchors · {d.ports.length} ports · {d.segments.length} segments · {d.supports.length} supports · revision {d.revision}</p>
    <p>SHA-256: <code>{d.source.sha256}</code> · {d.axes.stated?`Source ${d.axes.source?.format} ${d.axes.source?.up}, map ${d.axes.source?.map}`:"AXES_NOT_STATED: effective Z-up mm legacy assumption"} · stored right-handed PSI116_XYZ_MM. No second coordinate transform.</p>
    {preview&&<div className="geometry-preview-review" ref={previewFocus} tabIndex={-1} role="region" aria-label="Proposed geometry revision" onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();cancelPreview();}}}>
@@ -128,7 +128,7 @@ export function GeometrySupports({caseId,scalarCanvas,onApply,onGeometryChange,i
    </div>}
    <div className="uxml-grid"><div><div className="local-actions uxml-view-controls">{(["Plan","Elevation","Isometric"] as const).map(x=><button key={x} aria-pressed={mode===x} onClick={()=>setMode(x)}>{x}</button>)}<label className="support-label-toggle"><input type="checkbox" checked={showLabels} onChange={e=>setShowLabels(e.target.checked)}/> Support labels</label><label>Zoom<select aria-label="Support display zoom" value={zoom} onChange={e=>setZoom(Number(e.target.value))}>{[.75,1,1.25,1.5,2,3].map(z=><option key={z} value={z}>{Math.round(z*100)}%</option>)}</select></label><button onClick={()=>setZoom(1)}>Fit geometry</button><button aria-pressed={pan} onClick={()=>setPan(v=>!v)}>Pan view</button><button disabled={!selected} onClick={e=>setMenu({object:{componentId:selected,rowId:selectedRow||undefined},anchor:menuFromControl(e.currentTarget)})}>Geometry actions ⋮</button></div>
     {(d.components.length>5000||d.supports.length>5000)&&<p>Viewport capped at 5,000 component/support records; remaining elements available for inspection by record list and JSON.</p>}
-    <Suspense fallback={<p role="status">Loading source geometry diagram…</p>}><SupportDiagram draft={d} selected={selected} onSelect={setSelected} selectedRow={selectedRow} onSelectRow={setSelectedRow} mode={mode} showLabels={showLabels} zoom={zoom} onZoom={setZoom} pan={pan} span={selectedSpan??undefined} onContext={(object,anchor)=>setMenu({object,anchor})}/></Suspense>
+    <SupportDiagram draft={d} selected={selected} onSelect={setSelected} selectedRow={selectedRow} onSelectRow={setSelectedRow} mode={mode} showLabels={showLabels} zoom={zoom} onZoom={setZoom} pan={pan} span={selectedSpan??undefined} onContext={(object,anchor)=>setMenu({object,anchor})}/>
     <label>Geometry element<select aria-label="Geometry element" value={selected} onChange={e=>setSelected(e.target.value)}>{d.components.map(c=><option key={c.id} value={c.id} title={c.id}>{c.kind} · {elementLabels.get(c.id)} · {c.geometryStatus}</option>)}</select></label>
    </div><div className="uxml-inspector" tabIndex={-1} ref={inspector}>
     <h4>Selected element inspector</h4>{c&&<><p className="inspector-id">{c.kind} · {elementLabels.get(c.id)} · {c.geometryStatus}</p><details className="inspector-provenance"><summary>Full element identifier and provenance</summary><p className="uxml-break">{c.id}</p><p>Geometry source SHA-256: {d.source.sha256} · revision {d.revision}</p></details>{c.section&&<p>Physical OD {fmt(c.section.odMm)} mm · wall {fmt(c.section.wallMm)} mm · ID {fmt(c.section.idMm)} mm ({c.section.basis}); nominal bore {String(c.raw.bore??"—")} is not physical ID.</p>}{c.branchSection&&<p>Branch physical OD {fmt(c.branchSection.odMm)} · wall {fmt(c.branchSection.wallMm)} · ID {fmt(c.branchSection.idMm)} mm.</p>}
@@ -164,7 +164,7 @@ export function GeometrySupports({caseId,scalarCanvas,onApply,onGeometryChange,i
    <details><summary>Display-only and diagnostic records ({unsupported.length} components; {d.diagnostics.length} diagnostics)</summary><div className="uxml-scroll">{d.diagnostics.map((x,i)=><p key={i}>{x.code} · {x.recordId||"document"} · {x.field} · {x.fix}</p>)}</div></details>
    <div className="local-actions"><button onClick={()=>download(d.source.fileName,loaded!.original)}>Download original UXML</button><button onClick={()=>download("cfdei-geometry-draft.json",new Blob([JSON.stringify(d,null,2)],{type:"application/json"}))}>Export geometry draft JSON</button><button disabled={!d.revision||!!d.exportLocks.length} onClick={exportEdited}>Export edited UXML</button></div>
    {!!d.exportLocks.length&&<div data-uxml-export-lock><strong>Edited UXML export blocked</strong><ul>{d.exportLocks.map(x=><li key={x}>{x}</li>)}</ul><p>Original bytes and geometry JSON remain available.</p></div>}
-  </>}
+  </Suspense>}
   {menu&&<CanvasContextMenu title={menu.object.rowId?"Source support row":menu.object.endpoint?menu.object.endpoint+" endpoint":"Geometry element"} anchor={menu.anchor} items={contextItems(menu.object)} onClose={()=>setMenu(null)}/>}
  </section>;
 }
