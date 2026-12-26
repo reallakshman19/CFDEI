@@ -31,6 +31,7 @@ export function fieldRequirement(method:Method,f:Field,v:FieldValues):Requiremen
   if(["geometry_score","location_score","main_lof"].includes(k))return conditional("All three EI inputs are needed for the LOF score.");
   if(["od_m","id_m","length_m","young_pa","density_kg_m3","tip_mass_kg","tip_force_n"].includes(k))return conditional("All seven cantilever inputs are needed if this optional model is requested.");
  }
+ if(method==="TW"&&["reviewed_tip_mass_kg","reviewed_tip_rotary_kg_m2","reviewed_uniform_load_n_m","reviewed_beam_basis"].includes(k))return conditional("All four explicitly reviewed inputs and a signed tip force (zero allowed) are required together; leave all blank for the legacy beam.");
  if(method==="TW"&&["root_translation_n_m","root_rotation_nm_rad","sensor_point_location_m","reduced_length_m"].includes(k))return required("Required for the selected beam configuration.");
  if(method==="TW_EI"&&k==="reduced_length_m")return conditional("Needed for assessing the stepped profile.");
  if(method==="FIP"&&["source_pressure_pa","attenuation_np_m","forced_termination","termination_r","termination_x"].includes(k))return required("Required for the selected forced-response configuration.");

@@ -1,0 +1,91 @@
+{
+  "schema":"CFDEI-R19-R20-independent-input/1",
+  "scope":"Synthetic elastic EB controls, no EI/ASME applicability or plant engineering claims",
+  "criteria":{
+    "frequency_relative":0.005,
+    "final_mesh_or_basis_change":0.01,
+    "reference_internal_basis_change":0.0001,
+    "mass_metric_residual":1e-6,
+    "mass_orthogonality_absolute":1e-6,
+    "static_displacement_relative":0.005,
+    "nominal_stress_relative":0.005,
+    "reaction_balance_normalized":1e-6,
+    "complex_amplitude_relative":0.05,
+    "complex_phase_absolute_deg":2,
+    "dynamic_power_balance_normalized":0.001,
+    "zero_displacement_absolute_m":1e-10,
+    "zero_force_abs_n":1e-6
+  },
+  "r19":{
+    "cases":[
+      {"id":"B-TW-01-dry","L":0.15,"root_od":0.02,"tip_od":0.02,"bore":0.008,"E":200000000000,"rho":7850,"distributed_sensor":0,"distributed_added":0,"profile":"uniform","mount":"clamp","tip_mass":0,"tip_rotary":0,"force_n":10,"uniform_load_n_m":0},
+      {"id":"B-TW-01-wet","L":0.15,"root_od":0.02,"tip_od":0.02,"bore":0.008,"E":200000000000,"rho":7850,"distributed_sensor":0,"distributed_added":0.2,"profile":"uniform","mount":"clamp","tip_mass":0,"tip_rotary":0,"force_n":10,"uniform_load_n_m":0},
+      {"id":"TW-02-taper-audit","L":0.3,"root_od":0.025,"tip_od":0.012,"bore":0.008,"E":190000000000,"rho":7800,"distributed_sensor":0.1,"distributed_added":0.15,"profile":"tapered","mount":"clamp","tip_mass":0,"tip_rotary":0,"force_n":15,"uniform_load_n_m":50},
+      {"id":"TW-uniform-flex-root-tip-mass","L":0.15,"root_od":0.02,"tip_od":0.02,"bore":0.008,"E":200000000000,"rho":7850,"distributed_sensor":0,"distributed_added":0.2,"profile":"uniform","mount":"springs","k_translation":4000000,"k_rotation":1000,"tip_mass":0.03,"tip_rotary":0.000005,"force_n":20,"uniform_load_n_m":80},
+      {"id":"TW-taper-flex-root-tip-mass","L":0.3,"root_od":0.025,"tip_od":0.012,"bore":0.008,"E":190000000000,"rho":7800,"distributed_sensor":0.1,"distributed_added":0.15,"profile":"tapered","mount":"springs","k_translation":2000000,"k_rotation":1800,"tip_mass":0.05,"tip_rotary":0.00002,"force_n":15,"uniform_load_n_m":50},
+      {"id":"TW-stepped-flex-root-tip-mass","L":0.22,"root_od":0.024,"tip_od":0.014,"bore":0.008,"reduced_length":0.08,"E":200000000000,"rho":7850,"distributed_sensor":0.05,"distributed_added":0.1,"profile":"stepped","mount":"springs","k_translation":3000000,"k_rotation":2000,"tip_mass":0.025,"tip_rotary":0.000008,"force_n":18,"uniform_load_n_m":45}
+    ],
+    "ritz_basis_levels":[8,12,16],
+    "step_elements_per_constant_section":[4,8,16],
+    "mode_count":3,
+    "limiting_falsifiers":["nonpositive section or mass","zero added mass remains dry-only","negative point mass or rotary inertia refuses","root translational or rotational spring missing","zero flow no governing wake LOF","invalid step station","nonconverged mode must refuse","unknown source material or actual mounting remains unassessed"],
+    "authority_held":"ASME PTC 19.3 pressure, fatigue, in-line/transverse wake and damping, fillet stresses, source code restrictions. Model loads are prescribed synthetic mechanical controls, not hydrodynamic predictions."
+  },
+  "r20":{
+    "material_section":{"OD":0.0334,"ID":0.0266,"E":200000000000,"poisson":0.3,"rho":7850},
+    "basis":"Planar linear EB frame with ideal rigid welded corners, nominal beam stress/reaction only. Toy geometries inspired by Type 2/3/4 labels, NOT licensed EI type criteria.",
+    "type1":{
+      "reference_L":0.5,"tip_force_n":100,"tip_mass_kg":1.0,
+      "tip_rotary_inertia_kg_m2":0.002,"flex_root_translation_n_m":200000,"flex_root_rotation_nm_rad":5000,
+      "reference_frequency_kind":"Exact elastic eigenmode as separate from historical Rayleigh estimate"
+    },
+    "type2_loop":{
+      "nodes":[{"id":"A","xy":[0,0]},{"id":"B","xy":[0,0.5]},{"id":"T","xy":[0.2,0.5]},{"id":"C","xy":[0.4,0.5]},{"id":"D","xy":[0.4,0]}],
+      "members":[["A","B"],["B","T"],["T","C"],["C","D"]],
+      "fixed":[["A",0],["A",1],["A",2],["D",0],["D",1],["D",2]],
+      "fluid_density":850,"tip_equipment":{"node":"T","mass_kg":0.15,"rotary_inertia_kg_m2":0.0001},
+      "static_loads":[{"node":"T","Fx":0,"Fy":-100,"Mz":0}],
+      "harmonic_frequency_hz":12,"prescribed_equal_parent_motion_peak_m":0.0001,"damping_alpha_s_inverse":1,"damping_beta_s":0.00001
+    },
+    "type3_multisupport":{
+      "nodes":[{"id":"A","xy":[0,0]},{"id":"S1","xy":[0.5,0]},{"id":"S2","xy":[1.0,0]},{"id":"T","xy":[1.5,0]}],
+      "members":[["A","S1"],["S1","S2"],["S2","T"]],
+      "fixed":[["A",0],["A",1],["A",2],["S1",1],["S2",1]],
+      "fluid_density":0,"static_loads":[{"node":"T","Fx":0,"Fy":-100,"Mz":0}],
+      "alternative_support":"Release S2 transverse restriction explicitly; case is separate, not stale result"
+    },
+    "type4_two_parent":{
+      "nodes":[{"id":"PARENT-A","xy":[0,0]},{"id":"PARENT-B","xy":[0.8,0]}],
+      "members":[["PARENT-A","PARENT-B"]],
+      "fixed":[["PARENT-A",0],["PARENT-A",1],["PARENT-A",2],["PARENT-B",0],["PARENT-B",1],["PARENT-B",2]],
+      "fluid_density":850,
+      "frequency_hz":20,"alpha_s_inverse":1.2,"beta_s":0.000015,
+      "motion_cases":[
+        {"id":"static-equal","frequency_hz":0,"left_peak_m":0.0001,"right_peak_m":0.0001,"right_phase_deg":0},
+        {"id":"static-opposed","frequency_hz":0,"left_peak_m":0.0001,"right_peak_m":0.0001,"right_phase_deg":180},
+        {"id":"harmonic-equal","frequency_hz":20,"left_peak_m":0.0001,"right_peak_m":0.0001,"right_phase_deg":0},
+        {"id":"harmonic-unequal-phase","frequency_hz":20,"left_peak_m":0.0001,"right_peak_m":0.0002,"right_phase_deg":60},
+        {"id":"harmonic-opposed","frequency_hz":20,"left_peak_m":0.0001,"right_peak_m":0.0001,"right_phase_deg":180}
+      ]
+    },
+    "mesh_levels":[4,8,16],"mode_count":3,
+    "authority_held":"EI small-bore types, assessment factors, parent LOF and source discrepancies, SIF/local weld stress and actual fatigue curves; no weld-hot-spot or damage claim."
+  },
+  "negative_vectors":[
+    {"id":"TW-N01","mutation":"root_od<=bore or tip_od<=bore","expected":"DOMAIN_INVALID","no_valid_current_result":true},
+    {"id":"TW-N02","mutation":"tip_mass<0 / tip_rotary<0 / missing rotor mass basis","expected":"DOMAIN_INVALID_OR_INPUT_MISSING","no_valid_current_result":true},
+    {"id":"TW-N03","mutation":"unknown or missing flexible-root stiffness; no inferred spring","expected":"INPUT_MISSING","no_valid_current_result":true},
+    {"id":"TW-N04","mutation":"negative/nonfinite stiffness or mass; invalid step station","expected":"DOMAIN_INVALID","no_valid_current_result":true},
+    {"id":"TW-N05","mutation":"nonpositive/inaccurate eigenpair, dry or wet nonconvergence or insufficient refinement","expected":"NUMERICAL_INVALID","no_valid_current_result":true},
+    {"id":"TW-N06","mutation":"exact zero added mass versus positive added mass","expected":"DRY_ONLY_OR_EXPLICIT_WET","no_inferred_wet_frequency":true},
+    {"id":"TW-N07","mutation":"exact zero flow vs arbitrarily small positive out-of-domain flow","expected":"NO_DECLARED_FLOW_OR_DOMAIN_INVALID","no_low_risk_lof":true},
+    {"id":"TW-N08","mutation":"unknown local fillet/stress category, allowable pressure or fluid damping data","expected":"UNASSESSED","no_ASME_acceptance":true},
+    {"id":"SBC-N01","mutation":"Type2 loop disconnected unjoined coincident CP/branch root; no implicit fix","expected":"DOMAIN_INVALID","no_valid_current_result":true},
+    {"id":"SBC-N02","mutation":"Type3 intermediate support engagement unknown; don't assume engaged or inactive","expected":"UNASSESSED","no_valid_current_result":true},
+    {"id":"SBC-N03","mutation":"Type4 parent B amplitude or phase missing; never infer in-phase cancellation","expected":"INPUT_MISSING_OR_UNASSESSED","no_valid_current_result":true},
+    {"id":"SBC-N04","mutation":"harmonic damping missing, resonance or nonconverged model","expected":"INPUT_MISSING_OR_NUMERICAL_INVALID","no_valid_current_result":true},
+    {"id":"SBC-N05","mutation":"tip equipment mass eccentricity/inertia unknown where required","expected":"INPUT_MISSING","no_valid_current_result":true},
+    {"id":"SBC-N06","mutation":"nominal stress available but weld hotspot/fatigue curve/duty unknown","expected":"DIAGNOSTIC_ONLY","no_fatigue_acceptance":true},
+    {"id":"SBC-N07","mutation":"source geometry/support or parent operating case changed","expected":"STALE","no_valid_current_result":true}
+  ]
+}

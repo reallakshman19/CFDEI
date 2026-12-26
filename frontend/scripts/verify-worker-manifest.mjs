@@ -10,7 +10,7 @@ const defaultManifestDir=fileURLToPath(new URL('../tests/fixtures/authoring/',im
 const defaultDistAssets=fileURLToPath(new URL('../dist/assets/',import.meta.url));
 const digest=data=>createHash('sha256').update(data).digest('hex');
 const manifestName=/^worker-sha256-[a-z0-9-]{1,40}\.json$/;
-const workerName=/^[A-Za-z0-9_]*[Ww]orker-[A-Za-z0-9_-]+\.js$/;
+const workerName=/^[A-Za-z0-9_.]*[Ww]orker-[A-Za-z0-9_-]+\.js$/;
 const nonblank=s=>typeof s==='string'&&s.trim().length>0;
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const sortedKeys=x=>Object.keys(x).sort();

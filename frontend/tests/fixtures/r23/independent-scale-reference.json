@@ -1,0 +1,89 @@
+{
+  "schema": "CFDEI-R23-independent-scale-reference/1",
+  "scope": "Synthetic uniform pinned straight span only; not industrial branched system, no authored joints inferred",
+  "base": {
+    "physicalSpanLengthM": 20.0,
+    "odM": 0.1683,
+    "wallM": 0.00711,
+    "youngPa": 200000000000.0,
+    "metalDensityKgM3": 7850.0,
+    "fluidDensityKgM3": 998.0,
+    "physicalSpanCount": 1,
+    "boundary": "simply-supported ends, constant uniform EB one-plane; no shear, prestress, damping, fittings or supports beyond endpoints"
+  },
+  "independentSection": {
+    "inertiaM4": 1.1716231197872976e-05,
+    "steelAreaM2": 0.0036004565040065085,
+    "massKgM": 46.87215191671848,
+    "exactTotalMassKg": 937.4430383343696
+  },
+  "tiers": [
+    {
+      "freeDof": 1000,
+      "analysisNodes": 1002,
+      "intervals": 1001,
+      "meshStepM": 0.01998001998001998,
+      "continuumFrequencyHz": [
+        0.8780341423695498,
+        3.512136569478199,
+        7.902307281325948
+      ],
+      "discreteFrequencyHz": [
+        0.8780334216577947,
+        3.5121250381014777,
+        7.90224890382713
+      ]
+    },
+    {
+      "freeDof": 5000,
+      "analysisNodes": 5002,
+      "intervals": 5001,
+      "meshStepM": 0.003999200159968006,
+      "continuumFrequencyHz": [
+        0.8780341423695498,
+        3.512136569478199,
+        7.902307281325948
+      ],
+      "discreteFrequencyHz": [
+        0.8780341134949358,
+        3.5121361074843924,
+        7.902304942482454
+      ]
+    },
+    {
+      "freeDof": 10000,
+      "analysisNodes": 10002,
+      "intervals": 10001,
+      "meshStepM": 0.001999800019998,
+      "continuumFrequencyHz": [
+        0.8780341423695498,
+        3.512136569478199,
+        7.902307281325948
+      ],
+      "discreteFrequencyHz": [
+        0.8780341351494525,
+        3.5121364539566446,
+        7.902306696498087
+      ]
+    }
+  ],
+  "predeclaredAcceptance": {
+    "relativeDiscreteFrequency": 1e-08,
+    "relativeContinuumFrequency": 1e-05,
+    "relativeMass": 1e-12,
+    "relativeLaplacianResidual": 5e-06,
+    "massOrthogonality": 1e-09,
+    "maxExplicitTypedArrayBytes": 1048576,
+    "maxTierWallTimeMs": 5000,
+    "processPeakRssBytes": 536870912
+  },
+  "actualAuthoringLimits": {
+    "maxAuthoredJoints": 1000,
+    "expectedAttempted": [
+      1000,
+      5000,
+      10000
+    ],
+    "expected5000And10000": "REFUSED_NO_TRUNCATION"
+  }
+}

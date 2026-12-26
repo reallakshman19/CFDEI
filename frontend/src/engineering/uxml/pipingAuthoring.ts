@@ -7,6 +7,12 @@ import type {AuthorRepairReceipt} from './authorTopologyRepair.ts';
 import {validateOperatingProvenance,type OperatingProvenance} from './authorOperatingData.ts';
 import {writeEditedUxml} from './write.ts';
 import {buildSourceSpatialTopology} from '../../workspace/sourceSpatialTopology.ts';
+export const AUTHORING_LIMITS={joints:1000,components:1500} as const;
+export function assertAuthoringEnvelope(d:Pick<AuthorDraft,'nodes'|'components'>){
+ if(!Array.isArray(d.nodes)||!Array.isArray(d.components))throw Error('Invalid authored geometry arrays');
+ if(d.nodes.length>AUTHORING_LIMITS.joints)throw Error('Authoring envelope of 1,000 exact joints exceeded; no silent subset');
+ if(d.components.length>AUTHORING_LIMITS.components)throw Error('Authoring envelope of 1,500 components exceeded; no silent subset');
+}
 export const componentKinds=['PIPE','ELBOW','TEE','REDUCER','FLANGE','GASKET','VALVE','OLET','CAP','BLIND_FLANGE','ECCENTRIC_REDUCER','COUPLING','UNION','STRAINER','ORIFICE','EXPANSION_JOINT','INSTRUMENT','LINE_BLANK','CROSS','EQUIPMENT','NOZZLE'] as const;
 export type ComponentKind=typeof componentKinds[number];
 export const terminalKinds:ComponentKind[]=['CAP','BLIND_FLANGE'];
@@ -31,7 +37,7 @@ function uniqueId(id:string,used:{id:string}[],label:string){if(!idValid(id)||us
 function requireId<T extends {id:string}>(rows:T[],id:string,label:string):T{const v=rows.find(x=>x.id===id);if(!v)throw Error('Choose a valid '+label+' '+id);return v}
 const node=(d:AuthorDraft,id:string)=>requireId(d.nodes,id,'joint'),prof=(d:AuthorDraft,id:string)=>requireId(d.profiles,id,'profile'),comp=(d:AuthorDraft,id:string)=>requireId(d.components,id,'component');
 function revise(d:AuthorDraft,patch:Partial<AuthorDraft>):AuthorDraft{return {...d,...patch,revision:d.revision+1}}
-export function addAuthorNode(d:AuthorDraft,n:AuthorNode){uniqueId(n.id,d.nodes,'joint');if(![n.x,n.y,n.z].every(finite)||[n.x,n.y,n.z].some(x=>Math.abs(x)>1e8))fail('Enter exact finite XYZ mm within the drawing envelope');if(d.nodes.length>=1000)fail('Authoring envelope of 1,000 exact joints exceeded');return revise(d,{nodes:[...d.nodes,{...n}]})}
+export function addAuthorNode(d:AuthorDraft,n:AuthorNode){uniqueId(n.id,d.nodes,'joint');if(![n.x,n.y,n.z].every(finite)||[n.x,n.y,n.z].some(x=>Math.abs(x)>1e8))fail('Enter exact finite XYZ mm within the drawing envelope');if(d.nodes.length>=AUTHORING_LIMITS.joints)fail('Authoring envelope of 1,000 exact joints exceeded');return revise(d,{nodes:[...d.nodes,{...n}]})}
 function validateProfile(p:AuthorProfile){validateCatalogueProfile(p);validateOperatingProvenance(p);if(!p.description.trim()||!p.material.trim()||![p.odMm,p.wallMm,p.nominalBoreMm,p.metalDensity].every(pos)||p.odMm<=2*p.wallMm||![p.temperatureC,p.pressureKPa,p.fluidDensity,p.insulationMm,p.insulationDensity,p.corrosionMm].every(finite)||p.fluidDensity<0||p.insulationMm<0||p.insulationDensity<0||p.corrosionMm<0||p.corrosionMm>=p.wallMm||p.insulationMm>0&&p.insulationDensity<=0)fail('Provide explicit profile, material, positive OD/wall/metal density, fluid and insulation properties, and corrosion allowance below wall');}
 export function addAuthorProfile(d:AuthorDraft,p:AuthorProfile){uniqueId(p.id,d.profiles,'profile');validateProfile(p);return revise(d,{profiles:[...d.profiles,{...p}]})}
 const physicalRoles=(c:AuthorComponent)=>{
@@ -88,7 +94,7 @@ function validateComponent(d:AuthorDraft,c:AuthorComponent,full=false){
  if(c.matingFace&&(!['EP1','EP2'].includes(c.matingFace)||c.kind!=='FLANGE'))fail('Mating face only applies to a flange');
  if(full&&ownedNodes(c).length!==new Set(ownedNodes(c)).size)fail('Component references the same joint twice '+c.id);
 }
-export function addAuthorComponent(d:AuthorDraft,c:AuthorComponent){uniqueId(c.id,[...d.components,...d.supports],'component');validateComponent(d,c);if(d.components.some(x=>terminalKinds.includes(x.kind)&&ownedNodes(c).includes(x.to))||terminalKinds.includes(c.kind)&&d.components.some(x=>ownedNodes(x).includes(c.to)))fail('Terminal crown is not a connectable port');if(d.components.length>=1500)fail('Authoring envelope of 1,500 components exceeded');const d2=revise(d,{components:[...d.components,structuredClone(c)]});for(const id of physicalRoles(c)){const count=d2.components.filter(x=>physicalRoles(x).includes(id)).length;if(count>2)fail('More than two physical ports at '+id+'; place an explicit tee/branch instead')}return d2}
+export function addAuthorComponent(d:AuthorDraft,c:AuthorComponent){uniqueId(c.id,[...d.components,...d.supports],'component');validateComponent(d,c);if(d.components.some(x=>terminalKinds.includes(x.kind)&&ownedNodes(c).includes(x.to))||terminalKinds.includes(c.kind)&&d.components.some(x=>ownedNodes(x).includes(c.to)))fail('Terminal crown is not a connectable port');if(d.components.length>=AUTHORING_LIMITS.components)fail('Authoring envelope of 1,500 components exceeded');const d2=revise(d,{components:[...d.components,structuredClone(c)]});for(const id of physicalRoles(c)){const count=d2.components.filter(x=>physicalRoles(x).includes(id)).length;if(count>2)fail('More than two physical ports at '+id+'; place an explicit tee/branch instead')}return d2}
 export function addAuthorSupportRow(d:AuthorDraft,id:string,hostPipeId:string,stationMm:number,row:AuthorSupportRow){
  if(!idValid(id)||d.components.some(c=>c.id===id))fail('Enter a unique support ID');const host=comp(d,hostPipeId);if(host.kind!=='PIPE')fail('Support requires exact straight pipe host');const L=distance(node(d,host.from),node(d,host.to));if(!nonneg(stationMm)||stationMm>L+eps)fail('Support station must be within the actual host pipe length');
  validateSupportMetadata(row);
@@ -118,6 +124,7 @@ export function removeAuthorObject(d:AuthorDraft,kind:'node'|'profile'|'componen
  return revise(d,{supports:d.supports.filter(s=>s.id!==id)});
 }
 export function validateAuthorDraft(d:AuthorDraft){
+ assertAuthoringEnvelope(d);
  if(d.schema!=='CFDEI-piping-authoring/1'||!d.name.trim()||!d.basis.trim()||!d.components.some(c=>c.kind==='PIPE'))fail('Author at least one pipe and enter explicit model name and basis');
  for(const kind of [d.nodes,d.profiles,[...d.components,...d.supports]])if(new Set(kind.map(r=>r.id)).size!==kind.length||kind.some(r=>!idValid(r.id)))fail('Invalid or duplicate authored identity');
  for(const p of d.profiles)validateProfile(p);for(const c of d.components)validateComponent(d,c,true);

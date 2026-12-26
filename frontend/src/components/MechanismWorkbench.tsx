@@ -10,6 +10,8 @@ import type {Catalog} from "../workspace/catalog";
 import {LocalEngineeringWorkbench} from "./LocalEngineeringWorkbench";
 
 const ExcitationSourcePanel=lazy(()=>import('./ExcitationSourcePanel'));
+const StressDamageDiagnosticPanel=lazy(()=>import("./StressDamageDiagnosticPanel"));
+const MeasuredHistoryDiagnosticPanel=lazy(()=>import("./MeasuredHistoryDiagnosticPanel"));
 const DesktopResultDock=lazy(()=>import("./DesktopWorkspacePanels").then(m=>({default:m.DesktopResultDock})));
 const ProjectCatalogPanel=lazy(()=>import("./ProjectCatalogPanel"));
 const NetworkFoundationPanel=lazy(()=>import("./NetworkFoundationPanel"));
@@ -148,6 +150,8 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
     {!screening&&commonShared&&<div className="local-actions"><button aria-expanded={commonOpen} onClick={()=>{setCommonMounted(true);setCommonOpen(v=>!v)}}>{commonOpen?"Hide common operating evidence":"Open common operating evidence"}</button><span>Common source: {commonShared.source.draft.source.fileName} · working rev {commonShared.workingRevision}</span></div>}
     {!screening&&commonShared&&commonMounted&&<div hidden={!commonOpen}><Suspense fallback={<p role="status">Loading common source evidence…</p>}><CommonOperatingEvidencePanel shared={commonShared}/></Suspense></div>}
     <div role="tabpanel" id={idPrefix+"-panel"} aria-labelledby={idPrefix+"-"+selected}>
+      {!screening&&selected==="all"&&<Suspense fallback={<p>Loading measured history diagnostic…</p>}><MeasuredHistoryDiagnosticPanel/></Suspense>}
+      {!screening&&selected==="all"&&<Suspense fallback={<p>Loading signed stress diagnostic…</p>}><StressDamageDiagnosticPanel/></Suspense>}
       {desktop&&selected==="FIT"&&!fitNetworkOpen&&fitPlantQuickNav}
       {!screening&&selected==="FIT"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={fitNetworkOpen} onClick={()=>{setFitNetworkMounted(true);setFitNetworkOpen(v=>!v);}}>{fitNetworkOpen?"Return to existing FIT calculator":"Open FIT network modal editor"}</button></div>}
       {!screening&&fitNetworkMounted&&<div hidden={!fitNetworkOpen||selected!=="FIT"}><Suspense fallback={<p>Loading continuous modal candidate…</p>}><FitNetworkModalPanel geometry={sharedGeometry} onSharePipingGeometry={sharePipingGeometry} onShareWorkingEvidence={shareWorkingEvidence}/></Suspense></div>}
