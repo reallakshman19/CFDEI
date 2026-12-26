@@ -1,6 +1,6 @@
 import {useEffect,useImperativeHandle,useRef,useState,type DragEventHandler,type KeyboardEvent,type MouseEvent,type PointerEvent,type PointerEventHandler,type ReactNode,type RefObject} from "react";
 import type {Point} from "../workspace/networkDocument";
-import {fitViewport,orthographic,viewportInvScale,zoomViewport,ISO_PITCH,ISO_YAW,type Orientation,type ViewportBox,type ViewportSize} from '../workspace/engineeringViewport';
+import {fitViewport,orthographic,viewportInvScale,viewportScreenPoint,zoomViewport,ISO_PITCH,ISO_YAW,type Orientation,type ViewportBox,type ViewportSize} from '../workspace/engineeringViewport';
 export type CanvasView=ViewportBox;
 export const DEFAULT_CANVAS_VIEW:CanvasView={x:0,y:0,width:760,height:360};
 export const zoomCanvas=(v:CanvasView,f:number)=>zoomViewport(v,f);
@@ -63,8 +63,7 @@ export function SvgEngineeringCanvas({
  const invScale=viewportInvScale(view,size);
  const renderTriad=()=>{
   if(!triad)return null;
-  const screenScale=1/Math.max(1e-6,invScale);
-  const cx=view.x+42*invScale,cy=view.y+(size.height>0?size.height/screenScale-42*invScale:view.height-42*invScale);
+  const {x:cx,y:cy}=viewportScreenPoint(view,size,{x:42,y:size.height-42});
   const yaw=triad.yaw??ISO_YAW,pitch=triad.pitch??ISO_PITCH;
   const axes:[string,{x:number;y:number;z:number},string,Orientation][]=
    [['X',{x:1,y:0,z:0},'#f87171','front'],['Y',{x:0,y:1,z:0},'#4ade80','side'],['Z',{x:0,y:0,z:1},'#60a5fa','plan']];
@@ -76,12 +75,16 @@ export function SvgEngineeringCanvas({
     const px=len>1e-3?p.x*22:0,py=len>1e-3?p.y*22:0;
     const lx=len>1e-3?p.x*28:6,ly=len>1e-3?p.y*28:-6;
     return <g key={axis} className={triad.onPreset?'cfdei-triad-axis':undefined}
-     onClick={triad.onPreset?e=>{e.stopPropagation();triad.onPreset!(targetOrientation);}:undefined}>
+     role={triad.onPreset?'button':undefined} tabIndex={triad.onPreset?0:undefined} aria-label={triad.onPreset?`${axis} axis view`:undefined}
+     onClick={triad.onPreset?e=>{e.stopPropagation();triad.onPreset!(targetOrientation);}:undefined}
+     onKeyDown={triad.onPreset?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();triad.onPreset!(targetOrientation);}}:undefined}>
      <line x1={0} y1={0} x2={px} y2={py} stroke={col} strokeWidth={2} strokeLinecap="round"/>
      <text x={lx} y={ly+3} textAnchor="middle" fontSize={10} fontWeight={700} fill={col}>{axis}</text>
     </g>;
    })}
-   <circle r={2.5} fill="#e2e8f0" onClick={triad.onPreset?e=>{e.stopPropagation();triad.onPreset!('iso');}:undefined}/>
+   <g className={triad.onPreset?'cfdei-triad-axis':undefined} role={triad.onPreset?'button':undefined} tabIndex={triad.onPreset?0:undefined} aria-label={triad.onPreset?'Isometric view':undefined}
+    onClick={triad.onPreset?e=>{e.stopPropagation();triad.onPreset!('iso');}:undefined}
+    onKeyDown={triad.onPreset?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();triad.onPreset!('iso');}}:undefined}><circle r={5} fill="#e2e8f0"/></g>
   </g>;
  };
 
@@ -141,9 +144,9 @@ export function SvgEngineeringCanvas({
   onKeyDown={onKeyDown}>
   {children}
   {renderTriad()}
-  {showCursorCoords&&cursorPt&&<g transform={`translate(${view.x+(size.width>0?(size.width-12)*invScale:view.width-12*invScale)},${view.y+(size.height>0?(size.height-10)*invScale:view.height-10*invScale)}) scale(${invScale})`} pointerEvents="none">
+  {showCursorCoords&&cursorPt&&(()=>{const q=viewportScreenPoint(view,size,{x:size.width-12,y:size.height-10});return <g transform={`translate(${q.x},${q.y}) scale(${invScale})`} pointerEvents="none">
    <rect x={-138} y={-16} width={136} height={18} rx={3} fill="#0b1526cc" stroke="#334155" strokeWidth={0.8}/>
    <text x={-70} y={-3} textAnchor="middle" fontSize={10} fill="#94a3b8">{`X:${Math.round(cursorPt.x)} Y:${Math.round(cursorPt.y)}`}</text>
-  </g>}
+  </g>})()}
  </svg>;
 }

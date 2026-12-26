@@ -155,6 +155,7 @@ try {
   await firstAtt.focus();
   await p.keyboard.press('Enter');
   await firstAtt.focus();
+  await p.waitForTimeout(150);
   const focusMetrics = await fitSvg.evaluate(svg => {
     const a1 = svg.querySelector('[data-layer="attachments"] [data-network-entity]');
     const cs = getComputedStyle(a1);
@@ -163,11 +164,13 @@ try {
     return {
       outlineStyle: cs.outlineStyle,
       outlineWidth: cs.outlineWidth,
+      focusRingOpacity: Number(getComputedStyle(a1.querySelector('.cfdei-focus-ring')).opacity),
       entityBbox: {w: Number(br.width.toFixed(2)), h: Number(br.height.toFixed(2))},
       selectedGlyphShape: {w: Number(selShape.width.toFixed(2)), h: Number(selShape.height.toFixed(2))},
     };
   });
   assert.equal(focusMetrics.outlineWidth, '0px');
+  assert.equal(focusMetrics.focusRingOpacity, 1, 'Keyboard focus must show a visible replacement ring');
   assert.ok(focusMetrics.entityBbox.w <= 36 && focusMetrics.entityBbox.h <= 36, `Focus box too large: ${JSON.stringify(focusMetrics.entityBbox)}`);
   report.focusChecks.push({scene: 'fit-modal-A1', ...focusMetrics});
   await p.screenshot({path: join(out, 'fit-after-selected-focus.png')});
@@ -182,7 +185,7 @@ try {
 
   for (const vp of viewports) {
     await p.setViewportSize(vp);
-    await workbench.scrollIntoViewIfNeeded();
+    await directSvg.scrollIntoViewIfNeeded();
     await p.waitForTimeout(80);
     const metrics = await directSvg.evaluate((el, v) => {
       const r = el.getBoundingClientRect();
@@ -196,6 +199,7 @@ try {
         visibleRatio: Number(((visW * visH) / (v.width * v.height)).toFixed(4)),
       };
     }, vp);
+    assert.ok(metrics.visibleRatio > 0, `Viewport ${vp.width}x${vp.height}: canvas is not visible`);
     assert.ok(metrics.boxRatio >= 0.70, `Viewport ${vp.width}x${vp.height} box occupancy ${(metrics.boxRatio * 100).toFixed(1)}% < 70% (${metrics.w}x${metrics.h})`);
     report.viewportOccupancies.push({viewport: `${vp.width}x${vp.height}`, ...metrics});
     if (vp.width === 1440) await p.screenshot({path: join(out, 'direct-collapsed-1440.png')});
@@ -212,7 +216,20 @@ try {
   report.viewportOccupancies.push({viewport: 'fullscreen-1440x900', ratio: Number(fullRatio.toFixed(4))});
   await p.screenshot({path: join(out, 'direct-fullscreen.png')});
   await p.keyboard.press('Escape');
-  await p.waitForTimeout(80);
+  await p.waitForFunction(() => !document.fullscreenElement && !document.querySelector('.cfdei-cad-stage.cfdei-fullscreen-fallback'));
+  await p.waitForFunction(() => document.querySelector('.cfdei-cad-stage .cfdei-fullscreen-button')?.getAttribute('aria-pressed') === 'false');
+
+  // Fullscreen must expand and restore while each dock is open.
+  for (const dock of ['Palette', 'Project setup', 'Master table']) {
+    await workbench.locator('.cfdei-cad-toolbar').getByRole('button', {name: dock, exact: true}).click();
+    await workbench.getByRole('button', {name: 'Full screen canvas', exact: true}).click();
+    await p.waitForTimeout(100);
+    const r = await directSvg.boundingBox();
+    assert.ok(r.width * r.height / (1440 * 900) >= 0.90, `${dock}: fullscreen canvas too small`);
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(() => !document.fullscreenElement && !document.querySelector('.cfdei-cad-stage.cfdei-fullscreen-fallback'));
+    await workbench.locator('.cfdei-cad-toolbar').getByRole('button', {name: dock, exact: true}).click();
+  }
 
   // Full D02-D12 direct workflow inside redesigned workbench
   const lbl = n => workbench.getByLabel(n, {exact: true});
@@ -241,6 +258,7 @@ try {
   const pillVisible = await workbench.locator('.cfdei-route-pill').isVisible();
   assert.equal(pillVisible, true, 'Live route length pill missing during drag');
   await p.mouse.up();
+  await btn('Master table').click();
   await btn('Master row E1').waitFor();
 
   // Drag & drop support REST+GUIDE and VALVE onto pipe E1
@@ -303,7 +321,7 @@ try {
     for (let i = 0; i < 20; i++) {
       const t0 = performance.now();
       await p.mouse.wheel(0, i % 2 === 0 ? -120 : 120);
-      await p.waitForFunction(() => !!document.querySelector('svg[data-inv-scale]'));
+      await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       samples.push(performance.now() - t0);
     }
     const p50 = quantile(samples, 0.5), p95 = quantile(samples, 0.95);

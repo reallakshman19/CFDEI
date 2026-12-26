@@ -1,0 +1,71 @@
+name: CFDEI PR52 corrective checks
+on:
+  push:
+    branches: [dot/cfdei-unified-cad-workbench]
+  pull_request:
+    branches: [dot/cfdei-direct-modelling]
+    paths:
+      - 'frontend/src/**'
+      - 'frontend/scripts/**'
+      - '.github/workflows/pr52-corrective-checks.yml'
+permissions:
+  contents: read
+jobs:
+  corrective:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CFDEI_TEST_URL: http://127.0.0.1:8845/CFDEI/
+      CFDEI_BROWSER_EVIDENCE: browser-evidence/pr52-corrective
+      CFDEI_DESKTOP_ONLY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install application dependencies
+        run: npm ci
+      - name: Engineering and state falsifiers
+        run: |
+          mkdir -p "$CFDEI_BROWSER_EVIDENCE"
+          for test in test-pr52-physical-custody test-pr52-viewport-falsifiers test-p02-direct-cad-store test-p02-holdouts-b02 test-direct-authoring-numerics test-cad-authoring-numerics test-blank-geometry-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-engineering-viewport test-spatial-topofix-numerics; do
+            node --experimental-strip-types "scripts/$test.mjs" | tee "$CFDEI_BROWSER_EVIDENCE/$test.log"
+          done
+      - name: Typecheck and build static application
+        run: npm run build:pages
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.66.1
+          npx playwright install --with-deps chromium
+      - name: Retrieve pinned real source fixture
+        run: |
+          git init -q "$RUNNER_TEMP/cfdei-uxml-source"
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" fetch --depth 1 https://github.com/reallakshman19/3D_Converters.git e9a4d6435b65b82a540c14cddf46aeeea669c25e
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" checkout --detach FETCH_HEAD
+          echo "1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70b1088d95c  $RUNNER_TEMP/cfdei-uxml-source/tests/fixtures/uxml-cii/WT01_C2.uxml" | sha256sum -c
+          echo "CFDEI_UXML_SOURCE=$RUNNER_TEMP/cfdei-uxml-source" >> "$GITHUB_ENV"
+      - name: Browser interaction and real source replay
+        run: |
+          npx vite preview --host 127.0.0.1 --port 8845 --strictPort --base /CFDEI/ > "$CFDEI_BROWSER_EVIDENCE/preview.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS "$CFDEI_TEST_URL" >/dev/null && break; sleep 1; done
+          curl -fsS "$CFDEI_TEST_URL" >/dev/null
+          status=0
+          for test in verify-cad-workbench verify-methods-and-spatial verify-spatial-and-scale test-pr52-state-interaction-browser test-direct-authoring-browser test-canvas-workbench-browser test-spatial-topofix-browser test-v9-cav-browser; do
+            node "scripts/$test.mjs" > "$CFDEI_BROWSER_EVIDENCE/$test.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/$test.log"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-pr52-corrective-evidence
+          path: frontend/browser-evidence/pr52-corrective/

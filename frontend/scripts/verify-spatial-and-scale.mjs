@@ -105,9 +105,37 @@ try {
     const labelCount = await svg.locator('[data-layer="labels"] text').count();
     const p50 = quantile(samples, 0.5), p95 = quantile(samples, 0.95);
     assert.ok(p95 <= 200, `${count}-node p95=${p95}ms > 200ms`);
-    report.benchmarks[`nodes_${count}`] = {loadMs, p50Ms: p50, p95Ms: p95, renderedLabels: labelCount, lodActive: count > 400};
+    const renderMode = await svg.locator('[data-author-entity-wrap]').first().getAttribute('data-render-mode');
+    assert.equal(renderMode, count - 1 > 400 ? 'simplified' : 'full');
+    report.benchmarks[`nodes_${count}`] = {loadMs, p50Ms: p50, p95Ms: p95, renderedLabels: labelCount, renderMode};
     if (count === 1000) await p.screenshot({path: join(out, 'direct-1000-nodes.png')});
   }
+
+  // Replay the 1,000-node authored model in the actual SpatialNetworkPanel.
+  await workbench.getByRole('button', {name: 'Review / export', exact: true}).click();
+  await workbench.getByRole('button', {name: 'Validate geometry-only export', exact: true}).click();
+  await workbench.getByRole('button', {name: 'Open authored model for review', exact: true}).click({timeout: 60000});
+  const fit = p.locator('[data-v15-fit]');
+  await fit.getByRole('button', {name: 'Confirm modal replacement', exact: true}).click({timeout: 60000});
+  await fit.getByRole('button', {name: 'Open full 3D source network', exact: true}).click({timeout: 60000});
+  const spatial = fit.getByRole('region', {name: 'Full UXML spatial network graph'});
+  const spSvg = spatial.locator('svg[data-spatial-canvas="true"]');
+  await spSvg.waitFor({timeout: 60000});
+  const renderedNodes = await spSvg.locator('[data-layer="nodes"] [data-spatial-entity]').count();
+  assert.ok(renderedNodes >= 1000, `Spatial view rendered only ${renderedNodes} nodes`);
+  const spBox = await spSvg.boundingBox();
+  await p.mouse.move(spBox.x + spBox.width / 2, spBox.y + spBox.height / 2);
+  const spatialSamples = [];
+  for (let i = 0; i < 20; i++) {
+    const t0 = performance.now();
+    await p.mouse.wheel(0, i % 2 === 0 ? -150 : 150);
+    await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    spatialSamples.push(performance.now() - t0);
+  }
+  const spatialP95 = quantile(spatialSamples, 0.95);
+  assert.ok(spatialP95 <= 200, `1000-node spatial wheel p95=${spatialP95}ms > 200ms`);
+  report.benchmarks.spatial_1000 = {renderedNodes, p50Ms: quantile(spatialSamples, 0.5), p95Ms: spatialP95};
+  await p.screenshot({path: join(out, 'spatial-1000-nodes.png')});
 
   assert.deepEqual(errors, []);
   await writeFile(join(out, 'scale-benchmark.json'), JSON.stringify(report, null, 2));

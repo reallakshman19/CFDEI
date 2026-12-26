@@ -64,6 +64,7 @@ try {
   await p.mouse.down();
   await p.mouse.move(a2.x, a2.y, {steps: 8});
   await p.mouse.up();
+  await btn('Master table').click();
   await btn('Master row E1').waitFor();
 
   await btn('Place support').click();

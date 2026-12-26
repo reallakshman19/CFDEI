@@ -150,11 +150,11 @@ export function DirectInspectorSetupPanel({p}:{p:DirectToolsProps}){
     return <>
      <div className="direct-fields">
       <label>Length mm<EditNumber label="Inspector selected pipe length mm" value={len} commit={v=>perform(()=>apply(directEditPipeLength(draft,selectedComponent.id,v),'Updated pipe length and connected ports'))}/></label>
-      <label>Split station mm<input type="number" step="any" aria-label="Split station mm" value={splitStation} onChange={e=>SplitStation(e.target.value)} placeholder={String(Math.round(len/2))}/></label>
+      <label>Split station mm<input type="number" step="any" aria-label="Split station mm" value={splitStation} onChange={e=>SplitStation(e.target.value)} placeholder="Enter exact station"/></label>
      </div>
      <div className="local-actions">
       <button onClick={()=>perform(()=>apply(directReversePipe(draft,selectedComponent.id),'Reversed FROM/TO ports; world station coordinates preserved'))}>Reverse FROM/TO</button>
-      <button onClick={()=>perform(()=>{const st=n(splitStation||String(len/2),'split station mm');const res=directSplitPipe(draft,selectedComponent.id,st);apply(res.draft,'Split '+selectedComponent.id+' into '+selectedComponent.id+' + '+res.tailPipeId);SplitStation('');})}>Split pipe</button>
+      <button onClick={()=>perform(()=>{const st=n(splitStation,'split station mm');const res=directSplitPipe(draft,selectedComponent.id,st);apply(res.draft,'Split '+selectedComponent.id+' into '+selectedComponent.id+' + '+res.tailPipeId+(res.warning?' — '+res.warning:''));SplitStation('');})}>Split pipe</button>
       <button className="v0-delete" onClick={()=>perform(()=>{apply(directDeleteObject(draft,{kind:'component',id:selectedComponent.id}),'Deleted component '+selectedComponent.id);select(null);})}>Delete</button>
      </div>
     </>;
@@ -163,7 +163,7 @@ export function DirectInspectorSetupPanel({p}:{p:DirectToolsProps}){
     <select aria-label="Replace component kind" value={replaceKind} onChange={e=>ReplaceKind(e.target.value as ComponentKind)}>
      {directInlineKinds.filter(k=>!['TEE','OLET','REDUCER'].includes(k)).map(k=><option key={k} value={k}>{k}</option>)}
     </select>
-    <button onClick={()=>perform(()=>apply(directReplaceComponent(draft,selectedComponent.id,{kind:replaceKind}),'Replaced '+selectedComponent.id+' kind → '+replaceKind))}>Replace kind</button>
+    <button onClick={()=>perform(()=>apply(directReplaceComponent(draft,selectedComponent.id,{kind:replaceKind}),'Replaced '+selectedComponent.id+' kind → '+replaceKind+(selectedComponent.kind!==replaceKind?' — replacement mass and catalogue data are unknown; review fitting dimensions.':'')))}>Replace kind</button>
     <button className="v0-delete" onClick={()=>perform(()=>{apply(directDeleteObject(draft,{kind:'component',id:selectedComponent.id}),'Deleted component '+selectedComponent.id);select(null);})}>Delete</button>
    </div>}
   </div>}

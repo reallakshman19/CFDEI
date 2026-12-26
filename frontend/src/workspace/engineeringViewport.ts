@@ -39,6 +39,12 @@ export function viewportScreenScale(v:ViewportBox,size:ViewportSize):number{
 export function viewportInvScale(v:ViewportBox,size:ViewportSize):number{
  return 1/Math.max(1e-6,viewportScreenScale(v,size));
 }
+// Map CSS viewport pixels to SVG user units, including centered meet letterboxing.
+export function viewportScreenPoint(v:ViewportBox,size:ViewportSize,p:Point):Point{
+ const scale=viewportScreenScale(v,size);
+ const offsetX=(size.width-v.width*scale)/2,offsetY=(size.height-v.height*scale)/2;
+ return {x:v.x+(p.x-offsetX)/scale,y:v.y+(p.y-offsetY)/scale};
+}
 // Uniform normalization for display glyph units, with stable XYZ-based scale
 // independent of camera orientation. The precise originals remain untouched.
 export function projectNetwork(points:ReadonlyMap<string,XYZ>,orientation:Orientation,yaw=ISO_YAW,pitch=ISO_PITCH):Map<string,Point>{
@@ -63,9 +69,10 @@ export type LabelCandidate={id:string;x:number;y:number;text:string;priority:num
 // annotations get preference; suppressed entities remain searchable/pickable.
 export function visibleLabels(candidates:LabelCandidate[],v:ViewportBox,size:ViewportSize,fontPx=12):Set<string>{
  const scale=Math.min(size.width/v.width,size.height/v.height);if(!Number.isFinite(scale)||scale<=0)return new Set();
+ const offsetX=(size.width-v.width*scale)/2,offsetY=(size.height-v.height*scale)/2;
  const occupied:{l:number;r:number;t:number;b:number}[]=[],result=new Set<string>();
  for(const c of [...candidates].sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id))){
- const x=(c.x-v.x)*scale,y=(c.y-v.y)*scale,w=Math.max(20,c.text.length*fontPx*.6),box={l:x-w/2-3,r:x+w/2+3,t:y-fontPx-3,b:y+4};
+ const x=offsetX+(c.x-v.x)*scale,y=offsetY+(c.y-v.y)*scale,w=Math.max(20,c.text.length*fontPx*.6),box={l:x-w/2-3,r:x+w/2+3,t:y-fontPx-3,b:y+4};
  if(box.r<0||box.l>size.width||box.b<0||box.t>size.height)continue;
  if(c.priority<100&&occupied.some(q=>q.l<box.r&&q.r>box.l&&q.t<box.b&&q.b>box.t))continue;
  occupied.push(box);result.add(c.id);

@@ -41,15 +41,15 @@ store.getState().setMethodOverlay('AIV', {
   status: 'current',
   summary: 'Mock screen overlay bound to exact revision',
   edgeStatus: {E1: {label: 'LOF 0.42', severity: 'caution'}},
-});
-assert.equal(isMethodOverlayCurrent(store.getState().methodOverlays.AIV, store.getState().draft.revision), true);
+}, store.getState().epoch);
+assert.equal(isMethodOverlayCurrent(store.getState().methodOverlays.AIV, store.getState().draft.revision, store.getState().epoch), true);
 
 // No-op commit with identical structural content must NOT advance revision or epoch or stale overlays
 const clonedNoOp = structuredClone(store.getState().draft);
 store.getState().commit(clonedNoOp, store.getState().draft);
 assert.equal(store.getState().draft.revision, revAfterLoad);
 assert.equal(store.getState().epoch, epochAfterLoad);
-assert.equal(isMethodOverlayCurrent(store.getState().methodOverlays.AIV, store.getState().draft.revision), true);
+assert.equal(isMethodOverlayCurrent(store.getState().methodOverlays.AIV, store.getState().draft.revision, store.getState().epoch), true);
 checks.push('No-op store commit guard preserves revision, epoch, history, and current overlays');
 
 // 2. D03: FROM/TO reversal preserves exact world coordinates for hosted support + OLET outlet
@@ -93,15 +93,18 @@ checks.push('FROM/TO reversal preserves exact world coordinates of supports and 
 
 // Signed pipe-frame direction must refuse silent reversal
 const signedD = directSupport(store.getState().draft, 'E1', 500, 'LINESTOP').draft;
-const signedModified = {
-  ...signedD,
-  supports: signedD.supports.map(s => ({
-    ...s,
-    rows: s.rows.map(r => ({...r, orientation: {frame: 'PIPE', direction: '+AXIAL'}})),
-  })),
-};
-assert.throws(() => directReversePipe(signedModified, 'E1'), /Signed pipe-frame/);
-checks.push('Signed pipe-frame support direction refuses silent host reversal');
+for (const direction of ['AXIAL+', 'AXIAL-']) {
+  const signedModified = {
+    ...signedD,
+    supports: signedD.supports.map(s => ({
+      ...s,
+      rows: s.rows.map(r => ({...r, unilateral: true, orientation: {frame: 'PIPE', direction}})),
+    })),
+  };
+  validateAuthorDraft(signedModified, true);
+  assert.throws(() => directReversePipe(signedModified, 'E1'), /Signed pipe-frame/);
+}
+checks.push('Valid signed pipe-frame directions refuse silent host reversal');
 
 // 3. Pipe split transports upstream and downstream supports & outlets while refusing split directly on station
 assert.throws(() => directSplitPipe(dHost, 'E1', 600), /Hosted support sits on split station/);
@@ -125,11 +128,52 @@ assert.equal(delSup.supports.length, 0);
 
 const snapBeforeCommit = store.getState().draft;
 store.getState().commit(replaced, snapBeforeCommit);
-assert.equal(isMethodOverlayCurrent(store.getState().methodOverlays.AIV, store.getState().draft.revision), false);
+assert.equal(isMethodOverlayCurrent(store.getState().methodOverlays.AIV, store.getState().draft.revision, store.getState().epoch), false);
 store.getState().undo();
 assert.equal(store.getState().draft, snapBeforeCommit);
 store.getState().redo();
 assert.equal(store.getState().draft, replaced);
 checks.push('Inline component replacement, safe deletion bounds, store commit/undo/redo, and overlay staleness verified');
+
+
+// History branches and equal-revision replacements must never revive stale results.
+const branchStore = createAuthorStore();
+const initial = branchStore.getState().draft;
+branchStore.getState().commit({...initial, name: 'Branch A'}, initial);
+const branchEpoch = branchStore.getState().epoch;
+branchStore.getState().setMethodOverlay('FIT', {status: 'current', summary: 'First branch'}, branchEpoch);
+const staleOverlay = branchStore.getState().methodOverlays.FIT;
+const branchRevision = branchStore.getState().draft.revision;
+branchStore.getState().undo();
+const alternateBase = branchStore.getState().draft;
+branchStore.getState().commit({...alternateBase, name: 'Branch B'}, alternateBase);
+assert.equal(branchStore.getState().draft.revision, branchRevision);
+assert.equal(isMethodOverlayCurrent(staleOverlay, branchRevision, branchStore.getState().epoch), false);
+assert.equal(branchStore.getState().methodOverlays.FIT, undefined);
+branchStore.getState().setMethodOverlay('FIT', {status: 'current', summary: 'Late result'}, branchEpoch);
+assert.equal(branchStore.getState().methodOverlays.FIT, undefined);
+const currentEpoch = branchStore.getState().epoch;
+branchStore.getState().setMethodOverlay('FIT', {status: 'current', summary: 'Second branch'}, currentEpoch);
+const preReplacement = branchStore.getState().methodOverlays.FIT;
+branchStore.getState().replaceDraft({...branchStore.getState().draft, name: 'Equal revision import'});
+assert.equal(isMethodOverlayCurrent(preReplacement, branchRevision, branchStore.getState().epoch), false);
+assert.equal(branchStore.getState().methodOverlays.FIT, undefined);
+branchStore.getState().undo();
+branchStore.getState().redo();
+assert.equal(branchStore.getState().draft.name, 'Equal revision import');
+assert.equal(branchStore.getState().methodOverlays.FIT, undefined);
+checks.push('Epoch invalidates overlays across branches, delayed results, equal-revision import and history traversal');
+
+// Focus mode restores the exact dock arrangement rather than a hard-coded layout.
+const dockStore = createAuthorStore();
+dockStore.getState().setDockState({paletteOpen:true, paletteTab:'supports', inspectorOpen:false, tableOpen:true, tableHeightPx:300});
+const initialDocks = {...dockStore.getState().docks};
+dockStore.getState().toggleFocusMode(true);
+assert.equal(dockStore.getState().docks.paletteOpen, false);
+assert.equal(dockStore.getState().docks.tableOpen, false);
+dockStore.getState().toggleFocusMode(true);
+dockStore.getState().toggleFocusMode(false);
+assert.deepEqual(dockStore.getState().docks, initialDocks);
+checks.push('Focus mode restores previous palette, inspector, table, tab and size');
 
 console.log(JSON.stringify({passed: checks.length, checks, engineeringQualified: false}, null, 2));

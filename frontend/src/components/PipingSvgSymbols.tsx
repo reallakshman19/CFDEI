@@ -23,7 +23,8 @@ const unitVec=(a:ScreenPoint,b:ScreenPoint)=>{
 const perpVec=(u:{dx:number;dy:number})=>({px:-u.dy,py:u.dx});
 const ptsStr=(pts:ScreenPoint[])=>pts.map(p=>`${p.x},${p.y}`).join(' ');
 const halfOdPx=(odMm:number|undefined,pxPerMm:number)=>{
- const raw=(odMm??168)*0.5*pxPerMm;
+ if(odMm===undefined)return 2.5; // neutral schematic stroke; size remains unknown
+ const raw=odMm*0.5*pxPerMm;
  return Math.max(2.5,Math.min(14,raw));
 };
 export function PipingComponentSvg({component:c,paths,color,isSelected,lod,invScale=1,profile,secondaryProfile,pxPerMm,status='declared',onSelect}:Props){
@@ -33,13 +34,14 @@ export function PipingComponentSvg({component:c,paths,color,isSelected,lod,invSc
  const mid=mainPath.length===2?{x:(start.x+end.x)/2,y:(start.y+end.y)/2}:mainPath[Math.floor(mainPath.length/2)]!;
  const mainPts=ptsStr(mainPath);
  const u=unitVec(start,end),n=perpVec(u),hw=halfOdPx(profile?.odMm,pxPerMm);
- const secHw=halfOdPx(secondaryProfile?.odMm??profile?.odMm,pxPerMm);
+ const secHw=halfOdPx(secondaryProfile?.odMm,pxPerMm);
  const kind=c.kind;
+ const unknownSize=kind==='EQUIPMENT'?c.dimensions.diameterMm===undefined:profile?.odMm===undefined;
  const angleDeg=u.len>1e-3?Math.atan2(u.dy,u.dx)*180/Math.PI:0;
 
  const renderPhysicalSpan=()=>{
   if(kind==='EQUIPMENT'&&u.len>1){
-   const rDia=Math.max(10,Math.min(55,(c.dimensions.diameterMm??1000)*0.5*pxPerMm));
+   const rDia=unknownSize?10:Math.max(10,Math.min(55,c.dimensions.diameterMm!*0.5*pxPerMm));
    const p1a={x:start.x+n.px*rDia,y:start.y+n.py*rDia},p1b={x:start.x-n.px*rDia,y:start.y-n.py*rDia};
    const p2a={x:end.x+n.px*rDia,y:end.y+n.py*rDia},p2b={x:end.x-n.px*rDia,y:end.y-n.py*rDia};
    const dome=Math.max(6,rDia*0.55);
@@ -47,7 +49,7 @@ export function PipingComponentSvg({component:c,paths,color,isSelected,lod,invSc
    const d=`M ${p1a.x} ${p1a.y} L ${p2a.x} ${p2a.y} Q ${h2.x+n.px*rDia*0.4} ${h2.y+n.py*rDia*0.4} ${p2b.x} ${p2b.y} L ${p1b.x} ${p1b.y} Q ${h1.x-n.px*rDia*0.4} ${h1.y-n.py*rDia*0.4} ${p1a.x} ${p1a.y} Z`;
    return <g pointerEvents="none">
     <polyline points={mainPts} stroke="transparent" strokeWidth={1} fill="none"/>
-    <path d={d} fill="rgba(56,189,248,0.12)" stroke={isSelected?'#fde047':'#38bdf8'} strokeWidth={isSelected?2.4:1.8} vectorEffect="non-scaling-stroke"/>
+    <path d={d} fill="rgba(56,189,248,0.12)" stroke={isSelected?'#fde047':'#38bdf8'} strokeWidth={isSelected?2.4:1.8} strokeDasharray={unknownSize?'4 4':undefined} vectorEffect="non-scaling-stroke"/>
     <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke="#7dd3fc" strokeWidth={1} strokeDasharray="4 4" vectorEffect="non-scaling-stroke"/>
    </g>;
   }
@@ -84,8 +86,8 @@ export function PipingComponentSvg({component:c,paths,color,isSelected,lod,invSc
  const glyphKind=glyphKindForComponent(c.kind,{elbowRepresentation:c.elbowRepresentation,subtype:c.catalogue?.subtype});
  const upright=c.kind==='EQUIPMENT'||c.kind==='ELBOW';
 
- return <g data-author-entity-wrap={c.id} className={isSelected?'cfdei-comp-selected':''}>
-  <g role="button" tabIndex={0} aria-label={'Drawn component '+c.id+' '+c.kind} data-author-entity
+ return <g data-author-entity-wrap={c.id} data-render-mode={lod?'simplified':'full'} className={isSelected?'cfdei-comp-selected':''}>
+  <g role="button" tabIndex={0} aria-label={'Drawn component '+c.id+' '+c.kind+(unknownSize?' (size unknown; schematic)':'')} data-author-entity
    className="cfdei-entity-focus-target"
    onClick={onSelect} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect(e as unknown as React.MouseEvent<SVGGElement>);}}}>
    <polyline points={mainPts} stroke="transparent" strokeWidth={24} fill="none" vectorEffect="non-scaling-stroke"/>

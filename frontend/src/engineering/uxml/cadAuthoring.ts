@@ -113,11 +113,11 @@ export function previewBranchInsertion(d:AuthorDraft,s:BranchSpec):CadPreview{
  const downstreamId=s.prefix+'.PIPE',teeId=s.prefix+'.TEE';need(!d.components.some(c=>c.id===downstreamId||c.id===teeId)&&!d.supports.some(x=>x.id===downstreamId||x.id===teeId),'Branch transaction IDs already used');
  const values=s.catalogueRow?{...componentValues(s.catalogueRow),catalogue:bindCatalogue(s.catalogueRow)}:{dryMassKg:s.dryMassKg??null};
  const tee:AuthorComponent={...blankAuthorComponent('TEE'),id:teeId,line:host.line,profileId:host.profileId,secondaryProfileId:s.secondaryProfileId,from:from.id,center:cp.id,to:to.id,branch:branch.id,...values};
- const up={...host,to:from.id},down={...host,id:downstreamId,from:to.id};
+ const up={...host,to:from.id,dryMassKg:null},down={...host,id:downstreamId,from:to.id,dryMassKg:null};
  const comps=d.components.flatMap(c=>c.id===host.id?[up,tee,down]:[c.hostPipeId===host.id&&c.hostStationMm!>cutB?{...c,hostPipeId:downstreamId,hostStationMm:c.hostStationMm!-cutB}:c]);
  const supports=d.supports.map(r=>r.hostPipeId===host.id&&r.stationMm>cutB?{...r,hostPipeId:downstreamId,stationMm:r.stationMm-cutB}:r);
  next=revalidate({...next,components:comps,supports},d);
- return {draft:next,paths:[[a,from],[from,cp,to],[cp,branch],[to,b]],summary:`Insert ${teeId}: cut ${(cutB-cutA).toFixed(3)} mm at ${s.stationMm} mm; retain ${host.id}, add ${downstreamId}; preserve ${hosted.length} support and ${outlets.length} outlet physical stations.`,revision:d.revision}
+ return {draft:next,paths:[[a,from],[from,cp,to],[cp,branch],[to,b]],summary:`Insert ${teeId}: cut ${(cutB-cutA).toFixed(3)} mm at ${s.stationMm} mm; retain ${host.id}, add ${downstreamId}; preserve ${hosted.length} support and ${outlets.length} outlet physical stations.`+(host.dryMassKg===null?'':' Original pipe dry mass was cleared from both remaining spans; enter independently verified masses.'),revision:d.revision}
 }
 export function previewJointEdit(d:AuthorDraft,id:string,point:PointMm):CadPreview{
  const old=getNode(d,id);need([point.x,point.y,point.z].every(Number.isFinite),'Enter exact finite XYZ');need(!d.nodes.some(n=>n.id!==id&&distance(n,point)<1e-6),'Edit would overlap a distinct existing joint; review topology instead');

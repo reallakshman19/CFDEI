@@ -1,6 +1,6 @@
 // Direct-model commands: immutable, exact mm, one transaction per gesture.
 // The validated AuthorDraft remains the interchange graph; generated nodes are not UI inputs.
-import {blankAuthorDraft,blankAuthorComponent,addAuthorNode,addAuthorProfile,addAuthorComponent,addAuthorSupportRow,removeAuthorObject,validateAuthorDraft,fittingDimensions,type AuthorDraft,type AuthorComponent,type AuthorProfile,type AuthorSupportRow,type ComponentKind} from './pipingAuthoring.ts';
+import {blankAuthorDraft,blankAuthorComponent,addAuthorNode,addAuthorProfile,addAuthorComponent,addAuthorSupportRow,removeAuthorObject,validateAuthorDraft,type AuthorDraft,type AuthorComponent,type AuthorProfile,type AuthorSupportRow,type ComponentKind} from './pipingAuthoring.ts';
 import {previewJointEdit,previewBranchInsertion,previewComponentReplacement,axisVector,type SignedAxis} from './cadAuthoring.ts';
 import {distance,plus,sub,scale,dot,norm,unit,interpolate,type PointMm} from './model.ts';
 import {componentValues,bindCatalogue,type Entry} from './authorCatalogue.ts';
@@ -84,7 +84,7 @@ export function directInline(d:AuthorDraft,hostId:string,station:number,s:Inline
   getProfile(d,s.secondaryProfileId??'');
   let i=1;while(d.components.some(c=>c.id.startsWith('BR'+i+'.'))||d.nodes.some(n=>n.id.startsWith('BR'+i+'.')))i++;
   const prefix='BR'+i,prev=previewBranchInsertion(d,{hostId,stationMm:station,prefix,runCenterMm:s.length/2,branchCenterMm:s.branchLength!,branchAxis:s.branchAxis!,secondaryProfileId:s.secondaryProfileId!,catalogueRow:s.catalogue,dryMassKg:s.mass});
-  return {draft:fullIfComplete(d,prev.draft),id:prefix+'.TEE'}
+  return {draft:fullIfComplete(d,prev.draft),id:prefix+'.TEE',warning:host.dryMassKg===null?'':'Original pipe dry mass was cleared from both remaining spans; enter independently verified masses.'}
  }
  if(s.kind==='OLET'){
   need(station>.002&&station<L-.002&&!!s.branchAxis,'Radial outlet requires an interior host station and explicit axis');
@@ -105,14 +105,14 @@ export function directInline(d:AuthorDraft,hostId:string,station:number,s:Inline
  const id=nextDirectId(d,'F'),tail=nextDirectId(d,'E'),n1=nextDirectId(d,'J');
  let next=addAuthorNode(d,{id:n1,...interpolate(a,b,l)});const n2=nextDirectId(next,'J');next=addAuthorNode(next,{id:n2,...interpolate(a,b,r)});
  next={...next,components:next.components.filter(c=>c.id!==hostId),supports:next.supports.filter(x=>x.hostPipeId!==hostId)};
- next=addAuthorComponent(next,{...host,to:n1});
+ next=addAuthorComponent(next,{...host,to:n1,dryMassKg:null});
  const cat=s.catalogue?componentValues(s.catalogue):undefined;
- const dimensions=cat?.dimensions??(s.kind==='VALVE'?{faceToFaceMm:s.length}:s.kind==='FLANGE'?{flangeThicknessMm:s.length}:s.kind==='GASKET'?{gasketThicknessMm:s.length}:['COUPLING','UNION','STRAINER','ORIFICE','EXPANSION_JOINT','INSTRUMENT'].includes(s.kind)?{overallLengthMm:s.length}:{});
+ const dimensions=cat?.dimensions??(s.kind==='VALVE'?{faceToFaceMm:s.length}:s.kind==='GASKET'?{gasketThicknessMm:s.length}:['COUPLING','UNION','STRAINER','ORIFICE','EXPANSION_JOINT','INSTRUMENT'].includes(s.kind)?{overallLengthMm:s.length}:{});
  const inserted:AuthorComponent={...blankAuthorComponent(s.kind),id,line:host.line,profileId:host.profileId,secondaryProfileId:s.secondaryProfileId??'',from:n1,to:n2,dryMassKg:cat?.dryMassKg??s.mass,dimensions,...(s.catalogue?{catalogue:bindCatalogue(s.catalogue)}:{})};
  next=addAuthorComponent(next,inserted);
- next=addAuthorComponent(next,{...host,id:tail,from:n2,profileId:s.kind==='REDUCER'?s.secondaryProfileId!:host.profileId});
+ next=addAuthorComponent(next,{...host,id:tail,from:n2,profileId:s.kind==='REDUCER'?s.secondaryProfileId!:host.profileId,dryMassKg:null});
  for(const support of d.supports.filter(x=>x.hostPipeId===hostId))for(const row of support.rows)next=addAuthorSupportRow(next,support.id,support.stationMm<l?hostId:tail,support.stationMm<l?support.stationMm:support.stationMm-r,row);
- return {draft:fullIfComplete(d,{...next,revision:d.revision+1}),id}
+ return {draft:fullIfComplete(d,{...next,revision:d.revision+1}),id,warning:host.dryMassKg===null?'':'Original pipe dry mass was cleared from both remaining spans; enter independently verified masses.'}
 }
 
 
@@ -162,7 +162,7 @@ export function directReversePipe(d:AuthorDraft,id:string):AuthorDraft{
  for(const s of hostedSupports){const reversedStation=Math.max(0,Math.min(L,L-s.stationMm));for(const row of s.rows)next=addAuthorSupportRow(next,s.id,id,reversedStation,row)}
  return fullIfComplete(d,{...next,revision:d.revision+1});
 }
-export function directSplitPipe(d:AuthorDraft,hostId:string,stationMm:number):{draft:AuthorDraft;jointId:string;tailPipeId:string}{
+export function directSplitPipe(d:AuthorDraft,hostId:string,stationMm:number):{draft:AuthorDraft;jointId:string;tailPipeId:string;warning:string}{
  const host=getComponent(d,hostId);need(host.kind==='PIPE','Only straight pipes can be split at an exact station');
  const a=getNode(d,host.from),b=getNode(d,host.to),L=distance(a,b);
  need(Number.isFinite(stationMm)&&stationMm>.002&&stationMm<L-.002,'Split station must lie strictly inside straight pipe length');
@@ -171,21 +171,20 @@ export function directSplitPipe(d:AuthorDraft,hostId:string,stationMm:number):{d
  const jointId=nextDirectId(d,'J');let next=addAuthorNode(d,{id:jointId,...interpolate(a,b,stationMm)});
  const tailPipeId=nextDirectId(next,'E');
  next={...next,components:next.components.filter(c=>c.id!==hostId),supports:next.supports.filter(s=>s.hostPipeId!==hostId)};
- next=addAuthorComponent(next,{...host,to:jointId});
- next=addAuthorComponent(next,{...host,id:tailPipeId,from:jointId});
+ next=addAuthorComponent(next,{...host,to:jointId,dryMassKg:null});
+ next=addAuthorComponent(next,{...host,id:tailPipeId,from:jointId,dryMassKg:null});
  next={...next,components:next.components.map(c=>c.hostPipeId===hostId&&c.hostStationMm!==null&&c.hostStationMm>stationMm?{...c,hostPipeId:tailPipeId,hostStationMm:c.hostStationMm-stationMm}:c)};
  for(const s of d.supports.filter(x=>x.hostPipeId===hostId)){
   const downstream=s.stationMm>stationMm;const targetPipe=downstream?tailPipeId:hostId;const targetStation=downstream?s.stationMm-stationMm:s.stationMm;
   for(const row of s.rows)next=addAuthorSupportRow(next,s.id,targetPipe,targetStation,row);
  }
- return {draft:fullIfComplete(d,{...next,revision:d.revision+1}),jointId,tailPipeId};
+ return {draft:fullIfComplete(d,{...next,revision:d.revision+1}),jointId,tailPipeId,warning:host.dryMassKg===null?'':'Original pipe dry mass was cleared from both segments; enter independently verified masses.'};
 }
 const twoPortReplaceable:readonly ComponentKind[]=['PIPE','RIGID','VALVE','FLANGE','GASKET','COUPLING','UNION','STRAINER','ORIFICE','EXPANSION_JOINT','INSTRUMENT','LINE_BLANK'];
-function mappedReplacementDimensions(nextKind:ComponentKind,len:number,existingDims:Record<string,number>):Record<string,number>{
- const allowed=fittingDimensions[nextKind]??[];
- const kept=Object.fromEntries(Object.entries(existingDims).filter(([k])=>allowed.includes(k)));
+function mappedReplacementDimensions(nextKind:ComponentKind,len:number):Record<string,number>{
+ // Preserve the endpoint span only where its engineering meaning is unambiguous.
+ const kept:Record<string,number>={};
  if(nextKind==='VALVE')return {...kept,faceToFaceMm:len};
- if(nextKind==='FLANGE'&&kept.flangeHubLengthMm===undefined)return {...kept,flangeThicknessMm:len};
  if(nextKind==='GASKET')return {...kept,gasketThicknessMm:len};
  if(['COUPLING','UNION','STRAINER','ORIFICE','EXPANSION_JOINT','INSTRUMENT','LINE_BLANK'].includes(nextKind))return {...kept,overallLengthMm:len};
  return kept;
@@ -194,9 +193,10 @@ export function directReplaceComponent(d:AuthorDraft,id:string,patch:{kind?:Comp
  const existing=getComponent(d,id);const nextKind=patch.kind??existing.kind;
  need(twoPortReplaceable.includes(existing.kind)&&twoPortReplaceable.includes(nextKind),'Replacement restricted to compatible two-port components');
  const len=distance(getNode(d,existing.from),getNode(d,existing.to));
- const nextDims=patch.dimensions??(nextKind===existing.kind?existing.dimensions:mappedReplacementDimensions(nextKind,len,existing.dimensions));
+ const nextDims=patch.dimensions??(nextKind===existing.kind?existing.dimensions:mappedReplacementDimensions(nextKind,len));
  const nextMating=nextKind==='FLANGE'?(patch.matingFace??existing.matingFace):'';
- const nextComp:AuthorComponent={...existing,kind:nextKind,line:patch.line?.trim()||existing.line,dryMassKg:patch.dryMassKg!==undefined?patch.dryMassKg:existing.dryMassKg,dimensions:nextDims,matingFace:nextMating};
+ const {catalogue,...unbound}=existing;
+ const nextComp:AuthorComponent={...unbound,...(nextKind===existing.kind&&catalogue?{catalogue}:{}),kind:nextKind,line:patch.line?.trim()||existing.line,dryMassKg:patch.dryMassKg!==undefined?patch.dryMassKg:nextKind===existing.kind?existing.dryMassKg:null,dimensions:nextDims,matingFace:nextMating};
  return fullIfComplete(d,previewComponentReplacement(d,id,nextComp).draft);
 }
 export function directDeleteObject(d:AuthorDraft,target:{kind:'node'|'profile'|'component'|'support';id:string}):AuthorDraft{

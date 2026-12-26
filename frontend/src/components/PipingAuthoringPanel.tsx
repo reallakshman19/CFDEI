@@ -64,7 +64,6 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
  const [exactSegLen,ExactSegLen]=useState('');
  const [labelFilter,LabelFilter]=useState<'all'|'selected'|'critical'|'none'>('all');
  const [showWorkTools,ShowWorkTools]=useState(false);
- const tablePinnedClosed=useRef(false);
  const stroke=useRef<{id:number;points:DirectPoint[];move?:{id:string;side:'from'|'to'}}|null>(null);
 
  const [tab,Tab]=useState<Tab>('direct'),[profile,Profile]=useState<ProfileForm>(blankProfile),[joint,Joint]=useState({id:'',x:'',y:'',z:''}),[component,Component]=useState<ComponentForm>(blankComp),[support,Support]=useState<SupportForm>(blankSupport),[role,Role]=useState<Role>('from'),[view,V]=useState<View>('iso'),[plane,Plane]=useState('0'),[snap,Snap]=useState('100'),[place,Place]=useState(false),[labels,L]=useState(true),[separate,Separate]=useState(false),[axisStart,AxisStart]=useState(''),[axisDir,AxisDir]=useState('X+'),[axisLength,AxisLength]=useState(''),[status,T]=useState(''),[error,E]=useState(''),[preview,P]=useState<ReturnType<typeof authoredExport>|null>(null);
@@ -94,11 +93,10 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
  const clear=()=>{P(null);Cad(null);E('')};
  const commit=(next:AuthorDraft,message:string)=>{
   modelStore.getState().commit(next,draft);clear();T(message);
-  if(tab==='direct'&&!tablePinnedClosed.current&&(next.components.length>0||next.supports.length>0))setDock({tableOpen:true});
  };
  const tryChange=(fn:()=>void)=>{try{fn()}catch(e){E(e instanceof Error?e.message:String(e));T('')}};
- const undo=()=>{if(!history.length)return;modelStore.getState().undo();clear();T('Undid one authoring transaction')};
- const redo=()=>{if(!future.length)return;modelStore.getState().redo();clear();T('Redid one authoring transaction')};
+ const undo=()=>{if(!history.length)return;modelStore.getState().undo();if(tab==='direct'){DirectFrame(frameFor(view,modelStore.getState().draft));SetCanvasView(INITIAL_VIEW)}clear();T('Undid one authoring transaction')};
+ const redo=()=>{if(!future.length)return;modelStore.getState().redo();if(tab==='direct'){DirectFrame(frameFor(view,modelStore.getState().draft));SetCanvasView(INITIAL_VIEW)}clear();T('Redid one authoring transaction')};
  const changeModel=(v:Partial<Pick<AuthorDraft,'name'|'basis'>>)=>{modelStore.getState().commit({...draft,...v,revision:draft.revision+1},draft);clear()};
  const addJoint=()=>tryChange(()=>{const n={id:joint.id.trim(),x:num(joint.x,'X mm'),y:num(joint.y,'Y mm'),z:num(joint.z,'Z mm')};commit(addAuthorNode(draft,n),'Added exact independent joint '+n.id);S({kind:'node',id:n.id});Joint(v=>({...v,id:''}));if(tab==='components')Component(v=>({...v,[role]:n.id}))});
  const proposeAxisPoint=()=>tryChange(()=>{const n=by.get(axisStart);if(!n)throw Error('Select an exact starting joint');const len=num(axisLength,'axis length mm');if(len<=0)throw Error('Axis length must be positive; choose signed axis direction');const dir=axisDir[0]!.toLowerCase() as 'x'|'y'|'z',point={x:n.x,y:n.y,z:n.z};point[dir]+=axisDir.endsWith('+')?len:-len;Joint(j=>({...j,x:String(point.x),y:String(point.y),z:String(point.z)}));T('Proposed exact signed-axis endpoint; enter ID and commit')});
@@ -112,7 +110,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
 
  const projectFor=(p:PointMm,v:View)=>v==='xy'?{x:p.x,y:-p.y}:v==='xz'?{x:p.x,y:-p.z}:v==='yz'?{x:p.y,y:-p.z}:orthographic(p,'iso',ISO_YAW,ISO_PITCH);
  const project=(p:PointMm)=>projectFor(p,view);
- const frameFor=(v:View)=>{const pts=draft.nodes.map(n=>projectFor(n,v)),loX=pts.length?Math.min(...pts.map(q=>q.x)):0,hiX=pts.length?Math.max(...pts.map(q=>q.x)):10000,loY=pts.length?Math.min(...pts.map(q=>q.y)):-5000,hiY=pts.length?Math.max(...pts.map(q=>q.y)):0;return {baseScale:Math.min((W-100)/Math.max(1000,hiX-loX),(H-100)/Math.max(1000,hiY-loY)),cx:(loX+hiX)/2,cy:(loY+hiY)/2}};
+ const frameFor=(v:View,model:AuthorDraft=draft)=>{const pts=model.nodes.map(n=>projectFor(n,v)),loX=pts.length?Math.min(...pts.map(q=>q.x)):0,hiX=pts.length?Math.max(...pts.map(q=>q.x)):10000,loY=pts.length?Math.min(...pts.map(q=>q.y)):-5000,hiY=pts.length?Math.max(...pts.map(q=>q.y)):0;return {baseScale:Math.min((W-100)/Math.max(1000,hiX-loX),(H-100)/Math.max(1000,hiY-loY)),cx:(loX+hiX)/2,cy:(loY+hiY)/2}};
  const [directFrame,DirectFrame]=useState(()=>frameFor('iso'));
  const coords=draft.nodes.map(project),minX=coords.length?Math.min(...coords.map(p=>p.x)):0,maxX=coords.length?Math.max(...coords.map(p=>p.x)):10000,minY=coords.length?Math.min(...coords.map(p=>p.y)):-5000,maxY=coords.length?Math.max(...coords.map(p=>p.y)):5000,
  baseScale=tab==='direct'?directFrame.baseScale:Math.min((W-100)/Math.max(1000,maxX-minX),(H-100)/Math.max(1000,maxY-minY)),
@@ -223,7 +221,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
   const host=findDirectHost(q,mode,presetVal,explicit);
   const result=mode==='support'?directSupport(draft,host.c.id,host.stationMm,presetVal,defaults):directInline(draft,host.c.id,host.stationMm,{...directPlacement,kind,...(kind!==directPlacement.kind?{catalogue:undefined}:{})});
   HoverStation(null);
-  commit(result.draft,'Placed '+result.id+' at exact station '+fmt(host.stationMm)+' mm');
+  commit(result.draft,'Placed '+result.id+' at exact station '+fmt(host.stationMm)+' mm'+('warning' in result&&typeof result.warning==='string'&&result.warning?' · '+result.warning:''));
   S({kind:mode==='support'?'support':'component',id:result.id});
  });
  const appendDirectPoint=(points:DirectPoint[],q:DirectPoint,exact=false)=>{
@@ -326,8 +324,8 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
       if(t==='direct'){
        Place(false);DirectFrame(frameFor(view));SetCanvasView(INITIAL_VIEW);
        setDock({inspectorOpen:true});
-      }else{
-       setDock({focusMode:false});
+      }else if(docks.focusMode){
+       modelStore.getState().toggleFocusMode(false);
       }
      }}>{({direct:'Direct model',profiles:'Profiles',joints:'Draw joints',components:'Draw components',cad:'CAD tools',supports:'Place supports',topofix:'TopoFix drawing',operating:'Operating data',review:'Review / export'})[t]}</button>
     ))}
@@ -339,8 +337,8 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
      <span className="cfdei-dock-sep"/>
      <button aria-pressed={docks.paletteOpen} onClick={()=>setDock({paletteOpen:!docks.paletteOpen})}>Palette</button>
      <button aria-pressed={docks.inspectorOpen} onClick={()=>setDock({inspectorOpen:!docks.inspectorOpen})}>Project setup</button>
-     <button aria-pressed={docks.tableOpen} onClick={()=>{const next=!docks.tableOpen;tablePinnedClosed.current=!next;setDock({tableOpen:next});}}>Master table</button>
-     {anyDirectDockOpen&&<button onClick={()=>{tablePinnedClosed.current=true;setDock({paletteOpen:false,inspectorOpen:false,tableOpen:false});}}>Collapse docks</button>}
+     <button aria-pressed={docks.tableOpen} onClick={()=>setDock({tableOpen:!docks.tableOpen})}>Master table</button>
+     {anyDirectDockOpen&&<button onClick={()=>setDock({paletteOpen:false,inspectorOpen:false,tableOpen:false})}>Collapse docks</button>}
     </>}
     <span className="cfdei-dock-sep"/>
     <button disabled={!history.length} onClick={undo}>Undo authoring</button>
@@ -386,7 +384,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
      <button onClick={fit}>Fit drawing</button>
     </div>
     <div className="cfdei-cad-stage-hud-right">
-     <button aria-pressed={docks.focusMode} onClick={()=>{const next=!docks.focusMode;setDock({focusMode:next,...(next?{paletteOpen:false,inspectorOpen:false,tableOpen:false}:{})});if(next)requestAnimationFrame(()=>canvasRef.current?.scrollIntoView({block:'start'}));}}>{docks.focusMode?'Restore authoring docks':'Focus drawing'}</button>
+     <button aria-pressed={docks.focusMode} onClick={()=>{const entering=!docks.focusMode;modelStore.getState().toggleFocusMode();if(entering)requestAnimationFrame(()=>canvasRef.current?.scrollIntoView({block:'start'}));}}>{docks.focusMode?'Restore authoring docks':'Focus drawing'}</button>
      <ViewportFullscreen target={canvasRef}/>
      <button onClick={fit}>Fit scene</button>
     </div>
@@ -442,7 +440,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
      onPoint={(pt,e)=>{
       if(tab==='direct'&&(directMode==='support'||directMode==='component')){
        const g=(e.target as Element).closest('[data-author-entity]'),m=g?.getAttribute('aria-label')?.match(/^Drawn component (\S+) /);
-       placeDirect(pt,directMode,defaults.supportPreset,directPlacement.kind,m?.[1]);return;
+       placeDirect(pt,directMode,defaults.supportPreset,directPlacement.kind,g?.getAttribute('data-host-pipe-id')??m?.[1]);return;
       }
       if(place&&!(e.target as Element).closest('[data-author-entity]'))previewPointAt(pt);
      }}>
@@ -464,8 +462,8 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
        return <ScreenSpaceSymbol key={s.id} x={q.x} y={q.y} invScale={invScale}
         kind={glyphKindForSupport(s.rows[0]?.kind??'REST')} color="#a7f3d0" angleDeg={angleDeg}
         selected={isSel} status="declared" badgeCount={s.rows.length} entityId={s.id}
-        ariaLabel={'Drawn support '+s.id} dataAttributes={{'data-author-entity':''}}
-        onClick={ev=>{ev.stopPropagation();S({kind:'support',id:s.id});}}
+        ariaLabel={'Drawn support '+s.id} dataAttributes={{'data-author-entity':'','data-host-pipe-id':s.hostPipeId}}
+        onClick={ev=>{if(tab==='direct'&&(directMode==='support'||directMode==='component'))return;ev.stopPropagation();S({kind:'support',id:s.id});}}
         onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();S({kind:'support',id:s.id});}}}
         title={`${s.id} · ${s.rows.map(r=>r.kind).join(' + ')} @ ${s.hostPipeId} (${s.stationMm.toFixed(1)} mm)`}/>;
       })}

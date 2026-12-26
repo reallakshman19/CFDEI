@@ -96,10 +96,10 @@ checks.push('H10 POS: Collision filter hides overlapping label while preserving 
 // H11 Positive: Method overlay staleness strictly coupled to draft revision
 const st = createAuthorStore();
 st.getState().replaceDraft(withSup, true);
-st.getState().setMethodOverlay('FIT', {status: 'current', summary: 'Span 1 mode 8.4 Hz'});
-assert.equal(isMethodOverlayCurrent(st.getState().methodOverlays.FIT, st.getState().draft.revision), true);
+st.getState().setMethodOverlay('FIT', {status: 'current', summary: 'Span 1 mode 8.4 Hz'}, st.getState().epoch);
+assert.equal(isMethodOverlayCurrent(st.getState().methodOverlays.FIT, st.getState().draft.revision, st.getState().epoch), true);
 st.getState().commit(rig.draft, st.getState().draft);
-assert.equal(isMethodOverlayCurrent(st.getState().methodOverlays.FIT, st.getState().draft.revision), false);
+assert.equal(isMethodOverlayCurrent(st.getState().methodOverlays.FIT, st.getState().draft.revision, st.getState().epoch), false);
 checks.push('H11 POS: Method overlay auto-invalidates on geometry revision change');
 
 // H12 Negative: Inline fitting colliding directly with hosted support refused
