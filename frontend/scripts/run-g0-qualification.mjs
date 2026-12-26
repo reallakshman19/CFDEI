@@ -8,10 +8,22 @@ const root=resolve(process.env.CFDEI_BROWSER_EVIDENCE??'browser-evidence'),out=j
 await mkdir(out,{recursive:true});
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const candidate=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-if(process.argv.includes('--require-complete')){
+if(process.argv.includes('--require-complete')||process.argv.includes('--require-public')){
  const r=await read(reportPath);assert.equal(r.candidate,candidate,'Receipt must match checked-out revision');
  console.log(JSON.stringify({candidate,status:r.status,held:r.held,failed:r.failed,engineeringRelease:r.engineeringRelease},null,2));
- assert.equal(r.status,'PASS','G0 incomplete: inspect independent and external fixture evidence');
+ if(process.argv.includes('--require-complete')){
+  assert.equal(r.status,'PASS','G0 incomplete: inspect independent and external fixture evidence');
+ }else{
+  assert.equal(r.publicStatus,'PASS','Public qualification failed');
+  assert.deepEqual(r.failed,[],'Public suites or worker verification failed');
+  assert.equal(r.engineeringRelease,'WITHHELD');
+  const authorized=new Set(['G0-01-SOURCE-HASHES','G0-01-SOURCE-RECONCILIATION','SKETCH_NUMERICS','SKETCH_BROWSER','G0-05-OPERATING-STATE']);
+  assert.ok(r.held.every(h=>authorized.has(h.id)&&h.status==='HELD'),'Unexpected hold is not authorized');
+  assert.equal(r.status,r.held.length?'HELD':'PASS');
+  if(process.env.GITHUB_STEP_SUMMARY)await writeFile(process.env.GITHUB_STEP_SUMMARY,
+   '## G0 public development gate: PASS\n\nFull evidence: **'+r.status+'**. Engineering release: **WITHHELD**.\n\n'+
+   r.held.map(h=>'- '+h.id+': '+(h.reason??'Independent evidence outstanding')).join('\n')+'\n',{flag:'a'});
+ }
  process.exit(0);
 }
 const suites=[],held=[];
@@ -24,7 +36,7 @@ const run=(name,args=['--experimental-strip-types','scripts/'+name+'.mjs'],execu
 };
 for(const name of ['test-g0-independent','test-author-catalogue-numerics','test-specialty-palette-numerics','test-cad-authoring-numerics','test-wt01-2x-authoring-numerics','test-spatial-operating-review-numerics','test-fit-spatial-numerics','test-shared-aiv-network-numerics','test-shared-fip-fiv-numerics','test-v15-fit-network-numerics','test-integrated-authoring-scale','test-audit-remediation-numerics','test-uxg-desktop-presentation'])await run(name);
 await run('verify-g0-scale-independent',['scripts/verify-g0-scale-independent.py',join(root,'integrated-authoring','industrial-1000-expected.uxml')],process.env.PYTHON??'python3');
-for(const name of ['test-audit-remediation-browser','test-author-catalogue-browser','test-specialty-palette-browser','test-cad-authoring-browser','test-spatial-operating-review-browser','test-wt01-2x-authoring-browser','test-fit-nonplanar-reference-browser','test-shared-aiv-network-browser','test-shared-fip-fiv-browser','test-integrated-authoring-scale-browser','test-uxg-desktop-browser','test-author-support-catalogue-browser','test-author-operating-data-browser','test-author-topofix-browser','test-fit-source-span-browser','test-v1-fit-restraint-browser','test-v2-flare-browser','test-v15-fit-network-browser','verify-integrated-cross-module','verify-offline-desktop'])await run(name);
+for(const name of ['test-audit-remediation-browser','test-author-catalogue-browser','test-specialty-palette-browser','test-cad-authoring-browser','test-spatial-operating-review-browser','test-wt01-2x-authoring-browser','test-fit-nonplanar-reference-browser','test-shared-aiv-network-browser','test-shared-fip-fiv-browser','test-integrated-authoring-scale-browser','test-uxg-desktop-browser','test-author-support-catalogue-browser','test-author-operating-data-browser','test-author-topofix-browser','test-fit-source-span-browser','test-fit-spatial-browser','test-v1-fit-restraint-browser','test-v2-flare-browser','test-v15-fit-network-browser','verify-integrated-cross-module','verify-offline-desktop'])await run(name);
 const manifest=await read(new URL('../tests/fixtures/authoring/worker-sha256-baseline.json',import.meta.url));
 const workers=[];for(const [name,expected] of Object.entries(manifest.workers)){
  let actual=null;try{actual=createHash('sha256').update(await readFile(new URL('../dist/assets/'+name,import.meta.url))).digest('hex')}catch{}
