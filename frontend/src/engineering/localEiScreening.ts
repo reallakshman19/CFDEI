@@ -1,5 +1,6 @@
 import {number,optional,selection,type EngineeringResult,type FieldValues} from "./values.ts";
 import {physicalCavitation} from "./cavitationDisposition.ts";
+import {transientInitialPressure,transientPhaseGate} from "./transientPhase.ts";
 
 export function aiv(v:FieldValues):EngineeringResult {
   const basis=selection(v,"pressure_basis",["absolute","gauge"] as const);
@@ -32,20 +33,26 @@ export function aiv(v:FieldValues):EngineeringResult {
 export function transient(v:FieldValues):EngineeringResult {
   const rho=number(v,"density_kg_m3",0,true), c=number(v,"wave_speed_m_s",0,true);
   const change=number(v,"delta_velocity_m_s"), mode=selection(v,"event",["fast_bound","reservoir_ramp"] as const);
-  const signed=-rho*c*change;
-  const id=optional(v,"pipe_id_m",0,true);
-  const values:EngineeringResult["values"]={wave_speed_m_s:c,joukowsky_dp_pa:signed,
-    fast_force_n:id===undefined?null:signed*Math.PI*id**2/4,adjusted_lof:null};
-  const warnings=["Joukowsky pressure is the signed instantaneous change for a one-phase model. It does not determine closure-adjusted LOF."];
-  if(mode==="fast_bound")return {values,warnings};
+  const signed=-rho*c*change,initial=transientInitialPressure(v);
+  const id=optional(v,"pipe_id_m",0,true),force=id===undefined?null:signed*Math.PI*id**2/4;
+  if(!Number.isFinite(signed)||force!==null&&!Number.isFinite(force))throw Error("Transient calculation outside finite numerical domain");
+  const values:EngineeringResult["values"]={wave_speed_m_s:c,joukowsky_dp_pa:signed,adjusted_lof:null};
+  const warnings=["Joukowsky pressure is the signed instantaneous diagnostic change for a one-phase model. It does not determine closure-adjusted LOF."];
+  if(mode==="fast_bound"){
+    const gate=transientPhaseGate(v,initial,[0,0],[0,signed],force);
+    return {values:{...values,...gate.values},warnings:[...warnings,...gate.warnings]};
+  }
   const roundTrip=2*number(v,"reach_m",0,true)/c, ramp=number(v,"ramp_s",0,true);
-  const duration=number(v,"duration_s",0,true),initial=number(v,"initial_p_abs_pa",0,true);
+  const duration=number(v,"duration_s",0,true);
+  if(initial===undefined)throw Error("Initial absolute pressure or explicit gauge pressure plus absolute reference required for reflected trace");
   const reflections=Math.floor(duration/roundTrip);
   if(!Number.isFinite(reflections)||reflections>500)throw Error("Limit this reflected-wave case to 500 round trips");
+  // This prescribed-ramp superposition is piecewise linear. Including every
+  // ramp/reflection breakpoint plus both ends exactly bounds its valve trace.
   const time=new Set([0,duration]);
   for(let j=0;j<=reflections;j++){
     const t=j*roundTrip;
-    time.add(t);
+    if(t<=duration)time.add(t);
     if(t+ramp<=duration)time.add(t+ramp);
   }
   const x=[...time].sort((a,b)=>a-b);
@@ -57,11 +64,18 @@ export function transient(v:FieldValues):EngineeringResult {
     return rho*c*(2*reflected-rampChange(t));
   });
   const minimum=Math.min(...y),maximum=Math.max(...y);
+  if(y.some(a=>!Number.isFinite(a)))throw Error("Transient pressure trace is nonfinite");
   Object.assign(values,{round_trip_s:roundTrip,fast_wave_dp_pa:ramp<=roundTrip?signed:null,
-    dp_valve_min_pa:minimum,dp_valve_max_pa:maximum,min_abs_pa:initial+minimum});
-  warnings.push("Lossless fixed reservoir and prescribed downstream velocity ramp.");
-  if(initial+minimum<=0)warnings.push("The linear trace reaches nonphysical absolute pressure. The one-phase model is outside its domain.");
-  return {values,warnings,series:[{label:"Valve pressure change (Pa) vs time (s)",x,y}]};
+    dp_valve_min_pa:minimum,dp_valve_max_pa:maximum});
+  warnings.push("Lossless fixed reservoir and prescribed downstream velocity ramp; computed extrema and interpolated first vapor-boundary crossing are valve-only diagnostics.");
+  const gate=transientPhaseGate(v,initial,x,y,force);
+  return {values:{...values,...gate.values},warnings:[...warnings,...gate.warnings],series:[{label:"Valve pressure change (Pa) vs time (s)",x,y}]};
+}
+
+/** Stale/imported pre-R03 values must never regain current-result status. */
+export function validTransientResult(v:FieldValues,result:EngineeringResult):boolean{
+ try{const expected=transient(v);return JSON.stringify(expected)===JSON.stringify(result);}
+ catch{return false;}
 }
 
 export function cavFlash(v:FieldValues):EngineeringResult {

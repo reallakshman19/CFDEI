@@ -37,10 +37,12 @@ export function plotCoordinates(series:{x:number[];y:number[]},width=410,height=
 }
 // Only presentation-side constraints on individual fields, same admitted domain as existing solver.
 export function processNumericInvalid(method:ProcessMethod,key:string,raw:string,values:FieldValues):boolean{
+ if(method==='TRANS'&&key==='phase_property_basis')return raw.trim()===''&&raw!=='';
  if(raw.trim()==='')return raw!=='';
  const n=Number(raw);if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw.trim())||!Number.isFinite(n))return true;
  if(method==='AIV'&&(key==='up_pa'||key==='down_pa'))return values.pressure_basis==='absolute'&&n<=0;
- if(method==='TRANS'&&key==='delta_velocity_m_s')return false;
+ if(method==='TRANS'&&['delta_velocity_m_s','initial_p_gauge_pa'].includes(key))return false;
+ if(method==='TRANS'&&key==='pressure_uncertainty_pa')return n<0;
  if(method==='CAV_FLASH'&&key==='valve_fl')return n<=0||n>1;
  if(method==='AIV'&&key==='gamma')return n<=1;
  return n<=0;

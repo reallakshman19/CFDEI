@@ -38,7 +38,7 @@ export function ProcessVisualDiagram({method,values:v,engineeringUnits:eng,hot}:
    <text x="72" y="60" className="r15-axis" textAnchor="middle">Reservoir</text><text x="454" y="94" className="r15-axis" textAnchor="middle">Valve</text>
    {hot('event',121,60,'Model')}{hot('wave_speed_m_s',282,60,'Declared wave speed')}
    {hot('reach_m',161,91,'Reservoir to valve length')}{hot('delta_velocity_m_s',275,163,'Signed velocity change')}
-   {hot('ramp_s',35,198,'Ramp time')}{hot('duration_s',171,198,'Observation duration')}{hot('initial_p_abs_pa',330,198,'Initial absolute pressure')}
+   {hot('ramp_s',35,198,'Ramp time')}{hot('duration_s',171,198,'Observation duration')}{hot(v.pressure_basis==='gauge'?'initial_p_gauge_pa':'initial_p_abs_pa',330,198,v.pressure_basis==='gauge'?'Initial gauge pressure':'Initial absolute pressure')}
    <text x="260" y="235" className="r15-axis" textAnchor="middle">Schematic only · no actual network or valve travel law</text>
   </g>;
  }
@@ -76,7 +76,7 @@ export function ProcessReadouts({method,values:v,result,engineeringUnits:eng}:{m
   {ramp&&<ProcessPlot title="Prescribed downstream velocity input" series={ramp} xUnit="s" yUnit="m/s" kind="input-ramp"/>}
   {trace&&<ProcessPlot title="Current computed valve pressure change" series={trace} xUnit="s" yUnit="Pa" kind="worker-trace"/>}
   {!trace&&<p>{v.event==='fast_bound'?'Fast bound only: no reflected-wave trace.':'No current reflected-wave trace; enter complete ramp inputs and calculate.'}</p>}
-  {result&&<p>Signed instantaneous pressure change: {typeof result.values.joukowsky_dp_pa==='number'?fmt(result.values.joukowsky_dp_pa)+' Pa':'not assessed'}. {typeof result.values.min_abs_pa==='number'&&result.values.min_abs_pa<=0?'Nonphysical absolute pressure: one-phase linear model outside its domain.':''} Closure-adjusted LOF remains unassessed.</p>}
+  {result&&<p>{String(result.values.phase_disposition??'DIAGNOSTIC_ONLY')} · Diagnostic signed instantaneous pressure change: {typeof result.values.joukowsky_dp_pa==='number'?fmt(result.values.joukowsky_dp_pa)+' Pa':'not assessed'}. {typeof result.values.min_abs_pa==='number'&&result.values.min_abs_pa<=0?'Nonphysical absolute pressure: one-phase linear model outside its domain.':''} Closure-adjusted LOF and dynamic load adoption remain unassessed/unauthorized.</p>}
  </div>}
  {method==='CAV_FLASH'&&<div className="r152-readouts" aria-label="Cavitation comparison and limits">
   <p>Local minimum pressure: {pressureText(method,v,'p_local_abs_pa',eng)}. Valve-specific recovery factor: {String(v.valve_fl??'').trim()||'not entered'}. Missing local pressure is not inferred from recovery factor.</p>
