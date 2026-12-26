@@ -1,1 +1,112 @@
-{"schema":"CFDEI-cumulative-engineering-stage-qualification/1","through":7,"stages":[{"phaseIds":["R07"],"tests":[{"id":"r07-common-evidence-numerics","runner":"node","args":["--experimental-strip-types","scripts/test-r07-common-evidence-numerics.mjs"]},{"id":"r07-common-evidence-browser","runner":"node","args":["scripts/test-r07-common-evidence-browser.mjs"]}],"scope":"Common immutable source/operating case/coverage evidence only; engineering release held"}]}
+{
+  "schema": "CFDEI-cumulative-engineering-stage-qualification/1",
+  "through": 10,
+  "stages": [
+    {
+      "phaseIds": [
+        "R07"
+      ],
+      "tests": [
+        {
+          "id": "r07-common-evidence-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r07-common-evidence-numerics.mjs"
+          ]
+        },
+        {
+          "id": "r07-common-evidence-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r07-common-evidence-browser.mjs"
+          ]
+        }
+      ],
+      "scope": "Common immutable source/operating case/coverage evidence only; engineering release held"
+    },
+    {
+      "phaseIds": [
+        "R08"
+      ],
+      "scope": "Bounded reviewed linear 3D structural modal/static diagnostics; frozen exact-mesh independent comparisons; no engineering release or common operating data adoption",
+      "tests": [
+        {
+          "id": "r08-reviewed-spatial-independent",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r08-reviewed-spatial-independent.mjs"
+          ]
+        },
+        {
+          "id": "r08-frozen-shape-comparator",
+          "runner": "node",
+          "args": [
+            "scripts/test-r08-frozen-shape-comparator.mjs"
+          ]
+        },
+        {
+          "id": "r08-reviewed-spatial-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r08-reviewed-spatial-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R09"
+      ],
+      "scope": "Bounded opt-in already-constrained translational matrix diagnostic; no common-source or actual piping-frame load adoption; engineering release held",
+      "tests": [
+        {
+          "id": "r09-frozen-python-reference",
+          "runner": "python",
+          "args": [
+            "tests/fixtures/r09-independent/test_reference.py"
+          ]
+        },
+        {
+          "id": "r09-dynamic-independent",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r09-dynamic-independent.mjs"
+          ]
+        },
+        {
+          "id": "r09-dynamic-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r09-dynamic-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R10"
+      ],
+      "scope": "Explicit reviewed source-linked straight physical support spans; no automatic common case transfer, dynamic response, source authority or engineering release",
+      "tests": [
+        {
+          "id": "r10-reviewed-physical-spans-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r10-physical-spans.mjs"
+          ]
+        },
+        {
+          "id": "r10-reviewed-physical-spans-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r10-physical-spans-browser.mjs"
+          ]
+        }
+      ]
+    }
+  ]
+}
