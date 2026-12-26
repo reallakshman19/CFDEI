@@ -1,11 +1,11 @@
 {
-  "sourceBase": "R02 CAV physical pressure precedence; unaffected R01 worker hashes retained",
-  "previousManifest": "worker-sha256-r01.json",
+  "sourceBase": "R03; unaffected previous worker hashes retained",
+  "previousManifest": "worker-sha256-r02.json",
   "changedWorkers": [
     {
-      "old": "worker-Bh73SkGP.js",
-      "new": "worker-FyeQXiU6.js",
-      "reason": "Shared calculation worker adds typed cavitation physical disposition and preserves non-governing historical score"
+      "old": "worker-FyeQXiU6.js",
+      "new": "worker-iEmW7hlu.js",
+      "reason": "Shared calculation worker adds explicit transient phase/vapor guard; historic pressure arithmetic preserved"
     }
   ],
   "workers": {
@@ -16,6 +16,6 @@
     "slugCandidateWorker-DKqvQrs_.js": "3e350c0c086350687a45d318a9bdf05824306fe5f75c505aa1684899c6a72841",
     "spatialFrameWorker-PQCnon9B.js": "7d3087aa863a291e786676320ffb8478c72758028de09755528eab9384268914",
     "spatialReviewedWorker-MuoxG8HF.js": "2408d266178f5eca8b9a4aa0543105b341fb8179638cec25bd51cd9780b2e9de",
-    "worker-FyeQXiU6.js": "cefb9555fc53ce231353c3196ceda963dd1d9b18670a56159c4aa3fd843397a6"
+    "worker-iEmW7hlu.js": "c841392a0bd4d9eb6219324d4dbcf910b6915e80e67ec5d798df8eb2991e203d"
   }
 }

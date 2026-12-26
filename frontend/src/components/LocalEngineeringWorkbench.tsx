@@ -5,6 +5,7 @@ import {usePreparedCaseExport} from "../hooks/usePreparedCaseExport";
 import {beginBrowserRun} from "../engineering/browserRuns";
 import {validGraphNumerics} from "../engineering/branchedAcoustic";
 import {eiFip} from "../engineering/eiFip";
+import {validTransientResult} from "../engineering/localEiScreening";
 import {methods,type Method} from "../engineering/runner";
 import {methodBasis,inputGroup,evidenceCategory,methodLimit} from "../engineering/guidedCase";
 import {dfgCellCounts,dfgPlan,readDfgInputs} from "../engineering/dfgFlow";
@@ -61,6 +62,7 @@ function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
     try{valid=method==="BRANCH_ACOUSTIC"?validGraphNumerics(value.result,Number(value.inputs.modes),Number(value.inputs.tolerance)):JSON.stringify(value.result.values)===JSON.stringify(eiFip(value.inputs).values);}catch{/* Invalid prior EI domain or numerical result. */}
     if(!valid){value.result=null;value.status="Prior FIP result not current under R01 safeguards; inputs retained, recalculate.";}
    }
+   if(value?.result&&method==="TRANS"&&!validTransientResult(value.inputs,value.result)){value.result=null;value.status="Prior transient result not current under R03 phase guard; inputs retained, recalculate."; }
    return value?.revision===methodRevision&&value.method===method&&value.inputs&&typeof value.inputs==="object"?value:null;
  }catch{return null;}
 }
@@ -229,7 +231,9 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
    if(method==="FLOW2D"&&["radius_m","center_x_m","center_y_m"].includes(key))return values.geometry==="cylinder";
    if(method==="TW"&&["root_translation_n_m","root_rotation_nm_rad"].includes(key))return values.mounting==="springs";
    if(method==="TW"&&key==="sensor_point_location_m")return values.sensor_point_mass_kg!==undefined&&values.sensor_point_mass_kg!=="";
-   if(method==="TRANS"&&["reach_m","ramp_s","duration_s","initial_p_abs_pa"].includes(key))return values.event==="reservoir_ramp";
+   if(method==="TRANS"&&["reach_m","ramp_s","duration_s"].includes(key))return values.event==="reservoir_ramp";
+   if(method==="TRANS"&&["initial_p_gauge_pa","reference_pa"].includes(key))return values.pressure_basis==="gauge"||String(values[key]??"").trim()!=="";
+   if(method==="TRANS"&&key==="initial_p_abs_pa")return values.pressure_basis!=="gauge"||String(values[key]??"").trim()!=="";
    if(method==="AIV"&&key==="reference_pa")return values.pressure_basis==="gauge";
    if(key==="reduced_length_m")return values.geometry==="stepped"||values.shape==="stepped";
    if(method==="FIP"&&["source_pressure_pa","attenuation_np_m","forced_termination"].includes(key))return values.forcing_hz!==undefined&&values.forcing_hz!=="";
@@ -332,7 +336,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
             {f.options?<select {...a11y} data-field={f.key} value={values[f.key]??""} onChange={e=>method==="FIT"&&f.key==="units"?switchUnits(e.target.value):editField(e.target.value)}><option value="">Choose</option>{f.options.map(x=><option key={x}>{x}</option>)}</select>:
             f.wide?<textarea {...a11y} data-field={f.key} value={values[f.key]??""} onChange={e=>editField(e.target.value)}/>:
             displayUnit?<DisplayNumberInput key={f.key+displayUnit.symbol} {...a11y} data-field={f.key} value={values[f.key]} unit={displayUnit} onEdit={editField}/>:
-            <input {...a11y} data-field={f.key} inputMode={f.key==="source"?"text":"decimal"} value={values[f.key]??""} onChange={e=>editField(e.target.value)}/>}
+            <input {...a11y} data-field={f.key} inputMode={["source","phase_property_basis"].includes(f.key)?"text":"decimal"} value={values[f.key]??""} onChange={e=>editField(e.target.value)}/>}
             {req.hint&&<small className="field-hint" id={helpId}>{req.hint}</small>}
             {displayUnit&&<small className="field-hint">Stored: {values[f.key]??"—"} {displayUnit.canonical}</small>}
             {(adopted||modelApplied)&&<small className="effective-field" data-effective-field={f.key}>Effective: {shown}{displayUnit?" "+displayUnit.symbol:""} · {adopted?"reviewed pure-fluid property":"adopted FIT structural mode"}. Editable field retains manual value; editing removes adoption.</small>}

@@ -50,7 +50,7 @@ try{
  const methods=[
   ['FIT','Water','liquid',315,2.6,{}],['FIP_EI','Methane','gas',310,2.05,{}],['TW_EI','Nitrogen','gas',300,1.55,{}],
   ['AIV','CarbonDioxide','gas',305,1.05,{pressure_basis:'absolute',up_pa:1050000,down_pa:100000,mass_kg_s:5,temperature_k:305,molar_mass_kg_kmol:28.97,sonic_factor:'nonsonic'}],
-  ['TRANS','Water','liquid',315,2.6,{initial_p_abs_pa:2600000}],['CAV_FLASH','Propane','liquid',300,3,{p_up_abs_pa:3000000,p_down_abs_pa:2000000}],
+  ['TRANS','Water','liquid',315,2.6,{initial_p_abs_pa:2600000,temperature_k:315}],['CAV_FLASH','Propane','liquid',300,3,{p_up_abs_pa:3000000,p_down_abs_pa:2000000}],
  ];
  const rows=methods.map(([method,fluid,phase,T,P,extra])=>({...profiles[method].reference,...extra,case_id:method,line_id:method,method,phase,property_mode:'coolprop-pure',property_fluid:fluid,property_temperature_k:T,property_pressure_mpa_abs:P}));
  rows.push({...rows[0],case_id:'BAD-MIXTURE',line_id:'BAD-MIXTURE',property_fluid:'Methane&Water'},{...rows[0],case_id:'BAD-T',line_id:'BAD-T',property_temperature_k:500},{...rows[0],case_id:'MANUAL',line_id:'MANUAL',property_mode:'manual',property_fluid:undefined,property_temperature_k:undefined,property_pressure_mpa_abs:undefined});
