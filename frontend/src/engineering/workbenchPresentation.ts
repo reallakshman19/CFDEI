@@ -25,6 +25,7 @@ export function fieldRequirement(method:Method,f:Field,v:FieldValues):Requiremen
   if(k==="reference_pa")return conditional("Needed for comparing gauge pressures on an absolute datum.");
   if(["mass_kg_s","temperature_k","molar_mass_kg_kmol","sonic_factor"].includes(k))return conditional("Needed together for gas-device source power; pressure comparison is separate.");
  }
+ if(method==="TRANS"&&["phase","pressure_basis","initial_p_abs_pa","initial_p_gauge_pa","reference_pa","temperature_k","p_vapor_pa","pressure_uncertainty_pa","phase_property_basis"].includes(k))return conditional("Explicit pressure datum, liquid phase, property evidence and uncertainty required for the phase-domain bound; otherwise diagnostic only.");
  if(method==="CAV_FLASH"&&k==="valve_fl")return conditional("Needed for historical empirical LOF only; physical review can still be reported.");
  if(method==="SBC"){
   if(["geometry_score","location_score","main_lof"].includes(k))return conditional("All three EI inputs are needed for the LOF score.");
@@ -41,14 +42,14 @@ export function namedErrorField(error:string,fields:Field[]){
  const direct=fields.find(f=>error===("Select "+f.key)||error.startsWith(f.key+" ")||error.startsWith("Select "+f.key+" "));
  if(direct)return direct.key;
  // Cross-field errors have a clear starting field, not a new validation rule.
- const known:[string,string][]=[["Wall leaves no internal flow area","wall_m"],["ID contradicts OD and wall","id_m"],["Supply mass flow or velocity","velocity_m_s"],["Require positive absolute pressures","up_pa"],["Require liquid upstream","p_up_abs_pa"],["Local pressure exceeds upstream","p_local_abs_pa"],["declared local minimum","p_local_abs_pa"],["Valve recovery factor must","valve_fl"],["Bore must be smaller","id_m"],["Select a supported input unit","units"]];
+ const known:[string,string][]=[["Wall leaves no internal flow area","wall_m"],["ID contradicts OD and wall","id_m"],["Supply mass flow or velocity","velocity_m_s"],["Require positive absolute pressures","up_pa"],["Require liquid upstream","p_up_abs_pa"],["Require consistent absolute pressures: liquid upstream above Pv","p_up_abs_pa"],["Local pressure exceeds upstream","p_local_abs_pa"],["declared local minimum","p_local_abs_pa"],["Valve recovery factor must","valve_fl"],["Bore must be smaller","id_m"],["Select a supported input unit","units"]];
  const match=known.find(([prefix,key])=>error.startsWith(prefix)&&fields.some(f=>f.key===key));return match?.[1];
 }
 export type DisplayUnit={symbol:string;canonical:string;factor:number};
 export function inputDisplayUnit(method:Method,k:string,v:FieldValues):DisplayUnit|undefined{
  if(method==="FIT"&&v.units==="US")return undefined;
  if(k==="young_pa")return {symbol:"GPa",canonical:"Pa",factor:1e9};
- if(["up_pa","down_pa","reference_pa","p_up_abs_pa","p_down_abs_pa","p_vapor_pa","p_local_abs_pa","pressure_uncertainty_pa","initial_p_abs_pa"].includes(k))return {symbol:"MPa",canonical:"Pa",factor:1e6};
+ if(["up_pa","down_pa","reference_pa","p_up_abs_pa","p_down_abs_pa","p_vapor_pa","p_local_abs_pa","initial_p_abs_pa","initial_p_gauge_pa","pressure_uncertainty_pa"].includes(k))return {symbol:"MPa",canonical:"Pa",factor:1e6};
  if((method==="FIT"&&["od_m","wall_m","id_m"].includes(k))||(["TW","TW_EI","SBC"].includes(method)&&["length_m","root_od_m","tip_od_m","bore_m","reduced_length_m","od_m","id_m","sensor_point_location_m"].includes(k)))return {symbol:"mm",canonical:"m",factor:.001};
 }
 export function displayUnitLabel(label:string,u:DisplayUnit){return label.replace("("+u.canonical+")","("+u.symbol+")").replace("("+u.canonical+" absolute)","("+u.symbol+" absolute)");}

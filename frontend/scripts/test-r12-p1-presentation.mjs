@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {physicalCavitation} from "../src/engineering/cavitationDisposition.ts";
 import {canonicalValue,displayValue,inputDisplayUnit,fieldRequirement,frequencyBasis,namedErrorField,engineeringResultValue} from "../src/engineering/workbenchPresentation.ts";
 import {profiles} from "../src/engineering/profiles.ts";
 import {run} from "../src/engineering/runner.ts";
@@ -29,4 +30,11 @@ assert.equal(fieldRequirement("FIT",field("FIT","gas_density_kg_m3"),{phase:"mul
 assert.equal(fieldRequirement("FIT",field("FIT","viscosity_pa_s"),{phase:"gas"}).kind,"Conditional");
 assert.equal(namedErrorField("Supply mass flow or velocity",profiles.FIT.fields),"velocity_m_s");
 assert.equal(namedErrorField("Wall leaves no internal flow area",profiles.FIT.fields),"wall_m");
+// Preserve the R02 validator and route its cross-field error to the first
+// appropriate pressure input, without misidentifying another mechanism.
+let cavError;try{physicalCavitation(50000,40000,100000,undefined,undefined,null);}catch(e){cavError=e.message;}
+assert.match(cavError,/^Require consistent absolute pressures: liquid upstream above Pv/);
+assert.equal(namedErrorField(cavError,profiles.CAV_FLASH.fields),"p_up_abs_pa");
+assert.equal(namedErrorField(cavError,profiles.FIT.fields),undefined);
+assert.equal(namedErrorField("Require liquid upstream",profiles.CAV_FLASH.fields),"p_up_abs_pa");
 console.log(JSON.stringify({conversionCases:cases.length,invalidConversions:6,blankPreserved:true,fitUsUnchanged:true,numericParity:true,quantityTypes:true,conditionalRules:true}));
