@@ -1,7 +1,9 @@
-import {useEffect,useRef,useState} from 'react';
+import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {SCALE_TIERS,scaleDigest,type ScaleInput,type UniformScaleReceipt} from '../engineering/diagnostics/uniformScale';
 import {beginBrowserRun} from '../engineering/browserRuns';
+const LargeAuthoringPanel=lazy(()=>import("./LargeAuthoringPanel"));
 export default function UniformScaleDiagnosticPanel(){
+ const [largeOpen,LargeOpen]=useState(false);
  const [n,N]=useState<number>(1000),[reviewed,R]=useState(false),[receipt,S]=useState<UniformScaleReceipt|null>(null),[status,T]=useState('UNASSESSED · review synthetic fixture'),[running,U]=useState(false);
  const worker=useRef<Worker|null>(null),generation=useRef(0),release=useRef<(()=>void)|null>(null);
  const releaseRun=()=>{release.current?.();release.current=null};
@@ -22,7 +24,7 @@ export default function UniformScaleDiagnosticPanel(){
  return <details><summary>R23 · bounded scalable synthetic modal diagnostic (not full model solve)</summary>
  <section aria-label="R23 scalable synthetic modal diagnostic">
  <p>One independent 20 m simply-supported uniform water-filled pipe fixture, OD 168.3 mm, wall 7.11 mm, E 200 GPa, metal 7850 kg/m³, fluid 998 kg/m³. One transverse scalar DOF per interior node. Not your authored geometry or a general sparse frame solver.</p>
- <p>Current authoring limit remains 1,000 exact joints; 5,000 / 10,000 authored joints and full-network solutions are not verified. Existing solver/editor envelopes remain unchanged. The diagnostic's analysis-node count is not the authoring joint count.</p>
+ <p>Normal interactive authoring limit remains 1,000 exact joints. A separate synthetic batch authoring diagnostic is available below; neither diagnostic qualifies general full-network solutions. The modal diagnostic's analysis-node count is not the authored joint count.</p>
  <label>Diagnostic free scalar DOF<select aria-label="Diagnostic free scalar DOF" value={n} onChange={e=>{stop('STALE · tier changed; review required');N(Number(e.target.value));R(false)}}>{SCALE_TIERS.map(k=><option key={k} value={k}>{k.toLocaleString('en-US')}</option>)}</select></label>
  <p><label><input type="checkbox" checked={reviewed} onChange={e=>{stop('UNASSESSED · review changed');R(e.target.checked)}}/>Review fixed synthetic fixture and one-plane simply-supported assumptions</label></p>
  <div className="local-actions"><button disabled={!reviewed||running} onClick={run}>Run synthetic scale diagnostic</button><button disabled={!running} onClick={()=>stop('CANCELLED · no receipt adopted')}>Cancel synthetic scale diagnostic</button></div>
@@ -30,5 +32,6 @@ export default function UniformScaleDiagnosticPanel(){
  {receipt&&<section aria-label="R23 current synthetic receipt"><p>{receipt.physicalSpanCount} synthetic physical span; {receipt.analysisNodes} analysis nodes; {receipt.freeScalarDof} free scalar DOF; {receipt.constrainedScalarDof} constrained; mesh {receipt.meshStepM.toPrecision(6)} m. Typed eigenvector buffers {receipt.allocatedBytes} bytes. Kernel {receipt.elapsedMs.toFixed(3)} ms.</p>
  <table><caption>Synthetic discrete sine frequencies</caption><thead><tr><th>Mode</th><th>Hz</th><th>Laplacian residual</th></tr></thead><tbody>{receipt.modes.map(m=><tr key={m.mode}><td>{m.mode}</td><td>{m.frequencyHz.toPrecision(10)}</td><td>{m.relativeLaplacianResidual.toExponential(3)}</td></tr>)}</tbody></table>
  <ul>{receipt.limitations.map(x=><li key={x}>{x}</li>)}</ul><button onClick={exportReceipt}>Export synthetic scale receipt</button></section>}
+ <button aria-expanded={largeOpen} onClick={()=>LargeOpen(v=>!v)}>{largeOpen?"Hide separate large authoring":"Open separate large authoring"}</button>{largeOpen&&<Suspense fallback={<p>Loading separate batch authoring…</p>}><LargeAuthoringPanel/></Suspense>}
  </section></details>;
 }

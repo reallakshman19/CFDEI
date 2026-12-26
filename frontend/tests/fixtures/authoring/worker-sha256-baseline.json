@@ -1,21 +1,26 @@
 {
-  "sourceBase": "R19\u2013R23 bounded opt-in diagnostics with exact worker lineage",
-  "previousManifest": "worker-sha256-r18.json",
+  "sourceBase": "R23 expanded opt-in industrial developer scale diagnostics",
+  "previousManifest": "worker-sha256-r23-bounded.json",
   "changedWorkers": [
     {
-      "old": "worker-BI3P-f-Y.js",
-      "new": "worker-Bxy2lq07.js",
-      "reason": "R19 reviewed thermowell inertia and signed static load; legacy defaults unchanged"
+      "old": null,
+      "new": "sparseTreeFrame.worker-S6C8Qilz.js",
+      "reason": "separate reviewed synthetic planar branched sparse frame diagnostic"
     },
     {
       "old": null,
-      "new": "sbcReviewedFrameWorker-CV_TZiqd.js",
-      "reason": "R20 separate reviewed planar SBC diagnostic"
+      "new": "r23AcousticTreeWorker-DOPZJsbm.js",
+      "reason": "separate bounded ideal acoustic tree worker"
     },
     {
       "old": null,
-      "new": "uniformScale.worker-DqI_-TE4.js",
-      "reason": "R23 separate fixed synthetic scalar scale worker"
+      "new": "aivRouteScale.worker-CDKnvCZ7.js",
+      "reason": "separate explicit AIV source-to-point route scale worker"
+    },
+    {
+      "old": null,
+      "new": "largeAuthoring.worker-BkFj_3xT.js",
+      "reason": "separate reviewed fixed-recipe large batch authoring worker with explicit verification"
     }
   ],
   "workers": {
@@ -32,6 +37,10 @@
     "prescribedSlugWorker-vENPNyRU.js": "a4645dc758dc804c5241e4417217af3e0d0f5c30352b15be7708085a2dc372b2",
     "worker-Bxy2lq07.js": "5b43bf43e51fe9eb829e8b40ef43662fe2b85d0620b6636b893a6e097bc5b1d4",
     "sbcReviewedFrameWorker-CV_TZiqd.js": "bd79306ec05ce69ecfe4cbfdf791cb1c37e06e185a74043aa159a8f0576e1e21",
-    "uniformScale.worker-DqI_-TE4.js": "d2cbc8347061329264b2792dfd60a5f211f662834f00ca45f40caff8312581c5"
+    "uniformScale.worker-DqI_-TE4.js": "d2cbc8347061329264b2792dfd60a5f211f662834f00ca45f40caff8312581c5",
+    "sparseTreeFrame.worker-S6C8Qilz.js": "208d05ebd9194bf4d92859fef27058a8feba12c86ff3a87847050245de8d3f08",
+    "r23AcousticTreeWorker-DOPZJsbm.js": "faca8fa5380dbaf4992d2ab39e8fa01db1fe240a23be555640a84b7c324c97b3",
+    "aivRouteScale.worker-CDKnvCZ7.js": "940294592621946f4b40aa19623e86b04124d64cd2d93fcc07e4963ee508fe84",
+    "largeAuthoring.worker-BkFj_3xT.js": "263a633f62b4a639050372c7955ed9efa8671564ed69fae5249f29632e0b209f"
   }
 }
