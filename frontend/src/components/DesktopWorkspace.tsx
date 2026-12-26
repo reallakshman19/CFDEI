@@ -20,7 +20,7 @@ export function jumpToWorkspaceAnchor(kind:'model'|'operating'|'review'){
  const hidden=el.closest('details:not([open])') as HTMLDetailsElement|null;
  if(hidden)hidden.open=true;
  if(el instanceof HTMLDetailsElement){el.open=true;const strip=document.querySelector<HTMLElement>('.uxg-navigation-strip');el.style.scrollMarginTop=Math.ceil((strip?.getBoundingClientRect().height??38)+8)+'px';}
- el.scrollIntoView({block:'start'});el.focus({preventScroll:true});return true;
+ el.scrollIntoView({block:'start'});el.focus({preventScroll:true});if(kind==='operating'&&el instanceof HTMLButtonElement&&el.getAttribute('aria-pressed')==='false')el.click();return true;
 }
 export function DesktopModeBar({view,onView,children}:{view:DesktopView;onView:(v:DesktopView)=>void;children?:ReactNode}){
  const [hint,H]=useState('');

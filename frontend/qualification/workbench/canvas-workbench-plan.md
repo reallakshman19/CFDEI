@@ -14,3 +14,13 @@ Base 93bae689fef7dba0f112b6109ef4573bbc07cd36. Owner approved redesign, 70% of a
 | C06 | Exact-head local numerical/worker/browser regression, hosted canvas and existing checks. | 55 frozen numeric scripts and checksums; browser receipts; existing solver workers byte-identical where applicable; no engineering qualification or solver-default changes. |
 
 The 70% metric is the visible interactive canvas rectangle minus obstructing overlays divided by browser content viewport area. It is not bounding container width or pipe ink area, and native fullscreen cannot substitute for normal mode. Open inspector/explorer intentionally occupy additional area; record separately. No synthetic control is claimed to be the owner's plant UXML. Exact engineering analysis source and source holds remain authoritative.
+
+## C07–C10 follow-on (modeless forms / source repair)
+| ID | Scope | Completion evidence |
+|---|---|---|
+| C07 | One scrollable two-column, draggable and resizable modal setup form on the model canvas; legacy inline mode preserved when closed. | Actual six viewport sizes, visible two-column fields, dragging, native fullscreen/fallback and unchanged engineering revision. |
+| C08 | Opt-in explicit CII RIGID_AXIS recovery as geometry-only fitting-review path; never assume structural equivalence. | Source-independent synthetic exact-source positive/negative and immutable source tests; actual private source replay retained separately. |
+| C09 | Identify exact coincident cross-group boundaries, explicit hypothetical preview/apply, protect original endpoints, undo, hold engineering qualification. | No coordinate/length movement, immutable source identity; stale/protected cases rejected. |
+| C10 | Correct FIT source glyph selection; requalify exact local and hosted UI/numerics. | Existing 21-check FIT restraint browser control, 5-check FIT source span, six desktop canvas and popup journeys, 9-check TopoFix numeric and native source browser checks; frozen gates unchanged. |
+
+The floating form is intentionally excluded from the *closed* default viewport-area claim. While open, it overlays the canvas deliberately and can be moved, resized or closed. Geometry recovery acts on a derived graph, never rewrites UXML or infers solver-ready conditions. Exact coincident endpoints with distinct source identities require independent continuity evidence. A hypothetical connection is not a source correction or an engineering conclusion.

@@ -976,3 +976,15 @@ input[type="file"] { width: 100%; }
 .authoring-grid.cfdei-authoring-focus .cfdei-authoring-stage>svg[role=group]{width:100%;height:calc(100dvh - 100px)!important;max-height:none!important}
 .cfdei-authoring-stage:fullscreen,.cfdei-authoring-stage.cfdei-fullscreen-fallback{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;background:#101b2a!important;overflow:hidden}
 .cfdei-authoring-stage:fullscreen>svg[role=group],.cfdei-authoring-stage.cfdei-fullscreen-fallback>svg[role=group],.authoring-grid.cfdei-authoring-focus .cfdei-authoring-stage:fullscreen>svg[role=group],.authoring-grid.cfdei-authoring-focus .cfdei-authoring-stage.cfdei-fullscreen-fallback>svg[role=group]{width:100%;height:calc(100dvh - 55px)!important;max-height:none!important}
+
+/* Modeless on-canvas forms: scroll fields, not the whole workbench. */
+.cfdei-canvas-stage,.cfdei-spatial-stage{position:relative}
+.cfdei-floating-form{position:absolute;z-index:30;top:52px;right:10px;width:min(570px,calc(100% - 20px));height:min(640px,calc(100% - 70px));min-width:min(290px,calc(100% - 20px));min-height:180px;max-width:calc(100% - 12px);max-height:min(calc(100% - 16px),var(--cfdei-popup-max-height,calc(100dvh - 100px)));display:flex;flex-direction:column;resize:both;overflow:hidden;background:#101a2c;border:1px solid #60758b;border-radius:7px;box-shadow:0 12px 35px #000a;color:#e8eef7}
+.cfdei-floating-title{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 9px;background:#26394e;cursor:move;touch-action:none;flex:none}
+.cfdei-floating-title button{padding:2px 10px;cursor:pointer}
+.cfdei-floating-body{overflow:auto;min-height:0;flex:1;padding:9px;overscroll-behavior:contain}
+.cfdei-floating-body .v2-source-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;margin:0 0 9px;padding:7px;min-width:0}
+.cfdei-floating-body .v2-source-fields :is(input,select){max-width:100%;min-width:0;box-sizing:border-box}
+.cfdei-floating-body .v2-source-fields label{min-width:0;overflow-wrap:anywhere;font-size:12px}
+.cfdei-floating-body .v2-full{grid-column:1/-1}
+.cfdei-floating-body .v0-preview{overflow-wrap:anywhere}
