@@ -42,7 +42,7 @@ export function scopeTopologyToGroup(t:SpatialTopology,groupIndex:number|null):S
    excludedComponentIds:[...allComps].filter(id=>!keepComps.has(id)),excludedIssues}};
 
 }
-export function buildSourceSpatialTopology(g:GeometryDraft,includeCiiRigid=false):SpatialTopology{
+export function buildSourceSpatialTopology(g:GeometryDraft):SpatialTopology{
  const anchor=new Map(g.anchors.map(a=>[a.id,a])),parent=new Map(g.anchors.map(a=>[a.id,a.id])),ports=new Map(g.ports.map(p=>[p.id,p])),comp=new Map(g.components.map(c=>[c.id,c])),segments=new Map(g.segments.map(s=>[s.id,s]));const issues:string[]=[],issueOwners:SpatialIssueOwner[]=[],nodes:SpatialNode[]=[],edges:SpatialEdge[]=[],idByRoot=new Map<string,SpatialNode>();
  // Record ownership only where all related source entities are explicitly known.
  const localIssue=(message:string,componentIds:string[],nodeIds:string[]=[])=>{issues.push(message);issueOwners.push({message,componentIds,nodeIds})};
@@ -72,34 +72,10 @@ export function buildSourceSpatialTopology(g:GeometryDraft,includeCiiRigid=false
   else if(!nTo.equipmentTerminal.nozzleTags.includes(nozzleTag))nTo.equipmentTerminal.nozzleTags.push(nozzleTag);
   nTo.label=`${eqType} ${eqTag} (${nTo.equipmentTerminal.nozzleTags.join(', ')})`;
  }
- // Source-described CII rigid elements are physical connectivity witnesses, not pipe.
- // Explicit review only; no stiffness, mass, contact, or pipe conversion is inferred.
- const recoveredRigid=new Set<string>();
- if(includeCiiRigid)for(const s of g.segments.filter(s=>s.kind==='RIGID_AXIS')){
-  const c=comp.get(s.componentId),a=anchor.get(s.startAnchorId),b=anchor.get(s.endAnchorId);
-  if(!c||c.kind!=='UNKNOWN'||rec(c.raw.rawAttributes)['CII-ELEMENT-TYPE']!=='RIGID'||!a||!b||
-   a.componentId!==c.id||b.componentId!==c.id||a.role!=='EP1'||b.role!=='EP2'||
-   a.raw.confidence!=='EXACT_SOURCE'||b.raw.confidence!=='EXACT_SOURCE'||dist(a.pointMm,b.pointMm)<=tol)continue;
-  const first=node(a.id),last=node(b.id);
-  if(first.id===last.id)continue;
-  edge(first,last,c,s.id,'RIGID_AXIS','Explicit CII RIGID_AXIS endpoints, geometry-only; no structural equivalence adopted','fitting-review');
-  recoveredRigid.add(c.id);
-  localIssue('Geometry-only CII rigid member '+c.id+'; structural mass/stiffness and boundary still unqualified',[c.id],[first.id,last.id]);
-  // Retain unresolved support row at an exact declared rigid endpoint for visual review,
-  // without granting a qualified straight-pipe host or a boundary condition.
-  for(const r of supports.filter(r=>!r.host)){
-   const sr=g.supports.find(x=>x.id===r.supportId);
-   const cs=sr?.hostCandidates.filter(h=>h.confidence==='EXPLICIT_ENGINEERING')??[];
-   if(cs.length!==1||cs[0].segmentId!==s.id||cs[0].componentId!==c.id)continue;
-   const candidate=cs[0],len=dist(a.pointMm,b.pointMm);
-   if(candidate.stationMm===0&&dist(r.pointMm,a.pointMm)<=tol)first.sourceSupports.push(r);
-   else if(candidate.stationMm!==null&&Math.abs(candidate.stationMm-len)<=tol&&dist(r.pointMm,b.pointMm)<=tol)last.sourceSupports.push(r);
-  }
- }
  const specialtyKinds=new Set(['CAP','BLIND_FLANGE','ECCENTRIC_REDUCER','COUPLING','UNION','STRAINER','ORIFICE','EXPANSION_JOINT','INSTRUMENT','LINE_BLANK','CROSS']);
  const fittingKinds=new Set(['REDUCER_AXIS','FLANGE_AXIS','GASKET_AXIS','VALVE_AXIS','OLET_BRANCH',...[...specialtyKinds].filter(k=>k!=='CROSS').map(k=>k+'_AXIS')]);for(const s of g.segments.filter(s=>fittingKinds.has(s.kind))){const c=comp.get(s.componentId);if(!c||!s.endAnchorId||!anchor.has(s.startAnchorId)||!anchor.has(s.endAnchorId)){issues.push('Fitting path unresolved '+s.id);continue}edge(node(s.startAnchorId),node(s.endAnchorId),c,s.id,s.kind,'Explicit source fitting endpoint geometry; stiffness/mass requires review','fitting-review')}
  for(const c of g.components.filter(c=>c.kind==='ELBOW')){const cp=roles(c,'CP');if(c.arc){const st=roles(c,'EP1'),en=roles(c,'EP2');if(!st||!en){issues.push('Arc port roles unresolved '+c.id);continue}edge(node(st.id),node(en.id),c,c.id+':ARC','ELBOW_ARC','Qualified centerline arc; structural elbow flexibility not inferred','arc-review',c.pathsMm[0],c.arc.lengthMm);continue}const match=cp?nodes.filter(n=>dist(n.pointMm,cp.pointMm)<=tol&&edges.filter(e=>e.kind==='PIPE_AXIS'&&(e.from===n.id||e.to===n.id)).length===2):[];if(match.length===1){match[0].corners.push(c.id);localIssue('Visual-corner elbow at '+match[0].id+'; source pipes connect at CP. No physical arc or flexibility qualification '+c.id,[c.id],[match[0].id])}else issues.push('Unresolved visual elbow source joint '+c.id)}
- const representedComponents=new Set(edges.map(e=>e.componentId));const supported=new Set(['PIPE','TEE','REDUCER','FLANGE','GASKET','VALVE','OLET','ELBOW','SUPPORT','EQUIPMENT','NOZZLE',...specialtyKinds]);for(const c of g.components){if(specialtyKinds.has(c.kind))localIssue('Geometry-only specialty fitting '+c.kind+' '+c.id+'; full-network modal stiffness not qualified',[c.id]);if(!supported.has(c.kind)&&!recoveredRigid.has(c.id)&&c.geometryStatus!=='support')issues.push('Unsupported source component '+c.kind+' '+c.id);if((['PIPE','TEE','REDUCER','FLANGE','GASKET','VALVE','OLET','NOZZLE'].includes(c.kind)||specialtyKinds.has(c.kind))&&!representedComponents.has(c.id))issues.push('No represented source member for '+c.id)}
+ const representedComponents=new Set(edges.map(e=>e.componentId));const supported=new Set(['PIPE','TEE','REDUCER','FLANGE','GASKET','VALVE','OLET','ELBOW','SUPPORT','EQUIPMENT','NOZZLE',...specialtyKinds]);for(const c of g.components){if(specialtyKinds.has(c.kind))localIssue('Geometry-only specialty fitting '+c.kind+' '+c.id+'; full-network modal stiffness not qualified',[c.id]);if(!supported.has(c.kind)&&c.geometryStatus!=='support')issues.push('Unsupported source component '+c.kind+' '+c.id);if((['PIPE','TEE','REDUCER','FLANGE','GASKET','VALVE','OLET','NOZZLE'].includes(c.kind)||specialtyKinds.has(c.kind))&&!representedComponents.has(c.id))issues.push('No represented source member for '+c.id)}
  const attached=new Set(edges.flatMap(e=>[e.from,e.to])),active=nodes.filter(n=>attached.has(n.id));const groups=spatialGroups(active,edges);return {schema:'CFDEI-source-spatial-topology/1',sourceSha256:g.source.sha256,sourceRevision:g.revision,sourceFile:g.source.fileName,nodes:active,edges,issues:[...new Set(issues)],issueOwners,sourceLinks,repairs:[],groups,sourceScope:'geometry-only'};
 }
 export function terminalNodes(g:SpatialTopology){const count=new Map(g.nodes.map(n=>[n.id,0]));for(const e of g.edges){count.set(e.from,(count.get(e.from)??0)+1);count.set(e.to,(count.get(e.to)??0)+1)}return g.nodes.filter(n=>count.get(n.id)===1)}
@@ -159,29 +135,4 @@ export function previewTopoFixBatch(g:SpatialTopology,ids:string[],toleranceMm:n
 }
 export function applyTopoFixBatch(g:SpatialTopology,batch:TopoFixBatch):SpatialTopology{
  const fresh=previewTopoFixBatch(g,batch.ids,batch.toleranceMm,batch.reason);if(JSON.stringify(fresh)!==JSON.stringify(batch))fail('Stale TopoFix preview; preview selection again');let working=g;for(const p of batch.actions)working=applySpatialRepair(working,p,batch.toleranceMm);return working;
-}
-
-export type CoincidentBoundary={a:string;b:string;anchorsA:string[];anchorsB:string[];lineA:string;lineB:string;gapMm:number};
-export function coincidentSourceBoundaries(g:SpatialTopology):CoincidentBoundary[]{
- const group=new Map(g.groups.flatMap((ids,i)=>ids.map(id=>[id,i] as const))),ends=terminalNodes(g),edges=new Map<string,SpatialEdge>();
- for(const e of g.edges){edges.set(e.from,e);edges.set(e.to,e)}
- const bins=new Map<string,SpatialNode[]>(),out:CoincidentBoundary[]=[];
- for(const n of ends){
-  const key=[n.pointMm.x,n.pointMm.y,n.pointMm.z].join('|'),bin=bins.get(key)??[];
-  for(const m of bin)if(group.get(m.id)!==group.get(n.id))out.push({a:m.id,b:n.id,anchorsA:m.anchors,anchorsB:n.anchors,lineA:edges.get(m.id)?.line??'',lineB:edges.get(n.id)?.line??'',gapMm:0});
-  bin.push(n);bins.set(key,bin);
- }
- return out;
-}
-
-export function applyHypotheticalCoincidentBoundary(g:SpatialTopology,a:string,b:string,basis:string):SpatialTopology{
- const pair=coincidentSourceBoundaries(g).find(x=>x.a===a&&x.b===b||x.a===b&&x.b===a);
- if(!pair||!basis.trim())throw Error('Select exact current coincident boundary and record a review basis');
- const n=g.nodes.find(x=>x.id===a)!,m=g.nodes.find(x=>x.id===b)!;
- if(n.sourceSupports.length||m.sourceSupports.length||n.equipmentTerminal||m.equipmentTerminal||n.protectedSource?.length||m.protectedSource?.length)throw Error('Protected source endpoint: source authoring review required');
- const nodes=g.nodes.filter(x=>x.id!==b).map(x=>x.id===a?{...x,anchors:[...x.anchors,...m.anchors],label:x.label+' / '+m.label}:x);
- const edges=g.edges.map(e=>({...e,from:e.from===b?a:e.from,to:e.to===b?a:e.to}));
- const note='Hypothetical geometry-only continuity '+a+' / '+b+'; source line identity preserved; independent connection evidence required. '+basis.trim().slice(0,500);
- const repair:SpatialRepair={from:a,to:b,distanceMm:0,originalFrom:{...n.pointMm},originalTo:{...m.pointMm},reason:note,affected:g.edges.filter(e=>e.from===b||e.to===b).map(e=>({edgeId:e.id,oldLengthMm:e.lengthMm,newLengthMm:e.lengthMm}))};
- return {...g,nodes,edges,groups:spatialGroups(nodes,edges),repairs:[...g.repairs,repair],issues:[...g.issues,note],issueOwners:[...(g.issueOwners??[]),{message:note,nodeIds:[a],componentIds:repair.affected.map(x=>g.edges.find(e=>e.id===x.edgeId)!.componentId)}]};
 }

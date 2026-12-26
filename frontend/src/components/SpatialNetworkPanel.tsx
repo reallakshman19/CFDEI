@@ -2,6 +2,7 @@ import {useEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent
 import {orthographic,type Orientation} from '../workspace/engineeringViewport';
 import {ViewportFullscreen} from './ViewportFullscreen';
 import {CanvasFloatingForm} from './CanvasFloatingForm';
+import {recoverCiiRigidTopology,coincidentSourceBoundaries,applyHypotheticalCoincidentBoundary} from '../workspace/sourceTopologyRepairReview';
 import {SpatialModalReview} from './SpatialModalReview';
 import {SpatialTopoFixDock} from './SpatialTopoFixDock';
 import {SpatialOperatingDock,SpatialOperatingQueue,SpatialOperatingSolve,type ReviewFocus} from './SpatialOperatingReview';
@@ -10,7 +11,7 @@ import type {SpatialResult as ReviewedSpatialResult} from '../engineering/modal/
 import type {SpatialResult} from '../engineering/modal/spatialFrameModes';
 import type {ImportedGeometry} from '../engineering/uxml/parse';
 import type {PointMm} from '../engineering/uxml/model';
-import {buildSourceSpatialTopology,coincidentSourceBoundaries,applyHypotheticalCoincidentBoundary,previewSpatialRepair,applySpatialRepair,scopeTopologyToGroup,terminalNodes,type SpatialRepair,type SpatialTopology,type TopoFixBatch,type TopoFixCandidate} from '../workspace/sourceSpatialTopology';
+import {buildSourceSpatialTopology,previewSpatialRepair,applySpatialRepair,scopeTopologyToGroup,terminalNodes,type SpatialRepair,type SpatialTopology,type TopoFixBatch,type TopoFixCandidate} from '../workspace/sourceSpatialTopology';
 const fmt=(v:number)=>Number(v.toPrecision(8)).toString();
 const download=(name:string,value:string|Blob,type='application/json')=>{const url=URL.createObjectURL(typeof value==='string'?new Blob([value],{type}):value),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),0)};
 const colors=['#38bdf8','#fb923c','#a78bfa','#f472b6','#facc15','#34d399','#60a5fa','#f87171'];
@@ -116,7 +117,7 @@ export function SpatialNetworkPanel({source,onReturn,onShareWorkingEvidence}:{so
  <p>Recover only explicitly described source paths. The original UXML remains unchanged; no material, mass, restraint, or structural idealization is adopted.</p>
  <fieldset className="v2-source-fields"><legend>Recover omitted rigid paths</legend>
  <label>Declared CII rigid axes<output aria-label="Declared CII rigid axes">{rigidCount}</output></label><label>Current connected groups<output>{graph.groups.length}</output></label>
- <button disabled={graph!==original||!rigidCount||!!rigidPreview} onClick={()=>{try{const next=buildSourceSpatialTopology(source.draft,true);if(next.edges.length===graph.edges.length)throw Error('No additional qualified exact rigid endpoints');RigidPreview(next);PopupError('')}catch(e){PopupError(String(e))}}}>Preview source rigid recovery</button>
+ <button disabled={graph!==original||!rigidCount||!!rigidPreview} onClick={()=>{try{const next=recoverCiiRigidTopology(source.draft);if(next.edges.length===graph.edges.length)throw Error('No additional qualified exact rigid endpoints');RigidPreview(next);PopupError('')}catch(e){PopupError(String(e))}}}>Preview source rigid recovery</button>
  {rigidPreview&&<div className="v0-preview v2-full"><p>{graph.edges.length} → {rigidPreview.edges.length} members; {graph.groups.length} → {rigidPreview.groups.length} connected groups. Exact RIGID_AXIS endpoints only. Geometry-only, not pipe.</p><button onClick={()=>{if(graph!==original){PopupError('Graph changed; repeat preview');RigidPreview(null);return}commit(rigidPreview)}}>Apply source rigid recovery</button><button onClick={()=>RigidPreview(null)}>Cancel source rigid recovery</button></div>}</fieldset>
  <fieldset className="v2-source-fields"><legend>Exact coincident boundaries</legend><p className="v2-full">{boundaryRows.length} candidates at zero physical gap across separate groups. Distinct source identities are not automatically connected.</p>
  <label className="v2-full">Boundary pair<select aria-label="Coincident source boundary" value={boundaryID} onChange={e=>{BoundaryID(e.target.value);BoundaryPreview(null);const r=boundaryRows.find(x=>x.a+'|'+x.b===e.target.value);if(r){S({kind:'node',id:r.a});contextFocus({kind:'node',id:r.a})}}}><option value="">Choose exact endpoint pair</option>{boundaryRows.map(r=><option key={r.a+'|'+r.b} value={r.a+'|'+r.b}>{r.a} / {r.b} · {r.lineA} / {r.lineB}</option>)}</select></label>
