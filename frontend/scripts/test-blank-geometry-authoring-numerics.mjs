@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {blankAuthorDraft,blankAuthorComponent,addAuthorNode,addAuthorProfile,addAuthorComponent,addAuthorSupportRow,authoredExport,validateAuthorDraft} from '../src/engineering/uxml/pipingAuthoring.ts';
+import {sourceSpatialScenario} from '../src/workspace/sourceSpatialScenario.ts';
+import {scopeTopologyToGroup,buildSourceSpatialTopology} from '../src/workspace/sourceSpatialTopology.ts';
+import {normalizeGraph} from '../src/engineering/uxml/model.ts';
+const check=[];
+let d={...blankAuthorDraft(),name:'Synthetic geometry-only draft',basis:'Exact geometry only; no material or restraint assumption'};
+const profile={id:'P1',description:'Intentionally unknown metal',geometryOnly:true,material:'',metalDensity:0,odMm:88.9,wallMm:5.4864,nominalBoreMm:80,temperatureC:82,pressureKPa:4200,fluidDensity:100,insulationMm:0,insulationDensity:0,corrosionMm:1};
+d=addAuthorProfile(d,profile);assert.throws(()=>addAuthorProfile(d,{...profile,id:'P2',metalDensity:7850}));assert.throws(()=>addAuthorProfile(d,{...profile,id:'P3',material:'A106B'}));
+for(const n of [{id:'A',x:0,y:0,z:0},{id:'CP',x:114,y:0,z:0},{id:'B',x:114,y:114,z:0},{id:'C',x:114,y:400,z:0},{id:'D',x:500,y:0,z:0},{id:'E',x:600,y:0,z:0}])d=addAuthorNode(d,n);
+for(const [id,kind,from,to] of [['M1','PIPE','A','CP'],['M2','PIPE','CP','B'],['M3','RIGID','B','C'],['M4','PIPE','D','E']])d=addAuthorComponent(d,{...blankAuthorComponent(kind),id,line:'L',profileId:'P1',from,to,dryMassKg:kind==='RIGID'?7.5:null});
+d=addAuthorComponent(d,{...blankAuthorComponent('ELBOW'),id:'B1',line:'L',profileId:'P1',center:'CP',radiusMm:114.3,angleDeg:90});
+const anchor={kind:'ANCHOR',unilateral:false,gapMm:null,stiffnessNPerMm:null,springRateNPerMm:null,frictionCoefficient:0},rest={...anchor,kind:'REST',unilateral:true,frictionCoefficient:.3};
+assert.throws(()=>addAuthorSupportRow(d,'BAD','M3',100,anchor),/rigid endpoint/);assert.throws(()=>addAuthorSupportRow(d,'BAD','M3',286,rest),/rigid endpoint/);assert.throws(()=>addAuthorSupportRow(d,'BAD','M2',50,{...rest,frictionCoefficient:-.1}),/friction/);
+d=addAuthorSupportRow(d,'S1','M3',286,anchor);d=addAuthorSupportRow(d,'S2','M1',50,rest);assert.throws(()=>authoredExport(d),/geometry-only/);const result=authoredExport(d,true),g=result.geometry,topo=result.topology;
+assert.equal(g.graph.adapter.geometryOnly,true);assert.ok(g.graph.adapter.geometryWarnings.some(x=>x.includes('114.3')||x.includes('114.299')));
+assert.equal(topo.groups.length,2);assert.equal(topo.edges.length,5); // M1 split at independent source support station
+const rigid=topo.edges.find(x=>x.kind==='RIGID_AXIS');assert.equal(rigid.structural,'fitting-review');assert.equal(rigid.lengthMm,286);
+assert.equal(g.graph.components.find(x=>x.id==='M3').rawAttributes.WEIGHT,7.5);assert.ok(!('MATERIAL' in g.graph.components.find(x=>x.id==='M1').rawAttributes));assert.ok(!('MATERIAL-DENSITY-KG-M3' in g.graph.components.find(x=>x.id==='M1').rawAttributes));assert.equal(g.graph.supports.find(x=>x.componentId==='S2').restraint.frictionCoefficient,.3);
+const held=g.supports.find(x=>x.componentId==='S1');assert.equal(held.acceptedHost,undefined);assert.ok(topo.nodes.some(n=>n.sourceSupports.some(r=>r.componentId==='S1')));
+assert.throws(()=>sourceSpatialScenario(g,scopeTopologyToGroup(topo,0),{eGPa:200,poisson:.3,filled:false,insulated:false,basis:'hypothetical only',fixedJoints:[topo.groups[0][0]],reviewed:false}),/Unresolved source topology evidence/);
+const tampered=structuredClone(g.graph);delete tampered.adapter.geometryOnly;const denied=buildSourceSpatialTopology(normalizeGraph(tampered,g.source,'tampered'));assert.equal(denied.edges.filter(e=>e.kind==='RIGID_AXIS').length,0);
+check.push('Geometry-only unknown profile and short visual elbow exported with explicit warning; strict export refused','Rigid geometry and source-only anchor retain exact identity and dry mass; non-anchor/interior placement rejected','Friction stored as source metadata, unknown material/density not serialized, isolated solver scenario refused','Removing explicit adapter marker cannot adopt rigid geometry');
+console.log(JSON.stringify({passed:check.length,checks:check,geometryOnly:true,groups:topo.groups.length,members:topo.edges.length,engineeringQualified:false},null,2));

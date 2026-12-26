@@ -72,10 +72,29 @@ export function buildSourceSpatialTopology(g:GeometryDraft):SpatialTopology{
   else if(!nTo.equipmentTerminal.nozzleTags.includes(nozzleTag))nTo.equipmentTerminal.nozzleTags.push(nozzleTag);
   nTo.label=`${eqType} ${eqTag} (${nTo.equipmentTerminal.nozzleTags.join(', ')})`;
  }
+ // Authored type RIGID is a declared geometry-only path, never a pipe or solver rigid assumption.
+ const authoredRigid=new Set<string>();
+ if(g.graph.adapter.schema==='CFDEI-piping-authoring/1'&&g.graph.adapter.geometryOnly===true){
+  issues.push('Geometry-only authored model: engineering material, support and fitting qualification withheld');
+  for(const warning of (Array.isArray(g.graph.adapter.geometryWarnings)?g.graph.adapter.geometryWarnings:[]))if(typeof warning==='string')issues.push(warning);
+  for(const s of g.segments.filter(x=>x.kind==='RIGID_AXIS')){
+   const c=comp.get(s.componentId),a=anchor.get(s.startAnchorId),b=anchor.get(s.endAnchorId);
+   if(!c||c.kind!=='RIGID'||rec(c.raw.rawAttributes)['CFDEI-AUTHORED-RIGID-GEOMETRY-ONLY']!==true||!a||!b||a.role!=='EP1'||b.role!=='EP2'||a.componentId!==c.id||b.componentId!==c.id||dist(a.pointMm,b.pointMm)<=tol)continue;
+   const first=node(a.id),last=node(b.id);if(first.id===last.id)continue;
+   edge(first,last,c,s.id,'RIGID_AXIS','Explicit authored rigid geometry only; no structural mass/stiffness adopted','fitting-review');
+   authoredRigid.add(c.id);localIssue('Geometry-only authored rigid member '+c.id+'; no qualified structural idealization',[c.id],[first.id,last.id]);
+   for(const r of supports.filter(r=>!r.host)){
+    const source=g.supports.find(x=>x.id===r.supportId),sc=source&&comp.get(source.componentId),hs=source?.hostCandidates.filter(h=>h.confidence==='EXPLICIT_ENGINEERING')??[];
+    if(!sc||rec(sc.raw.rawAttributes)['CFDEI-RIGID-END-SOURCE-EVIDENCE']!==true||r.sourceKind!=='ANCHOR'||hs.length!==1||hs[0].componentId!==c.id||hs[0].segmentId!==s.id)continue;
+    if(hs[0].stationMm===0&&dist(r.pointMm,a.pointMm)<=tol)first.sourceSupports.push(r);
+    else if(hs[0].stationMm!==null&&Math.abs(hs[0].stationMm-dist(a.pointMm,b.pointMm))<=tol&&dist(r.pointMm,b.pointMm)<=tol)last.sourceSupports.push(r);
+   }
+  }
+ }
  const specialtyKinds=new Set(['CAP','BLIND_FLANGE','ECCENTRIC_REDUCER','COUPLING','UNION','STRAINER','ORIFICE','EXPANSION_JOINT','INSTRUMENT','LINE_BLANK','CROSS']);
  const fittingKinds=new Set(['REDUCER_AXIS','FLANGE_AXIS','GASKET_AXIS','VALVE_AXIS','OLET_BRANCH',...[...specialtyKinds].filter(k=>k!=='CROSS').map(k=>k+'_AXIS')]);for(const s of g.segments.filter(s=>fittingKinds.has(s.kind))){const c=comp.get(s.componentId);if(!c||!s.endAnchorId||!anchor.has(s.startAnchorId)||!anchor.has(s.endAnchorId)){issues.push('Fitting path unresolved '+s.id);continue}edge(node(s.startAnchorId),node(s.endAnchorId),c,s.id,s.kind,'Explicit source fitting endpoint geometry; stiffness/mass requires review','fitting-review')}
  for(const c of g.components.filter(c=>c.kind==='ELBOW')){const cp=roles(c,'CP');if(c.arc){const st=roles(c,'EP1'),en=roles(c,'EP2');if(!st||!en){issues.push('Arc port roles unresolved '+c.id);continue}edge(node(st.id),node(en.id),c,c.id+':ARC','ELBOW_ARC','Qualified centerline arc; structural elbow flexibility not inferred','arc-review',c.pathsMm[0],c.arc.lengthMm);continue}const match=cp?nodes.filter(n=>dist(n.pointMm,cp.pointMm)<=tol&&edges.filter(e=>e.kind==='PIPE_AXIS'&&(e.from===n.id||e.to===n.id)).length===2):[];if(match.length===1){match[0].corners.push(c.id);localIssue('Visual-corner elbow at '+match[0].id+'; source pipes connect at CP. No physical arc or flexibility qualification '+c.id,[c.id],[match[0].id])}else issues.push('Unresolved visual elbow source joint '+c.id)}
- const representedComponents=new Set(edges.map(e=>e.componentId));const supported=new Set(['PIPE','TEE','REDUCER','FLANGE','GASKET','VALVE','OLET','ELBOW','SUPPORT','EQUIPMENT','NOZZLE',...specialtyKinds]);for(const c of g.components){if(specialtyKinds.has(c.kind))localIssue('Geometry-only specialty fitting '+c.kind+' '+c.id+'; full-network modal stiffness not qualified',[c.id]);if(!supported.has(c.kind)&&c.geometryStatus!=='support')issues.push('Unsupported source component '+c.kind+' '+c.id);if((['PIPE','TEE','REDUCER','FLANGE','GASKET','VALVE','OLET','NOZZLE'].includes(c.kind)||specialtyKinds.has(c.kind))&&!representedComponents.has(c.id))issues.push('No represented source member for '+c.id)}
+ const representedComponents=new Set(edges.map(e=>e.componentId));const supported=new Set(['PIPE','TEE','REDUCER','FLANGE','GASKET','VALVE','OLET','ELBOW','SUPPORT','EQUIPMENT','NOZZLE',...specialtyKinds]);for(const c of g.components){if(specialtyKinds.has(c.kind))localIssue('Geometry-only specialty fitting '+c.kind+' '+c.id+'; full-network modal stiffness not qualified',[c.id]);if(!supported.has(c.kind)&&!authoredRigid.has(c.id)&&c.geometryStatus!=='support')issues.push('Unsupported source component '+c.kind+' '+c.id);if((['PIPE','TEE','REDUCER','FLANGE','GASKET','VALVE','OLET','NOZZLE'].includes(c.kind)||specialtyKinds.has(c.kind))&&!representedComponents.has(c.id))issues.push('No represented source member for '+c.id)}
  const attached=new Set(edges.flatMap(e=>[e.from,e.to])),active=nodes.filter(n=>attached.has(n.id));const groups=spatialGroups(active,edges);return {schema:'CFDEI-source-spatial-topology/1',sourceSha256:g.source.sha256,sourceRevision:g.revision,sourceFile:g.source.fileName,nodes:active,edges,issues:[...new Set(issues)],issueOwners,sourceLinks,repairs:[],groups,sourceScope:'geometry-only'};
 }
 export function terminalNodes(g:SpatialTopology){const count=new Map(g.nodes.map(n=>[n.id,0]));for(const e of g.edges){count.set(e.from,(count.get(e.from)??0)+1);count.set(e.to,(count.get(e.to)??0)+1)}return g.nodes.filter(n=>count.get(n.id)===1)}

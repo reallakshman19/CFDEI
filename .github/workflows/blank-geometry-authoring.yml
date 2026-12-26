@@ -1,0 +1,62 @@
+name: CFDEI blank geometry authoring qualification
+on:
+  push:
+    branches: [dot/cfdei-blank-authoring]
+  pull_request:
+    branches: [main, dot/cfdei-canvas-workbench]
+    paths:
+      - 'frontend/src/engineering/uxml/pipingAuthoring.ts'
+      - 'frontend/src/workspace/sourceSpatialTopology.ts'
+      - 'frontend/src/components/PipingAuthoringPanel.tsx'
+      - 'frontend/src/components/PipingSvgSymbols.tsx'
+      - 'frontend/scripts/test-blank-geometry-authoring-*.mjs'
+      - '.github/workflows/blank-geometry-authoring.yml'
+permissions:
+  contents: read
+jobs:
+  authoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CFDEI_TEST_URL: http://127.0.0.1:8830/CFDEI/
+      CFDEI_BROWSER_EVIDENCE: browser-evidence/blank-geometry
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preserve existing solver and deployment source
+        run: |
+          git -C .. merge-base --is-ancestor a0df06c9f7bcffd195bec2f7fbd3bc8f2f65705e HEAD
+          git -C .. diff --exit-code a0df06c9f7bcffd195bec2f7fbd3bc8f2f65705e HEAD -- backend .github/workflows/deploy.yml frontend/src/engineering/modal
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Exact numerical authoring controls
+        run: |
+          mkdir -p browser-evidence/blank-geometry
+          for test in test-blank-geometry-authoring-numerics test-cad-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-author-topofix-numerics test-author-operating-data-numerics test-spatial-topofix-numerics test-spatial-operating-review-numerics; do
+            node --experimental-strip-types scripts/$test.mjs > browser-evidence/blank-geometry/$test.json
+          done
+      - run: npm run build:pages
+      - run: npm install --no-save --package-lock=false playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - name: Actual desktop authoring and legacy journeys
+        run: |
+          npx vite preview --host 127.0.0.1 --port 8830 --strictPort --base /CFDEI/ > browser-evidence/blank-geometry/preview.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8830/CFDEI/ >/dev/null && break; sleep 1; done
+          node scripts/test-blank-geometry-authoring-browser.mjs
+          node scripts/test-cad-authoring-browser.mjs
+          node scripts/test-author-support-catalogue-browser.mjs
+          node scripts/test-author-topofix-browser.mjs
+          node scripts/test-author-operating-data-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-blank-geometry-authoring-qualification
+          path: frontend/browser-evidence/blank-geometry/

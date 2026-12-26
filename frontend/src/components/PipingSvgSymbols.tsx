@@ -119,7 +119,7 @@ export function PipingComponentSvg({component:c,paths,color,isSelected,showLabel
    </g>;
   }
   return <g>
-   {paths.map((pth,i)=><polyline key={i} points={ptsStr(pth)} stroke={color} strokeWidth={Math.max(3,hw*0.95)} strokeDasharray={kind==='OLET'?'6 3':kind==='EXPANSION_JOINT'?'3 2':undefined} fill="none"/>)}
+   {paths.map((pth,i)=><polyline key={i} points={ptsStr(pth)} stroke={color} strokeWidth={Math.max(3,hw*0.95)} strokeDasharray={kind==='OLET'?'6 3':kind==='EXPANSION_JOINT'?'3 2':kind==='RIGID'?'8 3':undefined} fill="none"/>)}
    <circle cx={mid.x} cy={mid.y} r="4" fill="#10263a" stroke={color} strokeWidth="2"/>
   </g>;
  };
@@ -127,7 +127,7 @@ export function PipingComponentSvg({component:c,paths,color,isSelected,showLabel
  return <g role="button" tabIndex={0} aria-label={'Drawn component '+c.id+' '+c.kind} data-author-entity onClick={onSelect} onKeyDown={e=>{if(e.key==='Enter')onSelect(e as unknown as React.MouseEvent<SVGGElement>)}}>
   <polyline points={mainPts} stroke="transparent" strokeWidth="18" fill="none"/>
   {lod
-   ?paths.map((pth,i)=><polyline key={i} points={ptsStr(pth)} stroke={color} strokeWidth={c.kind==='PIPE'?3:4} strokeDasharray={c.kind==='OLET'?'6 3':undefined} fill="none"/>)
+   ?paths.map((pth,i)=><polyline key={i} points={ptsStr(pth)} stroke={color} strokeWidth={c.kind==='PIPE'?3:4} strokeDasharray={c.kind==='OLET'?'6 3':c.kind==='RIGID'?'8 3':undefined} fill="none"/>)
    :renderDetailed()}
   {!lod&&specialtyKinds.includes(c.kind)&&<text x={mid.x} y={mid.y+15} fontSize="10" textAnchor="middle" fill="#c4b5fd">{c.kind.replace(/_/g,' ')}</text>}
   {showLabels&&<text className="spatial-svg-label" x={mid.x+8} y={mid.y-8}>{c.id}</text>}
