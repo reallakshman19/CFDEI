@@ -92,9 +92,9 @@ jobs:
           node --experimental-strip-types scripts/test-native-preflight-browser.mjs
           node --experimental-strip-types scripts/test-prototype-browser.mjs
       - name: Desktop offline and update journeys
-        run: node scripts/verify-offline-desktop.mjs
+        run: node scripts/verify-offline-desktop.mjs --repeat=5
       - name: Rollback browser rehearsal and artifact
-        run: node scripts/verify-pages-rollback.mjs "$CFDEI_ROLLBACK_BASE" rollback-pages
+        run: node scripts/verify-pages-rollback.mjs "$CFDEI_ROLLBACK_BASE" rollback-pages --repeat=5
       - name: Actual static browser journeys
         run: |
           npm run preview -- --base /CFDEI/ --host 127.0.0.1 --port 4173 &

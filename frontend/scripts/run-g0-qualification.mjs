@@ -37,7 +37,7 @@ const run=(name,args=['--experimental-strip-types','scripts/'+name+'.mjs'],execu
 for(const name of numericalSuites)await run(name);
 await run('verify-r04-taper-independent',['scripts/verify-r04-taper-independent.py'],process.env.PYTHON??'python3');
 await run('verify-g0-scale-independent',['scripts/verify-g0-scale-independent.py',join(root,'integrated-authoring','industrial-1000-expected.uxml')],process.env.PYTHON??'python3');
-for(const name of browserSuites)await run(name);
+for(const name of browserSuites){if(name==="verify-offline-desktop")await run(name,["scripts/verify-offline-desktop.mjs","--repeat=5"],process.execPath,300000);else await run(name);}
 await run('test-worker-manifest-lineage',['scripts/test-worker-manifest-lineage.mjs']);
 await run('run-engineering-stage',['scripts/run-engineering-stage.mjs'],process.execPath,1200000);
 let workers=[],workerManifestLineage=[];try{const verified=await verifyWorkerManifest();workers=verified.workers;workerManifestLineage=verified.steps}catch(e){workers.push({name:'exact-worker-lineage-and-inventory',status:'FAIL',reason:String(e)})}

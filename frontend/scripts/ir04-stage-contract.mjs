@@ -13,7 +13,7 @@ export async function stageContract(){
  assert.equal(m.schema,'CFDEI-cumulative-engineering-stage-qualification/1');assert.equal(m.through,23);
  assert.deepEqual(m.stages.flatMap(s=>s.phaseIds),Array.from({length:17},(_,i)=>'R'+String(i+7).padStart(2,'0')));
  const original=m.stages.flatMap(s=>s.tests.map(t=>({...t,phases:s.phaseIds})));assert.equal(original.length,53);
- assert.equal(extra.schema,'CFDEI-IR04-corrective-tests/1');assert.deepEqual(extra.tests.map(x=>x.id),['ir04-fix-numerics','ir04-fix-browser']);
+ assert.equal(extra.schema,'CFDEI-IR04-corrective-tests/1');assert.deepEqual(extra.tests.map(x=>x.id),['ir04-fix-numerics','ir04-fix-browser','ir04-mode-shapes-browser','ir04-mode-shapes-independent']);
  const tests=[...original,...extra.tests.map(t=>({...t,phases:['IR04-FIX']}))];assert.equal(new Set(tests.map(t=>t.id)).size,tests.length);
  for(const t of tests){assert.match(t.id,/^[a-zA-Z0-9_-]+$/);assert.ok(['node','python'].includes(t.runner)&&Array.isArray(t.args)&&t.args.length&&t.args.every(x=>typeof x==='string'));}
  return {through:23,originalCount:original.length,tests,manifestSha256:sha(raw),correctiveManifestSha256:sha(extraBytes),scope:[...m.stages.map(s=>({phaseIds:s.phaseIds,scope:s.scope})),{phaseIds:['IR04-FIX'],scope:'Independent IR04 corrective numerical and actual desktop controls'}]};

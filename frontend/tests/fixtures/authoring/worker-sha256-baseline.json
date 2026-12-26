@@ -1,111 +1,16 @@
 {
-  "sourceBase": "IR04 corrective finite numerical result contract (all 21 compiled Worker return paths)",
-  "previousManifest": "worker-sha256-r23-p0-audit.json",
+  "sourceBase": "IR04 optional signed mode shape evidence; no solver default changes",
+  "previousManifest": "worker-sha256-ir04-p0.json",
   "changedWorkers": [
     {
-      "old": "aivRouteScale.worker-CDKnvCZ7.js",
-      "new": "aivRouteScale.worker-GSp2YQh-.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
+      "old": "sourcePlanarTreeBatch.worker-J8ONWIiP.js",
+      "new": "sourcePlanarTreeBatch.worker-CAAKQHGp.js",
+      "reason": "IR04 FIX09: expose optional signed mass-normalized planar source-tree vectors without altering numerical kernel eigen iteration or tolerance."
     },
     {
-      "old": "authoredAivRoutes.worker-CvB0O-JN.js",
-      "new": "authoredAivRoutes.worker-n8zasC4j.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "dynamicResponseWorker-DtcgpyIm.js",
-      "new": "dynamicResponseWorker-Bbwn6pMf.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "fitNetworkCandidateWorker-DKxi-cu6.js",
-      "new": "fitNetworkCandidateWorker-DlcpSg4L.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "fluidWorker-Dkra_VWU.js",
-      "new": "fluidWorker-UXbWOhFp.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "historyWorker-78TouTX5.js",
-      "new": "historyWorker-ByS1sRi9.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "largeAuthoring.worker-BkFj_3xT.js",
-      "new": "largeAuthoring.worker-DgRHnFhp.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "losslessMocWorker-2PKmG0wf.js",
-      "new": "losslessMocWorker-DzoWGIqQ.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "modalWorker-P_A6F914.js",
-      "new": "modalWorker-lsK6DHZt.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "prescribedSlugWorker-vENPNyRU.js",
-      "new": "prescribedSlugWorker-DW9Elo3f.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "r11AcousticWorker-6u5a_KJE.js",
-      "new": "r11AcousticWorker-CUzbw7NB.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "r23AcousticTreeWorker-DOPZJsbm.js",
-      "new": "r23AcousticTreeWorker-ALpVeHsQ.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "sbcReviewedFrameWorker-CV_TZiqd.js",
-      "new": "sbcReviewedFrameWorker-ajbwm5dM.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "slugCandidateWorker-DKqvQrs_.js",
-      "new": "slugCandidateWorker-8yQNZrhj.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "sourceLinkedAcoustic.worker-CE8FCexg.js",
-      "new": "sourceLinkedAcoustic.worker-Co0EpKSz.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "sourcePlanarTreeBatch.worker-Dlf9wlsk.js",
-      "new": "sourcePlanarTreeBatch.worker-J8ONWIiP.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "sparseTreeFrame.worker-CwGXkULB.js",
-      "new": "sparseTreeFrame.worker-BqpeN7mH.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "spatialFrameWorker-PQCnon9B.js",
-      "new": "spatialFrameWorker-B-Ddbxkx.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "spatialReviewedWorker-DjK5gIeV.js",
-      "new": "spatialReviewedWorker-B9eyg10S.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "uniformScale.worker-DqI_-TE4.js",
-      "new": "uniformScale.worker-B5mbOWjL.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
-    },
-    {
-      "old": "worker-Bxy2lq07.js",
-      "new": "worker-C-gDYqKm.js",
-      "reason": "IR04 shared fail-closed numeric payload gate before completed Worker receipts; FIT/AIV safe numerical arithmetic only in legacy runner. Preserve original mechanical equations, method scope and tolerance."
+      "old": "sparseTreeFrame.worker-BqpeN7mH.js",
+      "new": "sparseTreeFrame.worker-d3VxqVTa.js",
+      "reason": "IR04 FIX09: expose optional signed mass-normalized planar source-tree vectors without altering numerical kernel eigen iteration or tolerance."
     }
   ],
   "workers": {
@@ -124,8 +29,8 @@
     "sbcReviewedFrameWorker-ajbwm5dM.js": "487fa7e365ac5f3890b968d2d4fb3bcf4432a34cd38dee9e45a1669c4a6c70fb",
     "slugCandidateWorker-8yQNZrhj.js": "d412c1a061dab9a568abc31f989a30662ffe2d4ee3fe07fb853b9a3e6c55f99d",
     "sourceLinkedAcoustic.worker-Co0EpKSz.js": "0d0b87c7e330ccf51b103ccf00745c62d0003b1e474c0126617a806b68a3fa09",
-    "sourcePlanarTreeBatch.worker-J8ONWIiP.js": "f81a09ba3c06bbb2601c5189de1ec5dd42ff98255b6ab0584aa1e6c7c8336400",
-    "sparseTreeFrame.worker-BqpeN7mH.js": "3cf1e01ec1c0f093eac8754a42dec8bf6e95e285493d31261e31893383fa77f8",
+    "sourcePlanarTreeBatch.worker-CAAKQHGp.js": "19bdf2b0b53411c8215793688f7a1c6e2980d794aeb3495fc84e96764413aa98",
+    "sparseTreeFrame.worker-d3VxqVTa.js": "c2773e90ecbb29c126a08d233f0c58069d03171f2aaaaa6029fff4c1b16af079",
     "spatialFrameWorker-B-Ddbxkx.js": "5d06636dfa030a3b952509c3db62966303fc3d480035b2afb8c1e48fdd1226c1",
     "spatialReviewedWorker-B9eyg10S.js": "e96453bf9957ade91ab84c3e49f75b27a1fd642838694c90b3fc764a45730894",
     "uniformScale.worker-B5mbOWjL.js": "80367deede3a9a86772495b53c2a44bb3d10d9f956758daf8314ce9f373b7894",

@@ -15,6 +15,20 @@
       "args": [
         "scripts/test-ir04-fix-browser.mjs"
       ]
+    },
+    {
+      "id": "ir04-mode-shapes-browser",
+      "runner": "node",
+      "args": [
+        "scripts/test-ir04-mode-shapes-browser.mjs"
+      ]
+    },
+    {
+      "id": "ir04-mode-shapes-independent",
+      "runner": "python",
+      "args": [
+        "scripts/verify-ir04-mode-shapes.py"
+      ]
     }
   ]
 }

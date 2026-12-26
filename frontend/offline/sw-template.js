@@ -85,10 +85,17 @@ self.addEventListener("message",event=>{
     })());
   }else if(kind==="CFDEI_ACTIVATE"){
     event.waitUntil((async()=>{
-      const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
-      if(clients.some(c=>c.id!==event.source.id&&scopedClient(c.url))){reply({ok:false,reason:"other-tabs"});return;}
-      // The requesting page has opted in. The worker never reloads any page.
-      reply({ok:true});await self.skipWaiting();
+      try{
+        if(!await hasBuild()){reply({ok:false,reason:"cache-unavailable"});return;}
+        const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+        if(clients.some(c=>c.id!==event.source.id&&scopedClient(c.url))){reply({ok:false,reason:"other-tabs"});return;}
+        if(event.data?.expectedVersion!==undefined&&event.data.expectedVersion!==config.version){reply({ok:false,reason:"version-mismatch"});return;}
+        // IR04: acknowledge only after skipWaiting resolves. Early reply
+        // before the activation request caused an observed Chromium stall.
+        // This is not an automatic reload, nor proof of controllerchange.
+        await self.skipWaiting();
+        reply({ok:true,version:config.version,complete:true});
+      }catch(error){reply({ok:false,reason:"activation-failed"});}
     })());
   }
 });
