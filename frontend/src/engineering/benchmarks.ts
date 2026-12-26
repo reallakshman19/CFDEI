@@ -106,12 +106,12 @@ const cavCases:Benchmark[]=[{down:200000,fl:.6,lof:.7},{down:90000,fl:.6,lof:1},
  .map((c,i)=>({id:"EI08-CAV-FLASH-"+(i+1),label:["Recovery cavitation","Flashing","Recovery factor unavailable"][i],
  method:"CAV_FLASH",source:"Stage 1 EI decision control",edition:eiEdition,locator:"T2.9, p. 69",
  inputs:{p_up_abs_pa:300000,p_down_abs_pa:c.down,p_vapor_pa:100000,valve_fl:c.fl},
- expected:{lof:c.lof,delta_pa:c.fl===undefined?null:73440},defaultTolerance:{relative:1e-6}}));
+ expected:{historical_candidate_lof:c.lof,lof:null,delta_pa:c.fl===undefined?null:73440},defaultTolerance:{relative:1e-6}}));
 export const additionalEiBenchmarks:readonly Benchmark[]=[
  ...aivCases,
  {id:"EI08-TRANS-D4",method:"TRANS",label:"Separation system closure: fast bound",source:"EI example fast bound, declared published wave speed",
   edition:eiEdition,locator:"Appendix D.4.2, pp. 203-204",inputs:{event:"fast_bound",density_kg_m3:1000,wave_speed_m_s:1293,delta_velocity_m_s:-2.9,pipe_id_m:.2545},
-  expected:{joukowsky_dp_pa:3749589,fast_force_n:190700,adjusted_lof:null},defaultTolerance:{relative:.005}},
+  expected:{joukowsky_dp_pa:3749589,diagnostic_fast_force_n:190700,fast_force_n:null,adjusted_lof:null},defaultTolerance:{relative:.005}},
  {id:"TRANS-01",method:"TRANS",label:"Fixed reservoir and fast closing ramp",source:"Stage 1 analytical control",
   inputs:profiles.TRANS.reference,expected:{round_trip_s:.2,dp_valve_max_pa:1e6,dp_valve_min_pa:-1e6},
   tolerance:{round_trip_s:{absolute:.001}},defaultTolerance:{absolute:2,relative:1e-5}},

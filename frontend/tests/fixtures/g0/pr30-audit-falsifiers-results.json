@@ -1,0 +1,529 @@
+[
+  {
+    "id": "CAV-01",
+    "input": {
+      "p_up_abs_pa": 1000000,
+      "p_down_abs_pa": 990000,
+      "p_vapor_pa": 100000,
+      "p_local_abs_pa": 90000,
+      "valve_fl": 0.9
+    },
+    "actual": {
+      "values": {
+        "state": "RECOVERY_CAVITATION_POSSIBLE",
+        "down_minus_vapor_pa": 890000,
+        "local_minus_vapor_pa": -10000,
+        "delta_pa": 732240,
+        "pressure_drop_over_delta": 0.01365672457117885,
+        "lof": 0,
+        "fatigue_life": null
+      },
+      "warnings": [
+        "Common absolute datum and vapor pressure at operating temperature are required. Use valve-specific recovery data for EI LOF."
+      ]
+    },
+    "expected": "Local pressure below vapor pressure with recovered downstream pressure must flag physical cavitation, irrespective of candidate score.",
+    "conclusion": "Contradictory numeric LOF=0 and physical cavitation state."
+  },
+  {
+    "id": "CAV-02",
+    "input": {
+      "p_up_abs_pa": 200000,
+      "p_down_abs_pa": 99000,
+      "p_vapor_pa": 100000,
+      "valve_fl": 1
+    },
+    "actual": {
+      "values": {
+        "state": "FLASHING_POSSIBLE",
+        "down_minus_vapor_pa": -1000,
+        "local_minus_vapor_pa": null,
+        "delta_pa": 104000,
+        "pressure_drop_over_delta": 0.9711538461538461,
+        "lof": 0,
+        "fatigue_life": null
+      },
+      "warnings": [
+        "Common absolute datum and vapor pressure at operating temperature are required. Use valve-specific recovery data for EI LOF."
+      ]
+    },
+    "expected": "Outlet below Pv: flashing possibility even below empirical choking threshold.",
+    "conclusion": "LOF 0 coexists with flashing state."
+  },
+  {
+    "id": "FIP-01",
+    "input": {
+      "graph": {
+        "nodes": [
+          {
+            "id": "L",
+            "condition": "open"
+          },
+          {
+            "id": "R",
+            "condition": "rigid"
+          }
+        ],
+        "edges": [
+          {
+            "from": "L",
+            "to": "R",
+            "length_m": 1,
+            "area_m2": 0.01,
+            "density_kg_m3": 1.2,
+            "sound_m_s": 360,
+            "elements": 32
+          }
+        ]
+      },
+      "tolerance": 0.01,
+      "sweeps": 50
+    },
+    "actual": {
+      "values": {
+        "nodes": 2,
+        "edges": 1,
+        "pressure_dofs": 32,
+        "zero_modes": 0,
+        "fundamental_hz": 250.21502242971644,
+        "maximum_eigen_residual": 0.9399142022211286,
+        "sweeps": 6,
+        "mode_1_hz": 250.21502242971644
+      },
+      "warnings": [
+        "Lossless metric-graph P1 pressure FEM, lumped acoustic mass, natural junction volume-flow conservation; frequency only, no lock-in or fatigue inference."
+      ],
+      "series": [
+        {
+          "label": "Branch network modes (Hz)",
+          "x": [
+            1
+          ],
+          "y": [
+            250.21502242971644
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "analyticHz": 90,
+      "refined": {
+        "nodes": 2,
+        "edges": 1,
+        "pressure_dofs": 32,
+        "zero_modes": 0,
+        "fundamental_hz": 89.99096437944911,
+        "maximum_eigen_residual": 8.661240512525701e-10,
+        "sweeps": 9,
+        "mode_1_hz": 89.99096437944911
+      }
+    },
+    "conclusion": "Accepted unconverged/highly inaccurate pressure eigenmode with arbitrary positive tolerance."
+  },
+  {
+    "id": "FIP-02",
+    "input": {
+      "density_kg_m3": 10,
+      "velocity_m_s": 30,
+      "viscosity_pa_s": 0.00001,
+      "sound_m_s": 350,
+      "main_id_m": 0.1,
+      "diameter_m": 0.3,
+      "length_m": 1
+    },
+    "actual": {
+      "values": {
+        "reynolds": 2999999.9999999995,
+        "critical_diameter_m": 0.11894160774351809,
+        "acoustic_hz": 72.1,
+        "strouhal": 0.678521024056917,
+        "excitation_hz": 67.85210240569171,
+        "frequency_ratio": 0.9410832511191639,
+        "lof": 0.29,
+        "basis": "standard Reynolds"
+      },
+      "warnings": [
+        "EI 2008 T2.6 empirical screening for a simple closed-ended gas sidebranch; not a measured resonance or amplitude.",
+        "Branch exceeds main-line diameter; detailed acoustic analysis recommended; correlation extrapolation."
+      ]
+    },
+    "expected": "Branch/main ID ratio 3: scope should be unassessed until independently justified.",
+    "conclusion": "Returns extrapolated LOF despite warning."
+  },
+  {
+    "id": "TW-01",
+    "input": {
+      "length_m": 0.15,
+      "root_od_m": 0.02,
+      "tip_od_m": 0.02,
+      "bore_m": 0.008,
+      "young_pa": 200000000000,
+      "solid_density": 7850,
+      "density_kg_m3": 1,
+      "viscosity_pa_s": 0.00001,
+      "velocity_m_s": 1e-20,
+      "shape": "straight",
+      "parent_schedule": "80–159",
+      "gussets": "no"
+    },
+    "actual": {
+      "values": {
+        "dry_structural_hz": 676.0295009541356,
+        "parent_wall_modifier": 0.93,
+        "mounted_frequency_hz": 628.7074358873462,
+        "reynolds": 1.9999999999999998e-17,
+        "strouhal": -0.01638764005203222,
+        "excitation_hz": -8.19382002601611e-21,
+        "frequency_ratio": -1.303280279236956e-23,
+        "lof": 0.29
+      },
+      "warnings": [
+        "Historical EI T4 screening, not ASME PTC 19.3 TW-2016. No local stress, pressure, fatigue or actual coupled mode conclusion."
+      ]
+    },
+    "expected": "Nonnegative shedding frequency; extremely low Re outside empirical correlation.",
+    "conclusion": "Negative Strouhal and frequency; edge-domain robustness failure."
+  },
+  {
+    "id": "TW-02",
+    "input": {
+      "length_m": 0.3,
+      "root_od_m": 0.025,
+      "tip_od_m": 0.012,
+      "bore_m": 0.008,
+      "young_pa": 190000000000,
+      "solid_density": 7800,
+      "sensor_mass_kg_m": 0.1,
+      "added_mass_kg_m": 0.15,
+      "elements": 10,
+      "tolerance": 1e-12,
+      "iterations": 2,
+      "geometry": "tapered",
+      "mounting": "fixed",
+      "velocity_m_s": 10,
+      "strouhal": 0.2
+    },
+    "actual": {
+      "values": {
+        "fundamental_hz": 268.9281958383032,
+        "dry_frequency_hz": 288.92733618360904,
+        "wet_reduced_frequency_hz": 268.9281958383032,
+        "eigen_residual": 0.046859428018941704,
+        "dry_eigen_residual": 0.049142012037057724,
+        "iterations": 2,
+        "tip_deflection_m": null,
+        "root_moment_nm": null,
+        "nominal_root_bending_pa": null,
+        "max_nominal_span_bending_pa": null,
+        "shedding_hz": 166.66666666666666,
+        "frequency_ratio": 0.6197441147706106
+      },
+      "warnings": [
+        "Euler–Bernoulli beam with explicit distributed/sensor/added mass and selected root constraint; excludes local fillet stress concentration, pressure and fatigue-code assessment.",
+        "Eigen iteration stopped before requested residual; retained numerical result."
+      ],
+      "series": [
+        {
+          "label": "Normalized fundamental mode",
+          "x": [
+            0,
+            0.03,
+            0.06,
+            0.09,
+            0.12,
+            0.15,
+            0.18,
+            0.21000000000000002,
+            0.24,
+            0.26999999999999996,
+            0.3
+          ],
+          "y": [
+            0,
+            0.010382552737530444,
+            0.04220993459125992,
+            0.09622727161305326,
+            0.17266230349615092,
+            0.27101802502115313,
+            0.3898516906046559,
+            0.5265641597715939,
+            0.6772640518853353,
+            0.8368785042222775,
+            1
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "reference": {
+        "fundamental_hz": 268.91469577262626,
+        "dry_frequency_hz": 288.9113500845048,
+        "wet_reduced_frequency_hz": 268.91469577262626,
+        "eigen_residual": 4.886036970897792e-13,
+        "dry_eigen_residual": 7.818477314643644e-13,
+        "iterations": 11,
+        "tip_deflection_m": null,
+        "root_moment_nm": null,
+        "nominal_root_bending_pa": null,
+        "max_nominal_span_bending_pa": null,
+        "shedding_hz": 166.66666666666666,
+        "frequency_ratio": 0.6197752271879826
+      }
+    },
+    "conclusion": "Nonconverged eigenfrequency retained and ratio calculated; diagnostic only warning."
+  },
+  {
+    "id": "TRANS-01",
+    "input": {
+      "density_kg_m3": 1000,
+      "wave_speed_m_s": 1000,
+      "delta_velocity_m_s": -0.09,
+      "event": "reservoir_ramp",
+      "reach_m": 100,
+      "ramp_s": 0.01,
+      "duration_s": 0.5,
+      "initial_p_abs_pa": 100000,
+      "pipe_id_m": 0.1
+    },
+    "actual": {
+      "values": {
+        "wave_speed_m_s": 1000,
+        "joukowsky_dp_pa": 90000,
+        "fast_force_n": 706.8583470577037,
+        "adjusted_lof": null,
+        "round_trip_s": 0.2,
+        "fast_wave_dp_pa": 90000,
+        "dp_valve_min_pa": -90000,
+        "dp_valve_max_pa": 90000,
+        "min_abs_pa": 10000
+      },
+      "warnings": [
+        "Joukowsky pressure is the signed instantaneous change for a one-phase model. It does not determine closure-adjusted LOF.",
+        "Lossless fixed reservoir and prescribed downstream velocity ramp."
+      ],
+      "series": [
+        {
+          "label": "Valve pressure change (Pa) vs time (s)",
+          "x": [
+            0,
+            0.01,
+            0.2,
+            0.21000000000000002,
+            0.4,
+            0.41000000000000003,
+            0.5
+          ],
+          "y": [
+            0,
+            90000,
+            90000,
+            -90000,
+            -90000,
+            90000,
+            90000
+          ]
+        }
+      ]
+    },
+    "expected": "For illustrative vapor pressure 20 kPa absolute, minimum 10 kPa is two-phase risk.",
+    "conclusion": "No Pv input or vapor-crossing warning; one-phase trace remains numeric."
+  },
+  {
+    "id": "SBC-01",
+    "input": {
+      "od_m": 0.0334,
+      "id_m": 0.0266,
+      "length_m": 0.5,
+      "young_pa": 200000000000,
+      "density_kg_m3": 7850,
+      "tip_mass_kg": 1,
+      "tip_force_n": 100
+    },
+    "actual": {
+      "values": {
+        "modifier": null,
+        "lof": null,
+        "root_moment_nm": 50,
+        "nominal_stress_pa": 22868683.20229017,
+        "tip_displacement_m": 0.0005705759282008525,
+        "first_rayleigh_hz": 58.5170954197347,
+        "weld_hotspot_stress": null
+      },
+      "warnings": [
+        "Enter geometry and location scores from their applicable EI source. Cantilever stress is nominal section stress."
+      ]
+    },
+    "expected": "Nominal static load and Rayleigh estimate; not a cyclic stress or fatigue life.",
+    "conclusion": "Scope baseline (not a calculation defect)."
+  },
+  {
+    "id": "AIV-01",
+    "input": {
+      "pwlDb": 154.99,
+      "mainOdMm": 600,
+      "mainWallMm": 6.276150627615063,
+      "branchOdMm": 60,
+      "weldolet": true,
+      "duplex": true
+    },
+    "actual": {
+      "below": {
+        "dOverT": 95.6,
+        "belowCutoff": true,
+        "lofAtCutoff": 0.9232394817589515,
+        "chain": null,
+        "lof": 0.29,
+        "band": "LOW"
+      },
+      "at": {
+        "dOverT": 95.6,
+        "belowCutoff": false,
+        "lofAtCutoff": null,
+        "chain": {
+          "a": 1.000684102848,
+          "s": -3.6999999999999886,
+          "b": 155.4965342548025,
+          "log10N": 9.009700043185148,
+          "dOverD": 10,
+          "flm1": 0.5,
+          "flm2": 0.20000145727186605,
+          "flm3": 0.17600140869613723,
+          "finalLog10N": 7.25521935147314,
+          "lf": 0.9232394817589515
+        },
+        "lof": 0.9232394817589515,
+        "band": "HIGH"
+      }
+    },
+    "expected": "Report both sides and uncertainty, do not silently smooth standard step.",
+    "conclusion": "Method cutoff sensitivity; existing implementation reports at-cutoff comparator."
+  },
+  {
+    "id": "FIT-01",
+    "input": {
+      "units": "SI",
+      "phase": "liquid",
+      "od_m": 0.1683,
+      "wall_m": 0.00711,
+      "span_m": 2,
+      "density_kg_m3": 800,
+      "velocity_m_s": 10,
+      "source": "synthetic"
+    },
+    "actual": {
+      "values": {
+        "support": "stiff",
+        "area_m2": 0.01864586008042824,
+        "velocity_m_s": 10,
+        "mass_flow_kg_s": 149.1668806434259,
+        "rho_v2_pa": 80000,
+        "reynolds": null,
+        "fvf": 1,
+        "d_over_t": 23.67088607594937,
+        "fv_pa": 36642.39693903343,
+        "standard_lof": 2.1832632874182893,
+        "advanced_fv_pa": null,
+        "advanced_lof": null,
+        "governing_lof": 2.1832632874182893,
+        "band": "VERY_HIGH",
+        "governing_basis": "standard"
+      },
+      "warnings": []
+    },
+    "expected": "Independent frozen stated LOF 2.1832632874",
+    "conclusion": "Reproduced candidate screening baseline; not validation of empirical authority."
+  },
+  {
+    "id": "FIV-01",
+    "input": {
+      "graph": {
+        "schema": "CFDEI-network-document/1",
+        "documentId": "D",
+        "engineeringRevision": 1,
+        "presentationRevision": 0,
+        "nodes": [
+          {
+            "id": "unrelated-A",
+            "kind": "junction",
+            "label": "A",
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "unrelated-B",
+            "kind": "junction",
+            "label": "B",
+            "position": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "U-E-1",
+            "label": "unrelated source edge",
+            "from": "unrelated-A",
+            "to": "unrelated-B",
+            "lengthM": 5,
+            "source": {
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "locator": "Component unrelated",
+              "revision": "2"
+            }
+          }
+        ],
+        "attachments": []
+      },
+      "edge": {
+        "id": "U-E-1",
+        "label": "unrelated source edge",
+        "from": "unrelated-A",
+        "to": "unrelated-B",
+        "lengthM": 5,
+        "source": {
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "locator": "Component unrelated",
+          "revision": "2"
+        }
+      },
+      "reach": {
+        "id": "U-E-1",
+        "componentId": "P1",
+        "kind": "PIPE_AXIS",
+        "line": "L1",
+        "material": "CS",
+        "odM": ".1683",
+        "wallM": ".00711",
+        "lengthM": 5,
+        "basis": "fixture"
+      },
+      "d": {
+        "phase": "liquid",
+        "density": "800",
+        "velocity": "10",
+        "viscosity": "",
+        "span": "2",
+        "basis": "fixture",
+        "reviewed": true
+      }
+    },
+    "actual": {
+      "inputs": {
+        "units": "SI",
+        "phase": "liquid",
+        "od_m": 0.1683,
+        "wall_m": 0.00711,
+        "span_m": 2,
+        "density_kg_m3": 800,
+        "velocity_m_s": 10,
+        "source": "Shared exact source bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb Component unrelated; fixture"
+      },
+      "canonicalInput": "{\"documentId\":\"D\",\"engineeringRevision\":1,\"sourceSha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"edgeId\":\"U-E-1\",\"inputs\":{\"units\":\"SI\",\"phase\":\"liquid\",\"od_m\":0.1683,\"wall_m\":0.00711,\"span_m\":2,\"density_kg_m3\":800,\"velocity_m_s\":10,\"source\":\"Shared exact source bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb Component unrelated; fixture\"}}"
+    },
+    "expected": "Reject mismatched original source identity and endpoint association.",
+    "conclusion": "Adapter checks ID and length but does not compare immutable source reach locator/digest/endpoints; constructed caller accepted. UI exploit not established."
+  }
+]

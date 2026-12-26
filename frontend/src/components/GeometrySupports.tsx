@@ -76,7 +76,9 @@ export function GeometrySupports({caseId,scalarCanvas,onApply,onGeometryChange,i
   if(!s||!target)return;
   const same=seg?.id===target.id;const pair={host:target.id,first:which==="first"?s.id:same?first:"",second:which==="second"?s.id:same?second:""};
   setConfirmed(false);if(same){setSpanMode("pair");setFirst(pair.first);setSecond(pair.second);}else{pendingPair.current=pair;setSelected(target.componentId);}
-  requestAnimationFrame(()=>spanControl.current?.focus());
+  // A rapid second keyboard gesture may already have moved focus to another
+  // support. Do not steal it with the preceding span-selection animation.
+  const trigger=document.activeElement;requestAnimationFrame(()=>{if(document.activeElement===trigger||document.activeElement===document.body)spanControl.current?.focus()});
  }
  function contextItems(object:DiagramObject):CanvasMenuItem[]{
   const s=d?.supports.find(q=>q.componentId===object.componentId),host=s?.acceptedHost?.segmentId,target=d?.segments.find(q=>q.id===host&&q.straightEligible);

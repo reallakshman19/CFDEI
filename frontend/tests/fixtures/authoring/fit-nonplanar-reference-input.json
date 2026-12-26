@@ -1,0 +1,17 @@
+{
+  "case": "3D nonplanar branch, two 90 degree bends, rigid equal tee and two directional springs",
+  "coordinateUnit": "mm",
+  "profile": {"nps":6,"schedule":40,"odMm":168.3,"wallMm":7.11,"metalDensityKgM3":7850,"fluidDensityKgM3":850,"insulationMm":30,"insulationDensityKgM3":100,"eGPa":200,"poisson":0.3},
+  "pipeEndpoints": {
+    "A":[0,0,0],"B":[3000,0,0],"C":[3000,3000,0],
+    "TI":[3000,3000,1357],"TC":[3000,3000,1500],"TO":[3000,3000,1643],"TB":[3143,3000,1500],
+    "D":[3000,3000,3000],"E":[4943,3000,1500]
+  },
+  "pipes":[["P1","A","B"],["P2","B","C"],["P3","C","TI"],["P4","TO","D"],["P5","TB","E"]],
+  "arcRadiusMm":229,"arcAngleDeg":90,"elbowFlexibility":{"inPlane":1.5,"outOfPlane":2.0,"torsion":1.2},
+  "teeCenterToEndMm":143,"teeDryMassKg":16.48,
+  "supports":[{"id":"ANCHOR","point":"A","kind":"fixed6"},{"id":"INCLINED","point":"D","kind":"spring","axis":[1,1,1],"rateNPerM":50000},{"id":"SPRING","point":"E","kind":"spring","axis":[0,0,1],"rateNPerM":80000}],
+  "meshLevels":[1,2,4],"modeCount":3,
+  "limits":{"relativeFrequency":0.001,"relativeMass":0.000001,"maxFinalRefinementChange":0.01,"minimumFrequencyHz":0.001,"absoluteCoordinateM":1e-9},
+  "scope":"Synthetic EB tangent-arc reference with source nominal geometry, explicitly reviewed flexibility, rigid tee dry mass; only steel polar mass inertia, no fluid rotational inertia, pressure/prestress/damping/nonlinear contact/code qualification."
+}

@@ -1,0 +1,218 @@
+{
+  "schema": "CFDEI-R23-planar-tree-reference/1",
+  "scope": "Uniform synthetic planar tree, fixed support DOFs and explicit bilateral axial spring supports; free-backbone connectivity, axial and bending, consistent mass. No cycles, shear, prestress, pressure, damping, contact, 3D or plant model.",
+  "material": {
+    "odM": 0.1683,
+    "wallM": 0.00711,
+    "youngPa": 200000000000.0,
+    "metalDensity": 7850.0,
+    "fluidDensity": 998.0
+  },
+  "section": {
+    "areaM2": 0.0036004565040065085,
+    "inertiaM4": 1.1716231197872976e-05,
+    "massKgM": 46.87215191671848
+  },
+  "gates": {
+    "freqRel": 1e-07,
+    "staticRel": 1e-08,
+    "staticAbsolute": 1e-10,
+    "normalizedModalResidual": 1e-07,
+    "normalizedStaticResidual": 1e-09,
+    "normalizedGlobalEquilibrium": 1e-09,
+    "massRelative": 1e-12,
+    "orthogonality": 1e-07,
+    "maxTypedArrayBytes": 33554432,
+    "maxTierWallMs": 10000,
+    "maxIterationPerMode": 120
+  },
+  "tiers": [
+    {
+      "freeDof": 1000,
+      "physicalNodes": 401,
+      "elements": 400,
+      "modules": 100,
+      "connectedGroups": 1,
+      "fixedDof": 203,
+      "axialGroundSpringCount": 100,
+      "totalLengthM": 459.3225912064976,
+      "totalMassKg": 21529.438273811735,
+      "signedApplied": [
+        -200.0,
+        -180000.0,
+        -17984127.0
+      ],
+      "signedReactions": [
+        199.9999999999527,
+        179999.9999999999,
+        17984126.999999993
+      ],
+      "staticProbes": [
+        {
+          "globalDof": 3,
+          "displacement": -1.7541744860123058e-07
+        },
+        {
+          "globalDof": 4,
+          "displacement": -3.91195193738189e-05
+        },
+        {
+          "globalDof": 5,
+          "displacement": 4.000859935958727e-06
+        },
+        {
+          "globalDof": 6,
+          "displacement": -2.1196361811785214e-07
+        },
+        {
+          "globalDof": 9,
+          "displacement": 0.00030922441759887587
+        },
+        {
+          "globalDof": 10,
+          "displacement": -4.800728123523595e-05
+        },
+        {
+          "globalDof": 603,
+          "displacement": -1.6632427905411263e-07
+        },
+        {
+          "globalDof": 1202,
+          "displacement": -9.230898345023253e-05
+        }
+      ],
+      "staticCompliance": 10.348540596466734,
+      "frequencyHz": [
+        1.9041527971876306,
+        4.775290762579964,
+        18.14802662758413
+      ],
+      "referenceWallMs": 321.6591850000441
+    },
+    {
+      "freeDof": 5000,
+      "physicalNodes": 2001,
+      "elements": 2000,
+      "modules": 500,
+      "connectedGroups": 1,
+      "fixedDof": 1003,
+      "axialGroundSpringCount": 500,
+      "totalLengthM": 2254.4034991169615,
+      "totalMassKg": 105668.74329219194,
+      "signedApplied": [
+        0.0,
+        -900000.0,
+        -449923157.0
+      ],
+      "signedReactions": [
+        2.793854037008714e-11,
+        899999.9999999998,
+        449923156.9999998
+      ],
+      "staticProbes": [
+        {
+          "globalDof": 3,
+          "displacement": -1.7541744860123058e-07
+        },
+        {
+          "globalDof": 4,
+          "displacement": -3.91195193738189e-05
+        },
+        {
+          "globalDof": 5,
+          "displacement": 4.000859935958727e-06
+        },
+        {
+          "globalDof": 6,
+          "displacement": -2.1196361811785214e-07
+        },
+        {
+          "globalDof": 9,
+          "displacement": 0.00030922441759887587
+        },
+        {
+          "globalDof": 10,
+          "displacement": -4.800728123523595e-05
+        },
+        {
+          "globalDof": 3003,
+          "displacement": -4.847864821509216e-07
+        },
+        {
+          "globalDof": 6002,
+          "displacement": 6.678489421619065e-05
+        }
+      ],
+      "staticCompliance": 51.67904458567809,
+      "frequencyHz": [
+        1.9041527971876315,
+        4.775290762579964,
+        18.14802662758414
+      ],
+      "referenceWallMs": 1031.3806789999944
+    },
+    {
+      "freeDof": 10000,
+      "physicalNodes": 4001,
+      "elements": 4000,
+      "modules": 1000,
+      "connectedGroups": 1,
+      "fixedDof": 2003,
+      "axialGroundSpringCount": 1000,
+      "totalLengthM": 4498.424634005049,
+      "totalMassKg": 210850.84283099335,
+      "signedApplied": [
+        -300.0,
+        -1800000.0,
+        -1799846811.0
+      ],
+      "signedReactions": [
+        300.0000000000089,
+        1799999.9999999986,
+        1799846810.999998
+      ],
+      "staticProbes": [
+        {
+          "globalDof": 3,
+          "displacement": -1.7541744860123058e-07
+        },
+        {
+          "globalDof": 4,
+          "displacement": -3.91195193738189e-05
+        },
+        {
+          "globalDof": 5,
+          "displacement": 4.000859935958727e-06
+        },
+        {
+          "globalDof": 6,
+          "displacement": -2.1196361811785214e-07
+        },
+        {
+          "globalDof": 9,
+          "displacement": 0.00030922441759887587
+        },
+        {
+          "globalDof": 10,
+          "displacement": -4.800728123523595e-05
+        },
+        {
+          "globalDof": 6003,
+          "displacement": 1.9385019889405962e-07
+        },
+        {
+          "globalDof": 12002,
+          "displacement": -2.0803455552537944e-05
+        }
+      ],
+      "staticCompliance": 103.34324450580219,
+      "frequencyHz": [
+        1.9041527971876315,
+        4.77529076257996,
+        18.148026627584144
+      ],
+      "referenceWallMs": 2088.567268999668
+    }
+  ],
+  "referencePeakRssBytes": 83070976
+}

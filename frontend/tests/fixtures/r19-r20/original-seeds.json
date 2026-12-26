@@ -1,0 +1,50 @@
+{
+  "schema": "cfdei-independent-reference-seeds/1",
+  "source_sha256": "b043cd99e8723dfde5a3d17edbc135ce1c5c6ca4dac2dc8183f47792e710e524",
+  "benchmarks": [
+    {
+      "id": "B-TW-01",
+      "mechanism": "TW",
+      "title": "Uniform annular cantilever without/with added mass",
+      "inputs": {
+        "E_pa": 200000000000.0,
+        "length_m": 0.15,
+        "OD_m": 0.02,
+        "ID_m": 0.008,
+        "solid_density_kg_m3": 7850.0,
+        "illustrative_uniform_added_mass_kg_m": 0.2
+      },
+      "expected": {
+        "dry_hz": 676.0324366641859,
+        "added_mass_hz": 645.5862076031182,
+        "frequency_ratio": 0.9549633606172782
+      },
+      "derivation": "EB mathematical model, rigid root, uniform mass. Not ASME PTC thermowell verification.",
+      "proposed_gate": "Refined f error <=0.5%; residual <=1e-6; ratio <=0.5%; no code pass from beam alone.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-SBC-01",
+      "mechanism": "SBC",
+      "title": "Type-1 cantilever, explicit approximate Rayleigh control",
+      "inputs": {
+        "OD_m": 0.0334,
+        "ID_m": 0.0266,
+        "E_pa": 200000000000.0,
+        "solid_density_kg_m3": 7850.0,
+        "L_m": 0.5,
+        "tip_mass_kg": 1.0,
+        "tip_force_n": 100.0
+      },
+      "expected": {
+        "root_moment_nm": 50.0,
+        "nominal_root_bending_pa": 22868683.20229017,
+        "tip_displacement_m": 0.0005705759282008525,
+        "rayleigh_approximate_hz": 58.5170954197347
+      },
+      "derivation": "Static exact EB controls plus Rayleigh assumed shape: effective beam mass 33/140 mbeam; not exact eigenvalue or weld fatigue.",
+      "proposed_gate": "Static <=0.5%; historical approximate frequency arithmetic <=1e-6 relative. Separate exact FEM oracle for generalized model.",
+      "authority": "analytic synthetic"
+    }
+  ]
+}

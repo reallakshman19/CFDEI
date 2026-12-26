@@ -1,12 +1,12 @@
 import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
+import {readPinnedFluidFile} from './pinned-fluid-file.mjs';
 import {createHash} from 'node:crypto';
 import {resolve,join} from 'node:path';
 const root=resolve('qualification/fluid'),out=resolve(process.env.CFDEI_FLUID_LAB_OUT??'qualification-output'),vendor=resolve(process.env.CFDEI_FLUID_VENDOR_DIR??resolve('qualification-vendor-cache'));await mkdir(out,{recursive:true});await mkdir(vendor,{recursive:true});
 const hash=b=>createHash('sha256').update(b).digest('hex');const read=n=>readFile(join(root,n));const domainBytes=await read('domain.json'),referenceBytes=await read('reference.json'),pinBytes=await read('vendor-pin.json'),engine=await read('engine.mjs'),worker=await read('worker.mjs'),ui=await read('ui.js');
 const domain=JSON.parse(domainBytes),reference=JSON.parse(referenceBytes),pin=JSON.parse(pinBytes);const files={};
-for(const f of pin.files){const path=join(vendor,f.name);try{await readFile(path);}catch{console.log('Fetching pinned public release:',f.name);execFileSync('curl',['--fail','--location','--proto','=https','--proto-redir','=https','--retry','2','--max-time','180','-o',path,f.url],{stdio:'inherit'});}
- const b=await readFile(path);if(f.bytes!==undefined&&b.length!==f.bytes||hash(b)!==f.sha256)throw Error('Upstream binary/license SHA-256 mismatch: '+f.name);files[f.name]=b;}
+for(const f of pin.files)files[f.name]=await readPinnedFluidFile(f,vendor);
 if(files['coolprop.wasm'].subarray(0,4).toString('hex')!=='0061736d')throw Error('Invalid WASM header');
 const config={domain,reference,pin,domainSha256:hash(domainBytes),referenceSha256:hash(referenceBytes),engineSha256:hash(engine),domainCanonicalSha256:hash(Buffer.from(JSON.stringify(domain))),referenceCanonicalSha256:hash(Buffer.from(JSON.stringify(reference)))};
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');const safeJson=JSON.stringify(config).replaceAll('<','\\u003c');

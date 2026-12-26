@@ -1,0 +1,79 @@
+name: CFDEI G0 desktop integration qualification
+on:
+  push:
+    branches: [dot/cfdei-ir04-corrective, dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0, dot/cfdei-r05-fiv-p0, dot/cfdei-r06-integrated-p0, "dot/cfdei-r0[7-9]-*", "dot/cfdei-r1[0-9]-*", "dot/cfdei-r2[0-3]-*"]
+  pull_request:
+    branches: [dot/cfdei-ir04-corrective, dot/cfdei-audit-remediation, dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0, dot/cfdei-r02-cav-p0, dot/cfdei-r03-transient-p0, dot/cfdei-r04-tw-p0, dot/cfdei-r05-fiv-p0, dot/cfdei-r06-integrated-p0, "dot/cfdei-r0[7-9]-*", "dot/cfdei-r1[0-9]-*", "dot/cfdei-r2[0-3]-*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CFDEI_DESKTOP_ONLY: "1"
+  CFDEI_MAIN_BASE: "41b8d4fbefa242373716733d18109d87d073c6e1"
+  CFDEI_ROLLBACK_BASE: "95bd02b507a274ffb7000c064fa53892f54fc3af"
+jobs:
+  g0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate pinned authoring baseline and unchanged deployment scope
+        run: |
+          test "$(git rev-parse origin/main)" = "$CFDEI_MAIN_BASE"
+          git merge-base --is-ancestor d33626aff5a2fbd4fa5eff1e3f063e2fdee6d0d6 HEAD
+          # Keep production backend/deployment frozen. This exact reviewed test harness is the only exception.
+          git -C .. diff --exit-code d33626aff5a2fbd4fa5eff1e3f063e2fdee6d0d6 HEAD -- backend .github/workflows/deploy.yml ':(exclude)backend/scripts/run_prototype_browser.py'
+          case "$(git -C .. rev-parse HEAD:backend/scripts/run_prototype_browser.py)" in
+            a2c67bea049607163e6f445a9efdec5be3a837c5|3c5255f03a2e3f17ea995502762030aa3c69664e) ;;
+            *) echo "Unreviewed native browser harness delta"; exit 1 ;;
+          esac
+          git cat-file -e "$CFDEI_ROLLBACK_BASE^{commit}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: node scripts/test-pinned-fluid-file.mjs
+      - run: npm run build:pages
+      - run: npm install --no-save --package-lock=false playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy==2.5.5 scipy==1.17.0
+      - name: Pin existing WT01 receiver fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/cfdei-uxml-source"
+          git init -q "$RUNNER_TEMP/cfdei-uxml-source"
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" fetch --depth 1 https://github.com/reallakshman19/3D_Converters.git e9a4d6435b65b82a540c14cddf46aeeea669c25e
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" checkout --detach FETCH_HEAD
+          echo "1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70b1088d95c  $RUNNER_TEMP/cfdei-uxml-source/tests/fixtures/uxml-cii/WT01_C2.uxml" | sha256sum -c
+          echo "CFDEI_UXML_SOURCE=$RUNNER_TEMP/cfdei-uxml-source" >> "$GITHUB_ENV"
+      - name: Run all targeted G0 suites (continue collecting failures)
+        run: |
+          npm run preview -- --base /CFDEI/ --host 127.0.0.1 --port 4173 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:4173/CFDEI/ >/dev/null && break
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/CFDEI/ >/dev/null
+          node scripts/run-g0-qualification.mjs
+      - name: Validate self-attested G0 candidate evidence (hosted artifact later independently verified)
+        if: always()
+        run: node scripts/run-g0-qualification.mjs --require-candidate
+      - name: Seal integrated R06 P0 evidence
+        run: node scripts/verify-r06-p0-integration.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-g0-qualification-evidence
+          path: frontend/browser-evidence/
+          if-no-files-found: error

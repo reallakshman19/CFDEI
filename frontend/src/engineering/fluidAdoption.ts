@@ -20,7 +20,7 @@ export function checkFluidState(method:Method,values:FieldValues,state:FluidStat
   if(!['absolute','gauge'].includes(String(datum))||!near(values.temperature_k,state.T_K)||values.up_pa===undefined||values.up_pa===''||datum==='gauge'&&(!Number.isFinite(Number(values.reference_pa))||Number(values.reference_pa)<=0)||!near(up,P))throw Error('AIV property state must match entered gas temperature and upstream absolute pressure.');
  }
  if(method==='CAV_FLASH'&&!near(values.p_up_abs_pa,P))throw Error('Cavitation property state must match entered upstream absolute pressure.');
- if(method==='TRANS'&&values.event==='reservoir_ramp'&&!near(values.initial_p_abs_pa,P))throw Error('Transient property state must match entered initial absolute pressure.');
+ if(method==='TRANS'&&values.event==='reservoir_ramp'){const initial=values.pressure_basis==='gauge'?Number(values.initial_p_gauge_pa)+Number(values.reference_pa):values.initial_p_abs_pa;if(!near(initial,P))throw Error('Transient property state must match entered initial absolute pressure.');if(values.temperature_k!==undefined&&values.temperature_k!==''&&!near(values.temperature_k,state.T_K))throw Error('Transient property state must match entered operating temperature.');}
 }
 export function adoptFluid(method:Method,values:FieldValues,r:FluidReceipt):FluidAdoption{
  checkFluidState(method,values,r.input);const map=fields[method]!;const applied:FieldValues={},manual:FieldValues={};

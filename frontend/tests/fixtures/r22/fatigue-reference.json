@@ -1,0 +1,85 @@
+{
+  "source": {
+    "id": "B-FAT-01",
+    "mechanism": "FATIGUE",
+    "title": "Synthetic cumulative damage controls",
+    "inputs": {
+      "stress_bins": [
+        {
+          "cycles": 100000,
+          "allowable_cycles": 1000000
+        },
+        {
+          "cycles": 50000,
+          "allowable_cycles": 2000000
+        }
+      ]
+    },
+    "expected": {
+      "synthetic_damage": 0.125
+    },
+    "derivation": "Miner sum with explicitly synthetic allowable cycle counts, not a code curve.",
+    "proposed_gate": "Damage error <=1e-6 relative; invalid/missing curve or stress basis blocks disposition.",
+    "authority": "analytic synthetic"
+  },
+  "cycleControls": [
+    {
+      "history": [
+        -100,
+        100,
+        -100
+      ],
+      "expected": [
+        {
+          "range": 200,
+          "count": 0.5
+        },
+        {
+          "range": 200,
+          "count": 0.5
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        3,
+        1,
+        3,
+        0
+      ],
+      "expected": [
+        {
+          "range": 2,
+          "count": 1
+        },
+        {
+          "range": 3,
+          "count": 0.5
+        },
+        {
+          "range": 3,
+          "count": 0.5
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        5,
+        5,
+        2
+      ],
+      "expected": [
+        {
+          "range": 5,
+          "count": 0.5
+        },
+        {
+          "range": 3,
+          "count": 0.5
+        }
+      ]
+    }
+  ]
+}

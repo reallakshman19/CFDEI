@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {performance} from 'node:perf_hooks';
+const base=process.env.CFDEI_TEST_URL??'http://127.0.0.1:4233/CFDEI/',out=resolve(process.env.CFDEI_BROWSER_EVIDENCE??'browser-evidence','r23-scale');await mkdir(out,{recursive:true});
+const freeze=JSON.parse(await readFile(new URL('../tests/fixtures/r23/independent-scale-reference.json',import.meta.url),'utf8'));
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']}),context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true,serviceWorkers:'block'}),p=await context.newPage(),errors=[],external=[],checks=[],tiers=[];
+let hold=false,unblock=null,seen=null;
+p.on('pageerror',e=>errors.push(String(e)));await context.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==new URL(base).origin||!u.pathname.startsWith('/CFDEI/')||u.pathname.includes('/api/')){external.push(u.href);return r.abort()}if(hold&&u.pathname.includes('uniformScale.worker')){seen?.();await new Promise(resolve=>unblock=resolve);return r.continue().catch(()=>{})}return r.continue()});
+const btn=(name,where=p)=>where.getByRole('button',{name,exact:true}),label=(name,where=p)=>where.getByLabel(name,{exact:true});
+const pane=p.getByRole('region',{name:'R23 scalable synthetic modal diagnostic'}),current=p.getByRole('region',{name:'R23 current synthetic receipt'}),run=()=>btn('Run synthetic scale diagnostic',pane).click(),select=n=>label('Diagnostic free scalar DOF',pane).selectOption(String(n)),review=()=>label('Review fixed synthetic fixture and one-plane simply-supported assumptions',pane).check();
+const exportJson=async()=>{const [d]=await Promise.all([p.waitForEvent('download'),btn('Export synthetic scale receipt',pane).click()]);return JSON.parse(await readFile(await d.path(),'utf8'))};
+try{
+ await p.goto(base);await btn('Desktop model workspace').click();await p.getByRole('tab',{name:'FIT',exact:true}).click();await btn('Open FIT network modal editor').click();await p.getByText('R23 · bounded scalable synthetic modal diagnostic (not full model solve)',{exact:true}).click();
+ assert.ok(await btn('Run synthetic scale diagnostic',pane).isDisabled());
+ for(const x of freeze.tiers){
+  await select(x.freeDof);await review();const start=performance.now();await run();await current.waitFor();const e2e=performance.now()-start,r=await exportJson();assert.equal(r.status,'REVIEW_ONLY');assert.equal(r.analysisNodes,x.analysisNodes);assert.equal(r.freeScalarDof,x.freeDof);assert.equal(r.authoredJoints,null);for(const [i,m] of r.modes.entries())assert.ok(Math.abs(m.frequencyHz/x.discreteFrequencyHz[i]-1)<freeze.predeclaredAcceptance.relativeDiscreteFrequency);tiers.push({freeDof:x.freeDof,analysisNodes:r.analysisNodes,workerElapsedMs:r.elapsedMs,wallMs:e2e,explicitTypedArrayBytes:r.allocatedBytes,frequenciesHz:r.modes.map(m=>m.frequencyHz)});await writeFile(join(out,'browser-'+x.freeDof+'.json'),JSON.stringify(r,null,2));
+ }
+ checks.push('Actual desktop worker and JSON receipt at each 1k/5k/10k free-DOF synthetic tier; frozen independent frequencies match');
+ await p.screenshot({path:join(out,'browser-10000.png'),fullPage:true});await select(1000);assert.equal(await current.count(),0);assert.ok(await btn('Run synthetic scale diagnostic',pane).isDisabled());await pane.getByRole('status').filter({hasText:/STALE/}).waitFor();checks.push('Changing tier invalidates previous current receipt and requires fresh review');
+ hold=true;const seenPromise=new Promise(resolve=>seen=resolve);await review();await run();await Promise.race([seenPromise,new Promise((_,reject)=>setTimeout(()=>reject(Error('worker route not observed')),10000))]);await btn('Cancel synthetic scale diagnostic',pane).click();await pane.getByRole('status').filter({hasText:/CANCELLED/}).waitFor();hold=false;unblock?.();await p.waitForTimeout(250);assert.equal(await current.count(),0);assert.ok(await btn('Cancel synthetic scale diagnostic',pane).isDisabled());checks.push('Actual pending worker request cancellation, no late receipt adoption');
+ await btn('Draw new 3D piping model').click();const author=p.getByRole('region',{name:'Blank 3D piping authoring workspace'});const file=label('Restore authoring draft JSON',author);await file.setInputFiles(join(out,'industrial-1000-draft.json'));await author.getByText('Reopened independent authoring draft (no solver result)',{exact:true}).waitFor({timeout:60000});
+ const save=async()=>{const [d]=await Promise.all([p.waitForEvent('download'),btn('Save authoring draft JSON',author).click()]);return JSON.parse(await readFile(await d.path(),'utf8'))};
+ assert.equal((await save()).nodes.length,1000);
+ for(const n of [5000,10000]){await file.setInputFiles(join(out,'oversized-'+n+'-draft.json'));await author.getByRole('alert').filter({hasText:/1,000 exact joints exceeded/}).waitFor();assert.equal((await save()).nodes.length,1000)}
+ checks.push('Actual browser restores 1000-joint authored draft; refuses both oversize imports and leaves previous geometry unchanged, no silent subset');
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);const report={schema:'CFDEI-R23-browser-scale/1',checks,passed:checks.length,tiers,errors,external,viewport:[1440,900],industrialFullNetworkSolved:false,engineeringQualified:false};await writeFile(join(out,'browser.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
+}catch(e){await p.screenshot({path:join(out,'failure.png'),fullPage:true}).catch(()=>{});await writeFile(join(out,'failure.json'),JSON.stringify({error:String(e),checks,body:(await p.locator('body').innerText()).slice(-20000)},null,2));throw e}finally{hold=false;unblock?.();await context.close();await browser.close()}

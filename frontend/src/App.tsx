@@ -1,12 +1,13 @@
-import {ResultHubProvider} from './components/ResultHubContext';
+import {plantWorkingCaseContext} from './workspace/plantCaseIdentity';
+import type {BatchCase,BatchSource} from './engineering/plantBatch';
+import {DesktopWorkspaceProvider} from './components/DesktopWorkspace';
+import {ResultHubProvider,useResultHub} from './components/ResultHubContext';
 import { OfflineDelivery, useOnlineStatus } from "./components/OfflineDelivery";
 import type { StlInfo, SpoolInput } from "./components/StlSpoolControls";
 import type { ReprocessInput } from "./components/ForceResults";
 import { SAMPLE_LINES } from "./sampleLines";
-import { ScreeningTable, canTransfer, type ScreeningResult } from "./components/ScreeningTable";
+import type {ScreeningResult} from "./components/ScreeningTable";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { InteractiveChart } from "./components/InteractiveChart";
-import { nativePreflight } from "./engineering/nativePreflight";
 import {usePreparedCaseExport} from "./hooks/usePreparedCaseExport";
 import { useJobTelemetry } from "./hooks/useJobTelemetry";
 import { downloadArtifact, loadApiBase, request } from "./apiClient";
@@ -17,7 +18,6 @@ import {newCaseContext} from "./engineering/casePresentation";
 import {profiles} from "./engineering/profiles";
 import {evidenceCategory,methodBasis} from "./engineering/guidedCase";
 import { MechanismWorkbench } from "./components/MechanismWorkbench";
-import { ApiConnection } from "./components/ApiConnection";
 import type {NativeBenchmark} from "./engineering/nativeBenchmarks";
 import {saveJson,type ScreeningReceipt} from "./engineering/localScreeningBatch";
 import {benchmarkInputs} from "./engineering/benchmarks";
@@ -25,11 +25,17 @@ import type {PlantSession} from "./components/PlantBatchPanel";
 import {freshRegisterView} from "./workspace/plantRegisterView";
 import type {ExpectedJob} from "./engineering/nativeBundle";
 import type {LocalStl} from "./engineering/nativeLocalStl";
-import {NativeBenchmarkPicker} from "./components/NativeBenchmarkPicker";
+const FivPlantNavigator=lazy(()=>import("./components/FivPlantNavigator").then(m=>({default:m.FivPlantNavigator})));
 const LocalScreeningBatch=lazy(()=>import("./components/LocalScreeningBatch").then(m=>({default:m.LocalScreeningBatch})));
 const ScreeningMethodDirectory=lazy(()=>import("./components/ScreeningMethodDirectory").then(m=>({default:m.ScreeningMethodDirectory})));
 // Native-case views render only after an STL, preflight or connected job exists;
 // keeping them out of the first load protects the initial JavaScript budget.
+// Both native benchmark controls and telemetry charts are unreachable in
+// the initial browser-only calculation. Load them with their own view.
+const ScreeningTable=lazy(()=>import("./components/ScreeningTable").then(m=>({default:m.ScreeningTable})));
+const ApiConnection=lazy(()=>import("./components/ApiConnection").then(m=>({default:m.ApiConnection})));
+const NativeBenchmarkPicker=lazy(()=>import("./components/NativeBenchmarkPicker").then(m=>({default:m.NativeBenchmarkPicker})));
+const InteractiveChart=lazy(()=>import("./components/InteractiveChart").then(m=>({default:m.InteractiveChart})));
 const StlPreview=lazy(()=>import("./components/StlPreview").then(m=>({default:m.StlPreview})));
 const StlSpoolControls=lazy(()=>import("./components/StlSpoolControls").then(m=>({default:m.StlSpoolControls})));
 const SolverReportDetails=lazy(()=>import("./components/SolverReportDetails").then(m=>({default:m.SolverReportDetails})));
@@ -45,11 +51,17 @@ type CaseType = "elbow_fit_des" | "deadleg_fip_les" | "thermowell_viv_fsi" | "st
 const ResultInventoryPanel=lazy(()=>import("./components/ResultInventoryPanel"));
 export default function App(){return <ResultHubProvider><MainApp/></ResultHubProvider>}
 function MainApp() {
+  const {resetNavigation}=useResultHub();
   const online=useOnlineStatus();
+  // Presentation opt-in only. Never changes a method, physical draft or solver default.
+  const [desktopView,setDesktopView]=useState(()=>{try{return localStorage.getItem("cfdei-desktop-workspace")==="enabled"}catch{return false}});
+  function toggleDesktopView(){setDesktopView(p=>{const next=!p;try{localStorage.setItem("cfdei-desktop-workspace",next?"enabled":"legacy")}catch{}return next})}
+
   // Session-scoped opt-in: a saved endpoint alone never enables network activity.
   const [nativeMode,setNativeMode]=useState(()=>{try{return sessionStorage.getItem("cfdei-native-mode")==="enabled";}catch{return false;}});
   const nativeModeRef=useRef(nativeMode);nativeModeRef.current=nativeMode;
   const [apiBase]=useState(loadApiBase);
+  const [plantDraftError,setPlantDraftError]=useState("");
   const [apiStatus,setApiStatus]=useState(nativeMode?"Checking API":"Static workspace");
   const [error,setError]=useState<string|null>(null);
   const [stl,setStl]=useState<StlInfo|null>(null),[spoolInput,setSpoolInput]=useState<SpoolInput|null>(null);
@@ -73,6 +85,7 @@ function MainApp() {
   const [connectionOpen,setConnectionOpen]=useState(nativeMode),[screenMethodsOpen,setScreenMethodsOpen]=useState(false);
   const [localBatchRows,setLocalBatchRows]=useState<ScreeningReceipt[]>([]);
   const [plantSession,setPlantSession]=useState<PlantSession|null>(null);
+  const [activePlantSource,setActivePlantSource]=useState<{sha:string;index:number;caseId:string}|null>(null),[pendingPlantNext,setPendingPlantNext]=useState<number|null>(null);
   const [plantView,setPlantView]=useState(freshRegisterView);
   const [authRequired, setAuthRequired] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("ei_jwt_base")===loadApiBase()?sessionStorage.getItem("ei_jwt"):null);
@@ -271,7 +284,8 @@ function MainApp() {
     try{setStl(null);setStlFile(null);setSpoolInput(null);const fd=new FormData();fd.append("file",f);setStl(await(await call("/topology/upload/stl",{method:"POST",body:fd})).json());setStlFile(f);}
     catch(err){setError(String(err));}
   }
-  function escalateToBuilder(row: ScreeningResult) {
+  async function escalateToBuilder(row: ScreeningResult) {
+    const {canTransfer}=await import("./components/ScreeningTable");
     setNativeBenchmarkLoaded("");
     if (!canTransfer(row) || !row.input_data) return;
     const input=row.input_data;
@@ -298,7 +312,7 @@ function MainApp() {
     }else{
       setLocalDraft({method:"FIT",inputs:{...fields,units:"SI",phase:row.fluid_type??undefined,od_m:i.wall_thickness_m===undefined?undefined:i.pipe_id_m+2*i.wall_thickness_m,id_m:i.pipe_id_m,wall_m:i.wall_thickness_m,span_m:i.span_length_m??undefined,support:i.support_class??undefined,fn_hz:i.fit_natural_frequency_hz??undefined,mass_flow_kg_s:i.mass_flow_kg_s??undefined,source:row.fluid_provenance??undefined}});
     }
-    setLocalEntry(n=>n+1);setTab("local");
+    resetNavigation();setLocalEntry(n=>n+1);setTab("local");
   }
   function loadNativeBenchmark(b:NativeBenchmark){
     setCaseType(b.kind);setLineId(b.id);setPipeIdM(b.pipeId);setDensity(b.density);setViscosity(b.viscosity);setVelocity(b.velocity);
@@ -348,7 +362,17 @@ function MainApp() {
       };}
   const currentRequest=nativeRequest();
   const requestJson=JSON.stringify(currentRequest);
-  const preflight=tab==="builder"?nativePreflight(currentRequest):null;
+  // Native geometry/mesh preflight is not part of the cold local calculation.
+  // Retain the original synchronous evaluation once the module has loaded;
+  // while loading (or on load failure) native job launch remains blocked.
+  const [preflightModule,setPreflightModule]=useState<typeof import("./engineering/nativePreflight")|null>(null);
+  const [preflightLoadError,setPreflightLoadError]=useState("");
+  useEffect(()=>{
+    if(tab!=="builder"||preflightModule)return;let current=true;setPreflightLoadError("");
+    void import("./engineering/nativePreflight").then(m=>{if(current)setPreflightModule(m)}).catch(e=>{if(current)setPreflightLoadError(String(e))});
+    return ()=>{current=false;};
+  },[tab,preflightModule]);
+  const preflight=tab==="builder"&&preflightModule?preflightModule.nativePreflight(currentRequest):null;
   async function launchJob() {
     setReportState(null);setError(null);
     if(caseType==="stl_spool_des"&&(!stl||!spoolInput)){setError("Define inlet, outlet, interior fluid point and any selected region mappings before launching STL.");return;}
@@ -356,7 +380,7 @@ function MainApp() {
       const nodes=[nodeId,...spoolInput.additional_walls.map(b=>b.node_id)];
       if(new Set(nodes).size!==nodes.length){setError("Assign distinct FEA nodes to the selected wall regions.");return;}
     }
-    if(!backendReady||preflight?.issues.length)return;
+    if(!backendReady||!preflightModule||preflight?.issues.length)return;
     try {
     const res = await call(`/jobs/des`, {method:"POST",headers:{"Content-Type":"application/json"},body:requestJson});
     const data = await res.json();
@@ -391,9 +415,32 @@ function MainApp() {
   }
   function connectionSettings(){enableNative();setConnectionOpen(true);requestAnimationFrame(()=>{const target=document.getElementById("connection-settings");target?.scrollIntoView({block:"nearest"});target?.querySelector<HTMLInputElement>('input[type="text"]')?.focus({preventScroll:true});});}
   function routeWithFocus(next:TabId){pendingRouteFocus.current=next;setTab(next);}
-  function openRegisterDraft(draft:LocalDraft){registerDraftRef.current=draft;setLocalDraft(draft);setLocalEntry(n=>n+1);routeWithFocus("local");}
+  function openRegisterDraft(draft:LocalDraft){resetNavigation();setActivePlantSource(null);setPendingPlantNext(null);registerDraftRef.current=draft;setLocalDraft(draft);setLocalEntry(n=>n+1);routeWithFocus("local");}
+  const plantOpenGeneration=useRef(0);
+  async function openPlantCase(c:BatchCase,source:BatchSource,index?:number){
+    if(!c.method||c.error)return;
+    const generation=++plantOpenGeneration.current;setPlantDraftError("");
+    // The compact navigator preserves exact source-row identity, but a
+    // working draft never represents an original batch result or fluid adoption.
+    let caseContext=newCaseContext(c.id);
+    if(desktopView)try{caseContext=await plantWorkingCaseContext(c,source)}catch(error){setPlantDraftError(String(error));return}
+    if(generation!==plantOpenGeneration.current)return;
+    if(index!==undefined){const {queryRegister}=await import("./workspace/plantRegister");if(generation!==plantOpenGeneration.current)return;setPlantView(v=>{const rows=plantSession?.rows??[];let view=v,at=queryRegister(rows,view).findIndex(x=>x.index===index);if(at<0){view={...v,method:"FIT",status:"ALL",band:"ALL",query:""};at=queryRegister(rows,view).findIndex(x=>x.index===index)}return {...view,selected:index,offset:Math.max(0,Math.floor(at/50)*50),returnFocus:true}})}
+    openRegisterDraft({method:c.method,inputs:c.inputs,caseContext,inputOrigin:`Local plant batch ${source.filename}${source.sheet?" / "+source.sheet:""} · row ${c.row} · ${c.id} · SHA256 ${source.sha256}${c.fluidRequest?" · Original manual fields only; recalculate and explicitly adopt pure-fluid properties":""}`});
+    const sourceIndex=index??plantSession?.rows.findIndex(r=>r.case===c);if(desktopView&&sourceIndex!==undefined&&sourceIndex>=0&&c.method==="FIT")setActivePlantSource({sha:source.sha256,index:sourceIndex,caseId:caseContext.id});
+  }
+
+  // A source-row shortcut is available only when the original file and exact
+  // working case are still bound. An edited or solved draft requires explicit
+  // confirmation rather than quietly discarding work.
+  const activePlant=desktopView&&plantSession&&activePlantSource?.sha===plantSession.plan.source.sha256&&localCase?.case_context?.id===activePlantSource.caseId&&localDraft?.caseContext?.id===activePlantSource.caseId?activePlantSource:null;
+  const fitSourceRows=activePlant&&plantSession?plantSession.rows.map((r,index)=>({r,index})).filter(({r})=>r.case.method==='FIT'&&!r.case.error):[],sourcePosition=activePlant?fitSourceRows.findIndex(x=>x.index===activePlant.index):-1;
+  const priorSource=fitSourceRows[sourcePosition-1],nextSource=fitSourceRows[sourcePosition+1];
+  const editedPlantDraft=!!(localCase&&localDraft&&(localCase.result||localCase.geometry_binding||localCase.fluid_evidence||localCase.modal_evidence||localCase.catalog_provenance?.length||[...new Set([...Object.keys(localCase.inputs),...Object.keys(localDraft.inputs)])].some(k=>String(localCase.inputs[k]??"")!==String(localDraft.inputs[k]??""))));
+  const openAdjacent=(index:number)=>{if(editedPlantDraft){setPendingPlantNext(index);return}const r=plantSession?.rows[index];if(r&&plantSession)void openPlantCase(r.case,plantSession.plan.source,index)};
+  const quickPlantNav=activePlant&&plantSession&&sourcePosition>=0?<section className="local-actions uxg-plant-quick-nav" aria-label="FIV adjacent source cases"><small>{plantSession.rows[activePlant.index]?.case.lineId} · original source row {plantSession.rows[activePlant.index]?.case.row} · {sourcePosition+1}/{fitSourceRows.length}</small><button disabled={!priorSource} onClick={()=>{if(priorSource)openAdjacent(priorSource.index)}}>{priorSource?'Open previous FIT source case '+priorSource.r.case.id:'No previous source case'}</button><button disabled={!nextSource} onClick={()=>{if(nextSource)openAdjacent(nextSource.index)}}>{nextSource?'Open next FIT source case '+nextSource.r.case.id:'No next source case'}</button>{pendingPlantNext!==null&&<div role="alert"><p>Current working case has changed inputs or a result. Save/export it first if needed; opening a different original source row creates a fresh draft.</p><button onClick={()=>{const r=plantSession.rows[pendingPlantNext];if(r)void openPlantCase(r.case,plantSession.plan.source,pendingPlantNext)}}>Open selected original source row as fresh draft</button><button onClick={()=>setPendingPlantNext(null)}>Keep current working case</button></div>}</section>:null;
   function openNativeBuilder(){setExternalBuilder(false);enableNative();setTab("builder");if(!backendReady)setConnectionOpen(true);}
-  function openLocalFit(){focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
+  function openLocalFit(){resetNavigation();focusLocalGeometry.current=true;try{sessionStorage.setItem("cfdei-mechanism","FIT");localStorage.setItem("cfdei-method/FIT","FIT");}catch{}setLocalDraft(null);setLocalEntry(n=>n+1);setTab("local");}
   function downloadLocal(filename:string,content:string,type:string){
     const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.hidden=true;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
   }
@@ -428,19 +475,19 @@ function MainApp() {
       {label}
     </button>
   );
-  const nativeLaunchControls=<div className="native-launch-card"><p id="native-launch-reason" data-launch-reason role="status">{!backendReady?`Not ready to launch: ${apiStatus}. Export the editable request or open connection settings.`:preflight?.issues.length?"Not ready to launch: resolve geometry/mesh preflight issues.":caseType==="stl_spool_des"&&(!stl||!spoolInput)?"Not ready to launch: define STL and region mappings.":dryRun?"Ready: Synthetic fixture (no solver/mesh QA).":"Ready: Native worker (connected solver execution)."}</p><p className="native-run-intent" data-native-run-intent>{dryRun?"Selected intent: Synthetic regression; no solver or mesh QA.":"Selected intent: connected native solver; requires backend and preflight."}</p>
+  const nativeLaunchControls=<div className="native-launch-card"><p id="native-launch-reason" data-launch-reason role="status">{!backendReady?`Not ready to launch: ${apiStatus}. Export the editable request or open connection settings.` :!preflightModule?preflightLoadError?"Not ready to launch: native preflight failed to load. Reopen the builder to retry.":"Loading native geometry/mesh preflight…":preflight?.issues.length?"Not ready to launch: resolve geometry/mesh preflight issues.":caseType==="stl_spool_des"&&(!stl||!spoolInput)?"Not ready to launch: define STL and region mappings.":dryRun?"Ready: Synthetic fixture (no solver/mesh QA).":"Ready: Native worker (connected solver execution)."}</p><p className="native-run-intent" data-native-run-intent>{dryRun?"Selected intent: Synthetic regression; no solver or mesh QA.":"Selected intent: connected native solver; requires backend and preflight."}</p>
           {caseType==="stl_spool_des"&&(!stl||!spoolInput)&&<p data-stl-draft-state="incomplete">STL request export is an incomplete native draft (no qualified fluid volume or region mappings). A connected native upload and explicit mapping are required before launch.</p>}
           {!backendReady&&<button onClick={connectionSettings}>Open connection settings</button>}
           <div className="local-actions"><button onClick={()=>saveJson("cfdei-native-case.json",currentRequest)}>Export native case JSON</button>
-          <button
-            aria-describedby="native-launch-reason" disabled={!backendReady||Boolean(preflight?.issues.length)||(caseType==="stl_spool_des"&&(!stl||!spoolInput))}
+          {(preflightModule||preflightLoadError)&&<button
+            aria-describedby="native-launch-reason" disabled={!backendReady||!preflightModule||Boolean(preflight?.issues.length)||(caseType==="stl_spool_des"&&(!stl||!spoolInput))}
             onClick={launchJob}
             className="native-launch-button"
           >
             Launch Solver Job
-          </button></div></div>;
+          </button>}</div></div>;
   return (
-    <main className="desktop-shell" style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1380, margin: "0 auto", padding: "1rem" }}>
+    <main className={"desktop-shell"+(desktopView&&tab==="local"?" uxg-desktop":"")} style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1380, margin: "0 auto", padding: "1rem" }}>
       <a className="workspace-skip" href="#current-workspace" onClick={e=>{e.preventDefault();const target=document.getElementById("current-workspace");target?.focus();target?.scrollIntoView({block:"start"});}}>Skip to current workspace</a>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
@@ -450,7 +497,7 @@ function MainApp() {
           </div>
         </div>
         <div className="workspace-header-controls">
-          <span data-workspace-mode={nativeMode?"native":"static"}>{nativeMode?"Native mode enabled · remote jobs continue if monitoring stops":"Static workspace · no API or login"}</span>
+          <button type="button" className="uxg-toggle" aria-pressed={desktopView} onClick={toggleDesktopView}>{desktopView?"Legacy workspace layout":"Desktop model workspace"}</button><span data-workspace-mode={nativeMode?"native":"static"}>{nativeMode?"Native mode enabled · remote jobs continue if monitoring stops":"Static workspace · no API or login"}</span>
           <button className="workspace-mode-toggle" type="button" onClick={nativeMode?disableNative:enableNative}>{nativeMode?"Disable Native 3D Mode":"Enable Native 3D Mode"}</button>
           {nativeMode&&<span style={{ color: connected ? "#4ade80" : "#94a3b8" }}>
             Job monitoring: <strong>{connected ? "LIVE" : "IDLE"}</strong>
@@ -471,25 +518,26 @@ function MainApp() {
         {([["local","Work on a case"],["screen","Screening Register"],["builder","Native case builder"],["monitor","Compute monitor"],["exports","Results & exports"]] as const).filter(([id])=>nativeMode||id!=="builder"&&id!=="monitor").map(([id,label])=>tabBtn(id,label))}
       </nav>
       <div className="shell-services">
-        {nativeMode&&<div id="connection-settings"><ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection} open={connectionOpen} onToggle={setConnectionOpen}>
+        {nativeMode&&<div id="connection-settings">{deferred(<ApiConnection base={apiBase} status={apiStatus} onChange={resetConnection} open={connectionOpen} onToggle={setConnectionOpen}>
           {authRequired&&!token&&<form onSubmit={handleLogin} style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"end"}}>
             <label>Username<input value={username} onChange={e=>setUsername(e.target.value)}/></label>
             <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label>
             {authError&&<p role="alert">{authError}</p>}<button type="submit">Sign In</button>
           </form>}
-        </ApiConnection>{authRequired&&!token&&<button onClick={connectionSettings}>Sign in to native backend</button>}</div>}
+        </ApiConnection>)}{authRequired&&!token&&<button onClick={connectionSettings}>Sign in to native backend</button>}</div>}
         <OfflineDelivery reloadBlocked={tab!=="local"}/>
       </div>
+      {plantDraftError&&<p role="alert">{plantDraftError}</p>}
       {nativeMode&&(error||telemetryError) && <p role="alert" style={{color:"#f87171"}}>{error||telemetryError} <button onClick={()=>setError(null)}>Dismiss</button></p>}
       <div id="current-workspace" role="region" tabIndex={-1} aria-label="Current workspace" className="workspace-focus-target">
-      <div hidden={tab!=="local"}><MechanismWorkbench key={localEntry} scalarMounted={tab==="local"||tab==="exports"} draft={localDraft} temporaryDraft={Boolean(localDraft&&registerDraftRef.current===localDraft)} onCaseChange={setLocalCase}
-        openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>routeWithFocus("exports")}/></div>
+      <div hidden={tab!=="local"}><DesktopWorkspaceProvider value={desktopView}><MechanismWorkbench key={localEntry} scalarMounted={tab==="local"||tab==="exports"} draft={localDraft} temporaryDraft={Boolean(localDraft&&registerDraftRef.current===localDraft)} onCaseChange={setLocalCase}
+        openNative={()=>{setLocalDraft(null);openNativeBuilder();}} openResults={()=>routeWithFocus("exports")} fitPlantQuickNav={quickPlantNav} fitPlantNavigator={desktopView?<Suspense fallback={<p role="status">Loading FIV plant navigator…</p>}><FivPlantNavigator session={plantSession} open={(c,s,index)=>{if(activePlant)openAdjacent(index);else void openPlantCase(c,s,index)}} openRegister={()=>routeWithFocus("screen")}/></Suspense>:undefined}/></DesktopWorkspaceProvider></div>
       {tab === "screen" && (
         <section style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <h2 style={{ margin: 0 }}>EI Screening Register</h2>
           </div>
-          <Suspense fallback={<p>Loading local plant import tools…</p>}><PlantBatchPanel session={plantSession} setSession={setPlantSession} view={plantView} setView={setPlantView} open={(c,source)=>{if(!c.method)return;openRegisterDraft({method:c.method,inputs:c.inputs,caseContext:newCaseContext(c.id),inputOrigin:`Local plant batch ${source.filename}${source.sheet?" / "+source.sheet:""} · row ${c.row} · ${c.id} · SHA256 ${source.sha256}${c.fluidRequest? " · Original manual fields only; recalculate and explicitly adopt pure-fluid properties":""}`});}}/></Suspense>
+          <Suspense fallback={<p>Loading local plant import tools…</p>}><PlantBatchPanel session={plantSession} setSession={setPlantSession} view={plantView} setView={setPlantView} open={(c,source)=>void openPlantCase(c,source)}/></Suspense>
           <Suspense fallback={<p>Loading local screening cases…</p>}><LocalScreeningBatch rows={localBatchRows} setRows={setLocalBatchRows} open={b=>openRegisterDraft({method:b.method,inputs:benchmarkInputs(b),benchmarkId:b.id})}/></Suspense>
           <details className="connected-section" open={screenMethodsOpen} onToggle={e=>setScreenMethodsOpen(e.currentTarget.open)}><summary>Screening methods and reference views</summary>{screenMethodsOpen&&<Suspense fallback={<p>Loading screening directory…</p>}><ScreeningMethodDirectory open={method=>openRegisterDraft({method,inputs:{},caseContext:newCaseContext(),inputOrigin:"Manual entry from screening method directory"})}/></Suspense>}</details>
           {nativeMode&&<section className="connected-section" aria-label="Connected screening"><h3>Connected screening and native transfers</h3>
@@ -527,7 +575,7 @@ function MainApp() {
           <p style={{fontSize:12,color:"#cbd5e1"}}>Supply composition JSON and EOS, or entered fluid properties. FIT can calculate with the applicable density, flow and gas viscosity; other missing properties leave only the affected mechanisms unassessed. Save or open an editable local draft.</p>
           {!backendReady&&<p>Server batch and file import require a connected backend. The local reference batch below is fully available.</p>}
 
-          {screenResults.length > 0 && <ScreeningTable rows={screenResults} onTransfer={escalateToBuilder} onLocal={openLocalDraft}/>}
+          {screenResults.length > 0 && deferred(<ScreeningTable rows={screenResults} onTransfer={escalateToBuilder} onLocal={openLocalDraft}/>)}
           </section>}
         </section>
       )}
@@ -555,7 +603,7 @@ function MainApp() {
           {!externalBuilder&&!backendReady&&nativeLaunchControls}
           {caseType==="elbow_fit_des"&&<p><button onClick={openLocalFit}>Open browser FIT geometry &amp; supports</button> · {externalBuilder?"Browser UXML import is local to FIT. Native request is an explicit separate geometry assumption.":"Browser UXML import is local to FIT; legacy XML upload uses the connected backend."}</p>}
           {externalBuilder&&<p className="method-note">Review the line identifier, fluid inputs and geometry after switching families. Shared fields are retained, not automatically inferred from a different case.</p>}
-          <NativeBenchmarkPicker key={externalBuilder?caseType:"connected"} loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark} external={externalBuilder}/>
+          {deferred(<NativeBenchmarkPicker key={externalBuilder?caseType:"connected"} loaded={nativeBenchmarkLoaded} onLoad={loadNativeBenchmark} external={externalBuilder}/>)}
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlReading&&<p role="status">Checking local STL surface…</p>}
           {externalBuilder&&caseType==="stl_spool_des"&&externalStlError&&<p role="alert" data-external-stl-error>{externalStlError}</p>}
           {externalBuilder&&caseType==="stl_spool_des"&&externalStl&&<><p data-external-stl-ready>Closed outward-oriented surface · {externalStl.parsed.volume_m3.toPrecision(8)} m³. Select physical caps and interior point; no mesh QA yet.</p>{deferred(<StlSpoolControls key={externalStlGeneration.current} info={externalStl.info} onChange={setExternalSpool}/>)}</>}
@@ -669,13 +717,13 @@ function MainApp() {
               <p>Last update: {lastUpdate?new Date(lastUpdate).toLocaleTimeString():"Not received"} · {connected?"Live telemetry":"Persisted status / disconnected socket"}</p>
               {cancelPending===jobId&&!["CANCELLED","COMPLETED","FAILED"].includes(latest.stage)&&<p role="status">Cancel requested; waiting for terminal state.</p>}
               <progress className="native-progress" aria-label="Native job progress" value={Math.max(0,Math.min(100,latest.progress_pct))} max={100}/>
-              <InteractiveChart
+              {deferred(<InteractiveChart
                 title="Max Courant Number vs Simulation Time"
                 xValues={history.map((h) => h.telemetry?.sim_time_s ?? 0)}
                 yValues={history.map((h) => h.telemetry?.co_max ?? 0)}
                 xLabel="Simulation Time (s)"
                 yLabel="Co_max"
-              />
+              />)}
               {latest.stage === "COMPLETED" && (
                 <button
                   onClick={() => setTab("exports")}
@@ -696,7 +744,7 @@ function MainApp() {
             <h2 style={{ margin: 0 }}>Results &amp; exports</h2>
             <button onClick={()=>{const section=document.getElementById("external-job-evidence");section?.scrollIntoView({block:"start"});section?.focus({preventScroll:true});}}>Review external job &amp; evidence</button>
           </div>
-          <Suspense fallback={<p>Loading result inventory…</p>}><ResultInventoryPanel openCase={()=>routeWithFocus("local")} openScreen={()=>{setLocalDraft(null);setLocalCase(null);routeWithFocus("screen");}}/></Suspense>
+          <Suspense fallback={<p>Loading result inventory…</p>}><ResultInventoryPanel preserveView={desktopView} openCase={()=>routeWithFocus("local")} openScreen={()=>{setLocalDraft(null);setLocalCase(null);routeWithFocus("screen");}}/></Suspense>
           <section className="result-section" aria-label="Local result">
             <h3>Local result</h3>
             {localCase?<><p>{profiles[localCase.method].title} · {evidenceCategory[localCase.method]} · {methodBasis[localCase.method]}</p>
@@ -713,7 +761,7 @@ function MainApp() {
           </section>
           <div id="external-job-evidence" tabIndex={-1}><Suspense fallback={<p>Loading external job tools…</p>}><NativeBundleResults expected={externalExpected} onExpected={setExternalExpected} onPrepare={()=>{setExternalBuilder(true);setTab("builder");}}/></Suspense></div>
           {nativeMode&&<section className="result-section" aria-label="Native packages"><h3>Native packages</h3>
-          <p>{jobId?`Selected job: ${jobId} · ${latest?.stage??"Waiting for status"}`:"No connected job selected"} · {apiStatus}</p>
+          <p className="native-job-identity">{jobId?`Selected job: ${jobId} · ${latest?.stage??"Waiting for status"}`:"No connected job selected"} · {apiStatus}</p>
             {backendReady&&jobId&&latest?.stage==="COMPLETED"&&reportData && (
               <button onClick={()=>download("case_bundle_zip")} style={{ padding: "8px 14px", background: "#f59e0b", color: "#0f172a", borderRadius: 6, textDecoration: "none", fontWeight: 700, fontSize: 13 }}>
                 Download Full OpenFOAM/preCICE Case (.zip)

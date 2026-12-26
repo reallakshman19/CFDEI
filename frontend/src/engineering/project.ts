@@ -10,15 +10,20 @@ import type {FitSpanSelection} from "./uxml/edit.ts";
 import {benchmarkComparisons,type Benchmark} from "./benchmarks.ts";
 import {methods,type Method} from "./runner.ts";
 import type {EngineeringResult,FieldValues} from "./values.ts";
+import {checkedEngineeringResult,safeEngineeringResult,NUMERICAL_RESULT_REVISION,type NumericalDisposition} from "./numericalResult.ts";
 export const schemaVersion="CFDEI-local-case/1";
 export const methodRevision="IR02-static-r1";
 export type RecordedRun={revision:string;mode:"preview"|"reference"|"unlabelled";completedSeconds:number;elapsedMs?:number};
 export type GeometryBinding={span:FitSpanSelection;stale:boolean};
 export type LocalDraft={method:Method;inputs:FieldValues;inputOrigin?:string;benchmarkId?:string;runMode?:"preview"|"reference";recordedRun?:RecordedRun;geometryBinding?:GeometryBinding;modalForm?:ModalForm;caseContext?:CaseContext;catalogProvenance?:FieldEvidence[]};
-export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;fluid_evidence?:FluidAdoption;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>;case_context?:CaseContext;catalog_provenance?:FieldEvidence[];assessment?:ReturnType<typeof assessmentPresentation>;quantity_basis?:Record<string,string>};
+export type LocalProject={schema:string;revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;status:string;input_origin?:string;geometry_binding?:GeometryBinding;modal_form?:ModalForm;modal_evidence?:{receipt:ModalReceipt;application:"active"|"not-applied"|"stale"};effective_inputs?:FieldValues;fluid_evidence?:FluidAdoption;error?:string;elapsed_ms?:number;run_mode?:"preview"|"reference";benchmark?:ReturnType<typeof benchmarkEvidence>;case_context?:CaseContext;catalog_provenance?:FieldEvidence[];assessment?:ReturnType<typeof assessmentPresentation>;quantity_basis?:Record<string,string>;numerical_contract?:typeof NUMERICAL_RESULT_REVISION;numerical_disposition?:NumericalDisposition};
 export function project(method:Method,inputs:FieldValues,result:EngineeringResult|null,status:string,error?:string,elapsed_ms?:number,benchmark?:Benchmark,run_mode?:"preview"|"reference"):LocalProject{
+ const verified=result===null?null:safeEngineeringResult(result);
+ if(result!==null&&!verified){status="Review input";error="NUMERICAL_INVALID: invalid result withheld; export contains draft inputs only";}
+ result=verified;
+ const numerical_disposition:NumericalDisposition=result?"VALID":error?"INVALID":/cancel/i.test(status)?"CANCELLED":"HELD";
  const quantity_basis=Object.fromEntries(Object.keys(result?.values??{}).flatMap(k=>{const basis=frequencyBasis(method,k);return basis?[[k,basis+" (Hz)"]]:[];}));
- return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,...(Object.keys(quantity_basis).length?{quantity_basis}:{}),assessment:assessmentPresentation(method,result),benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
+ return {schema:schemaVersion,revision:methodRevision,method,inputs,result,status,error,elapsed_ms,run_mode,numerical_contract:NUMERICAL_RESULT_REVISION,numerical_disposition,...(Object.keys(quantity_basis).length?{quantity_basis}:{}),assessment:assessmentPresentation(method,result),benchmark:benchmark&&benchmarkEvidence(benchmark,result)};
 }
 function benchmarkEvidence(b:Benchmark,result:EngineeringResult|null) {
  return {id:b.id,source:b.source,edition:b.edition,locator:b.locator,originId:b.originId,
@@ -61,6 +66,7 @@ export function readProject(raw:string):LocalDraft{
   return {method:p.method,inputs,...(catalogProvenance?.length?{catalogProvenance}:{}),...(caseContext?{caseContext}:{}),...(p.fluid_evidence?{inputOrigin:"Imported manual inputs; historical fluid overlay not applied"}:{}),...(p.method==="FIT"&&p.modal_form?{modalForm:parseModalForm(p.modal_form)}:{}),...(geometryBinding?{geometryBinding}:{}),...(runMode?{runMode}:{}),...(recordedRun?{recordedRun}:{})};
 }
 export function resultCsv(p:LocalProject){
+ if(p.result!==null)checkedEngineeringResult(p.result);
   return [["section","key","value"],["case","method",p.method],["case","revision",p.revision],["case","status",p.status],
     ...(thermowellLabel(p.method)?[["case","method_basis",thermowellLabel(p.method)]]:[]),
     ["case","assessment_scope","SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY"],["case","engineering_qualified",false],
@@ -82,11 +88,13 @@ export function resultCsv(p:LocalProject){
     ...(p.result?.warnings??[]).map(x=>["warning","",x]),...(p.error?[["error","",p.error]]:[])].map(r=>r.map(csvCell).join(",")).join("\n")+"\n";
 }
 export function meshCsv(r:EngineeringResult){
+ checkedEngineeringResult(r);
   const m=r.mesh;if(!m)throw Error("No mesh calculated");
   return "i,j,x_m,y_m,active,field\n"+m.field.map((v,k)=>[k%m.nx,Math.floor(k/m.nx),(m.origin_x_m??m.lx/m.nx/2)+(k%m.nx)*(m.dx_m??m.lx/m.nx),(m.origin_y_m??m.ly/m.ny/2)+Math.floor(k/m.nx)*(m.dy_m??m.ly/m.ny),m.active[k],v].join(",")).join("\n")+"\n";
 }
 
 export async function withDigest(p:LocalProject){
+ if(p.result!==null)checkedEngineeringResult(p.result);
   const canonical=JSON.stringify({method:p.method,revision:p.revision,inputs:Object.fromEntries(Object.entries(p.inputs).sort(([a],[b])=>a.localeCompare(b))),...(p.effective_inputs&&p.modal_evidence?.application==="active"?{effective_inputs:Object.fromEntries(Object.entries(p.effective_inputs).sort(([a],[b])=>a.localeCompare(b))),modal_scenario:p.modal_evidence.receipt.scenario,modal_solver:p.modal_evidence.receipt.solverRevision}:{}),...(p.fluid_evidence?{fluid_evidence:p.fluid_evidence,effective_inputs:Object.fromEntries(Object.entries(p.effective_inputs??{}).sort(([a],[b])=>a.localeCompare(b)))}:{})});
   const bytes=new TextEncoder().encode(canonical);
   try{const hash=await crypto.subtle.digest("SHA-256",bytes);

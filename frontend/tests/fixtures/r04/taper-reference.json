@@ -1,0 +1,39 @@
+{
+  "schema": "CFDEI-R04-independent-ritz/1",
+  "scope": "synthetic tapered fixed-root Euler-Bernoulli continuum, distributed sensor and fluid added mass, no structural mount/ASME PTC qualification",
+  "parameters": {
+    "length_m": 0.3,
+    "root_od_m": 0.025,
+    "tip_od_m": 0.012,
+    "bore_m": 0.008,
+    "young_pa": 190000000000.0,
+    "solid_density": 7800,
+    "sensor_mass_kg_m": 0.1,
+    "added_mass_kg_m": 0.15
+  },
+  "oracle": "64-point Gauss-Legendre quadrature and scipy.linalg.eigh on clamped global shifted Legendre basis",
+  "levels": [
+    {
+      "basis_count": 6,
+      "dry_hz": 288.9117603779714,
+      "wet_hz": 268.91526603959727
+    },
+    {
+      "basis_count": 8,
+      "dry_hz": 288.91093720193186,
+      "wet_hz": 268.9142952441113
+    },
+    {
+      "basis_count": 10,
+      "dry_hz": 288.91092510202026,
+      "wet_hz": 268.91427948324224
+    },
+    {
+      "basis_count": 12,
+      "dry_hz": 288.91092491913446,
+      "wet_hz": 268.91427924748564
+    }
+  ],
+  "relative_oracle_refinement": 8.766979364693839e-10,
+  "acceptance_relative_frequency": 0.005
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "CFDEI-R23-acoustic-tree-independent-freeze/1",
+  "scope": "Synthetic lossless matched gas acoustic branching, no plant qualification",
+  "gates": {
+    "pressureNormalizedAbs": 1e-8,
+    "flowNormalizedAbs": 1e-8,
+    "localNormalizedFlow": 1e-7,
+    "localNormalizedPower": 1e-7,
+    "globalNormalizedPower": 1e-7,
+    "elapsedMsMax": 60000,
+    "heapGrowthBytesMax": 268435456
+  },
+  "cases": [
+    {
+      "nodes": 1000,
+      "edges": 999,
+      "branchCount": 499,
+      "maxDepth": 10,
+      "leafCount": 500,
+      "referencePowerW": 0.46296296296296297,
+      "inputSha256": "3f3bd58a9a65cc313a0bba6aeb2f28dc37d4dec3552033ffc4d248c34269f90c"
+    },
+    {
+      "nodes": 5000,
+      "edges": 4999,
+      "branchCount": 2499,
+      "maxDepth": 13,
+      "leafCount": 2500,
+      "referencePowerW": 0.46296296296296297,
+      "inputSha256": "a038ef270c4761a75f5c2663a106fac6b0a0f361420b6a03f8bc2c9107532abc"
+    },
+    {
+      "nodes": 10000,
+      "edges": 9999,
+      "branchCount": 4999,
+      "maxDepth": 14,
+      "leafCount": 5000,
+      "referencePowerW": 0.46296296296296297,
+      "inputSha256": "42e4f287296b298fb52dc85de5579571dc86ec5809faf3cc8a22d8632c1adc84"
+    }
+  ],
+  "adverse": [
+    "exact lossless resonance",
+    "cycle",
+    "disconnected forest",
+    "duplicate edge ID",
+    "unknown terminal impedance",
+    "negative real impedance",
+    "unreviewed source geometry",
+    "no explicit nonzero excitation",
+    "mean flow",
+    "distributed loss",
+    "oversized topology",
+    "out of bound frequency",
+    "conflicting pressure and volume injection",
+    "nonfinite reach input"
+  ],
+  "smallIndependentReference": "Existing frozen R11 forced cases: all eight physically independent forced reference controls; only tree graphs; area-step, branch impedance, signed reversed orientation, multiple phased sources."
+}

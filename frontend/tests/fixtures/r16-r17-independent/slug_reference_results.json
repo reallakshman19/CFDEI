@@ -1,0 +1,81 @@
+{
+  "schema": "CFDEI-R17-independent-seed-results/1",
+  "status": "SYNTHETIC_PRESCRIBED_CONTROL_ONLY",
+  "passed": 3,
+  "results": [
+    {
+      "id": "R17-SLUG-01",
+      "momentum_only_reaction_N": [
+        128.0,
+        -128.0,
+        0.0
+      ],
+      "magnitude_N": 181.01933598375618,
+      "delay_s": 2.5,
+      "global_z90_N": [
+        128.0,
+        128.0,
+        0.0
+      ],
+      "reverse_route_N": [
+        128.0,
+        -128.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "R17-SLUG-02",
+      "momentum_N": [
+        128.0,
+        -128.0,
+        0.0
+      ],
+      "pressure_N": [
+        100.0,
+        -50.0,
+        0.0
+      ],
+      "prescribed_CV_wall_reaction_N": [
+        228.0,
+        -178.0,
+        0.0
+      ],
+      "status": "PASS",
+      "engineering_load_adoption": null
+    },
+    {
+      "id": "R17-SLUG-03",
+      "first_location": {
+        "intervals_s": [
+          [
+            0.0,
+            0.5
+          ],
+          [
+            0.25,
+            0.75
+          ]
+        ],
+        "disposition": "REVIEW_REQUIRED_NO_DOUBLE_COUNT",
+        "force_history": null
+      },
+      "second_location": {
+        "intervals_s": [
+          [
+            2.5,
+            3.0
+          ],
+          [
+            2.75,
+            3.25
+          ]
+        ],
+        "disposition": "REVIEW_REQUIRED_NO_DOUBLE_COUNT",
+        "force_history": null
+      },
+      "status": "PASS"
+    }
+  ],
+  "engineeringQualified": false
+}

@@ -6,6 +6,8 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
+const repeat=Number(process.argv.find(a=>a.startsWith("--repeat="))?.split("=")[1]??"1");
+if(!Number.isInteger(repeat)||repeat<1||repeat>10)throw new Error("repeat must be 1–10");
 const work=await mkdtemp(path.join(process.platform==="win32"?path.dirname(root):tmpdir(),"cfdei-offline-replay-"));
 const first=path.join(work,"build-a"),next=path.join(work,"build-b"),copy=path.join(work,"candidate-b");
 const vite=path.join(root,"node_modules/vite/bin/vite.js");
@@ -24,5 +26,5 @@ try{
  await writeFile(worker,source.replace("String(cause);",'String(cause)+" (offline replay update)";'));
  await writeFile(index,(await readFile(index,"utf8")).replace("</title>"," (update fixture)</title>"));
  build(copy,next);
- execFileSync(process.execPath,[fileURLToPath(new URL("./test-offline-desktop.mjs",import.meta.url)),first,next],{cwd:root,stdio:"inherit"});
+ for(let i=1;i<=repeat;i++){console.log("Offline desktop repeat "+i+"/"+repeat);execFileSync(process.execPath,[fileURLToPath(new URL("./test-offline-desktop.mjs",import.meta.url)),first,next],{cwd:root,stdio:"inherit"});}
 }finally{await rm(work,{recursive:true,force:true});}

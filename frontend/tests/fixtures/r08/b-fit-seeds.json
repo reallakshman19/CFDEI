@@ -1,0 +1,62 @@
+{
+  "schema": "cfdei-independent-reference-seeds/1",
+  "source_sha256": "b043cd99e8723dfde5a3d17edbc135ce1c5c6ca4dac2dc8183f47792e710e524",
+  "benchmarks": [
+    {
+      "id": "B-FIT-01",
+      "mechanism": "FIT",
+      "title": "Uniform steel tube modal limits",
+      "inputs": {
+        "E_pa": 200000000000.0,
+        "OD_m": 0.1683,
+        "wall_m": 0.00711,
+        "solid_density_kg_m3": 7850.0,
+        "length_m": 6.0,
+        "fluid_density_kg_m3": 1000.0
+      },
+      "expected": {
+        "area_m2": 0.0036004565040065085,
+        "inertia_m4": 1.1716231197872976e-05,
+        "dry_kg_m": 28.263583556451092,
+        "filled_kg_m": 46.90944363687933,
+        "dry_hz": {
+          "cantilever": 4.47572850768499,
+          "simply_supported": 12.563560281799441,
+          "fixed_fixed": 28.480181069628234
+        },
+        "filled_hz": {
+          "cantilever": 3.474139128118884,
+          "simply_supported": 9.752056293972098,
+          "fixed_fixed": 22.10681708240692
+        },
+        "wet_dry_frequency_ratio": 0.776217574893933
+      },
+      "derivation": "Euler-Bernoulli prismatic linear beam. f=beta^2/(2pi L^2)*sqrt(EI/m'); mass ratio changes inertia only.",
+      "proposed_gate": "Mass rel <=1e-6; each f <=0.5%; mesh <=1%; residual <=1e-6.",
+      "authority": "analytic synthetic"
+    },
+    {
+      "id": "B-FIT-02",
+      "mechanism": "FIT/SBC",
+      "title": "Static elastic force controls",
+      "inputs": {
+        "E_pa": 200000000000.0,
+        "OD_m": 0.1683,
+        "ID_m": 0.15408,
+        "L_m": 6.0,
+        "force_n": 1000.0
+      },
+      "expected": {
+        "cantilever_tip_m": 0.030726604308163208,
+        "cantilever_root_moment_nm": 6000.0,
+        "cantilever_root_stress_pa": 43094062.542198904,
+        "ss_midspan_m": 0.0019204127692602005,
+        "ss_reaction_each_n": 500.0,
+        "ss_midspan_moment_nm": 1500.0
+      },
+      "derivation": "Tip load cantilever and centre point load simple supports. Nominal stress M*OD/2I.",
+      "proposed_gate": "Displacements/stress <=0.5%; reaction balance normalized <=1e-6.",
+      "authority": "analytic synthetic"
+    }
+  ]
+}

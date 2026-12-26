@@ -122,8 +122,8 @@ function makeRow(draft:GeometryDraft,s:SupportRecord,row:RawRecord,i:number,host
  if(family==="REST"&&frame==="GLOBAL"&&rawAxis==="Z"&&u!==undefined){if(u)single(WORLD_UP);else pair(WORLD_UP);}
  else if(family==="HOLDDOWN"&&frame==="GLOBAL"&&rawAxis==="Z"&&u===false)pair(WORLD_UP);
  else if(family==="ANCHOR"&&frame==="GLOBAL"&&(!rawAxis)&&u===false){for(const a of Object.values(AXES))pair(a);}
- else if(family==="GUIDE"&&frame==="PIPE"&&rawAxis==="LATERAL"&&u===false&&!row.reference&&host){
-   if(vertical){axes.push(AXES.X,AXES.Y);qualified=true;reason="Near-vertical source guide: choose one explicit horizontal analysis direction; no automatic constraints";}
+ else if(family==="GUIDE"&&frame==="PIPE"&&(rawAxis==="LATERAL"||rawAxis==="LATERAL_2")&&u===false&&!row.reference&&host){
+   if(vertical&&rawAxis==="LATERAL"){axes.push(AXES.X,AXES.Y);qualified=true;reason="Near-vertical source guide: choose one explicit horizontal analysis direction; no automatic constraints";}
    else if(direction.line)pair(direction.line);
  }else if((family==="LINE_STOP"||family==="LIMIT_STOP")&&host&&direction.line&&absdot(direction.line,host.tangent)>1-TOL){
    if(u===false&&direction.sign===undefined&&frame==="PIPE"&&rawAxis==="AXIAL")pair(host.tangent);

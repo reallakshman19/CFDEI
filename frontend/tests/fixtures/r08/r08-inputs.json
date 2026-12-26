@@ -1,0 +1,83 @@
+{
+  "schema": "CFDEI-R08-independent-reference-input/1",
+  "baseline": "cac539e640f9058030710c96d00ed5cc676a20ab",
+  "source_basis": "B-FIT-01/02 frozen synthetic analytic seeds and new synthetic reviewed ideal Euler-Bernoulli 3D frame. No candidate input/output or authority.",
+  "units": "m, Pa, kg, N, rad",
+  "criteria": {
+    "geometry_absolute_m": 1e-6,
+    "mass_relative": 1e-6,
+    "frequency_relative_analytic_or_same_ideal_model": 0.005,
+    "max_final_mesh_change": 0.01,
+    "normalized_mass_metric_residual": 1e-6,
+    "mass_orthogonality_absolute": 1e-6,
+    "mac_minimum_distinct_mode": 0.9,
+    "repeated_mode_subspace_squared_cosine_minimum": 0.9,
+    "static_displacement_and_nominal_stress_relative": 0.005,
+    "reaction_balance_normalized": 1e-6,
+    "rotation_invariance_frequency_relative": 1e-4,
+    "rotation_invariance_mac_minimum": 0.999999,
+    "frequency_near_zero_absolute_hz": 1e-3
+  },
+  "uniform": {
+    "length_m": 6.0,
+    "od_m": 0.1683,
+    "wall_m": 0.00711,
+    "young_pa": 200000000000,
+    "poisson": 0.3,
+    "solid_density_kg_m3": 7850,
+    "filled_density_kg_m3": 1000,
+    "tip_or_midspan_load_n": 1000,
+    "mesh_levels": [8,16,32],
+    "mode_count": 6,
+    "restraint_basis": {
+      "cantilever": "root all 6 DOFs fixed; free end",
+      "simply_supported": "both ends fixed translation Y/Z; root X translation and X torsional rotation fixed to suppress rigid-body DOFs only; bending end rotations free",
+      "fixed_fixed": "both ends all 6 DOFs fixed"
+    }
+  },
+  "frame3d": {
+    "name": "Independent nonplanar ideal welded fork with tangent R400 elbow",
+    "material": {"young_pa": 198000000000,"poisson":0.29,"solid_density_kg_m3":7850,"fluid_density_kg_m3":850,"insulation_thickness_m":0.03,"insulation_density_kg_m3":110},
+    "section": {"od_m": 0.1683,"wall_m": 0.00711},
+    "nodes": [
+      {"id":"ROOT","xyz_m":[0,0,0]},
+      {"id":"ARC-IN","xyz_m":[2,0,0]},
+      {"id":"ARC-OUT","xyz_m":[2.4,0.4,0]},
+      {"id":"FORK","xyz_m":[2.4,2.4,0]},
+      {"id":"RISER-TIP","xyz_m":[2.4,2.4,1.5]},
+      {"id":"BRANCH-TIP","xyz_m":[3.4,3.2,-0.4]}
+    ],
+    "members": [
+      {"id":"P1","kind":"beam","from":"ROOT","to":"ARC-IN"},
+      {"id":"E1","kind":"arc","from":"ARC-IN","to":"ARC-OUT","center_m":[2,0.4,0],"normal":[0,0,1],"radius_m":0.4,"sweep_rad":1.5707963267948966,"flexibility_in":1.0,"flexibility_out":1.0,"flexibility_torsion":1.0},
+      {"id":"P2","kind":"beam","from":"ARC-OUT","to":"FORK"},
+      {"id":"P3","kind":"beam","from":"FORK","to":"RISER-TIP"},
+      {"id":"P4","kind":"beam","from":"FORK","to":"BRANCH-TIP"}
+    ],
+    "restraints": [
+      {"node":"ROOT","fixed":[true,true,true,true,true,true]},
+      {"node":"RISER-TIP","spring_direction":[0.2672612419124244,0.5345224838248488,0.8017837257372732],"spring_stiffness_n_m":50000},
+      {"node":"BRANCH-TIP","spring_direction":[0,0,1],"spring_stiffness_n_m":80000}
+    ],
+    "static_loads": [
+      {"node":"RISER-TIP","force_n":[100,200,-400],"moment_nm":[30,-20,50]},
+      {"node":"BRANCH-TIP","force_n":[-150,80,250],"moment_nm":[-10,15,0]}
+    ],
+    "rigid_rotation_degrees": [23,31,47],
+    "mesh_levels": [4,8,16],
+    "mode_count": 6,
+    "mass_basis": "Steel plus declared contained liquid and insulation distributed translational mass. Steel-only torsional polar mass inertia; no rotary transverse inertia. Arc mass integrated over true centreline arc length; stiffness chord refinement approximates ideal EB curved beam. Integral rigid-welded junction with zero additional local fitting mass/flexibility; no real tee or elbow code equivalence."
+  },
+  "negative_vectors": [
+    {"id":"R08-N01","mutation":"Remove ROOT clamp from frame3d with two directional springs left","expected":"NUMERICAL_INVALID_OR_UNASSESSED","why":"Two scalar springs cannot remove at least six free-rigid-body motions; no stable supported operating mode result."},
+    {"id":"R08-N02","mutation":"Append connected-looking pipe at duplicate coordinate using different unjoined source node IDs","expected":"DOMAIN_INVALID_OR_UNASSESSED","why":"A disconnected group cannot be silently analyzed as part of the source-bound supported model."},
+    {"id":"R08-N03","mutation":"Set E to null, or density to null, or wall=0","expected":"INPUT_MISSING_OR_DOMAIN_INVALID","why":"Do not infer material, mass or section; positive wall and mass mandatory."},
+    {"id":"R08-N04","mutation":"Change source support to unknown engagement or nonlinear contact without reviewed operative linearized state","expected":"UNASSESSED","why":"Source support label is not operating restraint participation."},
+    {"id":"R08-N05","mutation":"Declare invalid tangent arc: alter ARC-OUT by 0.02m without consistent radius/normal","expected":"DOMAIN_INVALID","why":"Endpoint/radius/angle mismatch may not silently become chord."},
+    {"id":"R08-N06","mutation":"Make a zero-length member with distinct IDs at same positions","expected":"DOMAIN_INVALID","why":"No zero-stiffness/mass phantom element."},
+    {"id":"R08-N07","mutation":"Rotate a global directional spring without rotating the geometry, or reorder source node/member IDs","expected":"ROTATION_AND_ORDER_TEST","why":"Compare against explicitly transformed identical scenario; order cannot change physical solution; rotating one direction alone is a different engineering case."},
+    {"id":"R08-N08","mutation":"Set a directional spring rate <=0 or direction norm=0","expected":"DOMAIN_INVALID","why":"Missing/invalid stiffness and axes cannot be inferred."},
+    {"id":"R08-N09","mutation":"Compare first two circumferentially degenerate bending modes by individual vector sign/order only","expected":"REPEATED_MODE_SUBSPACE_REQUIRED","why":"Eigenvectors in a repeated subspace may rotate or swap; compare mass-consistent subspace, not one-to-one values."},
+    {"id":"R08-N10","mutation":"Set source geometry revision or operating case source digest different while preserving member count","expected":"STALE_OR_UNASSESSED","why":"Model/result custody includes exact geometry and operating source; no old mode adopted."}
+  ]
+}

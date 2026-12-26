@@ -15,13 +15,14 @@ export type BatchPlan={source:BatchSource;schema:'method-rows'|'legacy-line-list
 export type BatchStatus='PENDING'|'ASSESSED'|'PARTIAL'|'UNASSESSED'|'INVALID'|'CANCELLED';
 export type BatchReceipt={case:BatchCase;status:BatchStatus;result?:EngineeringResult;error?:string;solveMs?:number};
 export const metric:Record<BatchMethod,string>={FIT:'governing_lof',FIP_EI:'lof',TW_EI:'lof',AIV:'source_pwl_db',TRANS:'joukowsky_dp_pa',CAV_FLASH:'lof',SBC:'lof'};
-const secondary:Record<BatchMethod,string[]>={FIT:['support','rho_v2_pa'],FIP_EI:['acoustic_hz'],TW_EI:['mounted_frequency_hz'],AIV:['ideal_nozzle','pressure_ratio'],TRANS:['fast_force_n'],CAV_FLASH:['state','down_minus_vapor_pa'],SBC:['nominal_stress_pa','first_rayleigh_hz']};
+const secondary:Record<BatchMethod,string[]>={FIT:['support','rho_v2_pa'],FIP_EI:['acoustic_hz'],TW_EI:['mounted_frequency_hz'],AIV:['ideal_nozzle','pressure_ratio'],TRANS:['fast_force_n'],CAV_FLASH:['physical_regime','disposition','down_minus_vapor_pa'],SBC:['nominal_stress_pa','first_rayleigh_hz']};
 const present=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v!==''&&v!=='UNASSESSED';
 const validResult=(r:EngineeringResult)=>Object.values(r.values).every(v=>v===null||typeof v==='string'||typeof v==='number'&&Number.isFinite(v));
 export function receipt(c:BatchCase,result?:EngineeringResult,error?:string,solveMs?:number):BatchReceipt{
  if(c.error||error)return {case:c,status:'INVALID',error:c.error??error,solveMs};
  if(!result||!c.method)return {case:c,status:'PENDING'};
  if(!validResult(result))return {case:c,status:'INVALID',error:'Model returned a nonfinite scalar; not assessed',solveMs};
+ if(c.method==='TRANS'&&result.values.phase_disposition!=='WITHIN_DECLARED_LIQUID_PHASE_BOUND')return {case:c,status:result.values.phase_disposition==='DOMAIN_INVALID'?'INVALID':'PARTIAL',result,solveMs};
  const assessed=typeof result.values[metric[c.method]]==='number';
  return {case:c,status:assessed?'ASSESSED':secondary[c.method].some(k=>present(result.values[k]))?'PARTIAL':'UNASSESSED',result,solveMs};
 }
@@ -79,7 +80,7 @@ export function planBatch(source:BatchSource,table:TableRow[]):BatchPlan{
    try{
     if(rowError)throw Error(rowError);if(!method)throw Error('Select a supported screening method: '+BATCH_METHODS.join(', '));if(id.length>200)throw Error('Case ID exceeds limit');requirePhase(method,phase);
     if(typed){const fields=profiles[method].fields;const permitted=new Set([...metadata,...fields.map(f=>f.key)]);for(const key of mapped.keys())if(!permitted.has(key))throw Error(`Unexpected nonblank ${key} for ${method}; separate the cases`);
-     for(const f of fields){const v=get(f.key);if(!v)continue;item.inputs[f.key]=f.options||f.key==='source'?strValue(v,f.key):scalar(v,f.key);if(f.options&&!f.options.includes(v))throw Error(`${f.key}: select ${f.options.join(' / ')}`);}
+     for(const f of fields){const v=get(f.key);if(!v)continue;item.inputs[f.key]=f.options||f.key==='source'||f.key==='phase_property_basis'?strValue(v,f.key):scalar(v,f.key);if(f.options&&!f.options.includes(v))throw Error(`${f.key}: select ${f.options.join(' / ')}`);}
      if(method==='FIT'){if(item.inputs.units&&item.inputs.units!=='SI')throw Error('Batch geometry and fluid columns are SI only');item.inputs.units='SI';item.inputs.phase=phase;item.inputs.source=String(item.inputs.source??propertySource);}
      const mode=get('property_mode');const fluid=get('property_fluid'),temp=get('property_temperature_k'),pressure=get('property_pressure_mpa_abs');
      if(mode&&mode!=='manual'&&mode!=='coolprop-pure')throw Error('property_mode must be manual or coolprop-pure');

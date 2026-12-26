@@ -1,0 +1,522 @@
+{
+  "schema": "CFDEI-cumulative-engineering-stage-qualification/1",
+  "through": 23,
+  "stages": [
+    {
+      "phaseIds": [
+        "R07"
+      ],
+      "tests": [
+        {
+          "id": "r07-common-evidence-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r07-common-evidence-numerics.mjs"
+          ]
+        },
+        {
+          "id": "r07-common-evidence-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r07-common-evidence-browser.mjs"
+          ]
+        }
+      ],
+      "scope": "Common immutable source/operating case/coverage evidence only; engineering release held"
+    },
+    {
+      "phaseIds": [
+        "R08"
+      ],
+      "scope": "Bounded reviewed linear 3D structural modal/static diagnostics; frozen exact-mesh independent comparisons; no engineering release or common operating data adoption",
+      "tests": [
+        {
+          "id": "r08-reviewed-spatial-independent",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r08-reviewed-spatial-independent.mjs"
+          ]
+        },
+        {
+          "id": "r08-frozen-shape-comparator",
+          "runner": "node",
+          "args": [
+            "scripts/test-r08-frozen-shape-comparator.mjs"
+          ]
+        },
+        {
+          "id": "r08-reviewed-spatial-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r08-reviewed-spatial-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R09"
+      ],
+      "scope": "Bounded opt-in already-constrained translational matrix diagnostic; no common-source or actual piping-frame load adoption; engineering release held",
+      "tests": [
+        {
+          "id": "r09-frozen-python-reference",
+          "runner": "python",
+          "args": [
+            "tests/fixtures/r09-independent/test_reference.py"
+          ]
+        },
+        {
+          "id": "r09-dynamic-independent",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r09-dynamic-independent.mjs"
+          ]
+        },
+        {
+          "id": "r09-dynamic-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r09-dynamic-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R10"
+      ],
+      "scope": "Explicit reviewed source-linked straight physical support spans; no automatic common case transfer, dynamic response, source authority or engineering release",
+      "tests": [
+        {
+          "id": "r10-reviewed-physical-spans-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r10-physical-spans.mjs"
+          ]
+        },
+        {
+          "id": "r10-reviewed-physical-spans-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r10-physical-spans-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R11"
+      ],
+      "scope": "Reviewed ideal lossless acoustic diagnostic; frozen direct and hybrid actual browser comparator, no mean flow/loss or field qualification",
+      "tests": [
+        {
+          "id": "r11-acoustic-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r11-acoustic-browser.mjs"
+          ]
+        },
+        {
+          "id": "r11-frozen-comparator",
+          "runner": "node",
+          "args": [
+            "scripts/test-r11-frozen-comparator.mjs"
+          ]
+        },
+        {
+          "id": "r11-extra-controls",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "tests/r11/extra-controls.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R12"
+      ],
+      "scope": "Reviewed AIV source and uncertainty; no automatic source combination or shell/design qualification",
+      "tests": [
+        {
+          "id": "r12-aiv-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r12-aiv-numerics.mjs"
+          ]
+        },
+        {
+          "id": "r12-aiv-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r12-aiv-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R13",
+        "R14",
+        "R15"
+      ],
+      "scope": "Explicit reviewed MECH/REC/RS source-only excitation evidence; no automatic forced response or plant authority",
+      "tests": [
+        {
+          "id": "r13-r15-source-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r13-r15-source-numerics.mjs"
+          ]
+        },
+        {
+          "id": "r13-r15-source-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r13-r15-source-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R16"
+      ],
+      "scope": "Bounded ideal lossless MOC, explicit vapor stop; nonlinear/multiphase surge and field validation held",
+      "tests": [
+        {
+          "id": "r16-r17-frozen-reference-integrity",
+          "runner": "node",
+          "args": [
+            "scripts/verify-r16-r17-frozen.mjs"
+          ]
+        },
+        {
+          "id": "r16-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r16-moc-independent.mjs"
+          ]
+        },
+        {
+          "id": "r16-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r16-moc-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R17"
+      ],
+      "scope": "Prescribed signed slug momentum and separate pressure thrust diagnostic; no slug prediction or load adoption",
+      "tests": [
+        {
+          "id": "r17-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r17-slug-independent.mjs"
+          ]
+        },
+        {
+          "id": "r17-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r17-slug-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R18"
+      ],
+      "scope": "Explicit reviewed stages and downstream pressure evidence; vendor/IEC/choke/noise/erosion authority held",
+      "tests": [
+        {
+          "id": "r18-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r18-stage-evidence.mjs"
+          ]
+        },
+        {
+          "id": "r18-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r18-stage-evidence-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R19"
+      ],
+      "scope": "Reviewed tip inertia and static load first bending diagnostic; PTC/wake/plant authority held",
+      "tests": [
+        {
+          "id": "r19-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r19-reviewed-thermowell.mjs"
+          ]
+        },
+        {
+          "id": "r19-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r19-reviewed-thermowell-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R20"
+      ],
+      "scope": "Planar SBC diagnostics with explicit prescribed parent motion; real attachment/parent authority and fatigue held",
+      "tests": [
+        {
+          "id": "r20-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r20-reviewed-sbc.mjs"
+          ]
+        },
+        {
+          "id": "r20-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r20-reviewed-sbc-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R21"
+      ],
+      "scope": "Reviewed uniformly sampled calibrated history diagnostics only; measured asset authority held",
+      "tests": [
+        {
+          "id": "r21-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r21-history-numerics.mjs"
+          ]
+        },
+        {
+          "id": "r21-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r21-history-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R22"
+      ],
+      "scope": "Signed reviewed stress cycles, S-N and duty evidence; field weld/code authority held",
+      "tests": [
+        {
+          "id": "r22-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r22-fatigue-numerics.mjs"
+          ]
+        },
+        {
+          "id": "r22-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r22-fatigue-browser.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "phaseIds": [
+        "R23"
+      ],
+      "scope": "Normal authoring/parser/solver defaults preserved. Actual synthetic batch PIPE/TEE UXML at all tiers and separate large diagnostics; same exact source SHA independently reviewed planar structural static/modal, ideal lossless acoustic and AIV geometric routes, with independent comparators and no automatic load/method/engineering adoption. Arbitrary 3D/cyclic/industrial operating and field qualification remain held.",
+      "tests": [
+        {
+          "id": "r23-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r23-bounded-scale.mjs"
+          ]
+        },
+        {
+          "id": "r23-independent-geometry",
+          "runner": "node",
+          "args": [
+            "scripts/verify-r23-scale-stage.mjs"
+          ]
+        },
+        {
+          "id": "r23-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-scale-browser.mjs"
+          ]
+        },
+        {
+          "id": "r23-sparse-branch-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r23-sparse-tree.mjs"
+          ]
+        },
+        {
+          "id": "r23-sparse-branch-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-sparse-tree-browser.mjs"
+          ]
+        },
+        {
+          "id": "r23-acoustic-branch-frozen",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-acoustic-tree-frozen.mjs"
+          ]
+        },
+        {
+          "id": "r23-acoustic-branch-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-acoustic-tree-browser.mjs"
+          ]
+        },
+        {
+          "id": "r23-aiv-route-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r23-aiv-route-scale.mjs"
+          ]
+        },
+        {
+          "id": "r23-aiv-route-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-aiv-route-browser.mjs"
+          ]
+        },
+        {
+          "id": "r23-large-authored-numerical",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r23-large-authoring.mjs"
+          ]
+        },
+        {
+          "id": "r23-large-authored-independent",
+          "runner": "python",
+          "args": [
+            "scripts/verify-r23-large-authoring-independent.py"
+          ]
+        },
+        {
+          "id": "r23-large-authored-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-large-authoring-browser.mjs"
+          ]
+        },
+        {
+          "id": "r23-authored-aiv-route-numerics",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r23-aiv-authored-route.mjs"
+          ]
+        },
+        {
+          "id": "r23-authored-aiv-route-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-aiv-authored-route-browser.mjs"
+          ]
+        },
+        {
+          "id": "r23-authored-acoustic-independent",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-source-acoustic-cumulative.mjs"
+          ]
+        },
+        {
+          "id": "r23-authored-acoustic-browser-independent",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-source-acoustic-cumulative.mjs",
+            "--browser"
+          ]
+        },
+        {
+          "id": "r23-authored-planar-tree-numerics",
+          "runner": "node",
+          "args": [
+            "--max-old-space-size=2048",
+            "--experimental-strip-types",
+            "scripts/test-r23-actual-source-tree.mjs"
+          ]
+        },
+        {
+          "id": "r23-authored-planar-tree-browser",
+          "runner": "node",
+          "args": [
+            "scripts/test-r23-actual-source-browser.mjs"
+          ]
+        },
+        {
+          "id": "r23-same-source-cross-mechanism-receipts",
+          "runner": "node",
+          "args": [
+            "scripts/verify-r23-shared-authored-receipts.mjs"
+          ]
+        },
+        {
+          "id": "r23-independent-adversarial",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r23-independent-adversarial.mjs"
+          ]
+        },
+        {
+          "id": "g0-qualification-adversarial",
+          "runner": "node",
+          "args": [
+            "scripts/test-g0-qualification-evidence.mjs"
+          ]
+        }
+      ]
+    }
+  ]
+}

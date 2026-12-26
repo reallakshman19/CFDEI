@@ -1,0 +1,393 @@
+{
+  "schema": "independent-r23-aiv-comb-reference/1",
+  "basis": "Exact 2 m trunk intervals, 3 m signed alternate Y branch legs; all edge directions toward downstream trunk. Active leaf indices except multiples of ten and final two branches. No pressure/acoustic propagation.",
+  "tiers": [
+    {
+      "nodes": 1000,
+      "edges": 999,
+      "branches": 500,
+      "sources": 500,
+      "active": 448,
+      "inactive": 52,
+      "points": [
+        "T498",
+        "T499"
+      ],
+      "controls": [
+        {
+          "sourceId": "L1",
+          "pointId": "T498",
+          "active": true,
+          "routeLengthM": 997,
+          "signedDeltaM": [
+            994,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L1",
+          "pointId": "T499",
+          "active": true,
+          "routeLengthM": 999,
+          "signedDeltaM": [
+            996,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L2",
+          "pointId": "T498",
+          "active": true,
+          "routeLengthM": 995,
+          "signedDeltaM": [
+            992,
+            -3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L2",
+          "pointId": "T499",
+          "active": true,
+          "routeLengthM": 997,
+          "signedDeltaM": [
+            994,
+            -3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L10",
+          "pointId": "T498",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L10",
+          "pointId": "T499",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L497",
+          "pointId": "T498",
+          "active": true,
+          "routeLengthM": 5,
+          "signedDeltaM": [
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L497",
+          "pointId": "T499",
+          "active": true,
+          "routeLengthM": 7,
+          "signedDeltaM": [
+            4,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L498",
+          "pointId": "T498",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L498",
+          "pointId": "T499",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L499",
+          "pointId": "T498",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L499",
+          "pointId": "T499",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        }
+      ],
+      "activeRoutes": 896,
+      "expectedRouteState": "REVIEWED_UNIQUE_ROUTES_ONLY"
+    },
+    {
+      "nodes": 5000,
+      "edges": 4999,
+      "branches": 2500,
+      "sources": 2500,
+      "active": 2248,
+      "inactive": 252,
+      "points": [
+        "T2498",
+        "T2499"
+      ],
+      "controls": [
+        {
+          "sourceId": "L1",
+          "pointId": "T2498",
+          "active": true,
+          "routeLengthM": 4997,
+          "signedDeltaM": [
+            4994,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L1",
+          "pointId": "T2499",
+          "active": true,
+          "routeLengthM": 4999,
+          "signedDeltaM": [
+            4996,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L2",
+          "pointId": "T2498",
+          "active": true,
+          "routeLengthM": 4995,
+          "signedDeltaM": [
+            4992,
+            -3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L2",
+          "pointId": "T2499",
+          "active": true,
+          "routeLengthM": 4997,
+          "signedDeltaM": [
+            4994,
+            -3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L10",
+          "pointId": "T2498",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L10",
+          "pointId": "T2499",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L2497",
+          "pointId": "T2498",
+          "active": true,
+          "routeLengthM": 5,
+          "signedDeltaM": [
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L2497",
+          "pointId": "T2499",
+          "active": true,
+          "routeLengthM": 7,
+          "signedDeltaM": [
+            4,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L2498",
+          "pointId": "T2498",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L2498",
+          "pointId": "T2499",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L2499",
+          "pointId": "T2498",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L2499",
+          "pointId": "T2499",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        }
+      ],
+      "activeRoutes": 4496,
+      "expectedRouteState": "REVIEWED_UNIQUE_ROUTES_ONLY"
+    },
+    {
+      "nodes": 10000,
+      "edges": 9999,
+      "branches": 5000,
+      "sources": 5000,
+      "active": 4498,
+      "inactive": 502,
+      "points": [
+        "T4998",
+        "T4999"
+      ],
+      "controls": [
+        {
+          "sourceId": "L1",
+          "pointId": "T4998",
+          "active": true,
+          "routeLengthM": 9997,
+          "signedDeltaM": [
+            9994,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L1",
+          "pointId": "T4999",
+          "active": true,
+          "routeLengthM": 9999,
+          "signedDeltaM": [
+            9996,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L2",
+          "pointId": "T4998",
+          "active": true,
+          "routeLengthM": 9995,
+          "signedDeltaM": [
+            9992,
+            -3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L2",
+          "pointId": "T4999",
+          "active": true,
+          "routeLengthM": 9997,
+          "signedDeltaM": [
+            9994,
+            -3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L10",
+          "pointId": "T4998",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L10",
+          "pointId": "T4999",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L4997",
+          "pointId": "T4998",
+          "active": true,
+          "routeLengthM": 5,
+          "signedDeltaM": [
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L4997",
+          "pointId": "T4999",
+          "active": true,
+          "routeLengthM": 7,
+          "signedDeltaM": [
+            4,
+            3,
+            0
+          ]
+        },
+        {
+          "sourceId": "L4998",
+          "pointId": "T4998",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L4998",
+          "pointId": "T4999",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L4999",
+          "pointId": "T4998",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        },
+        {
+          "sourceId": "L4999",
+          "pointId": "T4999",
+          "active": false,
+          "routeLengthM": null,
+          "signedDeltaM": null
+        }
+      ],
+      "activeRoutes": 8996,
+      "expectedRouteState": "REVIEWED_UNIQUE_ROUTES_ONLY"
+    }
+  ],
+  "gates": {
+    "relativeLengthTolerance": 1e-12,
+    "maxTypedArrayBytes": 2500000,
+    "maxTierWallTimeMs": 5000,
+    "refuse": [
+      "unknown source",
+      "unreviewed source",
+      "unknown direction",
+      "ambiguous alternate path",
+      "cycle",
+      "case mismatch",
+      "disconnected active source",
+      "inconsistent length"
+    ]
+  }
+}

@@ -31,6 +31,6 @@ export function assessmentPresentation(method:Method,result:EngineeringResult|nu
  const lof=typeof v==="number"&&Number.isFinite(v)?v:null;
  // Even fixture matches with a null LOF must remain explicitly unassessed.
  return {scope:"SCREENING_OR_BOUNDED_DIAGNOSTIC_ONLY" as const,engineering_qualified:false,
-  current_result:!!result,lof_metric:key??null,lof,lof_status:lof===null?"NOT_ASSESSED" as const:"SCORE_AVAILABLE" as const};
+  current_result:!!result,...(method==='CAV_FLASH'?{physical_regime:result?.values.physical_regime??null,physical_disposition:result?.values.disposition??'NOT_ASSESSED',historical_candidate_lof:result?.values.historical_candidate_lof??null}:{}),lof_metric:key??null,lof,lof_status:lof===null?"NOT_ASSESSED" as const:"SCORE_AVAILABLE" as const};
 }
 export const referenceMatchLabel=(verdict:string)=>verdict==="Pass"?"Match":verdict;

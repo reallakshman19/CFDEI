@@ -1,7 +1,11 @@
+import {useDesktopWorkspace} from './DesktopWorkspace';
 import {useLocalInventory,useResultHub} from './ResultHubContext';
 import {lazy,Suspense,useEffect,useMemo,useRef,useState,useId} from "react";
 import {usePreparedCaseExport} from "../hooks/usePreparedCaseExport";
 import {beginBrowserRun} from "../engineering/browserRuns";
+import {validGraphNumerics} from "../engineering/branchedAcoustic";
+import {eiFip} from "../engineering/eiFip";
+import {validTransientResult} from "../engineering/localEiScreening";
 import {methods,type Method} from "../engineering/runner";
 import {methodBasis,inputGroup,evidenceCategory,methodLimit} from "../engineering/guidedCase";
 import {dfgCellCounts,dfgPlan,readDfgInputs} from "../engineering/dfgFlow";
@@ -39,7 +43,8 @@ function download(filename:string,content:string,type:string){
  const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;a.hidden=true;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
 }
 type Scope={id:string;title:string;methods:readonly Method[];cases:readonly Benchmark[]};
-type Snapshot={revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;
+import {checkedEngineeringResult,safeEngineeringResult,NUMERICAL_RESULT_REVISION} from "../engineering/numericalResult.ts";
+type Snapshot={revision:string;method:Method;inputs:FieldValues;result:EngineeringResult|null;numericalContract?:typeof NUMERICAL_RESULT_REVISION;
  selectedBenchmark:string;loadedId?:string;status:string;mode?:"preview"|"reference";recordedRun?:LocalDraft["recordedRun"];historySource?:"Imported"|"Recorded"|"Saved";inputOrigin?:string;geometryBinding?:GeometryBinding;fitFrequencyManual?:boolean;modalForm?:ModalForm;modalApplied?:boolean;fluidApplied?:boolean;caseContext?:CaseContext;catalogProvenance?:FieldEvidence[]};
 const interrupted="Previous browser run interrupted; inputs retained";
 function contextFromDraft(saved:CaseContext|undefined,benchmarkId?:string,binding?:GeometryBinding):CaseContext{
@@ -53,10 +58,19 @@ function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
  try {
    const value=JSON.parse(localStorage.getItem("cfdei-draft/"+(scope?.id??"all")+"/"+method)??"null") as Snapshot|null;
    if(value?.catalogProvenance)try{value.catalogProvenance=readCatalogEvidence(value.catalogProvenance,value.inputs,method);}catch{value.catalogProvenance=undefined;value.result=null;value.status="Stored catalog metadata invalid; inputs retained for review";}
+   if(value?.result&&(method==="BRANCH_ACOUSTIC"||method==="FIP_EI")){
+    let valid=false;
+    try{valid=method==="BRANCH_ACOUSTIC"?validGraphNumerics(value.result,Number(value.inputs.modes),Number(value.inputs.tolerance)):JSON.stringify(value.result.values)===JSON.stringify(eiFip(value.inputs).values);}catch{/* Invalid prior EI domain or numerical result. */}
+    if(!valid){value.result=null;value.status="Prior FIP result not current under R01 safeguards; inputs retained, recalculate.";}
+   }
+   if(value?.result&&method==="TRANS"&&!validTransientResult(value.inputs,value.result)){value.result=null;value.status="Prior transient result not current under R03 phase guard; inputs retained, recalculate."; }
+   if(value?.result&&(value.numericalContract!==NUMERICAL_RESULT_REVISION||!safeEngineeringResult(value.result))){value.result=null;value.status="Prior numerical result not current under IR04 safeguards; inputs retained, recalculate.";}
    return value?.revision===methodRevision&&value.method===method&&value.inputs&&typeof value.inputs==="object"?value:null;
  }catch{return null;}
 }
+const FitCaseRegister=lazy(()=>import("./FitCaseRegister").then(m=>({default:m.FitCaseRegister})));
 export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entryFocus,openNative,hasEntryImport,onCaseChange,openResults,sharedGeometry,onSharedGeometryChange,sharedFitObservation,namedWorkspace=false,catalog}:{draft?:LocalDraft|null;temporaryDraft?:boolean;scope?:Scope;entryFocus?:"benchmark"|"inputs";openNative?:()=>void;hasEntryImport?:boolean;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void;sharedGeometry?:ImportedGeometry|null;onSharedGeometryChange?:(next:ImportedGeometry)=>void;sharedFitObservation?:LocalProject["modal_evidence"];namedWorkspace?:boolean;catalog?:Catalog|null}){
+ const desktop=useDesktopWorkspace();
  const allowed=scope?.methods??methods, cases=scope?.cases??benchmarks;
  const savedKey=scope?storage+"/"+scope.id:storage;
  const [initialMethod]=useState<Method|null>(()=>{
@@ -108,7 +122,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
  useEffect(()=>{
    if(!method||temporary||namedWorkspace)return;
    const persistResult=method==="DFG2D"||fluidAdoption||modalApplied&&!modalCurrent?null:result;
-   const snapshot:Snapshot={revision:methodRevision,method,inputs:values,result:persistResult,selectedBenchmark,
+   const snapshot:Snapshot={revision:methodRevision,method,inputs:values,result:persistResult?safeEngineeringResult(persistResult):null,numericalContract:NUMERICAL_RESULT_REVISION,selectedBenchmark,
      loadedId:loadedBenchmark?.id,mode,inputOrigin,caseContext,catalogProvenance:catalogEvidence,geometryBinding,fitFrequencyManual,fluidApplied:Boolean(fluidAdoption),modalForm:method==="FIT"?modalForm:undefined,modalApplied:method==="FIT"?activeModal:undefined,recordedRun:method==="DFG2D"&&result?
        {revision:methodRevision,mode,completedSeconds:Number(result.values.time_s),elapsedMs:elapsed}:history,
      historySource:method==="DFG2D"&&result?"Recorded":historySource,
@@ -196,7 +210,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
        setTiming(t=>({...t,solve:msg.solveMs}));
        setProgress(null);setRunning(false);busy.current=false;releaseRun.current?.();releaseRun.current=null;
        if(msg.type==="failed"){setError(msg.error);setStatus("Review input");}
-       else {setRenderStarted(performance.now());actualInventoryResult.current=msg.result;setResult(msg.result);setStatus("Calculated");}
+       else {try{const verified=checkedEngineeringResult(msg.result);setRenderStarted(performance.now());actualInventoryResult.current=verified;setResult(verified);setStatus("Calculated");}catch(err){actualInventoryResult.current=null;setResult(null);setError(err instanceof Error?err.message:String(err));setStatus("Review input");}}
      };
      w.onerror=e=>{if(id!==generation.current)return;terminate();setError(e.message||"Worker execution failed");setStatus("Worker error");};
      w.postMessage({id,method,values:effectiveValues,telemetry:true});
@@ -219,7 +233,9 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
    if(method==="FLOW2D"&&["radius_m","center_x_m","center_y_m"].includes(key))return values.geometry==="cylinder";
    if(method==="TW"&&["root_translation_n_m","root_rotation_nm_rad"].includes(key))return values.mounting==="springs";
    if(method==="TW"&&key==="sensor_point_location_m")return values.sensor_point_mass_kg!==undefined&&values.sensor_point_mass_kg!=="";
-   if(method==="TRANS"&&["reach_m","ramp_s","duration_s","initial_p_abs_pa"].includes(key))return values.event==="reservoir_ramp";
+   if(method==="TRANS"&&["reach_m","ramp_s","duration_s"].includes(key))return values.event==="reservoir_ramp";
+   if(method==="TRANS"&&["initial_p_gauge_pa","reference_pa"].includes(key))return values.pressure_basis==="gauge"||String(values[key]??"").trim()!=="";
+   if(method==="TRANS"&&key==="initial_p_abs_pa")return values.pressure_basis!=="gauge"||String(values[key]??"").trim()!=="";
    if(method==="AIV"&&key==="reference_pa")return values.pressure_basis==="gauge";
    if(key==="reduced_length_m")return values.geometry==="stepped"||values.shape==="stepped";
    if(method==="FIP"&&["source_pressure_pa","attenuation_np_m","forced_termination"].includes(key))return values.forcing_hz!==undefined&&values.forcing_hz!=="";
@@ -273,7 +289,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
   <div className="case-selectors r13-method-header"><h2>{scope?.title??"Advanced Diagnostics · all methods"}</h2><label><span className="method-label">Method</span><select ref={methodControl} aria-label="Local method" value={method??""} onChange={e=>choose(e.target.value as Method||null)}>{!scope&&<option value="">Choose method</option>}{allowed.map(m=><option key={m} value={m}>{profiles[m].title}</option>)}</select></label>
   <details className="benchmark-chooser" open={benchmarkOpen} onToggle={e=>setBenchmarkOpen(e.currentTarget.open)}><summary>Frozen reference benchmarks</summary><div className="benchmark-controls benchmark-search"><label>Find reference benchmark<input aria-label="Search reference benchmarks" value={benchmarkSearch} placeholder="Name, ID or source" onChange={e=>{setBenchmarkSearch(e.target.value);setSelectedBenchmark("");}}/></label><label>Benchmark<select ref={benchmarkControl} aria-label="Local benchmark" value={selectedBenchmark} onChange={e=>setSelectedBenchmark(e.target.value)}><option value="">Choose a benchmark</option>{allowed.filter(m=>matchingCases.some(b=>b.method===m)).map(m=><optgroup key={m} label={profiles[m].title}>{matchingCases.filter(b=>b.method===m).map(b=><option key={b.id} value={b.id} title={b.source}>{b.label} · {b.id}</option>)}</optgroup>)}</select></label><button onClick={loadBenchmark} disabled={!matchingCases.some(b=>b.id===selectedBenchmark)}>Load benchmark</button>{benchmarkSearch&&<p data-benchmark-search-count>{matchingCases.length} matching reference cases</p>}{matchingCases.some(b=>b.id===selectedBenchmark)&&<p className="field-hint" data-selected-benchmark-source>Selected source: {matchingCases.find(b=>b.id===selectedBenchmark)?.source}. Load explicitly to reproduce the reference.</p>}</div></details></div>
 
-  {method&&p&&<div className="case-action-row" aria-label="Current case controls">
+  {method&&p&&<div className="case-action-row" data-uxg-anchor="review" tabIndex={-1} aria-label="Current case controls">
     <div className="case-identity-row"><div><strong data-workbench-case-id>{caseContext.id}</strong><span className="case-tag">{profiles[method].title}</span></div>
       <label className="case-name-field">Case name<input aria-label="Case name" maxLength={120} placeholder="Optional engineer name" value={caseContext.name} onChange={e=>setCaseContext(c=>({...c,name:e.target.value.replace(/[\u0000-\u001f\u007f]/g,"")}))}/></label>
       <span className="case-lineage-brief" data-workbench-reference>{caseContext.reference?"Reference lineage: "+caseContext.reference.id:"No reference lineage"} · {loadedBenchmark?"comparison active":"no active comparison"}</span>
@@ -302,10 +318,10 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
     {!namedWorkspace&&<button onClick={()=>{try{const raw=localStorage.getItem(savedKey);if(raw)restore(raw,"Saved");else restorePreviousDraft();}catch(e){setError(String(e));}}}>Restore saved case</button>}{temporary&&!namedWorkspace&&<button onClick={restorePreviousDraft}>Restore previous draft</button>}{method&&<><button onClick={()=>{edit({...profiles[method].reference});setCaseContext({...newCaseContext(),reference:{kind:"preset",id:method}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference preset");setMode("reference");setStatus("Reference inputs loaded explicitly");}} title="Editable method example, separate from the selected frozen benchmark">Use editable example</button><button onClick={()=>{edit({});setCaseContext(newCaseContext());resetModal();setGeometryBinding(undefined);}}>Clear inputs</button><label className="engineering-unit-toggle"><input type="checkbox" checked={engineeringUnits} onChange={e=>setEngineeringUnits(e.target.checked)}/> Engineering display units (where supported)</label></>}</div>
   {method&&<>
     {temporary&&!namedWorkspace&&<p>Temporary case. Leaving before Save case keeps the previous draft. Save case replaces the saved case and current method draft.</p>}
-    <div className={fitCanvas?"fit-workspace-grid":methodCanvas?"r15-workspace-grid":"case-input-workspace"} data-fit-workspace={fitCanvas?"yes":undefined} data-method-workspace={methodCanvas?method:undefined}>
+    <div data-uxg-anchor="model" tabIndex={-1} className={fitCanvas?"fit-workspace-grid":methodCanvas?"r15-workspace-grid":"case-input-workspace"} data-fit-workspace={fitCanvas?"yes":undefined} data-method-workspace={methodCanvas?method:undefined}>
     {geometryCanvas}
     {methodCanvas&&<Suspense fallback={<div className="r15-visual-pane" role="status">Loading method schematic…</div>}><MethodVisualCanvas key={method+":"+caseContext.id} method={method as VisualMethod} fields={inputFields} values={values} engineeringUnits={engineeringUnits} result={visibleResult} runMode={method==="DFG2D"?mode:undefined} hasAdoption={Boolean(fluidAdoption)} effectiveOverlay={fluidAdoption?.applied} onEdit={edit} onInspect={key=>document.getElementById(fieldId+"-"+key)?.focus()} onReviewParentCatalog={catalog&&(method==="TW"||method==="TW_EI")?()=>{const area=document.getElementById(fieldId+"-catalog");const details=area?.querySelector("details");if(details)details.open=true;area?.scrollIntoView({block:"start"});area?.querySelector<HTMLInputElement>('[aria-label="Find thermowell parent catalog schedule"]')?.focus({preventScroll:true});}:undefined}/></Suspense>}
-    <div id={fieldId+"-inputs"} className={fitCanvas||methodCanvas?"fit-input-inspector":undefined}>
+    <div data-uxg-anchor="operating" tabIndex={-1} id={fieldId+"-inputs"} className={fitCanvas||methodCanvas?"fit-input-inspector":undefined}>
     {(fitCanvas||methodCanvas)&&<div className="inspector-heading"><h3>Exact case inputs</h3><p>Manual entry · existing solver requirements</p>{fitCanvas&&catalog&&<button onClick={()=>{const area=document.getElementById(fieldId+"-catalog");const details=area?.querySelector("details");if(details)details.open=true;area?.scrollIntoView({block:"start"});}}>Review selected catalog dimensions</button>}</div>}
     {(["Geometry","Fluid and operating conditions","Method options"] as const).map(group=>{
       const fields=inputFields.filter(f=>inputGroup(f.key)===group);
@@ -322,7 +338,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
             {f.options?<select {...a11y} data-field={f.key} value={values[f.key]??""} onChange={e=>method==="FIT"&&f.key==="units"?switchUnits(e.target.value):editField(e.target.value)}><option value="">Choose</option>{f.options.map(x=><option key={x}>{x}</option>)}</select>:
             f.wide?<textarea {...a11y} data-field={f.key} value={values[f.key]??""} onChange={e=>editField(e.target.value)}/>:
             displayUnit?<DisplayNumberInput key={f.key+displayUnit.symbol} {...a11y} data-field={f.key} value={values[f.key]} unit={displayUnit} onEdit={editField}/>:
-            <input {...a11y} data-field={f.key} inputMode={f.key==="source"?"text":"decimal"} value={values[f.key]??""} onChange={e=>editField(e.target.value)}/>}
+            <input {...a11y} data-field={f.key} inputMode={["source","phase_property_basis"].includes(f.key)?"text":"decimal"} value={values[f.key]??""} onChange={e=>editField(e.target.value)}/>}
             {req.hint&&<small className="field-hint" id={helpId}>{req.hint}</small>}
             {displayUnit&&<small className="field-hint">Stored: {values[f.key]??"—"} {displayUnit.canonical}</small>}
             {(adopted||modelApplied)&&<small className="effective-field" data-effective-field={f.key}>Effective: {shown}{displayUnit?" "+displayUnit.symbol:""} · {adopted?"reviewed pure-fluid property":"adopted FIT structural mode"}. Editable field retains manual value; editing removes adoption.</small>}
@@ -331,6 +347,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
         })}</div>
       </fieldset>;
     })}</div></div>
+    {desktop&&method==="FIT"&&<Suspense fallback={<p role="status">Loading FIV register…</p>}><FitCaseRegister context={caseContext} fields={inputFields.map(f=>({...f,label:fieldLabel(f.label)}))} values={values} effective={effectiveValues} requirements={k=>fieldRequirement(method,inputFields.find(f=>f.key===k)!,values)} catalog={catalogEvidence} origin={inputOrigin} result={visibleResult} focus={k=>{const e=document.getElementById(fieldId+"-"+k);e?.scrollIntoView({block:"nearest"});e?.focus({preventScroll:true})}}/></Suspense>}
     {method==="FIT"&&catalog&&<div className="r14-catalog-review" id={fieldId+"-catalog"}><Suspense fallback={<p>Loading catalog preview…</p>}><CatalogSchedulePanel key={catalog.sha256+caseContext.id} pack={catalog} values={values} clearReferenceFrequency={!fitFrequencyManual&&/reference|benchmark/i.test(inputOrigin)&&(values.fn_hz!==undefined||values.fn_rpm!==undefined)} onApply={(next,evidence)=>{edit(next);setGeometryBinding(undefined);setCaseContext(c=>({...c,geometry:undefined}));setModalApplied(false);setModalForm(f=>({...f,engaged:false,revision:f.revision+1}));setCatalogState({caseId:caseContext.id,rows:evidence});setInputOrigin("Explicit catalog schedule · review source properties");setStatus("Catalog dimensions applied explicitly; calculate to verify");}}/></Suspense></div>}
     {(method==="TW"||method==="TW_EI")&&catalog&&<div className="r14-catalog-review" id={fieldId+"-catalog"}><Suspense fallback={<p>Loading nominal parent context…</p>}><TwParentCatalogPanel key={catalog.sha256+caseContext.id+method} pack={catalog} method={method} values={values} onApply={(next,evidence)=>{edit(next);setCatalogState({caseId:caseContext.id,rows:evidence});setInputOrigin("Explicit nominal parent catalog context · not plant geometry");setStatus("Nominal parent context applied explicitly; calculate to verify");}}/></Suspense></div>}
     {(method==="FIT"||method==="TW"||method==="TW_EI")&&catalogEvidence.length>0&&<details className="r14-catalog-review"><summary>Catalog field provenance ({catalogEvidence.length}) · recorded, not independently authenticated</summary><ul>{catalogEvidence.map(e=><li key={e.field}>{e.field} · {e.state} · {e.packId} {e.packVersion} / {e.rowId} · {e.basis} · {e.sources.map(s=>s.title+" "+s.locator).join("; ")}</li>)}</ul></details>}

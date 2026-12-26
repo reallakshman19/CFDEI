@@ -1,0 +1,1943 @@
+{
+  "schema": "CFDEI-R08-independent-negative-fixtures/1",
+  "input_sha256": "b0df3d88faa06a3a41504a78f4328fc5e77449f860c57c8056ed25cd53d7e812",
+  "status_note": "Requested exact expected disposition from R07/R08 shared status contract; adapt status enum explicitly if contract differs while preserving no valid result/adoption. These are prescribed future tests, not candidate executions. R08-N01 independently proved analytic rigid nullspace dimension 4.",
+  "cases": [
+    {
+      "id": "R08-N01-anchor-removed",
+      "expected_status": "NUMERICAL_INVALID",
+      "must_return_current_frequency": false,
+      "reason": "Four rigid nulls remain with only two directional springs",
+      "model": {
+        "name": "Independent nonplanar ideal welded fork with tangent R400 elbow",
+        "material": {
+          "young_pa": 198000000000,
+          "poisson": 0.29,
+          "solid_density_kg_m3": 7850,
+          "fluid_density_kg_m3": 850,
+          "insulation_thickness_m": 0.03,
+          "insulation_density_kg_m3": 110
+        },
+        "section": {
+          "od_m": 0.1683,
+          "wall_m": 0.00711
+        },
+        "nodes": [
+          {
+            "id": "ROOT",
+            "xyz_m": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-IN",
+            "xyz_m": [
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-OUT",
+            "xyz_m": [
+              2.4,
+              0.4,
+              0
+            ]
+          },
+          {
+            "id": "FORK",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "RISER-TIP",
+            "xyz_m": [
+              2.4,
+              2.4,
+              1.5
+            ]
+          },
+          {
+            "id": "BRANCH-TIP",
+            "xyz_m": [
+              3.4,
+              3.2,
+              -0.4
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "P1",
+            "kind": "beam",
+            "from": "ROOT",
+            "to": "ARC-IN"
+          },
+          {
+            "id": "E1",
+            "kind": "arc",
+            "from": "ARC-IN",
+            "to": "ARC-OUT",
+            "center_m": [
+              2,
+              0.4,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.4,
+            "sweep_rad": 1.5707963267948966,
+            "flexibility_in": 1.0,
+            "flexibility_out": 1.0,
+            "flexibility_torsion": 1.0
+          },
+          {
+            "id": "P2",
+            "kind": "beam",
+            "from": "ARC-OUT",
+            "to": "FORK"
+          },
+          {
+            "id": "P3",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "RISER-TIP"
+          },
+          {
+            "id": "P4",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "BRANCH-TIP"
+          }
+        ],
+        "restraints": [
+          {
+            "node": "RISER-TIP",
+            "spring_direction": [
+              0.2672612419124244,
+              0.5345224838248488,
+              0.8017837257372732
+            ],
+            "spring_stiffness_n_m": 50000
+          },
+          {
+            "node": "BRANCH-TIP",
+            "spring_direction": [
+              0,
+              0,
+              1
+            ],
+            "spring_stiffness_n_m": 80000
+          }
+        ],
+        "static_loads": [
+          {
+            "node": "RISER-TIP",
+            "force_n": [
+              100,
+              200,
+              -400
+            ],
+            "moment_nm": [
+              30,
+              -20,
+              50
+            ]
+          },
+          {
+            "node": "BRANCH-TIP",
+            "force_n": [
+              -150,
+              80,
+              250
+            ],
+            "moment_nm": [
+              -10,
+              15,
+              0
+            ]
+          }
+        ],
+        "rigid_rotation_degrees": [
+          23,
+          31,
+          47
+        ],
+        "mesh_levels": [
+          4,
+          8,
+          16
+        ],
+        "mode_count": 6,
+        "mass_basis": "Steel plus declared contained liquid and insulation distributed translational mass. Steel-only torsional polar mass inertia; no rotary transverse inertia. Arc mass integrated over true centreline arc length; stiffness chord refinement approximates ideal EB curved beam. Integral rigid-welded junction with zero additional local fitting mass/flexibility; no real tee or elbow code equivalence."
+      }
+    },
+    {
+      "id": "R08-N02-coincident-unjoined",
+      "expected_status": "DOMAIN_INVALID",
+      "must_return_current_frequency": false,
+      "reason": "Geometry ID differs; no automatic coincident join; separate unassessed group retained",
+      "model": {
+        "name": "Independent nonplanar ideal welded fork with tangent R400 elbow",
+        "material": {
+          "young_pa": 198000000000,
+          "poisson": 0.29,
+          "solid_density_kg_m3": 7850,
+          "fluid_density_kg_m3": 850,
+          "insulation_thickness_m": 0.03,
+          "insulation_density_kg_m3": 110
+        },
+        "section": {
+          "od_m": 0.1683,
+          "wall_m": 0.00711
+        },
+        "nodes": [
+          {
+            "id": "ROOT",
+            "xyz_m": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-IN",
+            "xyz_m": [
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-OUT",
+            "xyz_m": [
+              2.4,
+              0.4,
+              0
+            ]
+          },
+          {
+            "id": "FORK",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "RISER-TIP",
+            "xyz_m": [
+              2.4,
+              2.4,
+              1.5
+            ]
+          },
+          {
+            "id": "BRANCH-TIP",
+            "xyz_m": [
+              3.4,
+              3.2,
+              -0.4
+            ]
+          },
+          {
+            "id": "UNJOINED-A",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "UNJOINED-B",
+            "xyz_m": [
+              4.4,
+              2.4,
+              0
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "P1",
+            "kind": "beam",
+            "from": "ROOT",
+            "to": "ARC-IN"
+          },
+          {
+            "id": "E1",
+            "kind": "arc",
+            "from": "ARC-IN",
+            "to": "ARC-OUT",
+            "center_m": [
+              2,
+              0.4,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.4,
+            "sweep_rad": 1.5707963267948966,
+            "flexibility_in": 1.0,
+            "flexibility_out": 1.0,
+            "flexibility_torsion": 1.0
+          },
+          {
+            "id": "P2",
+            "kind": "beam",
+            "from": "ARC-OUT",
+            "to": "FORK"
+          },
+          {
+            "id": "P3",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "RISER-TIP"
+          },
+          {
+            "id": "P4",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "BRANCH-TIP"
+          },
+          {
+            "id": "DETACHED",
+            "kind": "beam",
+            "from": "UNJOINED-A",
+            "to": "UNJOINED-B"
+          }
+        ],
+        "restraints": [
+          {
+            "node": "ROOT",
+            "fixed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "node": "RISER-TIP",
+            "spring_direction": [
+              0.2672612419124244,
+              0.5345224838248488,
+              0.8017837257372732
+            ],
+            "spring_stiffness_n_m": 50000
+          },
+          {
+            "node": "BRANCH-TIP",
+            "spring_direction": [
+              0,
+              0,
+              1
+            ],
+            "spring_stiffness_n_m": 80000
+          }
+        ],
+        "static_loads": [
+          {
+            "node": "RISER-TIP",
+            "force_n": [
+              100,
+              200,
+              -400
+            ],
+            "moment_nm": [
+              30,
+              -20,
+              50
+            ]
+          },
+          {
+            "node": "BRANCH-TIP",
+            "force_n": [
+              -150,
+              80,
+              250
+            ],
+            "moment_nm": [
+              -10,
+              15,
+              0
+            ]
+          }
+        ],
+        "rigid_rotation_degrees": [
+          23,
+          31,
+          47
+        ],
+        "mesh_levels": [
+          4,
+          8,
+          16
+        ],
+        "mode_count": 6,
+        "mass_basis": "Steel plus declared contained liquid and insulation distributed translational mass. Steel-only torsional polar mass inertia; no rotary transverse inertia. Arc mass integrated over true centreline arc length; stiffness chord refinement approximates ideal EB curved beam. Integral rigid-welded junction with zero additional local fitting mass/flexibility; no real tee or elbow code equivalence."
+      }
+    },
+    {
+      "id": "R08-N03a-missing-E",
+      "expected_status": "INPUT_MISSING",
+      "must_return_current_frequency": false,
+      "reason": "No inferred E(T)",
+      "model": {
+        "name": "Independent nonplanar ideal welded fork with tangent R400 elbow",
+        "material": {
+          "young_pa": null,
+          "poisson": 0.29,
+          "solid_density_kg_m3": 7850,
+          "fluid_density_kg_m3": 850,
+          "insulation_thickness_m": 0.03,
+          "insulation_density_kg_m3": 110
+        },
+        "section": {
+          "od_m": 0.1683,
+          "wall_m": 0.00711
+        },
+        "nodes": [
+          {
+            "id": "ROOT",
+            "xyz_m": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-IN",
+            "xyz_m": [
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-OUT",
+            "xyz_m": [
+              2.4,
+              0.4,
+              0
+            ]
+          },
+          {
+            "id": "FORK",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "RISER-TIP",
+            "xyz_m": [
+              2.4,
+              2.4,
+              1.5
+            ]
+          },
+          {
+            "id": "BRANCH-TIP",
+            "xyz_m": [
+              3.4,
+              3.2,
+              -0.4
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "P1",
+            "kind": "beam",
+            "from": "ROOT",
+            "to": "ARC-IN"
+          },
+          {
+            "id": "E1",
+            "kind": "arc",
+            "from": "ARC-IN",
+            "to": "ARC-OUT",
+            "center_m": [
+              2,
+              0.4,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.4,
+            "sweep_rad": 1.5707963267948966,
+            "flexibility_in": 1.0,
+            "flexibility_out": 1.0,
+            "flexibility_torsion": 1.0
+          },
+          {
+            "id": "P2",
+            "kind": "beam",
+            "from": "ARC-OUT",
+            "to": "FORK"
+          },
+          {
+            "id": "P3",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "RISER-TIP"
+          },
+          {
+            "id": "P4",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "BRANCH-TIP"
+          }
+        ],
+        "restraints": [
+          {
+            "node": "ROOT",
+            "fixed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "node": "RISER-TIP",
+            "spring_direction": [
+              0.2672612419124244,
+              0.5345224838248488,
+              0.8017837257372732
+            ],
+            "spring_stiffness_n_m": 50000
+          },
+          {
+            "node": "BRANCH-TIP",
+            "spring_direction": [
+              0,
+              0,
+              1
+            ],
+            "spring_stiffness_n_m": 80000
+          }
+        ],
+        "static_loads": [
+          {
+            "node": "RISER-TIP",
+            "force_n": [
+              100,
+              200,
+              -400
+            ],
+            "moment_nm": [
+              30,
+              -20,
+              50
+            ]
+          },
+          {
+            "node": "BRANCH-TIP",
+            "force_n": [
+              -150,
+              80,
+              250
+            ],
+            "moment_nm": [
+              -10,
+              15,
+              0
+            ]
+          }
+        ],
+        "rigid_rotation_degrees": [
+          23,
+          31,
+          47
+        ],
+        "mesh_levels": [
+          4,
+          8,
+          16
+        ],
+        "mode_count": 6,
+        "mass_basis": "Steel plus declared contained liquid and insulation distributed translational mass. Steel-only torsional polar mass inertia; no rotary transverse inertia. Arc mass integrated over true centreline arc length; stiffness chord refinement approximates ideal EB curved beam. Integral rigid-welded junction with zero additional local fitting mass/flexibility; no real tee or elbow code equivalence."
+      }
+    },
+    {
+      "id": "R08-N03b-missing-density",
+      "expected_status": "INPUT_MISSING",
+      "must_return_current_frequency": false,
+      "reason": "No inferred unknown material mass",
+      "model": {
+        "name": "Independent nonplanar ideal welded fork with tangent R400 elbow",
+        "material": {
+          "young_pa": 198000000000,
+          "poisson": 0.29,
+          "solid_density_kg_m3": null,
+          "fluid_density_kg_m3": 850,
+          "insulation_thickness_m": 0.03,
+          "insulation_density_kg_m3": 110
+        },
+        "section": {
+          "od_m": 0.1683,
+          "wall_m": 0.00711
+        },
+        "nodes": [
+          {
+            "id": "ROOT",
+            "xyz_m": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-IN",
+            "xyz_m": [
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-OUT",
+            "xyz_m": [
+              2.4,
+              0.4,
+              0
+            ]
+          },
+          {
+            "id": "FORK",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "RISER-TIP",
+            "xyz_m": [
+              2.4,
+              2.4,
+              1.5
+            ]
+          },
+          {
+            "id": "BRANCH-TIP",
+            "xyz_m": [
+              3.4,
+              3.2,
+              -0.4
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "P1",
+            "kind": "beam",
+            "from": "ROOT",
+            "to": "ARC-IN"
+          },
+          {
+            "id": "E1",
+            "kind": "arc",
+            "from": "ARC-IN",
+            "to": "ARC-OUT",
+            "center_m": [
+              2,
+              0.4,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.4,
+            "sweep_rad": 1.5707963267948966,
+            "flexibility_in": 1.0,
+            "flexibility_out": 1.0,
+            "flexibility_torsion": 1.0
+          },
+          {
+            "id": "P2",
+            "kind": "beam",
+            "from": "ARC-OUT",
+            "to": "FORK"
+          },
+          {
+            "id": "P3",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "RISER-TIP"
+          },
+          {
+            "id": "P4",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "BRANCH-TIP"
+          }
+        ],
+        "restraints": [
+          {
+            "node": "ROOT",
+            "fixed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "node": "RISER-TIP",
+            "spring_direction": [
+              0.2672612419124244,
+              0.5345224838248488,
+              0.8017837257372732
+            ],
+            "spring_stiffness_n_m": 50000
+          },
+          {
+            "node": "BRANCH-TIP",
+            "spring_direction": [
+              0,
+              0,
+              1
+            ],
+            "spring_stiffness_n_m": 80000
+          }
+        ],
+        "static_loads": [
+          {
+            "node": "RISER-TIP",
+            "force_n": [
+              100,
+              200,
+              -400
+            ],
+            "moment_nm": [
+              30,
+              -20,
+              50
+            ]
+          },
+          {
+            "node": "BRANCH-TIP",
+            "force_n": [
+              -150,
+              80,
+              250
+            ],
+            "moment_nm": [
+              -10,
+              15,
+              0
+            ]
+          }
+        ],
+        "rigid_rotation_degrees": [
+          23,
+          31,
+          47
+        ],
+        "mesh_levels": [
+          4,
+          8,
+          16
+        ],
+        "mode_count": 6,
+        "mass_basis": "Steel plus declared contained liquid and insulation distributed translational mass. Steel-only torsional polar mass inertia; no rotary transverse inertia. Arc mass integrated over true centreline arc length; stiffness chord refinement approximates ideal EB curved beam. Integral rigid-welded junction with zero additional local fitting mass/flexibility; no real tee or elbow code equivalence."
+      }
+    },
+    {
+      "id": "R08-N03c-placeholder-wall",
+      "expected_status": "DOMAIN_INVALID",
+      "must_return_current_frequency": false,
+      "reason": "Zero wall is not analysis-ready section",
+      "model": {
+        "name": "Independent nonplanar ideal welded fork with tangent R400 elbow",
+        "material": {
+          "young_pa": 198000000000,
+          "poisson": 0.29,
+          "solid_density_kg_m3": 7850,
+          "fluid_density_kg_m3": 850,
+          "insulation_thickness_m": 0.03,
+          "insulation_density_kg_m3": 110
+        },
+        "section": {
+          "od_m": 0.1683,
+          "wall_m": 0
+        },
+        "nodes": [
+          {
+            "id": "ROOT",
+            "xyz_m": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-IN",
+            "xyz_m": [
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-OUT",
+            "xyz_m": [
+              2.4,
+              0.4,
+              0
+            ]
+          },
+          {
+            "id": "FORK",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "RISER-TIP",
+            "xyz_m": [
+              2.4,
+              2.4,
+              1.5
+            ]
+          },
+          {
+            "id": "BRANCH-TIP",
+            "xyz_m": [
+              3.4,
+              3.2,
+              -0.4
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "P1",
+            "kind": "beam",
+            "from": "ROOT",
+            "to": "ARC-IN"
+          },
+          {
+            "id": "E1",
+            "kind": "arc",
+            "from": "ARC-IN",
+            "to": "ARC-OUT",
+            "center_m": [
+              2,
+              0.4,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.4,
+            "sweep_rad": 1.5707963267948966,
+            "flexibility_in": 1.0,
+            "flexibility_out": 1.0,
+            "flexibility_torsion": 1.0
+          },
+          {
+            "id": "P2",
+            "kind": "beam",
+            "from": "ARC-OUT",
+            "to": "FORK"
+          },
+          {
+            "id": "P3",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "RISER-TIP"
+          },
+          {
+            "id": "P4",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "BRANCH-TIP"
+          }
+        ],
+        "restraints": [
+          {
+            "node": "ROOT",
+            "fixed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "node": "RISER-TIP",
+            "spring_direction": [
+              0.2672612419124244,
+              0.5345224838248488,
+              0.8017837257372732
+            ],
+            "spring_stiffness_n_m": 50000
+          },
+          {
+            "node": "BRANCH-TIP",
+            "spring_direction": [
+              0,
+              0,
+              1
+            ],
+            "spring_stiffness_n_m": 80000
+          }
+        ],
+        "static_loads": [
+          {
+            "node": "RISER-TIP",
+            "force_n": [
+              100,
+              200,
+              -400
+            ],
+            "moment_nm": [
+              30,
+              -20,
+              50
+            ]
+          },
+          {
+            "node": "BRANCH-TIP",
+            "force_n": [
+              -150,
+              80,
+              250
+            ],
+            "moment_nm": [
+              -10,
+              15,
+              0
+            ]
+          }
+        ],
+        "rigid_rotation_degrees": [
+          23,
+          31,
+          47
+        ],
+        "mesh_levels": [
+          4,
+          8,
+          16
+        ],
+        "mode_count": 6,
+        "mass_basis": "Steel plus declared contained liquid and insulation distributed translational mass. Steel-only torsional polar mass inertia; no rotary transverse inertia. Arc mass integrated over true centreline arc length; stiffness chord refinement approximates ideal EB curved beam. Integral rigid-welded junction with zero additional local fitting mass/flexibility; no real tee or elbow code equivalence."
+      }
+    },
+    {
+      "id": "R08-N04-unknown-engagement",
+      "expected_status": "UNASSESSED",
+      "must_return_current_frequency": false,
+      "reason": "Missing reviewed operating restraint/engagement; source label not stiffness",
+      "model": {
+        "name": "Independent nonplanar ideal welded fork with tangent R400 elbow",
+        "material": {
+          "young_pa": 198000000000,
+          "poisson": 0.29,
+          "solid_density_kg_m3": 7850,
+          "fluid_density_kg_m3": 850,
+          "insulation_thickness_m": 0.03,
+          "insulation_density_kg_m3": 110
+        },
+        "section": {
+          "od_m": 0.1683,
+          "wall_m": 0.00711
+        },
+        "nodes": [
+          {
+            "id": "ROOT",
+            "xyz_m": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-IN",
+            "xyz_m": [
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-OUT",
+            "xyz_m": [
+              2.4,
+              0.4,
+              0
+            ]
+          },
+          {
+            "id": "FORK",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "RISER-TIP",
+            "xyz_m": [
+              2.4,
+              2.4,
+              1.5
+            ]
+          },
+          {
+            "id": "BRANCH-TIP",
+            "xyz_m": [
+              3.4,
+              3.2,
+              -0.4
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "P1",
+            "kind": "beam",
+            "from": "ROOT",
+            "to": "ARC-IN"
+          },
+          {
+            "id": "E1",
+            "kind": "arc",
+            "from": "ARC-IN",
+            "to": "ARC-OUT",
+            "center_m": [
+              2,
+              0.4,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.4,
+            "sweep_rad": 1.5707963267948966,
+            "flexibility_in": 1.0,
+            "flexibility_out": 1.0,
+            "flexibility_torsion": 1.0
+          },
+          {
+            "id": "P2",
+            "kind": "beam",
+            "from": "ARC-OUT",
+            "to": "FORK"
+          },
+          {
+            "id": "P3",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "RISER-TIP"
+          },
+          {
+            "id": "P4",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "BRANCH-TIP"
+          }
+        ],
+        "restraints": [
+          {
+            "node": "ROOT",
+            "fixed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "node": "RISER-TIP",
+            "support_kind": "GUIDE",
+            "engagement": "unknown",
+            "spring_direction": [
+              0.2672612419124244,
+              0.5345224838248488,
+              0.8017837257372732
+            ],
+            "spring_stiffness_n_m": null
+          },
+          {
+            "node": "BRANCH-TIP",
+            "spring_direction": [
+              0,
+              0,
+              1
+            ],
+            "spring_stiffness_n_m": 80000
+          }
+        ],
+        "static_loads": [
+          {
+            "node": "RISER-TIP",
+            "force_n": [
+              100,
+              200,
+              -400
+            ],
+            "moment_nm": [
+              30,
+              -20,
+              50
+            ]
+          },
+          {
+            "node": "BRANCH-TIP",
+            "force_n": [
+              -150,
+              80,
+              250
+            ],
+            "moment_nm": [
+              -10,
+              15,
+              0
+            ]
+          }
+        ],
+        "rigid_rotation_degrees": [
+          23,
+          31,
+          47
+        ],
+        "mesh_levels": [
+          4,
+          8,
+          16
+        ],
+        "mode_count": 6,
+        "mass_basis": "Steel plus declared contained liquid and insulation distributed translational mass. Steel-only torsional polar mass inertia; no rotary transverse inertia. Arc mass integrated over true centreline arc length; stiffness chord refinement approximates ideal EB curved beam. Integral rigid-welded junction with zero additional local fitting mass/flexibility; no real tee or elbow code equivalence."
+      }
+    },
+    {
+      "id": "R08-N05-arc-end-mismatch",
+      "expected_status": "DOMAIN_INVALID",
+      "must_return_current_frequency": false,
+      "reason": "Endpoint/radius/angle inconsistency",
+      "model": {
+        "name": "Independent nonplanar ideal welded fork with tangent R400 elbow",
+        "material": {
+          "young_pa": 198000000000,
+          "poisson": 0.29,
+          "solid_density_kg_m3": 7850,
+          "fluid_density_kg_m3": 850,
+          "insulation_thickness_m": 0.03,
+          "insulation_density_kg_m3": 110
+        },
+        "section": {
+          "od_m": 0.1683,
+          "wall_m": 0.00711
+        },
+        "nodes": [
+          {
+            "id": "ROOT",
+            "xyz_m": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-IN",
+            "xyz_m": [
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-OUT",
+            "xyz_m": [
+              2.42,
+              0.4,
+              0
+            ]
+          },
+          {
+            "id": "FORK",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "RISER-TIP",
+            "xyz_m": [
+              2.4,
+              2.4,
+              1.5
+            ]
+          },
+          {
+            "id": "BRANCH-TIP",
+            "xyz_m": [
+              3.4,
+              3.2,
+              -0.4
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "P1",
+            "kind": "beam",
+            "from": "ROOT",
+            "to": "ARC-IN"
+          },
+          {
+            "id": "E1",
+            "kind": "arc",
+            "from": "ARC-IN",
+            "to": "ARC-OUT",
+            "center_m": [
+              2,
+              0.4,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.4,
+            "sweep_rad": 1.5707963267948966,
+            "flexibility_in": 1.0,
+            "flexibility_out": 1.0,
+            "flexibility_torsion": 1.0
+          },
+          {
+            "id": "P2",
+            "kind": "beam",
+            "from": "ARC-OUT",
+            "to": "FORK"
+          },
+          {
+            "id": "P3",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "RISER-TIP"
+          },
+          {
+            "id": "P4",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "BRANCH-TIP"
+          }
+        ],
+        "restraints": [
+          {
+            "node": "ROOT",
+            "fixed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "node": "RISER-TIP",
+            "spring_direction": [
+              0.2672612419124244,
+              0.5345224838248488,
+              0.8017837257372732
+            ],
+            "spring_stiffness_n_m": 50000
+          },
+          {
+            "node": "BRANCH-TIP",
+            "spring_direction": [
+              0,
+              0,
+              1
+            ],
+            "spring_stiffness_n_m": 80000
+          }
+        ],
+        "static_loads": [
+          {
+            "node": "RISER-TIP",
+            "force_n": [
+              100,
+              200,
+              -400
+            ],
+            "moment_nm": [
+              30,
+              -20,
+              50
+            ]
+          },
+          {
+            "node": "BRANCH-TIP",
+            "force_n": [
+              -150,
+              80,
+              250
+            ],
+            "moment_nm": [
+              -10,
+              15,
+              0
+            ]
+          }
+        ],
+        "rigid_rotation_degrees": [
+          23,
+          31,
+          47
+        ],
+        "mesh_levels": [
+          4,
+          8,
+          16
+        ],
+        "mode_count": 6,
+        "mass_basis": "Steel plus declared contained liquid and insulation distributed translational mass. Steel-only torsional polar mass inertia; no rotary transverse inertia. Arc mass integrated over true centreline arc length; stiffness chord refinement approximates ideal EB curved beam. Integral rigid-welded junction with zero additional local fitting mass/flexibility; no real tee or elbow code equivalence."
+      }
+    },
+    {
+      "id": "R08-N06-zero-length",
+      "expected_status": "DOMAIN_INVALID",
+      "must_return_current_frequency": false,
+      "reason": "Distinct IDs but zero length",
+      "model": {
+        "name": "Independent nonplanar ideal welded fork with tangent R400 elbow",
+        "material": {
+          "young_pa": 198000000000,
+          "poisson": 0.29,
+          "solid_density_kg_m3": 7850,
+          "fluid_density_kg_m3": 850,
+          "insulation_thickness_m": 0.03,
+          "insulation_density_kg_m3": 110
+        },
+        "section": {
+          "od_m": 0.1683,
+          "wall_m": 0.00711
+        },
+        "nodes": [
+          {
+            "id": "ROOT",
+            "xyz_m": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-IN",
+            "xyz_m": [
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-OUT",
+            "xyz_m": [
+              2.4,
+              0.4,
+              0
+            ]
+          },
+          {
+            "id": "FORK",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "RISER-TIP",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "BRANCH-TIP",
+            "xyz_m": [
+              3.4,
+              3.2,
+              -0.4
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "P1",
+            "kind": "beam",
+            "from": "ROOT",
+            "to": "ARC-IN"
+          },
+          {
+            "id": "E1",
+            "kind": "arc",
+            "from": "ARC-IN",
+            "to": "ARC-OUT",
+            "center_m": [
+              2,
+              0.4,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.4,
+            "sweep_rad": 1.5707963267948966,
+            "flexibility_in": 1.0,
+            "flexibility_out": 1.0,
+            "flexibility_torsion": 1.0
+          },
+          {
+            "id": "P2",
+            "kind": "beam",
+            "from": "ARC-OUT",
+            "to": "FORK"
+          },
+          {
+            "id": "P3",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "RISER-TIP"
+          },
+          {
+            "id": "P4",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "BRANCH-TIP"
+          }
+        ],
+        "restraints": [
+          {
+            "node": "ROOT",
+            "fixed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "node": "RISER-TIP",
+            "spring_direction": [
+              0.2672612419124244,
+              0.5345224838248488,
+              0.8017837257372732
+            ],
+            "spring_stiffness_n_m": 50000
+          },
+          {
+            "node": "BRANCH-TIP",
+            "spring_direction": [
+              0,
+              0,
+              1
+            ],
+            "spring_stiffness_n_m": 80000
+          }
+        ],
+        "static_loads": [
+          {
+            "node": "RISER-TIP",
+            "force_n": [
+              100,
+              200,
+              -400
+            ],
+            "moment_nm": [
+              30,
+              -20,
+              50
+            ]
+          },
+          {
+            "node": "BRANCH-TIP",
+            "force_n": [
+              -150,
+              80,
+              250
+            ],
+            "moment_nm": [
+              -10,
+              15,
+              0
+            ]
+          }
+        ],
+        "rigid_rotation_degrees": [
+          23,
+          31,
+          47
+        ],
+        "mesh_levels": [
+          4,
+          8,
+          16
+        ],
+        "mode_count": 6,
+        "mass_basis": "Steel plus declared contained liquid and insulation distributed translational mass. Steel-only torsional polar mass inertia; no rotary transverse inertia. Arc mass integrated over true centreline arc length; stiffness chord refinement approximates ideal EB curved beam. Integral rigid-welded junction with zero additional local fitting mass/flexibility; no real tee or elbow code equivalence."
+      }
+    },
+    {
+      "id": "R08-N08a-nonpositive-stiffness",
+      "expected_status": "DOMAIN_INVALID",
+      "must_return_current_frequency": false,
+      "reason": "Nonpositive explicit spring rate",
+      "model": {
+        "name": "Independent nonplanar ideal welded fork with tangent R400 elbow",
+        "material": {
+          "young_pa": 198000000000,
+          "poisson": 0.29,
+          "solid_density_kg_m3": 7850,
+          "fluid_density_kg_m3": 850,
+          "insulation_thickness_m": 0.03,
+          "insulation_density_kg_m3": 110
+        },
+        "section": {
+          "od_m": 0.1683,
+          "wall_m": 0.00711
+        },
+        "nodes": [
+          {
+            "id": "ROOT",
+            "xyz_m": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-IN",
+            "xyz_m": [
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-OUT",
+            "xyz_m": [
+              2.4,
+              0.4,
+              0
+            ]
+          },
+          {
+            "id": "FORK",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "RISER-TIP",
+            "xyz_m": [
+              2.4,
+              2.4,
+              1.5
+            ]
+          },
+          {
+            "id": "BRANCH-TIP",
+            "xyz_m": [
+              3.4,
+              3.2,
+              -0.4
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "P1",
+            "kind": "beam",
+            "from": "ROOT",
+            "to": "ARC-IN"
+          },
+          {
+            "id": "E1",
+            "kind": "arc",
+            "from": "ARC-IN",
+            "to": "ARC-OUT",
+            "center_m": [
+              2,
+              0.4,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.4,
+            "sweep_rad": 1.5707963267948966,
+            "flexibility_in": 1.0,
+            "flexibility_out": 1.0,
+            "flexibility_torsion": 1.0
+          },
+          {
+            "id": "P2",
+            "kind": "beam",
+            "from": "ARC-OUT",
+            "to": "FORK"
+          },
+          {
+            "id": "P3",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "RISER-TIP"
+          },
+          {
+            "id": "P4",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "BRANCH-TIP"
+          }
+        ],
+        "restraints": [
+          {
+            "node": "ROOT",
+            "fixed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "node": "RISER-TIP",
+            "spring_direction": [
+              0.2672612419124244,
+              0.5345224838248488,
+              0.8017837257372732
+            ],
+            "spring_stiffness_n_m": -50
+          },
+          {
+            "node": "BRANCH-TIP",
+            "spring_direction": [
+              0,
+              0,
+              1
+            ],
+            "spring_stiffness_n_m": 80000
+          }
+        ],
+        "static_loads": [
+          {
+            "node": "RISER-TIP",
+            "force_n": [
+              100,
+              200,
+              -400
+            ],
+            "moment_nm": [
+              30,
+              -20,
+              50
+            ]
+          },
+          {
+            "node": "BRANCH-TIP",
+            "force_n": [
+              -150,
+              80,
+              250
+            ],
+            "moment_nm": [
+              -10,
+              15,
+              0
+            ]
+          }
+        ],
+        "rigid_rotation_degrees": [
+          23,
+          31,
+          47
+        ],
+        "mesh_levels": [
+          4,
+          8,
+          16
+        ],
+        "mode_count": 6,
+        "mass_basis": "Steel plus declared contained liquid and insulation distributed translational mass. Steel-only torsional polar mass inertia; no rotary transverse inertia. Arc mass integrated over true centreline arc length; stiffness chord refinement approximates ideal EB curved beam. Integral rigid-welded junction with zero additional local fitting mass/flexibility; no real tee or elbow code equivalence."
+      }
+    },
+    {
+      "id": "R08-N08b-zero-direction",
+      "expected_status": "DOMAIN_INVALID",
+      "must_return_current_frequency": false,
+      "reason": "Zero spring axis",
+      "model": {
+        "name": "Independent nonplanar ideal welded fork with tangent R400 elbow",
+        "material": {
+          "young_pa": 198000000000,
+          "poisson": 0.29,
+          "solid_density_kg_m3": 7850,
+          "fluid_density_kg_m3": 850,
+          "insulation_thickness_m": 0.03,
+          "insulation_density_kg_m3": 110
+        },
+        "section": {
+          "od_m": 0.1683,
+          "wall_m": 0.00711
+        },
+        "nodes": [
+          {
+            "id": "ROOT",
+            "xyz_m": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-IN",
+            "xyz_m": [
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ARC-OUT",
+            "xyz_m": [
+              2.4,
+              0.4,
+              0
+            ]
+          },
+          {
+            "id": "FORK",
+            "xyz_m": [
+              2.4,
+              2.4,
+              0
+            ]
+          },
+          {
+            "id": "RISER-TIP",
+            "xyz_m": [
+              2.4,
+              2.4,
+              1.5
+            ]
+          },
+          {
+            "id": "BRANCH-TIP",
+            "xyz_m": [
+              3.4,
+              3.2,
+              -0.4
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "P1",
+            "kind": "beam",
+            "from": "ROOT",
+            "to": "ARC-IN"
+          },
+          {
+            "id": "E1",
+            "kind": "arc",
+            "from": "ARC-IN",
+            "to": "ARC-OUT",
+            "center_m": [
+              2,
+              0.4,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.4,
+            "sweep_rad": 1.5707963267948966,
+            "flexibility_in": 1.0,
+            "flexibility_out": 1.0,
+            "flexibility_torsion": 1.0
+          },
+          {
+            "id": "P2",
+            "kind": "beam",
+            "from": "ARC-OUT",
+            "to": "FORK"
+          },
+          {
+            "id": "P3",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "RISER-TIP"
+          },
+          {
+            "id": "P4",
+            "kind": "beam",
+            "from": "FORK",
+            "to": "BRANCH-TIP"
+          }
+        ],
+        "restraints": [
+          {
+            "node": "ROOT",
+            "fixed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "node": "RISER-TIP",
+            "spring_direction": [
+              0,
+              0,
+              0
+            ],
+            "spring_stiffness_n_m": 50000
+          },
+          {
+            "node": "BRANCH-TIP",
+            "spring_direction": [
+              0,
+              0,
+              1
+            ],
+            "spring_stiffness_n_m": 80000
+          }
+        ],
+        "static_loads": [
+          {
+            "node": "RISER-TIP",
+            "force_n": [
+              100,
+              200,
+              -400
+            ],
+            "moment_nm": [
+              30,
+              -20,
+              50
+            ]
+          },
+          {
+            "node": "BRANCH-TIP",
+            "force_n": [
+              -150,
+              80,
+              250
+            ],
+            "moment_nm": [
+              -10,
+              15,
+              0
+            ]
+          }
+        ],
+        "rigid_rotation_degrees": [
+          23,
+          31,
+          47
+        ],
+        "mesh_levels": [
+          4,
+          8,
+          16
+        ],
+        "mode_count": 6,
+        "mass_basis": "Steel plus declared contained liquid and insulation distributed translational mass. Steel-only torsional polar mass inertia; no rotary transverse inertia. Arc mass integrated over true centreline arc length; stiffness chord refinement approximates ideal EB curved beam. Integral rigid-welded junction with zero additional local fitting mass/flexibility; no real tee or elbow code equivalence."
+      }
+    }
+  ],
+  "non_model_negative_vectors": [
+    {
+      "id": "R08-N10-stale-source",
+      "expected_status": "STALE",
+      "old": {
+        "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "geometry_revision": 4,
+        "operating_case_id": "OPE-A"
+      },
+      "new_geometry": {
+        "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "geometry_revision": 5,
+        "operating_case_id": "OPE-A"
+      },
+      "new_operating_case": {
+        "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "geometry_revision": 4,
+        "operating_case_id": "OPE-B"
+      },
+      "must_recompute": true
+    },
+    {
+      "id": "R08-N09-repeated-mode-basis",
+      "expected_status": "REPEATED_MODE_SUBSPACE_REQUIRED",
+      "basis_rotation_deg": 45,
+      "individual_mac_expected_diagonal": 0.5,
+      "subspace_squared_cosine_expected": [
+        1,
+        1
+      ],
+      "reason": "Exact repeated modes are not unique signed vectors; evaluate compared subspaces."
+    }
+  ]
+}

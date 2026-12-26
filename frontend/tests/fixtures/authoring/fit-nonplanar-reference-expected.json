@@ -1,0 +1,42 @@
+{
+  "sourceScope": "Synthetic EB tangent-arc reference with source nominal geometry, explicitly reviewed flexibility, rigid tee dry mass; only steel polar mass inertia, no fluid rotational inertia, pressure/prestress/damping/nonlinear contact/code qualification.",
+  "expectedMassKg": 490.89064499512125,
+  "straightLengthM": 9.597999999999999,
+  "arcLengthM": 0.7194247176720626,
+  "levels": [
+    {
+      "subdivisions": 1,
+      "freeDofs": 54,
+      "modeHz": [
+        1.9635311525231618,
+        3.0367289109562803,
+        6.257065566253747
+      ]
+    },
+    {
+      "subdivisions": 2,
+      "freeDofs": 108,
+      "modeHz": [
+        1.961819790555074,
+        3.033234943052041,
+        6.242423473829266
+      ]
+    },
+    {
+      "subdivisions": 4,
+      "freeDofs": 216,
+      "modeHz": [
+        1.9614001890192885,
+        3.0323713832888157,
+        6.238864742138342
+      ]
+    }
+  ],
+  "limits": {
+    "relativeFrequency": 0.001,
+    "relativeMass": 1e-06,
+    "maxFinalRefinementChange": 0.01,
+    "minimumFrequencyHz": 0.001,
+    "absoluteCoordinateM": 1e-09
+  }
+}

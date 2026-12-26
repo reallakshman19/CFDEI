@@ -1,0 +1,9 @@
+# R18 provisional advanced pressure/stage evidence review
+
+Base corrected R06 PR38 94ef828837b833960f271153e7ee74ea767fb4d8. No engineering solver change or production approval.
+
+Add opt-in review on current exact cavitation device receipt: explicit liquid phase/common absolute pressure, declared trim/opening/stages, vendor FL and FF source (no default), critical pressure/property source, independently declared per-stage P1/P2/Pmin/Pv/T/combined uncertainty and exact pressure interface reconciliation. Missing pressure/source or mismatch is HELD; contradictory pressures, mixed datum, invalid recovery coefficients and Pv>=Pc refuse; incoming stage not above vapor cannot be used as single-phase diagnostic. Explicit separate downstream pressure/Pv/uncertainty distinguishes possible persisting flashing, observed recovery above saturation and unknown persistence. No hydraulic stage pressure prediction, assumed valve flow coefficient, ratio threshold, actual phase fraction, IEC/vendor choke, noise, erosion or fatigue. Parent historical candidate arithmetic never governs. Parent or any stage evidence edit invalidates export.
+
+Independent synthetic pressure inequality controls (fixture SHA256 ac11f81c747ec59ac90475f9e1bb1642e7199e3f0b6121887fbad9e816e3f05d) 6/6 groups pass, including two-stage 300/200/150 kPa exact boundaries, stage 2 local minimum 90 kPa vs Pv100 kPa, missing/mismatched stage refusal, invalid source/phase/coefficients, downstream persistence and recovery. Actual Chromium desktop 3/3 browser groups passed, zero external/page errors, receipt JSON. TypeScript and static build pass. All eight preceding Worker assets unchanged.
+
+R18 engineering gate remains held pending actual valve/trim/opening and vendor-authorized example evidence, controlled B1/IEC and actual fluid property authority, mixed/critical phase and coupling R16/R17, validated erosion/noise/structural model; no general plant claim.

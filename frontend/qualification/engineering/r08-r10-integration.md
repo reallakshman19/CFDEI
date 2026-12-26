@@ -1,0 +1,7 @@
+# R08–R10 cumulative integration disposition
+
+Started from exact R07 e5f9ac4ee7eb9f9fbee8a513c5c73111ad19a7b3, tree 314244062883b50296f4519f42a64f5b0d4c4538. R08 independent reviewed structural updates and R10 existing source span picker changes are additive. R09 MechanismWorkbench additive lazy-load conflict retained both R07 CommonOperatingEvidencePanel and independent DynamicMatrixDiagnosticPanel. The common source/working-case review is **not** automatically copied into a structural restraint, pressure/damping/matrix or support-span declaration. Each method remains separately reviewed and only within its explicit scope; no source-mapped response integration fabricated.
+
+Cumulative manifest now explicitly requires R07/08/09/10; tests are ordered so candidate UXML fixtures and exact normalized mesh mode exports exist before browser or independently frozen comparator executions. Independent R08 checksums and exact seven mode exports verified; independent R09 checksums verified (standalone Python reference replay separately). No test omission on an engineering-stage branch; root verifies actual hosted artifact and existing P0 cumulative gates.
+
+Worker manifest R08 preserves seven workers and changes only reviewed spatial mode worker; R09 adds one separate response worker and preserves all eight; R10 does not change a worker or solver default. Method-specific source/operating mapping, actual system loads and structural response, real plant data, code/design/fatigue acceptance, owner trial and release remain held. 

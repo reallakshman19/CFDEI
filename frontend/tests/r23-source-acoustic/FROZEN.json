@@ -1,0 +1,20 @@
+{
+  "schema": "CFDEI-R23-source-acoustic-independent-freeze/1",
+  "sources": [
+    {"nodes":1000,"sha256":"22cdf17e6ee49567b4048423a07955e6f9b0b39a2527279af3f7c27955e07049"},
+    {"nodes":5000,"sha256":"c42b6cccc1b697cb10101b1b92030fb5085ecab4f67beeef36f4f392ff4df71f"},
+    {"nodes":10000,"sha256":"b55580d9b22d0e44e506f3893e3fc4fd32040e15974fd3a8dd664e6969256d2a"}
+  ],
+  "scope": "Exact existing typed synthetic PIPE+TEE UXML only; supports are structural stations, not acoustic restrictions; independent selected first-tee control and full each tier.",
+  "review": {
+    "phase":"gas","density_kg_m3":1.2,"sound_speed_m_s":360,"frequency_hz":67,"mean_flow_m_s":0,"loss_model":"none",
+    "rootAnchor":"MAIN1:EP1","rootPressure":[100,0],
+    "terminationRule":"EXPLICIT_MATCHED_PASSIVE_AT_EVERY_SELECTED_LEAF",
+    "teeModel":"IDEAL_THREE_EQUAL_SECTION_CENTER_TO_PORT_LEGS",
+    "supportModel":"NO_ACOUSTIC_DISCONTINUITY_AT_EXACT_STRUCTURAL_SUPPORT_STATION",
+    "geometryReviewed":true,"propertiesReviewed":true,"sourcesReviewed":true,"boundariesReviewed":true,
+    "basis":"Independent synthetic gas and ideal same-section tee/control assumptions; no field/vendor authority"
+  },
+  "smallComponentSelection":["MAIN1","T1","MAIN2","T1.P1"],
+  "gates":{"maxNormalizedComplexPressure":1e-7,"maxNormalizedComplexSignedFlow":1e-7,"maxNormalizedJunctionFlow":1e-7,"maxNormalizedEdgePower":1e-7,"maxNormalizedGlobalPower":1e-7,"maxIndependentSparseBackwardResidual":1e-9,"requireExactSourceNodeEdgeIDs":true}
+}

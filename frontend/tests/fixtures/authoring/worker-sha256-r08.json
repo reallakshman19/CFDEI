@@ -1,0 +1,21 @@
+{
+  "sourceBase": "R08 reviewed spatial modal quality and rigid-motion checks",
+  "previousManifest": "worker-sha256-r07.json",
+  "changedWorkers": [
+    {
+      "old": "spatialReviewedWorker-MuoxG8HF.js",
+      "new": "spatialReviewedWorker-DjK5gIeV.js",
+      "reason": "Reviewed-only structural mode quality, rigid-motion rank, mass/shape refinement; existing seven workers unchanged"
+    }
+  ],
+  "workers": {
+    "fitNetworkCandidateWorker-DKxi-cu6.js": "a7e1e685891d9921b8c6eb38716b4ee1e9251fa3cbba1bab25cb7a80494514c8",
+    "fluidWorker-Dkra_VWU.js": "c137f96ff8682bf67c8b2ddfcba26c311483c2d045d64566c05fe591ab2b4624",
+    "historyWorker-78TouTX5.js": "b831e71a8a573c32f798f943d93120c787be90aacbfda9e8c32f7db3f78d3144",
+    "modalWorker-P_A6F914.js": "8c495f5a33519d8f288a6957895183e3394b320db93da4daad7e1ab2de21eb6a",
+    "slugCandidateWorker-DKqvQrs_.js": "3e350c0c086350687a45d318a9bdf05824306fe5f75c505aa1684899c6a72841",
+    "spatialFrameWorker-PQCnon9B.js": "7d3087aa863a291e786676320ffb8478c72758028de09755528eab9384268914",
+    "worker-BI3P-f-Y.js": "2125b152e868dbd421055a48a7e0eb5d3982307fbaa638b842231acb33fb34d7",
+    "spatialReviewedWorker-DjK5gIeV.js": "831228af730dbd3c6c8035e73a29fda64e2637157b141f4390cb5d272012fbe7"
+  }
+}

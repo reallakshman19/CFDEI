@@ -1,0 +1,30 @@
+{
+  "sourceBase": "R16\u2013R18 bounded process diagnostics with exact worker lineage",
+  "previousManifest": "worker-sha256-r15.json",
+  "changedWorkers": [
+    {
+      "old": null,
+      "new": "losslessMocWorker-2PKmG0wf.js",
+      "reason": "R16 separate ideal lossless MOC diagnostic"
+    },
+    {
+      "old": null,
+      "new": "prescribedSlugWorker-vENPNyRU.js",
+      "reason": "R17 separate prescribed slug momentum diagnostic"
+    }
+  ],
+  "workers": {
+    "fitNetworkCandidateWorker-DKxi-cu6.js": "a7e1e685891d9921b8c6eb38716b4ee1e9251fa3cbba1bab25cb7a80494514c8",
+    "fluidWorker-Dkra_VWU.js": "c137f96ff8682bf67c8b2ddfcba26c311483c2d045d64566c05fe591ab2b4624",
+    "historyWorker-78TouTX5.js": "b831e71a8a573c32f798f943d93120c787be90aacbfda9e8c32f7db3f78d3144",
+    "modalWorker-P_A6F914.js": "8c495f5a33519d8f288a6957895183e3394b320db93da4daad7e1ab2de21eb6a",
+    "slugCandidateWorker-DKqvQrs_.js": "3e350c0c086350687a45d318a9bdf05824306fe5f75c505aa1684899c6a72841",
+    "spatialFrameWorker-PQCnon9B.js": "7d3087aa863a291e786676320ffb8478c72758028de09755528eab9384268914",
+    "worker-BI3P-f-Y.js": "2125b152e868dbd421055a48a7e0eb5d3982307fbaa638b842231acb33fb34d7",
+    "spatialReviewedWorker-DjK5gIeV.js": "831228af730dbd3c6c8035e73a29fda64e2637157b141f4390cb5d272012fbe7",
+    "dynamicResponseWorker-DtcgpyIm.js": "67626d0790955293f64b124bfbc6a4188d4ad2670a6468eb8fb7ed76b3f951e9",
+    "r11AcousticWorker-6u5a_KJE.js": "9ea1e758d28500e744b6f481b9e3126e84261631d238b34751e98ae723f39ac8",
+    "losslessMocWorker-2PKmG0wf.js": "0ff811743cb068993379d9e7b571ed3658bbe9162fd6a360386edbe242129fe4",
+    "prescribedSlugWorker-vENPNyRU.js": "a4645dc758dc804c5241e4417217af3e0d0f5c30352b15be7708085a2dc372b2"
+  }
+}

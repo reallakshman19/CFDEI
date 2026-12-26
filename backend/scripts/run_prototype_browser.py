@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+from time import monotonic
 from pathlib import Path
 import zipfile
 from playwright.sync_api import sync_playwright
@@ -44,7 +45,7 @@ def run(kind,output):
                 fill("Backend API","http://127.0.0.1:8001/api/v1")
                 page.get_by_role("button",name="Connect").click()
                 fill("Username","engineer");fill("Password",os.environ["ADMIN_PASSWORD"])
-                page.get_by_role("button",name="Sign In").click()
+                page.get_by_role("button",name="Sign In",exact=True).click()
                 page.get_by_role("heading",name="CFDEI Piping Vibration Workbench").wait_for()
                 page.get_by_role("status").filter(has_text="Authenticated API").wait_for()
                 page.get_by_role("button",name="Native case builder",exact=True).click()
@@ -62,7 +63,15 @@ def run(kind,output):
                 assert response.status==202,response.text()[:1000]
                 rec["job_id"]=response.json()["job_id"]
                 terminal=page.get_by_text("COMPLETED",exact=True).or_(page.get_by_text("FAILED",exact=True)).or_(page.get_by_text("CANCELLED",exact=True))
-                terminal.first.wait_for(timeout=900000)
+                # FIP actual circular-saddle transient required 1309.5 s on CI.
+                # This is an observation/watchdog budget only; physics and acceptance remain unchanged.
+                budget_ms=1800000 if kind=="fip" else 900000
+                rec["terminal_wait_budget_ms"]=budget_ms
+                started=monotonic()
+                try:
+                    terminal.first.wait_for(timeout=budget_ms)
+                finally:
+                    rec["terminal_wait_elapsed_s"]=round(monotonic()-started,3)
                 assert page.get_by_text("COMPLETED",exact=True).is_visible(),terminal.first.inner_text()
                 page.get_by_role("button",name="Inspect Results & Download Packages").click()
                 page.get_by_text("LIVE_SOLVER",exact=True).wait_for(timeout=30000)

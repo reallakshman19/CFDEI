@@ -11,7 +11,7 @@ export const primaryResult: Record<Method,string[]> = {
   FIT:["band","governing_lof","rho_v2_pa"], FIT_SUPPORT:["support"],
   FIP_EI:["lof","acoustic_hz"], FIP:["fundamental_hz"], BRANCH_ACOUSTIC:["fundamental_hz"],
   TW_EI:["lof","mounted_frequency_hz"], TW:["tip_deflection_m","fundamental_hz"],
-  AIV:["source_pwl_db"], TRANS:["joukowsky_dp_pa"], CAV_FLASH:["state","lof"], SBC:["lof","fundamental_hz"],
+  AIV:["source_pwl_db"], TRANS:["joukowsky_dp_pa"], CAV_FLASH:["physical_regime","disposition","lof"], SBC:["lof","fundamental_hz"],
   FLOW2D:["mean_axial_velocity_m_s"], ACOUSTIC2D:["fundamental_hz"], DFG2D:["time_s","drag_mean"],
 };
 const geometry=/^(geometry|shape|[^ ]*(length|diameter|bore|radius|span|thickness|location)_m|(?:od|wall|id|[a-z]+_(?:id|od)|l[xy]|center_[xy])_m|od_mm)$/;
@@ -21,7 +21,7 @@ export function inputGroup(key:string){
   if(operating.test(key)&&key!=="young_pa")return "Fluid and operating conditions";
   return "Method options";
 }
-const names:Record<string,string>={support:"Support classification",band:"Screening band",lof:"Likelihood-of-failure score",
+const names:Record<string,string>={historical_candidate_lof:"Historical candidate LOF (non-governing)",physical_regime:"Physical pressure regime",disposition:"Physical disposition",support:"Support classification",band:"Screening band",lof:"Likelihood-of-failure score",
   governing_lof:"Governing likelihood-of-failure score",standard_lof:"Standard EI LOF",advanced_lof:"Advanced flexible-pipe LOF (if eligible)",governing_basis:"Governing evaluation basis",rho_v2_pa:"Momentum flux",fundamental_hz:"Fundamental frequency",
   tip_deflection_m:"Tip deflection",source_pwl_db:"Sound power level",joukowsky_dp_pa:"Joukowsky pressure change"};
 const units:[string,string][]=[["_kg_m_s","kg/(m·s)"],["_kg_s","kg/s"],["_m_s","m/s"],["_m2","m²"],["_pa","Pa"],["_hz","Hz"],["_db","dB"],["_nm","N·m"],["_m","m"],["_s","s"]];
@@ -42,6 +42,6 @@ export const methodLimit:Record<Method,string>={
  FIP:"1D acoustic pressure modes; not a structural modal result.",BRANCH_ACOUSTIC:"Linear branch acoustic modes; not a pipe structural modal result.",
  TW_EI:"Historical EI screening with mounting basis; not ASME PTC 19.3.",TW:"Mounted beam response with declared mass and mounting; not coupled native FSI.",
  AIV:"Source sound power only; pipe response is not assessed.",TRANS:"Signed pressure change or reflected-wave bound; event and reservoir assumptions govern.",
- CAV_FLASH:"Absolute pressure datum and entered valve-recovery evidence govern.",SBC:"EI score and optional nominal cantilever response; not hotspot stress.",
+ CAV_FLASH:"Declared absolute pressure regime governs review; historical candidate LOF never establishes safety.",SBC:"EI score and optional nominal cantilever response; not hotspot stress.",
  FLOW2D:"Advanced diagnostic; not a plant CFD result.",DFG2D:"Advanced diagnostic; preview is not a benchmark verdict.",ACOUSTIC2D:"Advanced diagnostic; not a structural pipe mode."
 };

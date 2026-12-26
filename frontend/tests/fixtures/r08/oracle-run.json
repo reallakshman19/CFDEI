@@ -1,0 +1,72 @@
+{
+  "input_sha256": "b0df3d88faa06a3a41504a78f4328fc5e77449f860c57c8056ed25cd53d7e812",
+  "uniform": [
+    {
+      "boundary": "simply_supported",
+      "filled": false,
+      "f1_hz": 12.563560281799441,
+      "max_error": 5.212512988128637e-06,
+      "mesh_change": 7.756733665875704e-05
+    },
+    {
+      "boundary": "simply_supported",
+      "filled": true,
+      "f1_hz": 9.752056293972098,
+      "max_error": 5.212513068286739e-06,
+      "mesh_change": 7.756733658315085e-05
+    },
+    {
+      "boundary": "cantilever",
+      "filled": false,
+      "f1_hz": 4.475728507684784,
+      "max_error": 2.5118658308898034e-06,
+      "mesh_change": 3.7240431096208226e-05
+    },
+    {
+      "boundary": "cantilever",
+      "filled": true,
+      "f1_hz": 3.4741391281187246,
+      "max_error": 2.511865763166199e-06,
+      "mesh_change": 3.72404311334007e-05
+    },
+    {
+      "boundary": "fixed_fixed",
+      "filled": false,
+      "f1_hz": 28.480181069626344,
+      "max_error": 9.654265998193523e-06,
+      "mesh_change": 0.00014353071170247755
+    },
+    {
+      "boundary": "fixed_fixed",
+      "filled": true,
+      "f1_hz": 22.106817082405453,
+      "max_error": 9.654266100111997e-06,
+      "mesh_change": 0.0001435307115563722
+    }
+  ],
+  "frame3d": {
+    "hz": [
+      3.6283667310682968,
+      5.502979634709559,
+      12.14668843486053,
+      12.555795571330453,
+      19.22924400138455,
+      39.02644498754516
+    ],
+    "expected_mass_kg": 344.8760058086289,
+    "mesh_change": 8.042409076092216e-05,
+    "rotation_error": 1.3561254341709628e-09,
+    "min_mac": 0.9999999999999991,
+    "permutation_error": 1.255983872461286e-09,
+    "anchor_removed_zero_modes": 4,
+    "free_free_zero_modes": 6
+  },
+  "pairwise_mac": [
+    0.5000000000000007,
+    0.5000000000000001
+  ],
+  "subspace": [
+    1.0000000000000004,
+    0.9999999999999991
+  ]
+}

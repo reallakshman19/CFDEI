@@ -1,0 +1,890 @@
+{
+  "schema": "CFDEI-R11-independent-acoustic-seeds/1",
+  "scope": "Synthetic lossless plane-wave linear acoustic controls; no validated mean flow, fitting equivalence, loss, field excitation, fatigue, EI/API qualification",
+  "phasor_convention": "peak complex pressure Pa and volume flow m3/s, exp(+i omega t); edge flow positive from declared from to to; node outward flow positive into attached pipe or external passive load; Q_in injected into node; cycle-average real power=0.5 Re(p conj(U)) W",
+  "candidate_gates": {
+    "each_positive_eigenfrequency_relative": 0.005,
+    "last_mesh_frequency_change_relative": 0.01,
+    "normalized_positive_mode_residual": 1e-06,
+    "mass_orthogonality_max_off_diagonal": 1e-06,
+    "mass_normalization_diagonal_error": 1e-06,
+    "repeated_mode_min_subspace_mac": 0.99,
+    "mode_count_and_nullspace_exact": true,
+    "junction_normalized_complex_flow_balance": 0.001,
+    "normalized_real_power_balance": 0.001,
+    "pressure_coefficient_absolute_error": 0.001,
+    "power_fraction_absolute_error": 0.001,
+    "complex_amplitude_relative": 0.05,
+    "complex_phase_degrees": 2,
+    "declared_zero_normalized_absolute": 1e-06,
+    "nonzero_phasor_phase_threshold_fraction_reference": 0.0001,
+    "refusal_status_exact": true
+  },
+  "oracle_self_check_gates": {
+    "analytical_fe_positive_frequency_relative": 0.0004,
+    "last_fe_mesh_change_relative": 0.0004,
+    "mass_scaled_eigen_residual": 1e-06,
+    "mass_orthogonality_max_off_diagonal": 1e-08,
+    "repeated_subspace_mac": 0.999,
+    "transfer_vs_wave_normalized_complex_error": 1e-09,
+    "normalized_flow_balance": 1e-09,
+    "normalized_power_balance": 1e-09,
+    "analytic_pressure_coefficient_abs": 1e-09,
+    "analytic_power_fraction_abs": 1e-09
+  },
+  "common": {
+    "phase": "gas",
+    "property_basis": "Synthetic explicitly declared constant positive density and sound speed per reach",
+    "boundary_basis": "Synthetic independently declared modal/impedance bounds",
+    "geometry_reviewed": true,
+    "boundary_reviewed": true,
+    "mean_flow_m_s": 0,
+    "loss_model": "none",
+    "mesh_levels": [
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "reference_pressure_pa": 100
+  },
+  "modal_cases": [
+    {
+      "id": "B-FIP-01",
+      "description": "Uniform 1m pressure-release / rigid, first three positive modes",
+      "nodes": [
+        [
+          "A",
+          "open"
+        ],
+        [
+          "B",
+          "rigid"
+        ]
+      ],
+      "edges": [
+        [
+          "P",
+          "A",
+          "B",
+          1,
+          0.01,
+          1.2,
+          360
+        ]
+      ],
+      "positive_modes": 3,
+      "expected_zero_modes": 0,
+      "analytic": {
+        "kind": "open_rigid",
+        "frequencies_hz": [
+          90,
+          270,
+          450
+        ]
+      }
+    },
+    {
+      "id": "B-FIP-02-OO",
+      "description": "Two pressure-release ends",
+      "nodes": [
+        [
+          "A",
+          "open"
+        ],
+        [
+          "B",
+          "open"
+        ]
+      ],
+      "edges": [
+        [
+          "P",
+          "A",
+          "B",
+          1,
+          0.01,
+          1.2,
+          360
+        ]
+      ],
+      "positive_modes": 3,
+      "expected_zero_modes": 0,
+      "analytic": {
+        "kind": "open_open",
+        "frequencies_hz": [
+          180,
+          360,
+          540
+        ]
+      }
+    },
+    {
+      "id": "B-FIP-02-RR",
+      "description": "Two rigid ends: one constant-pressure null mode then three positive modes",
+      "nodes": [
+        [
+          "A",
+          "rigid"
+        ],
+        [
+          "B",
+          "rigid"
+        ]
+      ],
+      "edges": [
+        [
+          "P",
+          "A",
+          "B",
+          1,
+          0.01,
+          1.2,
+          360
+        ]
+      ],
+      "positive_modes": 3,
+      "expected_zero_modes": 1,
+      "analytic": {
+        "kind": "rigid_rigid",
+        "frequencies_hz": [
+          180,
+          360,
+          540
+        ]
+      }
+    },
+    {
+      "id": "B-FIP-04-STAR-REPEAT",
+      "description": "Three identical arms, pressure release at all leaves, repeated antisymmetric eigenmodes",
+      "nodes": [
+        [
+          "J",
+          "junction"
+        ],
+        [
+          "A",
+          "open"
+        ],
+        [
+          "B",
+          "open"
+        ],
+        [
+          "C",
+          "open"
+        ]
+      ],
+      "edges": [
+        [
+          "L1",
+          "J",
+          "A",
+          1,
+          0.01,
+          1.2,
+          360
+        ],
+        [
+          "L2",
+          "J",
+          "B",
+          1,
+          0.01,
+          1.2,
+          360
+        ],
+        [
+          "L3",
+          "J",
+          "C",
+          1,
+          0.01,
+          1.2,
+          360
+        ]
+      ],
+      "positive_modes": 4,
+      "expected_zero_modes": 0,
+      "analytic": {
+        "kind": "equal_star",
+        "frequencies_hz": [
+          90,
+          180,
+          180,
+          270
+        ],
+        "repeated_positive_mode_indices_zero_based": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "B-FIP-05-STAR-UNEQUAL",
+      "description": "Unequal branch lengths, areas, density and c; exact cotangent junction-root oracle",
+      "nodes": [
+        [
+          "J",
+          "junction"
+        ],
+        [
+          "A",
+          "open"
+        ],
+        [
+          "B",
+          "open"
+        ],
+        [
+          "C",
+          "open"
+        ]
+      ],
+      "edges": [
+        [
+          "L1",
+          "J",
+          "A",
+          1.2,
+          0.011,
+          1.1,
+          330
+        ],
+        [
+          "L2",
+          "J",
+          "B",
+          0.85,
+          0.006,
+          1.35,
+          360
+        ],
+        [
+          "L3",
+          "J",
+          "C",
+          1.65,
+          0.018,
+          1.25,
+          400
+        ]
+      ],
+      "positive_modes": 4,
+      "expected_zero_modes": 0,
+      "analytic": {
+        "kind": "unequal_star_cotangent",
+        "max_search_hz": 1000,
+        "root_xtol_hz": 1e-09
+      }
+    },
+    {
+      "id": "B-FIP-06-AREA-STEP-MODAL",
+      "description": "Open inlet, rigid outlet, equal-length 1m legs with area doubling; exact transfer-matrix root tan\u00b2(kL)=Z2/Z1",
+      "nodes": [
+        [
+          "A",
+          "open"
+        ],
+        [
+          "J",
+          "junction"
+        ],
+        [
+          "B",
+          "rigid"
+        ]
+      ],
+      "edges": [
+        [
+          "SMALL",
+          "A",
+          "J",
+          1,
+          0.01,
+          1.2,
+          360
+        ],
+        [
+          "LARGE",
+          "J",
+          "B",
+          1,
+          0.02,
+          1.2,
+          360
+        ]
+      ],
+      "positive_modes": 4,
+      "expected_zero_modes": 0,
+      "analytic": {
+        "kind": "equal_length_area_step"
+      }
+    }
+  ],
+  "forced_cases": [
+    {
+      "id": "B-FIP-03-AREA-STEP",
+      "description": "Known incident wave and matched terminal, area doubles; pressure R=-1/3, T=2/3, incident/reflected/transmitted power balance",
+      "frequency_hz": 73,
+      "nodes": [
+        {
+          "id": "A",
+          "kind": "impedance",
+          "impedance": [
+            43200,
+            0
+          ],
+          "QIn": [
+            0.004629629629629629,
+            0
+          ]
+        },
+        {
+          "id": "J",
+          "kind": "junction"
+        },
+        {
+          "id": "B",
+          "kind": "impedance",
+          "impedance": [
+            21600,
+            0
+          ]
+        }
+      ],
+      "edges": [
+        [
+          "SMALL",
+          "A",
+          "J",
+          0.72,
+          0.01,
+          1.2,
+          360
+        ],
+        [
+          "LARGE",
+          "J",
+          "B",
+          1.13,
+          0.02,
+          1.2,
+          360
+        ]
+      ],
+      "analytic": {
+        "kind": "matched_area_step",
+        "incident_pressure_peak_pa": 100,
+        "pressure_reflection": [
+          -0.3333333333333333,
+          0
+        ],
+        "pressure_transmission": [
+          0.6666666666666666,
+          0
+        ],
+        "reflected_power_fraction": 0.1111111111111111,
+        "transmitted_power_fraction": 0.888888888888889
+      }
+    },
+    {
+      "id": "B-FIP-07-MATCHED-UNIFORM",
+      "description": "Matched termination, 100 Pa prescribed inlet peak phasor; p(x)=100 exp(-ikx), U=p/Z; exact lossless real travelling power",
+      "frequency_hz": 60,
+      "nodes": [
+        {
+          "id": "A",
+          "kind": "prescribed_pressure",
+          "pressure": [
+            100,
+            0
+          ]
+        },
+        {
+          "id": "B",
+          "kind": "impedance",
+          "impedance": [
+            43200,
+            0
+          ]
+        }
+      ],
+      "edges": [
+        [
+          "P",
+          "A",
+          "B",
+          1.5,
+          0.01,
+          1.2,
+          360
+        ]
+      ],
+      "analytic": {
+        "kind": "matched_uniform",
+        "incident_pressure_peak_pa": 100
+      }
+    },
+    {
+      "id": "B-FIP-08-RIGID-UNIFORM",
+      "description": "Rigid termination, pressure source and standing wave; U terminal exact zero and net source real power zero",
+      "frequency_hz": 60,
+      "nodes": [
+        {
+          "id": "A",
+          "kind": "prescribed_pressure",
+          "pressure": [
+            100,
+            0
+          ]
+        },
+        {
+          "id": "B",
+          "kind": "rigid"
+        }
+      ],
+      "edges": [
+        [
+          "P",
+          "A",
+          "B",
+          0.8,
+          0.01,
+          1.2,
+          360
+        ]
+      ],
+      "analytic": {
+        "kind": "rigid_uniform",
+        "inlet_pressure_peak_pa": 100
+      }
+    },
+    {
+      "id": "B-FIP-09-OPEN-UNIFORM",
+      "description": "Pressure-release termination, pressure source and standing wave; terminal p exact zero",
+      "frequency_hz": 67,
+      "nodes": [
+        {
+          "id": "A",
+          "kind": "prescribed_pressure",
+          "pressure": [
+            100,
+            0
+          ]
+        },
+        {
+          "id": "B",
+          "kind": "open"
+        }
+      ],
+      "edges": [
+        [
+          "P",
+          "A",
+          "B",
+          0.91,
+          0.01,
+          1.2,
+          360
+        ]
+      ],
+      "analytic": {
+        "kind": "open_uniform",
+        "inlet_pressure_peak_pa": 100
+      }
+    },
+    {
+      "id": "B-FIP-10-UNEQUAL-BRANCH-FORCED",
+      "description": "Unequal 3-way network, passive complex impedance branch, rigid branch, pressure source, exact transfer and wave scattering independently agree",
+      "frequency_hz": 101,
+      "nodes": [
+        {
+          "id": "IN",
+          "kind": "prescribed_pressure",
+          "pressure": [
+            100,
+            0
+          ]
+        },
+        {
+          "id": "J",
+          "kind": "junction"
+        },
+        {
+          "id": "OUT1",
+          "kind": "impedance",
+          "impedance": [
+            38000,
+            17000
+          ]
+        },
+        {
+          "id": "OUT2",
+          "kind": "rigid"
+        }
+      ],
+      "edges": [
+        [
+          "TRUNK",
+          "IN",
+          "J",
+          0.61,
+          0.012,
+          1.2,
+          344
+        ],
+        [
+          "BR1",
+          "J",
+          "OUT1",
+          0.82,
+          0.008,
+          1.27,
+          354
+        ],
+        [
+          "BR2",
+          "J",
+          "OUT2",
+          1.07,
+          0.014,
+          1.14,
+          328
+        ]
+      ],
+      "analytic": {
+        "kind": "transfer_wave_crosscheck"
+      }
+    },
+    {
+      "id": "B-FIP-11-TWO-SOURCES-IN-PHASE",
+      "description": "Equal coherent sidebranch volume-flow sources at a common symmetric junction geometry; output nonzero",
+      "frequency_hz": 71,
+      "nodes": [
+        {
+          "id": "S1",
+          "kind": "impedance",
+          "impedance": [
+            43200,
+            0
+          ],
+          "QIn": [
+            0.002,
+            0
+          ]
+        },
+        {
+          "id": "S2",
+          "kind": "impedance",
+          "impedance": [
+            43200,
+            0
+          ],
+          "QIn": [
+            0.002,
+            0
+          ]
+        },
+        {
+          "id": "J",
+          "kind": "junction"
+        },
+        {
+          "id": "OUT",
+          "kind": "impedance",
+          "impedance": [
+            21600,
+            0
+          ]
+        }
+      ],
+      "edges": [
+        [
+          "IN1",
+          "S1",
+          "J",
+          0.46,
+          0.01,
+          1.2,
+          360
+        ],
+        [
+          "IN2",
+          "S2",
+          "J",
+          0.46,
+          0.01,
+          1.2,
+          360
+        ],
+        [
+          "OUTLET",
+          "J",
+          "OUT",
+          0.91,
+          0.02,
+          1.2,
+          360
+        ]
+      ],
+      "analytic": {
+        "kind": "two_source_symmetric",
+        "expected_phase": "in_phase"
+      }
+    },
+    {
+      "id": "B-FIP-12-TWO-SOURCES-OPPOSED",
+      "description": "Same symmetric geometry, opposite 180-degree peak phasors; junction p, outlet p and U exactly zero (coherent cancellation, not generic incoherent power sum)",
+      "frequency_hz": 71,
+      "nodes": [
+        {
+          "id": "S1",
+          "kind": "impedance",
+          "impedance": [
+            43200,
+            0
+          ],
+          "QIn": [
+            0.002,
+            0
+          ]
+        },
+        {
+          "id": "S2",
+          "kind": "impedance",
+          "impedance": [
+            43200,
+            0
+          ],
+          "QIn": [
+            -0.002,
+            0
+          ]
+        },
+        {
+          "id": "J",
+          "kind": "junction"
+        },
+        {
+          "id": "OUT",
+          "kind": "impedance",
+          "impedance": [
+            21600,
+            0
+          ]
+        }
+      ],
+      "edges": [
+        [
+          "IN1",
+          "S1",
+          "J",
+          0.46,
+          0.01,
+          1.2,
+          360
+        ],
+        [
+          "IN2",
+          "S2",
+          "J",
+          0.46,
+          0.01,
+          1.2,
+          360
+        ],
+        [
+          "OUTLET",
+          "J",
+          "OUT",
+          0.91,
+          0.02,
+          1.2,
+          360
+        ]
+      ],
+      "analytic": {
+        "kind": "two_source_symmetric",
+        "expected_phase": "opposed",
+        "zero_nodes": [
+          "J",
+          "OUT"
+        ],
+        "zero_edges": [
+          "OUTLET"
+        ]
+      }
+    },
+    {
+      "id": "B-FIP-13-REVERSE-ORIENTATION",
+      "description": "Same forced unequal network as B-FIP-10 with BR1 edge declared in opposite direction; invariant node pressures/load power, reversed signed edge flows",
+      "frequency_hz": 101,
+      "nodes": [
+        {
+          "id": "IN",
+          "kind": "prescribed_pressure",
+          "pressure": [
+            100,
+            0
+          ]
+        },
+        {
+          "id": "J",
+          "kind": "junction"
+        },
+        {
+          "id": "OUT1",
+          "kind": "impedance",
+          "impedance": [
+            38000,
+            17000
+          ]
+        },
+        {
+          "id": "OUT2",
+          "kind": "rigid"
+        }
+      ],
+      "edges": [
+        [
+          "TRUNK",
+          "IN",
+          "J",
+          0.61,
+          0.012,
+          1.2,
+          344
+        ],
+        [
+          "BR1",
+          "OUT1",
+          "J",
+          0.82,
+          0.008,
+          1.27,
+          354
+        ],
+        [
+          "BR2",
+          "J",
+          "OUT2",
+          1.07,
+          0.014,
+          1.14,
+          328
+        ]
+      ],
+      "analytic": {
+        "kind": "orientation_invariance",
+        "base_case": "B-FIP-10-UNEQUAL-BRANCH-FORCED",
+        "reversed_edge": "BR1"
+      }
+    }
+  ],
+  "negative_cases": [
+    {
+      "id": "R11-N01",
+      "base": "B-FIP-01",
+      "mutation": "negative_area",
+      "expected": "INVALID_INPUT"
+    },
+    {
+      "id": "R11-N02",
+      "base": "B-FIP-01",
+      "mutation": "zero_length",
+      "expected": "INVALID_INPUT"
+    },
+    {
+      "id": "R11-N03",
+      "base": "B-FIP-01",
+      "mutation": "missing_density",
+      "expected": "INPUT_MISSING"
+    },
+    {
+      "id": "R11-N04",
+      "base": "B-FIP-01",
+      "mutation": "negative_sound_speed",
+      "expected": "INVALID_INPUT"
+    },
+    {
+      "id": "R11-N05",
+      "base": "B-FIP-01",
+      "mutation": "disconnected_nodes",
+      "expected": "DOMAIN_INVALID"
+    },
+    {
+      "id": "R11-N06",
+      "base": "B-FIP-01",
+      "mutation": "unreviewed_boundary",
+      "expected": "INPUT_MISSING"
+    },
+    {
+      "id": "R11-N07",
+      "base": "B-FIP-01",
+      "mutation": "unreviewed_geometry",
+      "expected": "INPUT_MISSING"
+    },
+    {
+      "id": "R11-N08",
+      "base": "B-FIP-01",
+      "mutation": "multiphase",
+      "expected": "DOMAIN_INVALID"
+    },
+    {
+      "id": "R11-N09",
+      "base": "B-FIP-01",
+      "mutation": "unqualified_mean_flow",
+      "expected": "DOMAIN_INVALID"
+    },
+    {
+      "id": "R11-N10",
+      "base": "B-FIP-01",
+      "mutation": "unqualified_loss",
+      "expected": "DOMAIN_INVALID"
+    },
+    {
+      "id": "R11-N11",
+      "base": "B-FIP-07-MATCHED-UNIFORM",
+      "mutation": "active_negative_impedance",
+      "expected": "DOMAIN_INVALID"
+    },
+    {
+      "id": "R11-N12",
+      "base": "B-FIP-07-MATCHED-UNIFORM",
+      "mutation": "missing_impedance",
+      "expected": "INPUT_MISSING"
+    },
+    {
+      "id": "R11-N13",
+      "base": "B-FIP-11-TWO-SOURCES-IN-PHASE",
+      "mutation": "missing_source_phase",
+      "expected": "INPUT_MISSING"
+    },
+    {
+      "id": "R11-N14",
+      "base": "B-FIP-07-MATCHED-UNIFORM",
+      "mutation": "zero_frequency",
+      "expected": "DOMAIN_INVALID"
+    },
+    {
+      "id": "R11-N15",
+      "base": "B-FIP-08-RIGID-UNIFORM",
+      "mutation": "exact_lossless_resonance",
+      "expected": "NUMERICAL_INVALID"
+    },
+    {
+      "id": "R11-N16",
+      "base": "B-FIP-01",
+      "mutation": "invalid_mode_count",
+      "expected": "INVALID_INPUT"
+    },
+    {
+      "id": "R11-N17",
+      "base": "B-FIP-01",
+      "mutation": "no_authorized_source",
+      "expected": "INPUT_MISSING"
+    }
+  ]
+}
