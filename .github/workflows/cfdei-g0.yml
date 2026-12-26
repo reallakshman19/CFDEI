@@ -1,9 +1,9 @@
 name: CFDEI G0 desktop integration qualification
 on:
   push:
-    branches: [dot/cfdei-g0-qualification]
+    branches: [dot/cfdei-g0-qualification, dot/cfdei-r01-fip-p0]
   pull_request:
-    branches: [dot/cfdei-audit-remediation]
+    branches: [dot/cfdei-audit-remediation, dot/cfdei-g0-qualification]
   workflow_dispatch:
 permissions:
   contents: read

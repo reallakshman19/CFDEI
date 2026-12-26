@@ -84,10 +84,14 @@ assert.equal(rebindLegacyCatalogueBinding({...binding,fields:{...binding.fields,
 checks.push({id:'G0-06-PINNED-LEGACY',status:'PASS',catalogueId:pipe.id});
 
 // The historical falsifier output is a sealed baseline, not a successful engineering acceptance test.
-const current=JSON.parse(execFileSync(process.execPath,['--experimental-strip-types','audit-falsifiers.mjs'],{encoding:'utf8',maxBuffer:4*1024*1024}));
+const current=JSON.parse(execFileSync(process.execPath,['--experimental-strip-types','audit-falsifiers-r01.mjs'],{encoding:'utf8',maxBuffer:4*1024*1024}));
 const previousResults=await json('../tests/fixtures/g0/pr30-audit-falsifiers-results.json',import.meta.url);
-assert.deepEqual(current,previousResults,'Prior audit replay changed; investigate, do not regenerate reference');
-const audit=current.map(r=>({id:r.id,status:['FIP-01','CAV-01','CAV-02','TRANS-01','TW-02','FIV-01','TW-01','FIP-02'].includes(r.id)?'KNOWN_DEFECT':r.id==='AIV-01'?'SENSITIVITY':'CONTROL'}));
+const fixed=new Set(['FIP-01','FIP-02']);
+assert.deepEqual(current.filter(r=>!fixed.has(r.id)),previousResults.filter(r=>!fixed.has(r.id)),'Unrelated prior audit replay changed; investigate');
+const fip=current.find(r=>r.id==='FIP-01').actual.values;
+assert.ok(Math.abs(fip.fundamental_hz/90-1)<=.005&&fip.maximum_scaled_eigen_residual<=1e-6&&fip.maximum_relative_mesh_change<=.01);
+assert.equal(current.find(r=>r.id==='FIP-02').actual.status,'OUT_OF_DOMAIN');
+const audit=current.map(r=>({id:r.id,status:fixed.has(r.id)?'FIX_VERIFIED':['FIP-01','CAV-01','CAV-02','TRANS-01','TW-02','FIV-01','TW-01','FIP-02'].includes(r.id)?'KNOWN_DEFECT':r.id==='AIV-01'?'SENSITIVITY':'CONTROL'}));
 const out=resolve(process.env.CFDEI_BROWSER_EVIDENCE??'browser-evidence','g0');await mkdir(out,{recursive:true});
 await writeFile(join(out,'audit-replay.json'),JSON.stringify(current,null,2));
 const result={schema:'CFDEI-G0-independent/1',candidate:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),checks,held,audit,engineeringRelease:'WITHHELD'};

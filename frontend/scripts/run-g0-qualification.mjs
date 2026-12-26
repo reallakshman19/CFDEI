@@ -17,7 +17,7 @@ if(process.argv.includes('--require-complete')||process.argv.includes('--require
   assert.equal(r.publicStatus,'PASS','Public qualification failed');
   assert.deepEqual(r.failed,[],'Public suites or worker verification failed');
   assert.equal(r.engineeringRelease,'WITHHELD');
-  const authorized=new Set(['G0-01-SOURCE-HASHES','G0-01-SOURCE-RECONCILIATION','SKETCH_NUMERICS','SKETCH_BROWSER','G0-05-OPERATING-STATE']);
+  const authorized=new Set(['G0-01-SOURCE-HASHES','G0-01-SOURCE-RECONCILIATION','SKETCH_NUMERICS','SKETCH_BROWSER','G0-05-OPERATING-STATE','R01-FIP-SOURCE-LINE4']);
   assert.ok(r.held.every(h=>authorized.has(h.id)&&h.status==='HELD'),'Unexpected hold is not authorized');
   assert.equal(r.status,r.held.length?'HELD':'PASS');
   if(process.env.GITHUB_STEP_SUMMARY)await writeFile(process.env.GITHUB_STEP_SUMMARY,
@@ -34,9 +34,9 @@ const run=(name,args=['--experimental-strip-types','scripts/'+name+'.mjs'],execu
  console.log(name,suites.at(-1).status);
  return Promise.all([writeFile(join(out,name+'.log'),log),writeFile(join(out,name+'.stdout'),r.stdout??'')]);
 };
-for(const name of ['test-g0-independent','test-author-catalogue-numerics','test-specialty-palette-numerics','test-cad-authoring-numerics','test-wt01-2x-authoring-numerics','test-spatial-operating-review-numerics','test-fit-spatial-numerics','test-shared-aiv-network-numerics','test-shared-fip-fiv-numerics','test-v15-fit-network-numerics','test-integrated-authoring-scale','test-audit-remediation-numerics','test-uxg-desktop-presentation'])await run(name);
+for(const name of ['test-g0-independent','test-r01-fip-independent','test-v5-fip-numerics','test-author-catalogue-numerics','test-specialty-palette-numerics','test-cad-authoring-numerics','test-wt01-2x-authoring-numerics','test-spatial-operating-review-numerics','test-fit-spatial-numerics','test-shared-aiv-network-numerics','test-shared-fip-fiv-numerics','test-v15-fit-network-numerics','test-integrated-authoring-scale','test-audit-remediation-numerics','test-uxg-desktop-presentation'])await run(name);
 await run('verify-g0-scale-independent',['scripts/verify-g0-scale-independent.py',join(root,'integrated-authoring','industrial-1000-expected.uxml')],process.env.PYTHON??'python3');
-for(const name of ['test-audit-remediation-browser','test-author-catalogue-browser','test-specialty-palette-browser','test-cad-authoring-browser','test-spatial-operating-review-browser','test-wt01-2x-authoring-browser','test-fit-nonplanar-reference-browser','test-shared-aiv-network-browser','test-shared-fip-fiv-browser','test-integrated-authoring-scale-browser','test-uxg-desktop-browser','test-author-support-catalogue-browser','test-author-operating-data-browser','test-author-topofix-browser','test-fit-source-span-browser','test-fit-spatial-browser','test-v1-fit-restraint-browser','test-v2-flare-browser','test-v15-fit-network-browser','verify-integrated-cross-module','verify-offline-desktop'])await run(name);
+for(const name of ['test-audit-remediation-browser','test-author-catalogue-browser','test-specialty-palette-browser','test-cad-authoring-browser','test-spatial-operating-review-browser','test-wt01-2x-authoring-browser','test-fit-nonplanar-reference-browser','test-shared-aiv-network-browser','test-shared-fip-fiv-browser','test-integrated-authoring-scale-browser','test-uxg-desktop-browser','test-author-support-catalogue-browser','test-author-operating-data-browser','test-author-topofix-browser','test-fit-source-span-browser','test-fit-spatial-browser','test-r01-fip-browser','test-v1-fit-restraint-browser','test-v2-flare-browser','test-v15-fit-network-browser','verify-integrated-cross-module','verify-offline-desktop'])await run(name);
 const manifest=await read(new URL('../tests/fixtures/authoring/worker-sha256-baseline.json',import.meta.url));
 const workers=[];for(const [name,expected] of Object.entries(manifest.workers)){
  let actual=null;try{actual=createHash('sha256').update(await readFile(new URL('../dist/assets/'+name,import.meta.url))).digest('hex')}catch{}
@@ -49,6 +49,10 @@ for(const [name,path] of [['SKETCH_NUMERICS',join(out,'test-audit-remediation-nu
 // Physical line-blank/valve state, actual nozzle impedance/stiffness, full independent
 // topology/mass comparison and source-row mapping cannot be inferred from UI success.
 held.push({id:'G0-05-OPERATING-STATE',status:'HELD',reason:'Independent reviewed line-blank/valve state and nozzle boundary qualification outstanding'});
+const crosswalk=await read(join(out,'test-v5-fip-numerics.stdout')).catch(()=>null);
+if(crosswalk?.source?.domainHolds?.length===1&&crosswalk.source.domainHolds[0].id==='VERIDIAN_LINE_4'){
+ held.push({...crosswalk.source.domainHolds[0],id:'R01-FIP-SOURCE-LINE4'});
+}else suites.push({id:'R01-FIP-SOURCE-HOLD',status:'FAIL',reason:'Expected explicit source domain reconciliation hold missing'});
 // G0-07 now has a separate mandatory Python source-geometry and nominal dry-mass oracle. Installed/operating/support mass is explicitly outside this synthetic authoring fixture.
 const failed=[...suites,...workers].filter(s=>s.status==='FAIL');
 const result={schema:'CFDEI-G0-qualification/1',candidate,hostedRunId:process.env.GITHUB_RUN_ID??null,publicStatus:failed.length?'FAIL':'PASS',status:failed.length?'FAIL':held.length?'HELD':'PASS',engineeringRelease:'WITHHELD',audit:independent?.audit??[],suites,workers,failed,held};
