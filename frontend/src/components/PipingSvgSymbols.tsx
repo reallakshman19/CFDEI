@@ -25,7 +25,7 @@ const halfOdPx=(odMm:number|undefined,pxPerMm:number)=>{
 export function PipingComponentSvg({component:c,paths,color,isSelected,showLabels,lod,profile,secondaryProfile,pxPerMm,onSelect}:Props){
  if(!paths.length)return null;
  const mainPath=paths[0]!;
- const start=mainPath[0]!,end=mainPath[mainPath.length-1]!,mid=mainPath[Math.floor(mainPath.length/2)]!;
+ const start=mainPath[0]!,end=mainPath[mainPath.length-1]!,mid=mainPath.length===2?{x:(start.x+end.x)/2,y:(start.y+end.y)/2}:mainPath[Math.floor(mainPath.length/2)]!;
  const mainPts=ptsStr(mainPath);
  const u=unitVec(start,end),n=perpVec(u),hw=halfOdPx(profile?.odMm,pxPerMm);
  const secHw=halfOdPx(secondaryProfile?.odMm??profile?.odMm,pxPerMm);

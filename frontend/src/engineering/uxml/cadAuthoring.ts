@@ -41,7 +41,12 @@ export function previewPipeRoute(d:AuthorDraft,s:RouteSpec):CadPreview{
     const trimmedPrev:AuthorComponent=prev.to===start.id?{...prev,to:ep1Node.id}:{...prev,from:ep1Node.id};
     const newElbow:AuthorComponent={...blankAuthorComponent('ELBOW'),id:elbowId,line:s.line,profileId:s.profileId,from:ep1Node.id,center:start.id,to:ep2Node.id,elbowRepresentation:'true-arc',radiusMm:radiusMm!,angleDeg:angDeg,dryMassKg:catVals?.dryMassKg??null,...(s.elbowCatalogueRow?{catalogue:bindCatalogue(s.elbowCatalogueRow)}:{})};
     const newPipe:AuthorComponent={...blankAuthorComponent('PIPE'),id:s.id,line:s.line,profileId:s.profileId,from:ep2Node.id,to:end.id};
-    const updated=revalidate({...next,components:[...next.components.map(c=>c.id===prev.id?trimmedPrev:c),newElbow,newPipe]},d);
+    // A station is measured from the stored FROM port, not the visual route direction.
+    // When the FROM tangent is trimmed, retain world positions by transporting the station.
+    const shifted=prev.from===start.id?cut:0;
+    const supports=next.supports.map(r=>r.hostPipeId===prev.id?{...r,stationMm:r.stationMm-shifted}:r);
+    const components=next.components.map(c=>c.id===prev.id?trimmedPrev:c.hostPipeId===prev.id&&c.hostStationMm!==null?{...c,hostStationMm:c.hostStationMm-shifted}:c);
+    const updated=revalidate({...next,supports,components:[...components,newElbow,newPipe]},d);
     return {draft:updated,paths:[[prevOther,ep1Node,ep2Node,end]],summary:`Route ${s.id} with true-arc ${elbowId} (${angDeg.toFixed(1)}°, R=${radiusMm!.toFixed(1)} mm, cut=${cut.toFixed(1)} mm): ${prev.id} trimmed, EP1→CP→EP2 inserted`,revision:d.revision};
    }
   }
