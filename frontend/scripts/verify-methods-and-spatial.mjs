@@ -113,7 +113,29 @@ try {
   assert.ok(spFit.termRect && spFit.termRect.w >= 6 && spFit.termRect.w <= 16, `Spatial terminal w=${spFit.termRect?.w}`);
   assert.ok(spFit.supRect && spFit.supRect.w >= 14 && spFit.supRect.w <= 24, `Spatial support w=${spFit.supRect?.w}`);
   assert.ok(spFit.supRect && spFit.supRect.hitW >= 24 && spFit.supRect.hitW <= 32, `Spatial support hitW=${spFit.supRect?.hitW}`);
-  assert.equal(spFit.supRect.outlineWidth, '0px');
+  // An unfocused SVG element can report the browser's default outline width
+  // even when its outline style is none. Test the active keyboard state instead.
+  const focusedSupport = spSvg.locator('[data-spatial-entity]').filter({hasText: '+2'}).first();
+  await p.keyboard.press('Tab');
+  await focusedSupport.focus();
+  await p.waitForTimeout(150);
+  const focus = await focusedSupport.evaluate(el => ({
+    active: document.activeElement === el,
+    focusVisible: el.matches(':focus-visible'),
+    outlineWidth: getComputedStyle(el).outlineWidth,
+    ringOpacity: Number(getComputedStyle(el.querySelector(':scope > .cfdei-focus-ring')).opacity),
+  }));
+  assert.equal(focus.active, true);
+  assert.equal(focus.focusVisible, true);
+  assert.equal(focus.outlineWidth, '0px');
+  assert.equal(focus.ringOpacity, 1, 'Spatial support keyboard ring must be visible');
+  const xAxis = spSvg.getByRole('button', {name: 'X axis view', exact: true});
+  await xAxis.focus();
+  await xAxis.press('Enter');
+  assert.equal(await spatial.getByRole('button', {name: 'Elevation XZ', exact: true}).getAttribute('aria-pressed'), 'true');
+  await spSvg.getByRole('button', {name: 'Z axis view', exact: true}).click();
+  assert.equal(await spatial.getByRole('button', {name: 'Plan XY', exact: true}).getAttribute('aria-pressed'), 'true');
+  await spatial.getByRole('button', {name: 'Isometric XYZ', exact: true}).click();
 
   await spatial.getByRole('button', {name: 'Zoom +', exact: true}).click();
   await spatial.getByRole('button', {name: 'Zoom +', exact: true}).click();
