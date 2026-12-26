@@ -1,0 +1,49 @@
+{
+  "sourceBase": "R23 same exact authored source review-only structural, acoustic and AIV route cases",
+  "previousManifest": "worker-sha256-r23-expanded.json",
+  "changedWorkers": [
+    {
+      "old": "sparseTreeFrame.worker-S6C8Qilz.js",
+      "new": "sparseTreeFrame.worker-BlAixHnO.js",
+      "reason": "Reviewed optional sparse planar diagnostic supports separate source-linked block inverse; original synthetic sparse regression retained"
+    },
+    {
+      "old": null,
+      "new": "sourcePlanarTreeBatch.worker-CePHGnf5.js",
+      "reason": "Separate exact authored UXML and fully reviewed planar tree static/modal worker"
+    },
+    {
+      "old": null,
+      "new": "authoredAivRoutes.worker-CvB0O-JN.js",
+      "reason": "Separate exact authored source-bound AIV route worker"
+    },
+    {
+      "old": null,
+      "new": "sourceLinkedAcoustic.worker-CE8FCexg.js",
+      "reason": "Separate exact authored source-bound reviewed ideal acoustic worker"
+    }
+  ],
+  "workers": {
+    "fitNetworkCandidateWorker-DKxi-cu6.js": "a7e1e685891d9921b8c6eb38716b4ee1e9251fa3cbba1bab25cb7a80494514c8",
+    "fluidWorker-Dkra_VWU.js": "c137f96ff8682bf67c8b2ddfcba26c311483c2d045d64566c05fe591ab2b4624",
+    "historyWorker-78TouTX5.js": "b831e71a8a573c32f798f943d93120c787be90aacbfda9e8c32f7db3f78d3144",
+    "modalWorker-P_A6F914.js": "8c495f5a33519d8f288a6957895183e3394b320db93da4daad7e1ab2de21eb6a",
+    "slugCandidateWorker-DKqvQrs_.js": "3e350c0c086350687a45d318a9bdf05824306fe5f75c505aa1684899c6a72841",
+    "spatialFrameWorker-PQCnon9B.js": "7d3087aa863a291e786676320ffb8478c72758028de09755528eab9384268914",
+    "spatialReviewedWorker-DjK5gIeV.js": "831228af730dbd3c6c8035e73a29fda64e2637157b141f4390cb5d272012fbe7",
+    "dynamicResponseWorker-DtcgpyIm.js": "67626d0790955293f64b124bfbc6a4188d4ad2670a6468eb8fb7ed76b3f951e9",
+    "r11AcousticWorker-6u5a_KJE.js": "9ea1e758d28500e744b6f481b9e3126e84261631d238b34751e98ae723f39ac8",
+    "losslessMocWorker-2PKmG0wf.js": "0ff811743cb068993379d9e7b571ed3658bbe9162fd6a360386edbe242129fe4",
+    "prescribedSlugWorker-vENPNyRU.js": "a4645dc758dc804c5241e4417217af3e0d0f5c30352b15be7708085a2dc372b2",
+    "worker-Bxy2lq07.js": "5b43bf43e51fe9eb829e8b40ef43662fe2b85d0620b6636b893a6e097bc5b1d4",
+    "sbcReviewedFrameWorker-CV_TZiqd.js": "bd79306ec05ce69ecfe4cbfdf791cb1c37e06e185a74043aa159a8f0576e1e21",
+    "uniformScale.worker-DqI_-TE4.js": "d2cbc8347061329264b2792dfd60a5f211f662834f00ca45f40caff8312581c5",
+    "r23AcousticTreeWorker-DOPZJsbm.js": "faca8fa5380dbaf4992d2ab39e8fa01db1fe240a23be555640a84b7c324c97b3",
+    "aivRouteScale.worker-CDKnvCZ7.js": "940294592621946f4b40aa19623e86b04124d64cd2d93fcc07e4963ee508fe84",
+    "largeAuthoring.worker-BkFj_3xT.js": "263a633f62b4a639050372c7955ed9efa8671564ed69fae5249f29632e0b209f",
+    "sparseTreeFrame.worker-BlAixHnO.js": "119109c83527bdac85f60164dcd9fe9dcd8f680e3e6e7692bdcd8b961311cdb0",
+    "sourcePlanarTreeBatch.worker-CePHGnf5.js": "60d5e320d9f56b6ef39c90ea997f6a9a59ee0f30e4395f8b88f60b96612edd40",
+    "authoredAivRoutes.worker-CvB0O-JN.js": "2253e7f55ee7a90c2d5218d7019ac2f641cfeb1edc6901e25ed9ff6f2d3d9d03",
+    "sourceLinkedAcoustic.worker-CE8FCexg.js": "fd69825eaeacea0d4f10746f1fc482e2ebafb996a61415ee73264429b3666f53"
+  }
+}

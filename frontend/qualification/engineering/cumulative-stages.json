@@ -500,6 +500,21 @@
           "args": [
             "scripts/verify-r23-shared-authored-receipts.mjs"
           ]
+        },
+        {
+          "id": "r23-independent-adversarial",
+          "runner": "node",
+          "args": [
+            "--experimental-strip-types",
+            "scripts/test-r23-independent-adversarial.mjs"
+          ]
+        },
+        {
+          "id": "g0-qualification-adversarial",
+          "runner": "node",
+          "args": [
+            "scripts/test-g0-qualification-evidence.mjs"
+          ]
         }
       ]
     }
