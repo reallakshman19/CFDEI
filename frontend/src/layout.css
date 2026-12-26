@@ -956,3 +956,10 @@ input[type="file"] { width: 100%; }
  .spatial-graph-grid.spatial-no-left.spatial-no-right .cfdei-spatial-stage:fullscreen>svg[role=group],
  .spatial-graph-grid.spatial-no-left.spatial-no-right .cfdei-spatial-stage.cfdei-fullscreen-fallback>svg[role=group]{height:calc(100dvh - 28px)!important}
 }
+
+/* Collapsed docks provide the focus area without an additional focus click. */
+@media(min-width:900px){
+ .cfdei-viewport-workbench .cfdei-viewport-layout:not(.uxg-explorer-visible):not(.uxg-inspector-visible) .cfdei-canvas-stage .v0-svg-canvas{height:calc(100dvh - 100px)!important}
+ .cfdei-viewport-workbench .cfdei-viewport-layout:not(.uxg-explorer-visible):not(.uxg-inspector-visible) .cfdei-canvas-stage:fullscreen .v0-svg-canvas,
+ .cfdei-viewport-workbench .cfdei-viewport-layout:not(.uxg-explorer-visible):not(.uxg-inspector-visible) .cfdei-canvas-stage.cfdei-fullscreen-fallback .v0-svg-canvas{height:calc(100dvh - 28px)!important}
+}

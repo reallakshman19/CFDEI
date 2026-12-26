@@ -1,11 +1,12 @@
-import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
+import {lazy,Suspense,useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {CanvasContextMenu,menuFromControl,type CanvasMenuAnchor,type CanvasMenuItem} from "./CanvasContextMenu";
 import type {ImportedGeometry} from "../engineering/uxml/parse";
 import {type GeometryDraft,type PointMm,type SupportRecord,MAX_UXML_BYTES,GeometryError,plus,scale,sub,unit,normalizeGraph} from "../engineering/uxml/model";
 import {addStraight,addElbow,addTee,addSupport,moveSupport,editStraight,fitSpan,undoGeometry,dependencyLocked,type FitSpanSelection,type SupportEdit} from "../engineering/uxml/edit";
 import {saveGeometry,restoreGeometry} from "../engineering/uxml/storage";
-import {SupportDiagram,type DiagramObject} from "./SupportDiagram";
-import {SupportInspector} from "./SupportInspector";
+import type {DiagramObject} from "./SupportDiagram";
+const SupportDiagram=lazy(()=>import("./SupportDiagram").then(m=>({default:m.SupportDiagram})));
+const SupportInspector=lazy(()=>import("./SupportInspector").then(m=>({default:m.SupportInspector})));
 import type {ViewMode} from "../engineering/geometry/supportGraphics";
 import {updateSupportQuantities} from "../engineering/geometry/supportEdits";
 function download(fileName:string,blob:Blob){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -127,12 +128,12 @@ export function GeometrySupports({caseId,scalarCanvas,onApply,onGeometryChange,i
    </div>}
    <div className="uxml-grid"><div><div className="local-actions uxml-view-controls">{(["Plan","Elevation","Isometric"] as const).map(x=><button key={x} aria-pressed={mode===x} onClick={()=>setMode(x)}>{x}</button>)}<label className="support-label-toggle"><input type="checkbox" checked={showLabels} onChange={e=>setShowLabels(e.target.checked)}/> Support labels</label><label>Zoom<select aria-label="Support display zoom" value={zoom} onChange={e=>setZoom(Number(e.target.value))}>{[.75,1,1.25,1.5,2,3].map(z=><option key={z} value={z}>{Math.round(z*100)}%</option>)}</select></label><button onClick={()=>setZoom(1)}>Fit geometry</button><button aria-pressed={pan} onClick={()=>setPan(v=>!v)}>Pan view</button><button disabled={!selected} onClick={e=>setMenu({object:{componentId:selected,rowId:selectedRow||undefined},anchor:menuFromControl(e.currentTarget)})}>Geometry actions ⋮</button></div>
     {(d.components.length>5000||d.supports.length>5000)&&<p>Viewport capped at 5,000 component/support records; remaining elements available for inspection by record list and JSON.</p>}
-    <SupportDiagram draft={d} selected={selected} onSelect={setSelected} selectedRow={selectedRow} onSelectRow={setSelectedRow} mode={mode} showLabels={showLabels} zoom={zoom} onZoom={setZoom} pan={pan} span={selectedSpan??undefined} onContext={(object,anchor)=>setMenu({object,anchor})}/>
+    <Suspense fallback={<p role="status">Loading source geometry diagram…</p>}><SupportDiagram draft={d} selected={selected} onSelect={setSelected} selectedRow={selectedRow} onSelectRow={setSelectedRow} mode={mode} showLabels={showLabels} zoom={zoom} onZoom={setZoom} pan={pan} span={selectedSpan??undefined} onContext={(object,anchor)=>setMenu({object,anchor})}/></Suspense>
     <label>Geometry element<select aria-label="Geometry element" value={selected} onChange={e=>setSelected(e.target.value)}>{d.components.map(c=><option key={c.id} value={c.id} title={c.id}>{c.kind} · {elementLabels.get(c.id)} · {c.geometryStatus}</option>)}</select></label>
    </div><div className="uxml-inspector" tabIndex={-1} ref={inspector}>
     <h4>Selected element inspector</h4>{c&&<><p className="inspector-id">{c.kind} · {elementLabels.get(c.id)} · {c.geometryStatus}</p><details className="inspector-provenance"><summary>Full element identifier and provenance</summary><p className="uxml-break">{c.id}</p><p>Geometry source SHA-256: {d.source.sha256} · revision {d.revision}</p></details>{c.section&&<p>Physical OD {fmt(c.section.odMm)} mm · wall {fmt(c.section.wallMm)} mm · ID {fmt(c.section.idMm)} mm ({c.section.basis}); nominal bore {String(c.raw.bore??"—")} is not physical ID.</p>}{c.branchSection&&<p>Branch physical OD {fmt(c.branchSection.odMm)} · wall {fmt(c.branchSection.wallMm)} · ID {fmt(c.branchSection.idMm)} mm.</p>}
     {c.arc&&<p>Verified centerline arc radius {fmt(c.arc.radiusMm)} mm, length {fmt(c.arc.lengthMm)} mm; geometry only, native orientation/node mapping and solver use not qualified.</p>}
-    {selectedSupport&&<SupportInspector draft={d} support={selectedSupport} rowId={selectedRow} onSelectRow={setSelectedRow} onEditQuantities={dependencyLocked(d)||preview?undefined:(row,gap,rate)=>change(()=>updateSupportQuantities(d,selectedSupport.id,row,gap,rate))}/>}
+    {selectedSupport&&<Suspense fallback={<p role="status">Loading source support details…</p>}><SupportInspector draft={d} support={selectedSupport} rowId={selectedRow} onSelectRow={setSelectedRow} onEditQuantities={dependencyLocked(d)||preview?undefined:(row,gap,rate)=>change(()=>updateSupportQuantities(d,selectedSupport.id,row,gap,rate))}/></Suspense>}
     {seg&&<>
       <p>Explicit straight axis EP1 → EP2 · length {fmt(seg.lengthMm)} mm</p>
       <label>FIT span basis<select ref={spanControl} aria-label="FIT span basis" value={spanMode} onChange={e=>setSpanMode(e.target.value)}><option value="whole">Whole straight segment (explicit user assumption)</option><option value="pair">Two accepted support stations</option></select></label>
