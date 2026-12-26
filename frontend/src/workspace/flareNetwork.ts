@@ -132,7 +132,7 @@ export function flareFromGeometry(g:GeometryDraft,id:string):FlareDocument{
  return readFlare({schema:FLARE_SCHEMA,revision:0,graph,cases:[],edgeReviews,importNote:"Reviewed UXML straight-segment subset only; "+(g.segments.length-supported.length)+" segments omitted or unresolved. Source orientation not flow direction. Original UXML stays in geometry custody. No source/assessment/vessel tags inferred; review every edge direction and missing continuity."});
 }
 export function flareFromSharedPiping(g:GeometryDraft,id:string):FlareDocument{
- const model=fullSharedPipingGraph(g,id);return readFlare({schema:FLARE_SCHEMA,revision:0,graph:model.graph,cases:[],edgeReviews:model.reaches.map(r=>({...blankEdge(r.id),lineId:r.line,material:r.material,odM:r.odM,wallM:r.wallM,basis:r.basis})),importNote:model.note});
+ const model=fullSharedPipingGraph(g,id);return readFlare({schema:FLARE_SCHEMA,revision:0,graph:model.graph,cases:[],edgeReviews:model.reaches.map(r=>({...blankEdge(r.id),lineId:r.line,role:r.kind==='NOZZLE_AXIS'?'vessel-connection':'',material:r.material,odM:r.odM,wallM:r.wallM,basis:r.basis})),importNote:model.note});
 }
 // Topology inventory only, not a declaration that the required welded points
 // are complete. A terminal outside an explicit vessel is unresolved.

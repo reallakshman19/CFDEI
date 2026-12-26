@@ -164,7 +164,7 @@ export function normalizeGraph(graph:RawGraph,source:Source,id:string,revision=0
        else warn("TEE_GEOMETRY_UNQUALIFIED",id,"branch","Require authoritative branch OD/wall, orthogonal branch and connected run anchors/ports");
      }
    }else if(kind==="SUPPORT")geometryStatus="support";
-   if(geometryStatus==="display-only")warn("DISPLAY_ONLY_COMPONENT",id,"geometry","Visible for context; excluded from affected solver operations");
+   if(geometryStatus==="display-only"&&kind!=="EQUIPMENT"&&kind!=="NOZZLE")warn("DISPLAY_ONLY_COMPONENT",id,"geometry","Visible for context; excluded from affected solver operations");
    for(const link of (Array.isArray(rec(raw.derived).engineeringTopologyLinks)?rec(raw.derived).engineeringTopologyLinks as unknown[]:[])){
      const refs=rec(link).anchorIds;if(!Array.isArray(refs)||refs.length<2)fail("REFERENCE_LIST_INVALID",id,"engineeringTopologyLinks","Use explicit linked anchor IDs");
      const pts=refs.map(x=>required(ai,str(x),id,"engineeringTopologyLinks"));if(pts.some(x=>!coincident(x.pointMm,pts[0].pointMm)))warn("TOPOLOGY_LINK_UNQUALIFIED",id,"engineeringTopologyLinks","Linked anchors do not coincide; no affected edits");
