@@ -878,3 +878,74 @@ input[type="file"] { width: 100%; }
 .uxg-mechanisms .catalogue-source{display:grid;gap:4px;border:1px solid #3b6078;border-radius:4px;padding:6px;margin:6px 0;background:rgba(20,55,75,.35);overflow-wrap:anywhere}
 .uxg-mechanisms .catalogue-source strong{color:#a5e5fc;font-size:11px;line-height:1.35}
 .uxg-mechanisms .catalogue-source small{display:block}
+
+/* C01–C04: physical/source scenes first. The unobstructed canvas target is
+   70% of the actual browser viewport with both contextual docks collapsed.
+   Full screen adds the native browser fullscreen flag (or a fixed fallback). */
+@media(min-width:900px){
+ .desktop-shell:has(.cfdei-viewport-workbench:not([hidden])){max-width:none!important;padding-inline:10px!important}
+ .cfdei-viewport-workbench{padding:4px!important}
+ .cfdei-viewport-workbench .v0-title p,.cfdei-viewport-workbench .v0-help{font-size:11px;margin:2px 0}
+ .cfdei-viewport-workbench .v0-title h2{font-size:16px;line-height:1.2;margin:0}
+ .cfdei-viewport-workbench .v0-revision,.cfdei-viewport-workbench .v0-tools,.cfdei-viewport-controls{padding:3px 0;gap:4px}
+ .cfdei-viewport-workbench .v0-tools button,.cfdei-viewport-workbench .v0-tools select,.cfdei-viewport-workbench .v0-tools input,.cfdei-viewport-controls button,.cfdei-viewport-controls select{font-size:11px;padding:3px 6px}
+ .cfdei-viewport-workbench .cfdei-viewport-layout{grid-template-columns:minmax(0,1fr);gap:5px;align-items:start;position:relative}
+ .cfdei-viewport-workbench .cfdei-viewport-layout.uxg-inspector-visible{grid-template-columns:minmax(0,1fr) minmax(255px,22vw)}
+ .cfdei-viewport-workbench .cfdei-viewport-layout.uxg-explorer-visible{grid-template-columns:minmax(145px,13vw) minmax(0,1fr)}
+ .cfdei-viewport-workbench .cfdei-viewport-layout.uxg-explorer-visible.uxg-inspector-visible{grid-template-columns:minmax(145px,13vw) minmax(0,1fr) minmax(255px,22vw)}
+ .cfdei-viewport-workbench .cfdei-canvas-stage{padding:0!important;position:relative;scroll-margin-top:36px;min-width:0;overflow:hidden}
+ .cfdei-viewport-workbench .cfdei-canvas-stage .v0-svg-canvas{height:calc(100dvh - 132px)!important;min-height:440px;max-height:none!important;aspect-ratio:auto;border:0;border-radius:0}
+ .cfdei-viewport-workbench .cfdei-canvas-stage .v0-viewport-tools{position:absolute;top:6px;left:6px;z-index:4;display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:#0f172aee;padding:4px;border-radius:5px;max-width:calc(100% - 12px);margin:0}
+ .cfdei-viewport-workbench .v0-legend{margin:3px 6px;font-size:10px}
+ .cfdei-viewport-workbench .v0-inspector,.cfdei-viewport-workbench .uxg-explorer{max-height:calc(100dvh - 132px);overflow:auto;min-width:0}
+ .cfdei-viewport-workbench .v0-inspector[hidden]{display:none!important}
+ .cfdei-viewport-workbench .v0-svg-canvas text{font-size:var(--cfdei-label-size,12px);user-select:none}
+ .cfdei-viewport-workbench .v0-node:not(.v0-selected)>circle{r:var(--cfdei-node-radius,13px)}
+ .cfdei-viewport-workbench .v0-edge-line,.cfdei-viewport-workbench .v0-edge-unknown{vector-effect:non-scaling-stroke;stroke-width:2.2}
+ .cfdei-viewport-workbench .uxg-focus-model{min-height:100dvh}
+ .cfdei-viewport-workbench.uxg-focus-model .cfdei-canvas-stage .v0-svg-canvas{height:calc(100dvh - 100px)!important}
+ .cfdei-spatial-stage{position:relative;scroll-margin-top:36px;min-width:0}
+ .cfdei-spatial-stage>svg[role=group]{width:100%;height:calc(100dvh - 145px)!important;max-height:none!important;min-height:440px}
+}
+.cfdei-view-mode,.cfdei-view-basis{font-size:11px;color:#cbd5e1;display:flex;align-items:center;gap:4px}
+.cfdei-view-mode select{width:auto;max-width:150px;padding:3px 5px!important;font-size:11px!important}
+.cfdei-fullscreen-button{display:inline-flex!important;align-items:center;justify-content:center;min-width:28px;min-height:25px;padding:3px!important}
+.cfdei-fullscreen-button svg{height:18px!important;width:18px!important;min-height:0!important;max-height:18px!important;display:block;background:none!important}
+.cfdei-spatial-float{position:absolute;top:7px;right:7px;display:flex;gap:4px;z-index:4;padding:3px;background:#0f172aee;border-radius:4px}
+.cfdei-canvas-stage:fullscreen,.cfdei-spatial-stage:fullscreen,.cfdei-fullscreen-fallback{background:#0b1526!important;margin:0!important;width:100vw!important;height:100dvh!important;padding:0!important;max-width:none!important;max-height:none!important;overflow:hidden!important}
+.cfdei-fullscreen-fallback{position:fixed!important;inset:0;z-index:10000!important}
+.cfdei-canvas-stage:fullscreen .v0-svg-canvas,.cfdei-canvas-stage.cfdei-fullscreen-fallback .v0-svg-canvas,.cfdei-spatial-stage:fullscreen>svg[role=group],.cfdei-spatial-stage.cfdei-fullscreen-fallback>svg[role=group]{height:calc(100dvh - 28px)!important;width:100%!important;max-height:none!important}
+
+.cfdei-detail-canvas{position:relative}
+.cfdei-detail-fullscreen{position:absolute;right:6px;top:6px;z-index:4}
+.cfdei-detail-canvas:fullscreen,.cfdei-detail-canvas.cfdei-fullscreen-fallback{background:#0f172a!important;overflow:auto!important;padding:12px!important;max-width:none!important;width:100vw!important;height:100dvh!important}
+.cfdei-detail-canvas:fullscreen>svg,.cfdei-detail-canvas.cfdei-fullscreen-fallback>svg{width:100%!important;height:calc(100dvh - 110px)!important;max-height:none!important}
+
+.cfdei-viewport-search{position:absolute;left:6px;top:44px;z-index:6;background:#17283a;box-shadow:0 5px 20px #0008;border:1px solid #537087;border-radius:6px;padding:7px;width:min(320px,90%);max-height:65%;overflow:auto;display:grid;gap:4px}
+.cfdei-viewport-search button{text-align:left;font-size:11px;padding:4px 6px}
+.cfdei-viewport-search input{width:100%;font-size:12px;padding:4px}
+.cfdei-graph-content[hidden]{display:none!important}
+
+.cfdei-fullscreen-fallback-text{font-size:10px;margin-inline:5px}
+@media(max-width:1100px) and (min-width:900px){
+ .cfdei-viewport-workbench .cfdei-canvas-stage .v0-viewport-tools button[aria-label^="Pan "]{display:none}
+ .cfdei-view-basis{display:none}
+}
+
+@media(min-width:900px){
+ .spatial-graph-grid{display:grid;grid-template-columns:minmax(130px,174px) minmax(0,1fr) minmax(242px,290px);gap:6px;align-items:start}
+ .spatial-graph-grid.spatial-no-left{grid-template-columns:minmax(0,1fr) minmax(242px,290px)}
+ .spatial-graph-grid.spatial-no-right{grid-template-columns:minmax(130px,174px) minmax(0,1fr)}
+ .spatial-graph-grid.spatial-no-left.spatial-no-right{grid-template-columns:minmax(0,1fr)}
+ .spatial-graph-grid .spatial-explorer,.spatial-graph-grid .spatial-inspector{min-width:0;max-height:calc(100dvh - 145px);overflow:auto}
+ .cfdei-spatial-stage>svg[role=group]{display:block;border:0;background:#101b2a;touch-action:none}
+}
+
+/* Override the focused-height rule while actually fullscreen. */
+.cfdei-viewport-workbench .cfdei-canvas-stage:fullscreen .v0-svg-canvas,
+.cfdei-viewport-workbench .cfdei-canvas-stage.cfdei-fullscreen-fallback .v0-svg-canvas,
+.cfdei-viewport-workbench.uxg-focus-model .cfdei-canvas-stage:fullscreen .v0-svg-canvas,
+.cfdei-viewport-workbench.uxg-focus-model .cfdei-canvas-stage.cfdei-fullscreen-fallback .v0-svg-canvas {
+ height:calc(100dvh - 28px)!important;width:100%!important;min-height:0!important;max-height:none!important
+}
+.cfdei-canvas-stage:fullscreen .cfdei-source-model-button,.cfdei-canvas-stage.cfdei-fullscreen-fallback .cfdei-source-model-button{display:none!important}
