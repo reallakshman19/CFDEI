@@ -1,0 +1,69 @@
+{
+  "fixture": "frame3d",
+  "frequency_hz": [
+    3.6283667310682968,
+    5.502979634709559,
+    12.14668843486053,
+    12.555795571330453,
+    19.22924400138455,
+    39.02644498754516
+  ],
+  "expected_hz": [
+    3.6283667310682968,
+    5.502979634709559,
+    12.14668843486053,
+    12.555795571330453,
+    19.22924400138455,
+    39.02644498754516
+  ],
+  "relative_errors": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "mass_consistent_comparisons": [
+    {
+      "mode_numbers_1_based": [
+        1
+      ],
+      "mass_mac": 1.0000000000000002
+    },
+    {
+      "mode_numbers_1_based": [
+        2
+      ],
+      "mass_mac": 1.0000000000000004
+    },
+    {
+      "mode_numbers_1_based": [
+        3
+      ],
+      "mass_mac": 1.0
+    },
+    {
+      "mode_numbers_1_based": [
+        4
+      ],
+      "mass_mac": 1.0000000000000002
+    },
+    {
+      "mode_numbers_1_based": [
+        5
+      ],
+      "mass_mac": 0.9999999999999999
+    },
+    {
+      "mode_numbers_1_based": [
+        6
+      ],
+      "mass_mac": 1.0000000000000002
+    }
+  ],
+  "reference_mass_orthogonality_error": 2.9698465908722937e-15,
+  "geometry_mapping": "Exact reference mesh coordinates; no interpolation or ambiguous node association",
+  "scope": "Synthetic oracle comparison only; no engineering qualification",
+  "engineering_qualified": false
+}

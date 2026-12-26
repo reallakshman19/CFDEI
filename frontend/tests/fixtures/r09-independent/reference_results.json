@@ -1,0 +1,350 @@
+{
+  "schema": "CFDEI-R09-independent-oracle-results/1",
+  "status": "SYNTHETIC_ORACLE_VERIFICATION_ONLY",
+  "passed": 8,
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "results": [
+    {
+      "id": "B-MECH-01",
+      "fn_hz": 5.032921210448704,
+      "frequency_cases": [
+        {
+          "frequency_ratio": 0.5,
+          "frequency_hz": 2.516460605224352,
+          "force_response_m": [
+            0.00013323858589447504,
+            -3.5530289571860013e-06
+          ],
+          "force_amplitude_m": 0.00013328595119490279,
+          "force_phase_deg": -1.527525442212927,
+          "relative_base_m": [
+            3.3309646473618763e-06,
+            -8.882572392965003e-08
+          ],
+          "absolute_base_m": [
+            1.3330964647361877e-05,
+            -8.882572392965003e-08
+          ],
+          "absolute_base_amplitude_m": 1.3331260571995575e-05
+        },
+        {
+          "frequency_ratio": 1,
+          "frequency_hz": 5.032921210448704,
+          "force_response_m": [
+            0.0,
+            -0.0025
+          ],
+          "force_amplitude_m": 0.0025,
+          "force_phase_deg": -90.0,
+          "relative_base_m": [
+            0.0,
+            -0.00025
+          ],
+          "absolute_base_m": [
+            1e-05,
+            -0.00025
+          ],
+          "absolute_base_amplitude_m": 0.00025019992006393606
+        },
+        {
+          "frequency_ratio": 2,
+          "frequency_hz": 10.065842420897408,
+          "force_response_m": [
+            -3.330964647361876e-05,
+            -8.882572392965003e-07
+          ],
+          "force_amplitude_m": 3.3321487798725697e-05,
+          "force_phase_deg": -178.47247455778708,
+          "relative_base_m": [
+            -1.3323858589447505e-05,
+            -3.553028957186001e-07
+          ],
+          "absolute_base_m": [
+            -3.3238585894475045e-06,
+            -3.553028957186001e-07
+          ],
+          "absolute_base_amplitude_m": 3.342794649742933e-06
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B-MECH-02",
+      "coherent_sums": [
+        [
+          2.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.2246467991473532e-16
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "unknown_phase_refused": "Explicit amplitudes and phases required for coherent source summation",
+      "status": "PASS"
+    },
+    {
+      "id": "B-FIT-PSD-01",
+      "variance_m2": 60.0,
+      "rms_m": 7.745966692414834,
+      "status": "PASS"
+    },
+    {
+      "id": "R09-2DOF-01",
+      "static_x_m": [
+        0.049999999999999996,
+        0.0
+      ],
+      "static_ground_load_N": [
+        [
+          5.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "static_support_reaction_on_structure_N": [
+        [
+          -5.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          -0.0
+        ]
+      ],
+      "force_x_peak_m": [
+        [
+          0.15429430217872517,
+          0.025943940717671074
+        ],
+        [
+          0.15754224590215882,
+          0.061971218918197096
+        ]
+      ],
+      "force_x_amplitude_m": [
+        0.15646028168446388,
+        0.16929262009344467
+      ],
+      "force_x_phase_deg": [
+        9.544760651206648,
+        21.47281780685552
+      ],
+      "ground_load_phasor_N": [
+        [
+          15.118102929260465,
+          4.445925697911809
+        ],
+        [
+          7.381342543762364,
+          4.358898913127125
+        ]
+      ],
+      "support_on_structure_phasor_N": [
+        [
+          -15.118102929260465,
+          -4.445925697911809
+        ],
+        [
+          -7.381342543762364,
+          -4.358898913127125
+        ]
+      ],
+      "coupling_action_on_dof2_N": [
+        -0.18068525954126086,
+        -3.6157195949463365
+      ],
+      "mass_acceleration_phasor_N": [
+        [
+          -4.937417669719205,
+          -0.8302061029654744
+        ],
+        [
+          -7.562027803303623,
+          -2.9746185080734606
+        ]
+      ],
+      "relative_residual": 4.3692601097152003e-16,
+      "natural_frequencies_hz": [
+        0.8289611545058552,
+        1.7641904066477592
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "R09-2DOF-02",
+      "relative_x_peak_m": [
+        [
+          0.0010214522722025812,
+          -0.0003352149527633551
+        ],
+        [
+          0.0014313948277344972,
+          -0.0004569845501994034
+        ]
+      ],
+      "absolute_x_peak_m": [
+        [
+          0.002021452272202581,
+          -0.0003352149527633551
+        ],
+        [
+          0.002431394827734497,
+          -0.0004569845501994034
+        ]
+      ],
+      "base_acceleration_m_s2": [
+        [
+          -0.016,
+          0.0
+        ],
+        [
+          -0.016,
+          0.0
+        ]
+      ],
+      "ground_load_phasor_N": [
+        [
+          0.10616780665341838,
+          -0.021264068009904536
+        ],
+        [
+          0.07522561778832008,
+          -0.011398068888094193
+        ]
+      ],
+      "signed_balance_N": [
+        [
+          6.938893903907228e-18,
+          -3.469446951953614e-18
+        ],
+        [
+          0.0,
+          -6.938893903907228e-18
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "R09-PSD-02",
+      "cross_source_psd_N2_per_Hz": [
+        [
+          [
+            4.0,
+            0.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            -3.0
+          ],
+          [
+            9.0,
+            0.0
+          ]
+        ]
+      ],
+      "response_psd_m2_per_Hz": [
+        [
+          [
+            0.0022560194469215832,
+            0.0
+          ],
+          [
+            0.0033882729992893005,
+            0.000296219257703398
+          ]
+        ],
+        [
+          [
+            0.003388272999289301,
+            -0.00029621925770339846
+          ],
+          [
+            0.005339302608766507,
+            0.0
+          ]
+        ]
+      ],
+      "input_coherence_squared": 0.25,
+      "output_coherence_squared": 0.960364621061264,
+      "status": "PASS"
+    },
+    {
+      "id": "R09-PSD-03",
+      "density_cases": [
+        4.0,
+        0.0,
+        2.0
+      ],
+      "invalid_inputs_refused": {
+        "non_Hermitian": "Cross PSD must be Hermitian",
+        "indefinite": "Cross PSD must be positive semidefinite",
+        "negative_auto": "Auto PSD must be real and nonnegative",
+        "nonfinite": "Cross PSD must be finite",
+        "missing_phase_covariance": "Cross PSD required",
+        "dimension_mismatch": "Cross PSD and transfer dimensions disagree",
+        "frequency_order": "Strictly increasing finite nonnegative one-sided frequencies in Hz required",
+        "frequency_negative": "Strictly increasing finite nonnegative one-sided frequencies in Hz required",
+        "sample_mismatch": "Frequency-dependent transfer and source PSD samples must align",
+        "negative_damping": "C: positive semidefinite matrix required",
+        "singular_stiffness": "K: positive definite matrix required; review singular/free DOF",
+        "undamped_resonance": "Dynamic stiffness singular/ill-conditioned; no validated harmonic response"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "R09-TIME-01",
+      "initial_x_m": [
+        0.1542943021787252,
+        0.15754224590215882
+      ],
+      "initial_v_m_s": [
+        -0.10377576287068431,
+        -0.24788487567278833
+      ],
+      "rk4_refinement": [
+        {
+          "steps_per_period": 40,
+          "dt_s": 0.039269908169872414,
+          "normalized_max_displacement_error": 4.597752953259596e-05,
+          "normalized_max_velocity_error": 6.366048314771777e-05,
+          "normalized_max_acceleration_error": 0.00015793306319847168,
+          "max_force_equilibrium_residual_N": 5.329070518200751e-15
+        },
+        {
+          "steps_per_period": 80,
+          "dt_s": 0.019634954084936207,
+          "normalized_max_displacement_error": 2.8686953872279023e-06,
+          "normalized_max_velocity_error": 3.914278183775518e-06,
+          "normalized_max_acceleration_error": 9.775824386176455e-06,
+          "max_force_equilibrium_residual_N": 6.661338147750939e-15
+        },
+        {
+          "steps_per_period": 160,
+          "dt_s": 0.009817477042468103,
+          "normalized_max_displacement_error": 1.791695525029646e-07,
+          "normalized_max_velocity_error": 2.427228703154527e-07,
+          "normalized_max_acceleration_error": 6.075667801472014e-07,
+          "max_force_equilibrium_residual_N": 5.773159728050814e-15
+        }
+      ],
+      "high_order_solver_max_abs_x_error_m": 7.560174708487466e-12,
+      "status": "PASS"
+    }
+  ],
+  "engineeringQualified": false
+}
