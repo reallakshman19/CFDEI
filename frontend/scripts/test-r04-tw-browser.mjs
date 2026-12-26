@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {project,resultCsv} from '../src/engineering/project.ts';
+import {profiles} from '../src/engineering/profiles.ts';
+const base=process.env.CFDEI_TEST_URL??'http://127.0.0.1:4173/CFDEI/',out=resolve(process.env.CFDEI_BROWSER_EVIDENCE??'browser-evidence','r04-tw');
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']}),ctx=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block',acceptDownloads:true}),p=await ctx.newPage(),errors=[],external=[],checks=[];
+p.on('pageerror',e=>errors.push(e.message));await ctx.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===new URL(base).origin&&u.pathname.startsWith('/CFDEI/')&&!u.pathname.includes('/api/')?r.continue():(external.push(u.href),r.abort())});
+const btn=n=>p.getByRole('button',{name:n,exact:true}),lbl=n=>p.getByLabel(n,{exact:true}),field=k=>p.locator('[data-field="'+k+'"]'),status=p.locator('[data-local-status]'),metric=k=>p.locator('[data-result="'+k+'"]');
+const choose=async m=>{const tab=p.getByRole('tab',{name:'TW',exact:true});if(await tab.getAttribute('aria-selected')!=='true')await tab.click();await lbl('Local method').selectOption(m);await btn('Use editable example').click();};
+const calculate=async expected=>{await btn('Calculate locally').click();await status.filter({hasText:expected}).waitFor({timeout:90000});};
+const download=async(name,file)=>{const b=btn(name);await b.focus();await b.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await b.evaluate(e=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const [d]=await Promise.all([p.waitForEvent('download'),b.press('Enter')]);const contents=await readFile(await d.path(),'utf8');await writeFile(join(out,file),contents);return contents;};
+const json=async n=>JSON.parse(await download('Export JSON',n));
+const apply=async values=>{for(const [k,v] of Object.entries(values)){const f=field(k);if(await f.count()){if(await f.evaluate(e=>e.tagName==='SELECT'))await f.selectOption(String(v));else await f.fill(String(v));}}};
+const current=async(expected)=>{const actual=await json(expected);assert.equal(actual.assessment.engineering_qualified,false);return actual;};
+try{
+ await p.goto(base);await btn('Use editable example').waitFor();await choose('TW_EI');
+ await calculate('Calculated');let good=await current('01-historical.json');assert.equal(good.result.values.lof,.29);assert.ok(good.result.values.excitation_hz>0);
+ await field('velocity_m_s').fill('1e-20');await calculate('Review input');assert.equal(await metric('excitation_hz').count(),0);assert.equal(await metric('lof').count(),0);let bad=await current('02-wake-refused.json');assert.equal(bad.result,null);assert.match(bad.error,/OUT_OF_DOMAIN/);
+ await field('velocity_m_s').fill('0');await calculate('Calculated');let zero=await current('03-zero-flow.json');assert.equal(zero.result.values.lof,null);assert.equal(zero.result.values.wake_status,'NO_DECLARED_FLOW');assert.equal(zero.assessment.lof_status,'NOT_ASSESSED');
+ const zeroCsv=await download('Export CSV','03-zero-flow.csv');assert.equal(zeroCsv,resultCsv(zero));assert.match(zeroCsv,/NO_DECLARED_FLOW/);checks.push('Historical TW exact positive control; tiny flow explicitly refused and old result disappears; zero flow distinct with no governing LOF on JSON/CSV');
+ await choose('TW');
+ await apply({length_m:.15,root_od_m:.02,tip_od_m:.02,bore_m:.008,young_pa:2e11,solid_density:7850,added_mass_kg_m:.2,elements:16,tolerance:1e-7,iterations:100});
+ await calculate('Calculated');let uniform=await current('04-uniform-pass.json');assert.ok(Math.abs(uniform.result.values.dry_frequency_hz/676.0324366641859-1)<=.005);assert.ok(Math.abs(uniform.result.values.wet_reduced_frequency_hz/645.5862076031182-1)<=.005);assert.ok(uniform.result.values.dry_scaled_eigen_residual<=1e-6&&uniform.result.values.wet_relative_mesh_change<=.01);
+ assert.ok(await p.getByRole('region',{name:'Current normalized thermowell mode'}).count());checks.push('B-TW-01 actual browser dry/wet independent analytical agreement and displayed normalized FEM mode');
+ await apply({length_m:.3,root_od_m:.025,tip_od_m:.012,bore_m:.008,young_pa:190e9,solid_density:7800,sensor_mass_kg_m:.1,added_mass_kg_m:.15,elements:10,tolerance:1e-12,iterations:2,velocity_m_s:10,strouhal:.2});
+ await calculate('Review input');assert.equal(await metric('fundamental_hz').count(),0);assert.equal(await p.getByRole('region',{name:'Current normalized thermowell mode'}).count(),0);bad=await current('05-eigen-refused.json');assert.equal(bad.result,null);assert.match(bad.error,/NUMERICAL_INVALID/);checks.push('TW-02 exact false frequency rejected after previous valid result; no shape or frequency exported');
+ await field('tolerance').fill('.01');await field('iterations').fill('100');await calculate('Calculated');const fixed=await current('06-taper-qualified.json');assert.equal(fixed.result.values.requested_tolerance,.01);assert.equal(fixed.result.values.effective_tolerance,1e-7);assert.ok(Math.abs(fixed.result.values.dry_frequency_hz/288.91092491913446-1)<=.005&&Math.abs(fixed.result.values.wet_reduced_frequency_hz/268.91427924748564-1)<=.005);
+ const csv=await download('Export CSV','06-taper-qualified.csv');assert.equal(csv,resultCsv(fixed));assert.match(csv,/R04-TW-beam-quality/);
+ await field('added_mass_kg_m').fill('1e308');await calculate('Review input');bad=await current('07-wet-invalid.json');assert.equal(bad.result,null);assert.match(bad.error,/NUMERICAL_INVALID.*wet/);assert.equal(await metric('dry_frequency_hz').count(),0);checks.push('Tapered Ritz comparison, capped effective tolerance and quality metadata in CSV; invalid wet returns no dry fallback');
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);const report={passed:checks.length,checks,errors,external,engineeringQualified:false};await writeFile(join(out,'browser.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+}catch(e){await writeFile(join(out,'failure.json'),JSON.stringify({error:String(e),body:(await p.locator('body').innerText()).slice(-18000),errors,external},null,2));throw e;}finally{await ctx.close();await browser.close();}
