@@ -1,0 +1,12 @@
+{"schema":"CFDEI-R02-frozen-gates/1","source":"Owner-provided B-CAV-01/02 pressure inequalities; exact disposition and no governing LOF. Additional independent boundary controls.","base":"cac539e640f9058030710c96d00ed5cc676a20ab","cases":[
+{"id":"B-CAV-01","p1":1000000,"p2":990000,"pv":100000,"local":90000,"fl":0.9,"expected":"POSSIBLE_RECOVERY_CAVITATION","historical":0},
+{"id":"B-CAV-02","p1":200000,"p2":99000,"pv":100000,"fl":1,"expected":"POSSIBLE_FLASHING","historical":0},
+{"id":"BOUNDARY-DOWN","p1":300000,"p2":100000,"pv":100000,"fl":0.6,"expected":"SATURATION_BOUNDARY_UNCERTAIN"},
+{"id":"BOUNDARY-LOCAL","p1":300000,"p2":200000,"pv":100000,"local":100000,"fl":0.6,"expected":"SATURATION_BOUNDARY_UNCERTAIN"},
+{"id":"UNCERTAIN-ABOVE","p1":300000,"p2":100001,"pv":100000,"uncertainty":2,"fl":0.6,"expected":"SATURATION_BOUNDARY_UNCERTAIN"},
+{"id":"UNCERTAIN-BELOW","p1":300000,"p2":99999,"pv":100000,"uncertainty":2,"fl":0.6,"expected":"SATURATION_BOUNDARY_UNCERTAIN"},
+{"id":"UNCERTAIN-LOCAL","p1":300000,"p2":200000,"pv":100000,"local":99999,"uncertainty":2,"fl":0.6,"expected":"SATURATION_BOUNDARY_UNCERTAIN"},
+{"id":"MISSING-MIN","p1":300000,"p2":200000,"pv":100000,"fl":0.6,"expected":"LOCAL_MINIMUM_UNKNOWN"},
+{"id":"MISSING-FL","p1":1000000,"p2":990000,"pv":100000,"local":90000,"expected":"POSSIBLE_RECOVERY_CAVITATION","historical":null},
+{"id":"ABOVE","p1":1000000,"p2":990000,"pv":100000,"local":900000,"fl":0.9,"expected":"NO_SUBSATURATION_AT_DECLARED_STATIONS","historical":0}
+]}

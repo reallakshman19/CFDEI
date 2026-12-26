@@ -106,7 +106,7 @@ const cavCases:Benchmark[]=[{down:200000,fl:.6,lof:.7},{down:90000,fl:.6,lof:1},
  .map((c,i)=>({id:"EI08-CAV-FLASH-"+(i+1),label:["Recovery cavitation","Flashing","Recovery factor unavailable"][i],
  method:"CAV_FLASH",source:"Stage 1 EI decision control",edition:eiEdition,locator:"T2.9, p. 69",
  inputs:{p_up_abs_pa:300000,p_down_abs_pa:c.down,p_vapor_pa:100000,valve_fl:c.fl},
- expected:{lof:c.lof,delta_pa:c.fl===undefined?null:73440},defaultTolerance:{relative:1e-6}}));
+ expected:{historical_candidate_lof:c.lof,lof:null,delta_pa:c.fl===undefined?null:73440},defaultTolerance:{relative:1e-6}}));
 export const additionalEiBenchmarks:readonly Benchmark[]=[
  ...aivCases,
  {id:"EI08-TRANS-D4",method:"TRANS",label:"Separation system closure: fast bound",source:"EI example fast bound, declared published wave speed",

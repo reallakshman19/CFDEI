@@ -15,7 +15,7 @@ export type BatchPlan={source:BatchSource;schema:'method-rows'|'legacy-line-list
 export type BatchStatus='PENDING'|'ASSESSED'|'PARTIAL'|'UNASSESSED'|'INVALID'|'CANCELLED';
 export type BatchReceipt={case:BatchCase;status:BatchStatus;result?:EngineeringResult;error?:string;solveMs?:number};
 export const metric:Record<BatchMethod,string>={FIT:'governing_lof',FIP_EI:'lof',TW_EI:'lof',AIV:'source_pwl_db',TRANS:'joukowsky_dp_pa',CAV_FLASH:'lof',SBC:'lof'};
-const secondary:Record<BatchMethod,string[]>={FIT:['support','rho_v2_pa'],FIP_EI:['acoustic_hz'],TW_EI:['mounted_frequency_hz'],AIV:['ideal_nozzle','pressure_ratio'],TRANS:['fast_force_n'],CAV_FLASH:['state','down_minus_vapor_pa'],SBC:['nominal_stress_pa','first_rayleigh_hz']};
+const secondary:Record<BatchMethod,string[]>={FIT:['support','rho_v2_pa'],FIP_EI:['acoustic_hz'],TW_EI:['mounted_frequency_hz'],AIV:['ideal_nozzle','pressure_ratio'],TRANS:['fast_force_n'],CAV_FLASH:['physical_regime','disposition','down_minus_vapor_pa'],SBC:['nominal_stress_pa','first_rayleigh_hz']};
 const present=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v!==''&&v!=='UNASSESSED';
 const validResult=(r:EngineeringResult)=>Object.values(r.values).every(v=>v===null||typeof v==='string'||typeof v==='number'&&Number.isFinite(v));
 export function receipt(c:BatchCase,result?:EngineeringResult,error?:string,solveMs?:number):BatchReceipt{

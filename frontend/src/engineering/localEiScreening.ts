@@ -1,4 +1,5 @@
 import {number,optional,selection,type EngineeringResult,type FieldValues} from "./values.ts";
+import {physicalCavitation} from "./cavitationDisposition.ts";
 
 export function aiv(v:FieldValues):EngineeringResult {
   const basis=selection(v,"pressure_basis",["absolute","gauge"] as const);
@@ -64,18 +65,23 @@ export function transient(v:FieldValues):EngineeringResult {
 }
 
 export function cavFlash(v:FieldValues):EngineeringResult {
-  const up=number(v,"p_up_abs_pa",0,true),down=number(v,"p_down_abs_pa",0,true),vapor=number(v,"p_vapor_pa",0,true);
-  if(down>up||vapor>=up)throw Error("Require liquid upstream above vapor pressure, with downstream at or below upstream");
-  const local=optional(v,"p_local_abs_pa",0,true),fl=optional(v,"valve_fl",0,true);
-  if(local!==undefined&&local>up)throw Error("Local pressure exceeds upstream pressure");
+  if(v.pressure_basis!==undefined&&v.pressure_basis!==''&&v.pressure_basis!=='absolute'||v.phase!==undefined&&v.phase!==''&&v.phase!=='liquid')throw Error("Cavitation model requires declared liquid and common absolute pressures");
+  const up=number(v,"p_up_abs_pa",0,true),down=number(v,"p_down_abs_pa",0),vapor=number(v,"p_vapor_pa",0,true);
+  const local=optional(v,"p_local_abs_pa",0),fl=optional(v,"valve_fl",0,true),uncertainty=optional(v,"pressure_uncertainty_pa",0);
   if(fl!==undefined&&fl>1)throw Error("Valve recovery factor must be at most 1");
-  const threshold=fl===undefined?null:fl**2*(up-.96*vapor);
+  const restriction=v.device_kind==='restriction';
+  if(restriction&&fl!==undefined)throw Error("Restriction cannot carry valve FL");
+  const threshold=restriction?up-vapor:fl===undefined?null:fl**2*(up-.96*vapor);
   const ratio=threshold===null?null:(up-down)/threshold;
-  const state=down<vapor?"FLASHING_POSSIBLE":local===undefined?null:
-    local<vapor?"RECOVERY_CAVITATION_POSSIBLE":local===vapor?"AT_SATURATION":"ABOVE_SATURATION";
-  return {values:{state,down_minus_vapor_pa:down-vapor,local_minus_vapor_pa:local===undefined?null:local-vapor,
-    delta_pa:threshold,pressure_drop_over_delta:ratio,lof:ratio===null?null:ratio<1?0:down>=vapor?.7:1,fatigue_life:null},
-    warnings:["Common absolute datum and vapor pressure at operating temperature are required. Use valve-specific recovery data for EI LOF."]};
+  const historical=ratio===null?null:ratio<1-1e-12?0:down>=vapor*(1-1e-12)?.7:1;
+  const physical=physicalCavitation(up,down,vapor,local,uncertainty,historical);
+  if(ratio!==null&&(!Number.isFinite(ratio)||threshold!<=0))throw Error("Invalid critical pressure drop");
+  // Retain legacy state labels for read-only compatibility, with the typed
+  // physical regime/disposition as authoritative and generic LOF withheld.
+  const state=physical.physicalRegime==='POSSIBLE_FLASHING'?'FLASHING_POSSIBLE':physical.physicalRegime==='POSSIBLE_RECOVERY_CAVITATION'?'RECOVERY_CAVITATION_POSSIBLE':physical.physicalRegime==='SATURATION_BOUNDARY_UNCERTAIN'?'AT_SATURATION':physical.physicalRegime==='NO_SUBSATURATION_AT_DECLARED_STATIONS'?'ABOVE_SATURATION':null;
+  return {values:{state,physical_regime:physical.physicalRegime,disposition:physical.disposition,physical_reason:physical.reason,pressure_uncertainty_pa:physical.uncertaintyPa,sbc_review:physical.sbcReviewIndicated?'REVIEW_REQUIRED':'NOT_INDICATED_BY_THIS_DIAGNOSTIC',engineering_safety:'NOT_ASSESSED',down_minus_vapor_pa:down-vapor,local_minus_vapor_pa:local===undefined?null:local-vapor,
+    delta_pa:threshold,pressure_drop_over_delta:ratio,historical_candidate_lof:historical,lof:null,fatigue_life:null},
+    warnings:["Common absolute datum and vapor pressure at operating temperature are required. Historical valve-specific T2.9 candidate arithmetic is non-governing.",physical.reason]};
 }
 
 export function sbc(v:FieldValues):EngineeringResult {

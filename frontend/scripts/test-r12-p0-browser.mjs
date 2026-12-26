@@ -25,7 +25,7 @@ const checkReceipt=(j,expected)=>{assert.equal(j.assessment.engineering_qualifie
 try{
  await page.goto(base);await label("Local method").waitFor();
  const first=await field("od_m").boundingBox();assert.ok(first&&first.y+first.height<=900,JSON.stringify(first));await shot("01-scalar-first");checks.push({name:"scalar-first",firstInputBottom:first.y+first.height});
- const checks7=[["FIT","EI08-FIT-SUPPORT-L1","NOT_ASSESSED"],["FIP","FIP-record-4","SCORE_AVAILABLE"],["TW","TW-TT-001","SCORE_AVAILABLE"],["AIV","EI08-AIV-D2-RELIEF","NOT_ASSESSED"],["TRANS","EI08-TRANS-D4","NOT_ASSESSED"],["CAV/FLASH","EI08-CAV-FLASH-1","SCORE_AVAILABLE"],["SBC","EI08-SBC-D5","SCORE_AVAILABLE"]];
+ const checks7=[["FIT","EI08-FIT-SUPPORT-L1","NOT_ASSESSED"],["FIP","FIP-record-4","SCORE_AVAILABLE"],["TW","TW-TT-001","SCORE_AVAILABLE"],["AIV","EI08-AIV-D2-RELIEF","NOT_ASSESSED"],["TRANS","EI08-TRANS-D4","NOT_ASSESSED"],["CAV/FLASH","EI08-CAV-FLASH-1","NOT_ASSESSED"],["SBC","EI08-SBC-D5","SCORE_AVAILABLE"]];
  for(const [family,id,expected] of checks7){
   await bench(family,id);const identity=await caseId();assert.notEqual(identity,id);
   await label("Case name").fill("Review "+family);const j=await exportCase();checkReceipt(j,expected);

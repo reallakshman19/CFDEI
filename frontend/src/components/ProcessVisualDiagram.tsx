@@ -80,7 +80,7 @@ export function ProcessReadouts({method,values:v,result,engineeringUnits:eng}:{m
  </div>}
  {method==='CAV_FLASH'&&<div className="r152-readouts" aria-label="Cavitation comparison and limits">
   <p>Local minimum pressure: {pressureText(method,v,'p_local_abs_pa',eng)}. Valve-specific recovery factor: {String(v.valve_fl??'').trim()||'not entered'}. Missing local pressure is not inferred from recovery factor.</p>
-  <p>Current worker state: {result?.values.state??'not assessed'} · EI LOF: {result?.values.lof??'not assessed'}. No fatigue life, actual two-phase extent or valve qualification inferred.</p>
+  <p>Physical regime: {result?.values.physical_regime??'not assessed'} · <strong data-r02-disposition>{result?.values.disposition??'NOT_ASSESSED'}</strong>. Historical candidate LOF (non-governing): {result?.values.historical_candidate_lof??'not assessed'}. Engineering LOF, fatigue life, actual two-phase extent and valve qualification not assessed.</p>
  </div>}
  </>;
 }
