@@ -1,0 +1,21 @@
+{
+  "sourceBase": "R01 FIP pressure eigensolver and EI scope containment; G0 unaffected worker hashes retained",
+  "previousManifest": "worker-sha256-g0.json",
+  "changedWorkers": [
+    {
+      "old": "worker-VGLTrucn.js",
+      "new": "worker-Bh73SkGP.js",
+      "reason": "Shared local worker includes branchedAcoustic and eiFip kernels"
+    }
+  ],
+  "workers": {
+    "fitNetworkCandidateWorker-DKxi-cu6.js": "a7e1e685891d9921b8c6eb38716b4ee1e9251fa3cbba1bab25cb7a80494514c8",
+    "fluidWorker-Dkra_VWU.js": "c137f96ff8682bf67c8b2ddfcba26c311483c2d045d64566c05fe591ab2b4624",
+    "historyWorker-78TouTX5.js": "b831e71a8a573c32f798f943d93120c787be90aacbfda9e8c32f7db3f78d3144",
+    "modalWorker-P_A6F914.js": "8c495f5a33519d8f288a6957895183e3394b320db93da4daad7e1ab2de21eb6a",
+    "slugCandidateWorker-DKqvQrs_.js": "3e350c0c086350687a45d318a9bdf05824306fe5f75c505aa1684899c6a72841",
+    "spatialFrameWorker-PQCnon9B.js": "7d3087aa863a291e786676320ffb8478c72758028de09755528eab9384268914",
+    "spatialReviewedWorker-MuoxG8HF.js": "2408d266178f5eca8b9a4aa0543105b341fb8179638cec25bd51cd9780b2e9de",
+    "worker-Bh73SkGP.js": "8acf870501ba6d45c80c5701eabacc44d5b696fa94dbb1ccb3dc22ce72c37068"
+  }
+}
