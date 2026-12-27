@@ -1,3 +1,4 @@
+import {canonicalAuthorSupportStation} from './directEndpointCustody.ts';
 // Direct-model commands: immutable, exact mm, one transaction per gesture.
 // The validated AuthorDraft remains the interchange graph; generated nodes are not UI inputs.
 import {blankAuthorDraft,blankAuthorComponent,addAuthorNode,addAuthorProfile,addAuthorComponent,addAuthorSupportRow,removeAuthorObject,validateAuthorDraft,isTrueArcElbow,type AuthorDraft,type AuthorComponent,type AuthorProfile,type AuthorSupportRow,type SupportKind,type ComponentKind} from './pipingAuthoring.ts';
@@ -77,20 +78,21 @@ export function directSupportRows(preset:string,options?:DirectDefaults):AuthorS
 }
 export function directSupport(d:AuthorDraft,hostId:string,station:number,preset:string,options?:DirectDefaults){
  const id=nextDirectId(d,'S');let next=d;
- for(const row of directSupportRows(preset,options))next=addAuthorSupportRow(next,id,hostId,station,row);
+ const exactStation=canonicalAuthorSupportStation(d,hostId,station);
+ for(const row of directSupportRows(preset,options))next=addAuthorSupportRow(next,id,hostId,exactStation,row);
  const stationMm=next.supports.find(s=>s.id===id)!.stationMm;
  return {draft:fullIfComplete(d,{...next,revision:d.revision+1}),id,stationMm,stationAdjusted:stationMm!==station}
 }
 export function directEditSupportRow(d:AuthorDraft,id:string,index:number,patch:Partial<Omit<AuthorSupportRow,'kind'>>){
  const s=d.supports.find(x=>x.id===id);need(!!s&&Number.isInteger(index)&&index>=0&&index<s!.rows.length,'Choose an existing restraint row');
  const support=s!;let next={...d,supports:d.supports.filter(x=>x.id!==id)};
- for(const [i,row] of support.rows.entries())next=addAuthorSupportRow(next,id,support.hostPipeId,support.stationMm,i===index?{...row,...patch,kind:row.kind}:row);
+ for(const [i,row] of support.rows.entries())next=addAuthorSupportRow(next,id,support.hostPipeId,canonicalAuthorSupportStation(d,support.hostPipeId,support.stationMm),i===index?{...row,...patch,kind:row.kind}:row);
  return fullIfComplete(d,{...next,revision:d.revision+1});
 }
 export function directMoveSupport(d:AuthorDraft,id:string,station:number){
  const s=d.supports.find(x=>x.id===id);if(!s)throw Error('Unknown support');
  let next={...d,supports:d.supports.filter(x=>x.id!==id)};
- for(const row of s.rows)next=addAuthorSupportRow(next,id,s.hostPipeId,station,row);
+ for(const row of s.rows)next=addAuthorSupportRow(next,id,s.hostPipeId,canonicalAuthorSupportStation(d,s.hostPipeId,station),row);
  return fullIfComplete(d,{...next,revision:d.revision+1})
 }
 export function directEditPipeEnd(d:AuthorDraft,id:string,side:'from'|'to',point:PointMm){
@@ -218,7 +220,7 @@ export type SupportScheduleRow={id:string;hostId:string;stationMm:number;row:Aut
 export function directSupportSchedule(d:AuthorDraft,rows:SupportScheduleRow[]){
  need(rows.length>0,'Enter explicit support schedule rows');let next=d;
  const ids=new Map<string,string>();
- for(const s of rows){if(!ids.has(s.id))ids.set(s.id,nextDirectId(next,'S'));next=addAuthorSupportRow(next,ids.get(s.id)!,s.hostId,s.stationMm,s.row)}
+ for(const s of rows){if(!ids.has(s.id))ids.set(s.id,nextDirectId(next,'S'));next=addAuthorSupportRow(next,ids.get(s.id)!,s.hostId,canonicalAuthorSupportStation(d,s.hostId,s.stationMm),s.row)}
  return {draft:fullIfComplete(d,{...next,revision:d.revision+1}),ids}
 }
 
