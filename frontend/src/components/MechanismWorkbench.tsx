@@ -3,6 +3,7 @@ import {useResultHub} from './ResultHubContext';
 import type {ImportedGeometry} from "../engineering/uxml/parse";
 import type {SpatialTopology} from "../workspace/sourceSpatialTopology";
 import type {CommonSharedSource} from "./CommonOperatingEvidencePanel";
+import type {CommonCanvasEvidence} from "../workspace/commonFitAdapter";
 import {useCallback,useEffect,useState,lazy,Suspense,type ReactNode} from "react";
 import {mechanisms,mechanismCases} from "../engineering/mechanisms";
 import {readProject,type LocalDraft,type LocalProject} from "../engineering/project";
@@ -57,7 +58,8 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   const [sharedGeometry,setSharedGeometry]=useState<ImportedGeometry|null>(null);
   const [sharedPipingGeometry,setSharedPipingGeometry]=useState<ImportedGeometry|null>(null);
   const [commonShared,setCommonShared]=useState<CommonSharedSource|null>(null),[commonOpen,setCommonOpen]=useState(false),[commonMounted,setCommonMounted]=useState(false);
-  const sharePipingGeometry=useCallback((g:ImportedGeometry|null)=>{setSharedPipingGeometry(g);setCommonShared(g?{source:g,workingRevision:0}:null)},[]);
+  const [commonCanvas,setCommonCanvas]=useState<CommonCanvasEvidence|null>(null);
+  const sharePipingGeometry=useCallback((g:ImportedGeometry|null)=>{setSharedPipingGeometry(g);setCommonCanvas(null);setCommonShared(g?{source:g,workingRevision:0}:null)},[]);
   const shareWorkingEvidence=useCallback((g:ImportedGeometry,working:SpatialTopology,workingRevision:number,open:boolean)=>{
     // Explicit sharing adopts a working topology into the common evidence
     // workspace only; existing AIV/FIP source graphs remain separate.
@@ -148,13 +150,13 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
     {desktop&&<label className="uxg-reference-picker">Reference<select aria-label="Reference mechanism" value={references.includes(selected)?selected:""} onChange={e=>{if(e.target.value)select(e.target.value)}}><option value="">MECH / REC / RS</option>{references.map(x=><option key={x}>{x}</option>)}</select></label>}
     {desktop&&<DesktopModeBar view={desktopMode} onView={v=>{setDesktopMode(v);setDockOpen(v==="results")}}/>}</div>
     {!screening&&commonShared&&<div className="local-actions"><button aria-expanded={commonOpen} onClick={()=>{setCommonMounted(true);setCommonOpen(v=>!v)}}>{commonOpen?"Hide common operating evidence":"Open common operating evidence"}</button><span>Common source: {commonShared.source.draft.source.fileName} · working rev {commonShared.workingRevision}</span></div>}
-    {!screening&&commonShared&&commonMounted&&<div hidden={!commonOpen}><Suspense fallback={<p role="status">Loading common source evidence…</p>}><CommonOperatingEvidencePanel shared={commonShared}/></Suspense></div>}
+    {!screening&&commonShared&&commonMounted&&<div hidden={!commonOpen}><Suspense fallback={<p role="status">Loading common source evidence…</p>}><CommonOperatingEvidencePanel shared={commonShared} onCanvasEvidence={setCommonCanvas}/></Suspense></div>}
     <div role="tabpanel" id={idPrefix+"-panel"} aria-labelledby={idPrefix+"-"+selected}>
       {!screening&&selected==="all"&&<Suspense fallback={<p>Loading measured history diagnostic…</p>}><MeasuredHistoryDiagnosticPanel/></Suspense>}
       {!screening&&selected==="all"&&<Suspense fallback={<p>Loading signed stress diagnostic…</p>}><StressDamageDiagnosticPanel/></Suspense>}
       {desktop&&selected==="FIT"&&!fitNetworkOpen&&fitPlantQuickNav}
       {!screening&&selected==="FIT"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={fitNetworkOpen} onClick={()=>{setFitNetworkMounted(true);setFitNetworkOpen(v=>!v);}}>{fitNetworkOpen?"Return to existing FIT calculator":"Open FIT network modal editor"}</button></div>}
-      {!screening&&fitNetworkMounted&&<div hidden={!fitNetworkOpen||selected!=="FIT"}><Suspense fallback={<p>Loading continuous modal candidate…</p>}><FitNetworkModalPanel geometry={sharedGeometry} onSharePipingGeometry={sharePipingGeometry} onShareWorkingEvidence={shareWorkingEvidence}/></Suspense></div>}
+      {!screening&&fitNetworkMounted&&<div hidden={!fitNetworkOpen||selected!=="FIT"}><Suspense fallback={<p>Loading continuous modal candidate…</p>}><FitNetworkModalPanel geometry={sharedGeometry} onSharePipingGeometry={sharePipingGeometry} onShareWorkingEvidence={shareWorkingEvidence} commonCanvasEvidence={commonCanvas}/></Suspense></div>}
       {!screening&&selected==="AIV"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={flareOpen} onClick={()=>{setFlareMounted(true);setFlareOpen(v=>!v);}}>{flareOpen?"Return to single-device calculator":"Open flare network editor"}</button></div>}
       {!screening&&flareMounted&&<div hidden={!flareOpen||selected!=="AIV"}><Suspense fallback={<p>Loading local flare workspace…</p>}><FlareNetworkPanel geometry={sharedGeometry} pipingGeometry={sharedPipingGeometry}/></Suspense></div>}
       {!screening&&selected==="FIP"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={fipOpen} onClick={()=>{setFipMounted(true);setFipOpen(v=>!v);}}>{fipOpen?"Return to legacy FIP calculator":"Open FIP acoustic network editor"}</button></div>}
