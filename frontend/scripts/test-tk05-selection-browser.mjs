@@ -83,12 +83,17 @@ try{for(const count of counts){
    const anchor=await svg.evaluate(el=>{const r=el.getBoundingClientRect(),nodes=[...el.querySelectorAll('[data-layer="nodes"] > [data-spatial-entity]')].map(n=>{const q=n.querySelector(':scope > [data-hit-target]').getBoundingClientRect();return {label:n.getAttribute('aria-label'),x:q.x+q.width/2,y:q.y+q.height/2}}).filter(n=>n.x>r.left+60&&n.x<r.right-60&&n.y>r.top+45&&n.y<r.bottom-45);return nodes[Math.floor(nodes.length/2)]});assert.ok(anchor);
    await p.mouse.move(anchor.x,anchor.y);await p.mouse.wheel(0,-300);await paint(p);assert.ok(parseFloat(await spatial.locator('.spatial-zoom-readout').textContent())>100,'Wheel zoom must actually change scale');
    const after=await svg.getByRole('button',{name:anchor.label,exact:true}).locator('[data-hit-target]').boundingBox();assert.ok(after);const wheelAnchorDriftPx=Math.hypot(after.x+after.width/2-anchor.x,after.y+after.height/2-anchor.y);if(!baseline)assert.ok(wheelAnchorDriftPx<=1.5,'Wheel anchor displaced '+wheelAnchorDriftPx+' px');
-   await btn('Fit graph').click();for(let k=0;k<17;k++)await btn('Zoom +').click();await paint(p);
-   const isolated=(await points(svg)).filter(x=>x.neighbours===1);assert.ok(isolated.length>=2,'Need two isolated visible targets '+count+'/'+inspector+' actual '+isolated.length);
+   await btn('Fit graph').click();await paint(p);
+   // The maximum zoom can place every glyph outside the viewport on a long
+   // route. Use the first actual centre-zoom tier with two isolated visible
+   // targets instead of assuming 1800% always leaves usable entities.
+   let isolated=[];const isolatedTiers=[];
+   for(let k=0;k<=17;k++){if(k)await btn('Zoom +').click();await paint(p);isolated=(await points(svg)).filter(x=>x.neighbours===1);const zoom=await spatial.locator('.spatial-zoom-readout').textContent();isolatedTiers.push({zoom,visibleIsolated:isolated.length});if(isolated.length>=2)break}
+   assert.ok(isolated.length>=2,'Need two isolated visible targets '+count+'/'+inspector+' tiers '+JSON.stringify(isolatedTiers));
    const two=[isolated[Math.floor(isolated.length/3)],isolated[Math.floor(isolated.length*2/3)]],direct=[];
    for(let i=0;i<N;i++){const target=two[i%2];if(await selected(p)===target.id){const other=two[(i+1)%2];await p.mouse.click(other.x,other.y);await paint(p)}await arm(p,'selected',target.id);await p.mouse.click(target.x,target.y);direct.push(await trace(p));assert.equal(await selected(p),target.id);assert.equal(await menu.count(),0)}
-   rows.push({inspector,wheelAnchorDriftPx,directClickToSelectedPaint:summary(direct),ambiguousClickToChooserPaint:summary(chooser),chooserConfirmationToSelectedPaint:summary(confirmed),pointerEndToEnd:summary(e2e),candidateCounts,raw:{direct,chooser,confirmed,e2e}});
-   console.log(JSON.stringify({count,nodeCount,inspector,wheelAnchorDriftPx,direct:summary(direct),chooser:summary(chooser),confirmed:summary(confirmed),e2e:summary(e2e),candidateRange:[Math.min(...candidateCounts),Math.max(...candidateCounts)],cancellation}));
+   rows.push({inspector,wheelAnchorDriftPx,isolatedTiers,isolatedTargetIds:two.map(x=>x.id),directClickToSelectedPaint:summary(direct),ambiguousClickToChooserPaint:summary(chooser),chooserConfirmationToSelectedPaint:summary(confirmed),pointerEndToEnd:summary(e2e),candidateCounts,raw:{direct,chooser,confirmed,e2e}});
+   console.log(JSON.stringify({count,nodeCount,inspector,wheelAnchorDriftPx,isolatedTiers,isolatedTargetIds:two.map(x=>x.id),direct:summary(direct),chooser:summary(chooser),confirmed:summary(confirmed),e2e:summary(e2e),candidateRange:[Math.min(...candidateCounts),Math.max(...candidateCounts)],cancellation}));
   }
   assert.equal(sha(await download('Export working topology evidence')),sha(topo));assert.equal(sha(await download('Download original UXML')),sha(bytes));assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   results.push({authoredJoints:count,spatialNodes:nodeCount,rows,cancellation,sourceAndTopologyUnchanged:true,errors,external});
