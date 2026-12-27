@@ -1,4 +1,5 @@
 import {authoredExportWithEndpointCustody as authoredExport,canonicalAuthorSupportStation} from '../engineering/uxml/directEndpointCustody';
+import {placeAssembly} from '../engineering/uxml/directAssemblies';
 import {emptyPrecision} from './DirectPrecisionPanel';
 import {useCanvasWorkspaceBudget} from './useCanvasWorkspaceBudget';
 import {ViewportFullscreen} from './ViewportFullscreen';
@@ -74,7 +75,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
  const [metric,Metric]=useState({clickDrag:0,dropdown:0,checkbox:0,fieldEntries:0,scheduleCells:0,keyDown:0,rawPointerDown:0});
  const dirty=useRef(new WeakSet<EventTarget>()),lastDrag=useRef(0);
  const tick=(key:keyof typeof metric,n=1)=>Metric(m=>({...m,[key]:m[key]+n}));
- const [directMode,DirectMode]=useState<DirectMode>('select');
+ const [directMode,DirectMode]=useState<DirectMode|'assembly'>('select');
  const [checksRequest,ChecksRequest]=useState(0);
  const [reviewProfileId,ReviewProfileId]=useState('');
  const [precision,Precision]=useState(emptyPrecision);
@@ -321,7 +322,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
   mode:directMode,
   setMode:(m,openPalette=true)=>{
    HoverStation(null);DirectMode(m);Place(false);
-   if((m==='pipe'||m==='component'&&directPlacement.extend)&&view==='iso')preset('xy');
+   if((m==='pipe'||m==='assembly'||m==='component'&&directPlacement.extend)&&view==='iso')preset('xy');
    if(m==='component'&&openPalette)setDock({paletteOpen:true,paletteTab:'components'});
    if(m==='support'&&openPalette)setDock({paletteOpen:true,paletteTab:'supports'});
   },
@@ -423,6 +424,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
      <button onClick={()=>SetCanvasView(v=>zoomCanvas(v,0.8))}>Zoom +</button>
      <button onClick={()=>SetCanvasView(v=>zoomCanvas(v,1.25))}>Zoom −</button>
      <button onClick={fit}>Fit drawing</button>
+     {tab==='direct'&&directMode==='assembly'&&<small role="status" aria-label="Assembly canvas mode">Assembly: {precision.templateName} · drag from port · Esc to stop</small>}
      {activeMethod!=='DIRECT'&&<span className="cfdei-method-advisory" role="status" aria-label="Canvas calculation review status"
       data-method-scope={activeMethod} data-method-revision={methodOverlay?.modelRevision} data-method-epoch={methodOverlay?.computedAtEpoch}
       data-method-status={methodOverlay?.status??'refreshing'} title="Geometry warnings only; calculation inputs, solver results and engagement are separate. Amber marks model warnings, never utilization or failure.">
@@ -440,16 +442,16 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
      showCursorCoords
      triad={{orientation:viewToOrientation(view),onPreset:o=>preset(orientationToView(o))}}
      label="Blank piping drawing canvas"
-     onKeyDown={e=>{if(e.key==='Escape'){Place(false);S(null);Cad(null);EditTarget('');HoverStation(null);stroke.current=null;DirectStroke([])}if(e.key==='Home'){fit();e.preventDefault()}}}
+     onKeyDown={e=>{if(e.key==='Escape'){if(directMode==='assembly')DirectMode('select');Place(false);S(null);Cad(null);EditTarget('');HoverStation(null);stroke.current=null;DirectStroke([])}if(e.key==='Home'){fit();e.preventDefault()}}}
      onPointerDownBackground={(pt,e)=>{
-      if(tab==='direct'&&(directMode==='pipe'||directMode==='component'&&directPlacement.extend)){
+      if(tab==='direct'&&(directMode==='pipe'||directMode==='assembly'||directMode==='component'&&directPlacement.extend)){
        tryChange(()=>{const q=directPoint(pt,true);stroke.current={id:e.pointerId,points:[q]};DirectStroke([q]);e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();});
       }
      }}
      onPointerMoveCanvas={pt=>{
       const r=stroke.current;
       if(r){
-       try{const q=directPoint(pt,false);r.points=r.move?[r.points[0]!,q]:appendDirectPoint(r.points,q);DirectStroke(r.points);}catch{/* ignore */}
+       try{const q=directPoint(pt,false);if(directMode==='assembly'&&!r.move){const t=precision.templates.find(t=>t.name===precision.templateName),start=r.points[0]!;if(t&&distance(start,q)>1e-8){const end=plus(start,scale(unit(sub(q,start)),t.rows.reduce((n,row)=>n+row.length,0)));DirectStroke([start,end]);}return;}r.points=r.move?[r.points[0]!,q]:appendDirectPoint(r.points,q);DirectStroke(r.points);}catch{/* ignore */}
        return;
       }
       if(tab==='direct'&&(directMode==='support'||directMode==='component'&&!directPlacement.extend)){
@@ -465,7 +467,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
       if(r?.id===e.pointerId){
        stroke.current=null;DirectStroke([]);lastDrag.current=Date.now();tick('clickDrag');
        if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
-       tryChange(()=>{const q=directPoint(pt,!r.move);if(!r.move&&r.points.length===1&&distance(r.points[0]!,q)<1e-6&&r.points[0]!.nodeId){S({kind:'node',id:r.points[0]!.nodeId!});return;}if(r.move){commit(directEditPipeEnd(draft,r.move.id,r.move.side,q),'Moved exact pipe endpoint')}else if(directMode==='component'&&directPlacement.extend){const start=r.points[0]!,dir=unit(sub(q,start)),end=plus(start,scale(dir,directPlacement.length));const target=q.nodeId&&distance(q,end)<1e-6?q:end;const placed=directStandaloneFitting(draft,defaults,start,target,directPlacement);commit(placed.draft,'Placed exact standalone fitting '+placed.id);S({kind:'node',id:placed.endId});Precision(v=>({...v,startId:placed.endId}));}else{const pts=appendDirectPoint(r.points,q,!!q.nodeId);if(pts.length<2)throw Error('Drag at least one snapped pipe segment');commit(directRoute(draft,defaults,pts),'Committed '+(pts.length-1)+' route segments from one gesture')}});
+       tryChange(()=>{const q=directPoint(pt,!r.move);if(!r.move&&r.points.length===1&&distance(r.points[0]!,q)<1e-6&&r.points[0]!.nodeId){S({kind:'node',id:r.points[0]!.nodeId!});return;}if(r.move){commit(directEditPipeEnd(draft,r.move.id,r.move.side,q),'Moved exact pipe endpoint')}else if(directMode==='assembly'){const template=precision.templates.find(t=>t.name===precision.templateName);if(!template)throw Error('Select a reviewed assembly first');const placed=placeAssembly(draft,defaults,r.points[0]!,sub(q,r.points[0]!),template,precision.independent);commit(placed.draft,'Placed reviewed assembly '+template.name+' · '+placed.generated.length+' members');S({kind:'node',id:placed.endId});Precision(v=>({...v,startId:placed.endId,independent:false}));}else if(directMode==='component'&&directPlacement.extend){const start=r.points[0]!,dir=unit(sub(q,start)),end=plus(start,scale(dir,directPlacement.length));const target=q.nodeId&&distance(q,end)<1e-6?q:end;const placed=directStandaloneFitting(draft,defaults,start,target,directPlacement);commit(placed.draft,'Placed exact standalone fitting '+placed.id);S({kind:'node',id:placed.endId});Precision(v=>({...v,startId:placed.endId}));}else{const pts=appendDirectPoint(r.points,q,!!q.nodeId);if(pts.length<2)throw Error('Drag at least one snapped pipe segment');commit(directRoute(draft,defaults,pts),'Committed '+(pts.length-1)+' route segments from one gesture')}});
       }
      }}
      onPointerCancel={()=>{stroke.current=null;DirectStroke([]);HoverStation(null)}}
@@ -484,7 +486,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
       if(kind==='support'){placeDirect(pt,'support',value)}else if(kind==='component'){placeDirect(pt,'component',defaults.supportPreset,value as DirectInlineKind)}
      }}
      onPoint={(pt,e)=>{
-      if(tab==='direct'&&directMode==='component'&&directPlacement.extend)return;
+      if(tab==='direct'&&(directMode==='assembly'||directMode==='component'&&directPlacement.extend))return;
       if(tab==='direct'&&(directMode==='support'||directMode==='component')){
        const g=(e.target as Element).closest('[data-author-entity]'),m=g?.getAttribute('aria-label')?.match(/^Drawn component (\S+) /);
        placeDirect(pt,directMode,defaults.supportPreset,directPlacement.kind,g?.getAttribute('data-host-pipe-id')??m?.[1]);return;
@@ -499,7 +501,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
        const color=tab==='operating'&&opIds.includes(c.id)?'#4ade80':selected?.kind==='component'&&selected.id===c.id?'#fde047':c.kind==='PIPE'?'#38bdf8':c.kind==='ELBOW'?'#facc15':c.kind==='OLET'?'#f472b6':c.kind==='RIGID'?'#c084fc':specialtyKinds.includes(c.kind)?'#c4b5fd':'#fbbf24';
        const issue=advisory('component',c.id);
        const compStatus:GlyphStatus=c.kind==='ELBOW'&&!isTrueArcElbow(c)?'held':tab==='operating'&&opIds.includes(c.id)?'reviewed':'declared';
-       return <PipingComponentSvg key={c.id} component={c} paths={componentPaths(c).map(path=>path.map(p))} color={color} isSelected={selected?.kind==='component'&&selected.id===c.id} lod={isLod} invScale={invScale} profile={draft.profiles.find(x=>x.id===c.profileId)} secondaryProfile={draft.profiles.find(x=>x.id===c.secondaryProfileId)} pxPerMm={pxPerMm} status={compStatus} advisoryLabel={issue?.label} onSelect={e=>{if(tab==='direct'&&(directMode==='support'||directMode==='component'))return;e.stopPropagation();selectMember(c.id,e)}}/>;
+       return <PipingComponentSvg key={c.id} component={c} paths={componentPaths(c).map(path=>path.map(p))} color={color} isSelected={selected?.kind==='component'&&selected.id===c.id} lod={isLod} invScale={invScale} profile={draft.profiles.find(x=>x.id===c.profileId)} secondaryProfile={draft.profiles.find(x=>x.id===c.secondaryProfileId)} pxPerMm={pxPerMm} status={compStatus} advisoryLabel={issue?.label} onSelect={e=>{if(tab==='direct'&&(directMode==='support'||directMode==='component'||directMode==='assembly'))return;e.stopPropagation();selectMember(c.id,e)}}/>;
       })}
 
       {draft.supports.map(s=>{
@@ -512,12 +514,12 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
         supportGraphic={{rows:authoredSupportGraphicRows(s.rows),start:a,end:b,odMm:draft.profiles.find(x=>x.id===c.profileId)?.odMm,orientation:viewToOrientation(view)}}
         selected={isSel} status="declared" badgeCount={s.rows.length} entityId={s.id}
         ariaLabel={'Drawn support '+s.id} dataAttributes={{'data-author-entity':'','data-host-pipe-id':s.hostPipeId,'data-method-advisory':advisory('support',s.id)?'warning':undefined}}
-        onClick={ev=>{if(tab==='direct'&&(directMode==='support'||directMode==='component'))return;ev.stopPropagation();S({kind:'support',id:s.id});}}
+        onClick={ev=>{if(tab==='direct'&&(directMode==='support'||directMode==='component'||directMode==='assembly'))return;ev.stopPropagation();S({kind:'support',id:s.id});}}
         onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();S({kind:'support',id:s.id});}}}
         title={`${s.id} · ${s.rows.map(r=>r.kind).join(' + ')} @ ${s.hostPipeId} (${s.stationMm.toFixed(1)} mm)${advisory('support',s.id)?' · Model advisory: '+advisory('support',s.id)?.label:''}`}>{advisory('support',s.id)&&<text x={11} y={-11} fontSize={9} fill='#fbbf24' data-method-warning='true' pointerEvents='none'>!</text>}</ScreenSpaceSymbol>;
       })}
 
-      {(tab!=='direct'||directMode==='pipe'||directMode==='component'&&directPlacement.extend?draft.nodes:[]).map(n=>{
+      {(tab!=='direct'||directMode==='pipe'||directMode==='assembly'||directMode==='component'&&directPlacement.extend?draft.nodes:[]).map(n=>{
        const actual=p(n),q=jointHandles.get(n.id)??actual,deg=physicalDegree.get(n.id)??0;
        const isSel=selected?.kind==='node'&&selected.id===n.id;
        const gKind=deg<=1?'NODE_ENDPOINT':'NODE_JUNCTION';
@@ -526,7 +528,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
         <ScreenSpaceSymbol x={q.x} y={q.y} invScale={invScale} kind={compactJoints&&deg>1&&!isSel?'NODE_JUNCTION':gKind}
          color="#7dd3fc" selected={isSel} status="declared" entityId={n.id}
          ariaLabel={'Authored joint '+n.id} dataAttributes={{'data-author-entity':'','data-method-advisory':advisory('node',n.id)?'warning':undefined}}
-         onPointerDown={tab==='direct'&&(directMode==='pipe'||directMode==='component'&&directPlacement.extend)?e=>{if(e.button!==0||e.shiftKey)return;e.stopPropagation();e.preventDefault();const q={...n,nodeId:n.id};stroke.current={id:e.pointerId,points:[q]};DirectStroke([q]);svgRef.current?.setPointerCapture(e.pointerId);}:undefined}
+         onPointerDown={tab==='direct'&&(directMode==='pipe'||directMode==='assembly'||directMode==='component'&&directPlacement.extend)?e=>{if(e.button!==0||e.shiftKey)return;e.stopPropagation();e.preventDefault();const q={...n,nodeId:n.id};stroke.current={id:e.pointerId,points:[q]};DirectStroke([q]);svgRef.current?.setPointerCapture(e.pointerId);}:undefined}
          onClick={ev=>{ev.stopPropagation();selectJoint(n.id);}}
          onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectJoint(n.id);}}}
          title={`${n.id} (${fmt(n.x)}, ${fmt(n.y)}, ${fmt(n.z)}) mm${advisory('node',n.id)?' · Model advisory: '+advisory('node',n.id)?.label:''}`}>{advisory('node',n.id)&&<text x={9} y={-9} fontSize={9} fill='#fbbf24' data-method-warning='true' pointerEvents='none'>!</text>}</ScreenSpaceSymbol>

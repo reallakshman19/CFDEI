@@ -18,7 +18,7 @@ export type DirectToolsProps={
  draft:AuthorDraft;defaults:DirectDefaults;defaultSource:string;
  precision?:PrecisionSession;setPrecision?:(patch:Partial<PrecisionSession>)=>void;focusExact?:(point:PointMm)=>void;
  setDefaults:(x:Partial<DirectDefaults>)=>void;resetLineDefaults?:(line?:string)=>void;resetProjectDefaults?:()=>void;
- mode:DirectMode;setMode:(m:DirectMode,openPalette?:boolean)=>void;
+ mode:DirectMode|'assembly';setMode:(m:DirectMode|'assembly',openPalette?:boolean)=>void;
  placement:InlinePlacement;setPlacement:(p:InlinePlacement)=>void;
  onInspectorTabChange?:()=>void;
  selected:DirectSelection;select:(s:DirectSelection)=>void;
