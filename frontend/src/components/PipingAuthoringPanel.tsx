@@ -1,3 +1,4 @@
+import {useCanvasWorkspaceBudget} from './useCanvasWorkspaceBudget';
 import {ViewportFullscreen} from './ViewportFullscreen';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useStore} from 'zustand';
@@ -80,7 +81,9 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
  const [hoverStation,HoverStation]=useState<{hostId:string;stationMm:number;lengthMm:number;pt:PointMm;kind:string}|null>(null);
  const [exactSegLen,ExactSegLen]=useState('');
  const [labelFilter,LabelFilter]=useState<'all'|'selected'|'critical'|'none'>('all');
- const [showWorkTools,ShowWorkTools]=useState(false);
+ const [showWorkTools,ShowWorkTools]=useState(false),[advancedTools,AdvancedTools]=useState(()=>typeof window==='undefined'||window.innerWidth>=1200);
+ const advancedToolsTouched=useRef(false);
+ useEffect(()=>{const sync=()=>{if(!advancedToolsTouched.current)AdvancedTools(window.innerWidth>=1200)};window.addEventListener('resize',sync);return()=>window.removeEventListener('resize',sync)},[]);
  const stroke=useRef<{id:number;points:DirectPoint[];move?:{id:string;side:'from'|'to'}}|null>(null);
 
  const [tab,Tab]=useState<Tab>('direct'),[profile,Profile]=useState<ProfileForm>(blankProfile),[joint,Joint]=useState({id:'',x:'',y:'',z:''}),[component,Component]=useState<ComponentForm>(blankComp),[support,Support]=useState<SupportForm>(blankSupport),[role,Role]=useState<Role>('from'),[view,V]=useState<View>('iso'),[plane,Plane]=useState('0'),[snap,Snap]=useState('100'),[place,Place]=useState(false),[labels,L]=useState(true),[separate,Separate]=useState(false),[axisStart,AxisStart]=useState(''),[axisDir,AxisDir]=useState('X+'),[axisLength,AxisLength]=useState(''),[status,T]=useState(''),[error,E]=useState(''),[preview,P]=useState<ReturnType<typeof authoredExport>|null>(null);
@@ -322,6 +325,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
  };
 
  const anyDirectDockOpen=tab==='direct'&&(docks.paletteOpen||docks.inspectorOpen||docks.tableOpen);
+ useCanvasWorkspaceBudget(canvasRef,'.cfdei-cad-workbench');
  const showLeftDock=(tab==='direct'&&docks.paletteOpen)||(tab!=='direct'&&!docks.focusMode);
  const showRightDock=(tab==='direct'&&docks.inspectorOpen)||(tab!=='direct'&&!docks.focusMode);
  const routeDiff=directStroke.length>=2?sub(directStroke[directStroke.length-1]!,directStroke[directStroke.length-2]!):null;
@@ -336,20 +340,20 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
 
   {/* Compact Unified CAD Header */}
   <header className="cfdei-cad-header">
-   <div className="local-actions" style={{flex:'1 1 100%',justifyContent:'space-between',gap:'6px 10px'}}>
+   <div className="local-actions cfdei-cad-project-row">
     <div className="local-actions">
-     <button onClick={onClose}>Return to FIT workspace</button>
+     <button aria-label="Return to FIT workspace" onClick={onClose}>Return to FIT</button>
      <h2>3D Piping Workbench</h2>
-     <strong data-author-count style={{fontSize:'11.5px',color:'#a5f3fc'}}>{draft.nodes.length} authored joints · {draft.components.length} components · {draft.supports.length} supports · {draft.supports.reduce((s,r)=>s+r.rows.length,0)} rows · {draft.profiles.length} profiles</strong>
+     <strong data-author-count title="Authored joints, components, supports, support rows and profiles" style={{fontSize:'11.5px',color:'#a5f3fc'}}>{draft.nodes.length} authored joints · {draft.components.length} components · {draft.supports.length} supports · {draft.supports.reduce((s,r)=>s+r.rows.length,0)} rows · {draft.profiles.length} profiles</strong>
     </div>
-    <div className="local-actions" style={{fontSize:'11px'}}>
+    <div className="local-actions cfdei-cad-project-fields" style={{fontSize:'11px'}}>
      <label style={{display:'inline-flex',alignItems:'center',gap:'4px',margin:0}}>Name<input aria-label="Authored model name" value={draft.name} onChange={e=>changeModel({name:e.target.value})} style={{width:'150px',padding:'3px 6px',fontSize:'11px'}}/></label>
      <label style={{display:'inline-flex',alignItems:'center',gap:'4px',margin:0}}>Basis<input aria-label="Authored model basis" value={draft.basis} onChange={e=>changeModel({basis:e.target.value})} style={{width:'180px',padding:'3px 6px',fontSize:'11px'}}/></label>
     </div>
    </div>
    <div className="cfdei-cad-toolbar">
-    {(['direct','profiles','joints','components','cad','supports','topofix','operating','review'] as Tab[]).map(t=>(
-     <button key={t} aria-pressed={tab===t} onClick={()=>{
+    {((tab==='direct'&&!advancedTools?['direct','review']:['direct','profiles','joints','components','cad','supports','topofix','operating','review']) as Tab[]).map(t=>(
+     <button key={t} aria-label={({direct:'Direct model',profiles:'Profiles',joints:'Draw joints',components:'Draw components',cad:'CAD tools',supports:'Place supports',topofix:'TopoFix drawing',operating:'Operating data',review:'Review / export'})[t]} aria-pressed={tab===t} onClick={()=>{
       HoverStation(null);Tab(t);
       if(t==='direct'){
        Place(false);DirectFrame(frameFor(view));SetCanvasView(INITIAL_VIEW);
@@ -357,25 +361,26 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
       }else if(docks.focusMode){
        modelStore.getState().toggleFocusMode(false);
       }
-     }}>{({direct:'Direct model',profiles:'Profiles',joints:'Draw joints',components:'Draw components',cad:'CAD tools',supports:'Place supports',topofix:'TopoFix drawing',operating:'Operating data',review:'Review / export'})[t]}</button>
+     }}>{({direct:'Direct',profiles:'Profiles',joints:'Joints',components:'Components',cad:'CAD tools',supports:'Supports',topofix:'TopoFix',operating:'Operating',review:'Review / export'})[t]}</button>
     ))}
+    {tab==='direct'&&<button aria-expanded={advancedTools} aria-label="Advanced authoring tools" onClick={()=>{advancedToolsTouched.current=true;AdvancedTools(v=>!v)}}>{advancedTools?'Less tools':'More tools'}</button>}
     <span className="cfdei-dock-sep"/>
     {tab==='direct'&&<>
      {(['select','pipe','component','support'] as const).map(m=>(
-      <button key={m} aria-pressed={directMode===m} onClick={()=>directProps.setMode(m)}>{{select:'Select',pipe:'Draw pipe',component:'Place fitting',support:'Place support'}[m]}</button>
+      <button key={m} aria-label={{select:'Select',pipe:'Draw pipe',component:'Place fitting',support:'Place support'}[m]} aria-pressed={directMode===m} onClick={()=>directProps.setMode(m)}>{{select:'Select',pipe:'Pipe',component:'Fitting',support:'Support'}[m]}</button>
      ))}
      <span className="cfdei-dock-sep"/>
      <button aria-pressed={docks.paletteOpen} onClick={()=>setDock({paletteOpen:!docks.paletteOpen})}>Palette</button>
-     <button aria-pressed={docks.inspectorOpen} onClick={()=>{ChecksRequest(0);setDock({inspectorOpen:!docks.inspectorOpen})}}>Project setup</button>
-     <button onClick={()=>{setDock({inspectorOpen:true});ChecksRequest(v=>v+1)}}>Model checks</button>
-     <button aria-pressed={docks.tableOpen} onClick={()=>setDock({tableOpen:!docks.tableOpen})}>Master table</button>
+     <button aria-label="Project setup" aria-pressed={docks.inspectorOpen} onClick={()=>{ChecksRequest(0);setDock({inspectorOpen:!docks.inspectorOpen})}}>Setup</button>
+     <button aria-label="Model checks" onClick={()=>{setDock({inspectorOpen:true});ChecksRequest(v=>v+1)}}>Checks</button>
+     <button aria-label="Master table" aria-pressed={docks.tableOpen} onClick={()=>setDock({tableOpen:!docks.tableOpen})}>Table</button>
      {anyDirectDockOpen&&<button onClick={()=>setDock({paletteOpen:false,inspectorOpen:false,tableOpen:false})}>Collapse docks</button>}
     </>}
     <span className="cfdei-dock-sep"/>
-    <button disabled={!history.length} onClick={undo}>Undo authoring</button>
-    <button disabled={!future.length} onClick={redo}>Redo authoring</button>
-    <button onClick={()=>safeDownload('CFDEI-piping-authoring.json',JSON.stringify(draft,null,2))}>Save authoring draft JSON</button>
-    <label className="local-file" style={{display:'inline-flex',flexDirection:'row',alignItems:'center',gap:'5px',padding:'2px 7px',fontSize:'11px',margin:0,whiteSpace:'nowrap'}}>Restore authoring draft<input aria-label="Restore authoring draft JSON" type="file" accept=".json" style={{width:'155px',padding:'2px',fontSize:'10.5px'}} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void loadDraft(f)}}/></label>
+    <button aria-label="Undo authoring" disabled={!history.length} onClick={undo}>Undo</button>
+    <button aria-label="Redo authoring" disabled={!future.length} onClick={redo}>Redo</button>
+    <button aria-label="Save authoring draft JSON" onClick={()=>safeDownload('CFDEI-piping-authoring.json',JSON.stringify(draft,null,2))}>Save draft</button>
+    <label className="local-file cfdei-restore-file" title="Restore a saved authoring draft JSON">Restore draft<input aria-label="Restore authoring draft JSON" type="file" accept=".json" style={{width:'155px',padding:'2px',fontSize:'10.5px'}} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void loadDraft(f)}}/></label>
     {tab==='direct'&&<button aria-pressed={showWorkTools} onClick={()=>ShowWorkTools(v=>!v)}>Options</button>}
    </div>
   </header>

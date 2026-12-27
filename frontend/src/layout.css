@@ -565,3 +565,72 @@
    inherit numeric-field widths in this compact engineering inspector. */
 .uxg-mechanisms .op-doffs input[type=radio]{width:auto;max-width:none;min-width:0;flex:0 0 auto}
 .uxg-mechanisms .op-doffs label:has(input[type=radio]){white-space:nowrap;min-width:max-content}
+
+/* TK05 viewport-first: compact accessible ribbon, bounded drawing height.
+   All detailed controls remain available, with no horizontal toolbar scroll.
+   This only applies while the retained FIT CAD/source workspace is visible. */
+@media(min-width:900px){
+ .desktop-shell:has([data-cad-active="true"]:not([hidden] *)){max-width:none!important;padding-inline:4px!important}
+ .desktop-shell:has([data-cad-active="true"]:not([hidden] *)) .uxg-navigation-strip{gap:3px;padding:2px 0;min-height:26px}
+ .desktop-shell:has([data-cad-active="true"]:not([hidden] *)) .uxg-navigation-strip button{padding:3px 5px!important;font-size:10.5px!important;min-height:23px;line-height:1.1}
+ .desktop-shell:has([data-cad-active="true"]:not([hidden] *)) .uxg-navigation-strip :is(.mechanism-tabs,.uxg-mode-bar,.uxg-segments){gap:3px;margin:0;min-width:0}
+ .desktop-shell:has([data-cad-active="true"]:not([hidden] *)) .uxg-navigation-strip .uxg-reference-picker{font-size:10px;gap:2px}
+ .desktop-shell:has([data-cad-active="true"]:not([hidden] *)) .uxg-reference-picker select{max-width:95px;font-size:10px;padding:2px}
+ .uxg-mechanisms [data-cad-active="true"]{padding:2px!important}
+ .uxg-mechanisms [data-cad-active="true"] :is(.cfdei-cad-workbench,.spatial-topology){padding:3px!important;margin:0!important}
+ .uxg-mechanisms .cfdei-cad-workbench{gap:3px}
+ .uxg-mechanisms .cfdei-cad-header{padding:3px 5px;gap:3px;align-items:center}
+ .uxg-mechanisms .cfdei-cad-header .local-actions{margin:0;gap:3px 5px;align-items:center}
+ .uxg-mechanisms .cfdei-cad-project-row{flex:1 1 100%;justify-content:space-between;min-width:0}
+ .uxg-mechanisms .cfdei-cad-project-row h2{font-size:12px;line-height:1.1}
+ .uxg-mechanisms .cfdei-cad-project-row [data-author-count]{font-size:10px!important;white-space:normal}
+ .uxg-mechanisms .cfdei-cad-project-fields input{width:110px!important;padding:2px 4px!important;font-size:10px!important}
+ .uxg-mechanisms .cfdei-cad-toolbar{gap:3px;flex:1 1 100%}
+ .uxg-mechanisms :is(.cfdei-cad-header,.spatial-title,.spatial-toolbar,.cfdei-cad-stage-hud-top,.cfdei-cad-stage-hud-right,.cfdei-spatial-float) button{padding:3px 5px!important;font-size:10.5px!important;min-height:23px;line-height:1.15;white-space:nowrap}
+ .uxg-mechanisms .cfdei-cad-toolbar .local-file{font-size:10px!important;padding:1px 4px!important;gap:3px!important}
+ .uxg-mechanisms .cfdei-cad-toolbar input[type=file]{width:108px!important;max-width:108px;font-size:10px!important}
+ .uxg-mechanisms .authoring-controls{gap:3px 7px;padding:1px 4px!important;font-size:10px!important}
+ .uxg-mechanisms .authoring-controls label{font-size:10px;gap:3px}
+ .uxg-mechanisms .authoring-controls input[type=number]{width:56px}
+ .uxg-mechanisms .cfdei-cad-stage-hud-top{right:auto;max-width:calc(100% - 16px);padding:2px 4px;gap:3px;top:5px;left:5px}
+ .uxg-mechanisms .cfdei-cad-stage-hud-right{padding:2px 4px;bottom:5px;right:5px;gap:3px}
+ .uxg-mechanisms .spatial-title{gap:2px 6px;align-items:center}
+ .uxg-mechanisms .spatial-title .local-actions{margin:0;gap:3px;align-items:center}
+ .uxg-mechanisms .spatial-title h2{font-size:13px;line-height:1.15;margin:0}
+ .uxg-mechanisms .spatial-model-summary{margin:2px 0;gap:3px 6px;font-size:10px;line-height:1.2}
+ .uxg-mechanisms .spatial-model-summary strong{font-size:12px}
+ .uxg-mechanisms .spatial-topology :is(.spatial-connected,.spatial-gap-message){font-size:10.5px;line-height:1.2;padding:3px 5px;margin:2px 0}
+ .uxg-mechanisms .spatial-toolbar{margin-top:2px;gap:3px;padding:3px}
+ .uxg-mechanisms .spatial-toolgroup{gap:3px;padding-right:4px}
+ .uxg-mechanisms .spatial-overlays{padding:2px 1px;gap:3px 7px;font-size:10px}
+ .uxg-mechanisms .spatial-overlays label{font-size:10px;gap:3px}
+ .uxg-mechanisms .spatial-overlays select{font-size:10px;min-height:23px;padding:2px 4px;width:auto}
+ .uxg-mechanisms .cfdei-spatial-float{padding:2px;gap:3px;top:5px;right:5px}
+ /* Budget accounts for actual visible header/navigation/results dock. */
+ .uxg-mechanisms .authoring-grid.cfdei-cad-body .authoring-canvas.cfdei-cad-stage:not(:fullscreen):not(.cfdei-fullscreen-fallback)>svg[role=group],
+ .uxg-mechanisms .spatial-graph-grid .cfdei-spatial-stage:not(:fullscreen):not(.cfdei-fullscreen-fallback)>svg[role=group]{
+   height:var(--cfdei-canvas-budget,calc(100dvh - 155px))!important;min-height:260px!important;max-height:none!important
+ }
+ .uxg-mechanisms .cfdei-cad-workbench:has(.cfdei-cad-dock-bottom) .authoring-grid.cfdei-cad-body .authoring-canvas.cfdei-cad-stage:not(:fullscreen):not(.cfdei-fullscreen-fallback)>svg[role=group]{height:min(var(--cfdei-canvas-budget,calc(100dvh - 155px)),68dvh)!important}
+ .uxg-mechanisms :is(.cfdei-cad-dock-left,.cfdei-cad-dock-right,.spatial-explorer,.spatial-inspector){max-height:var(--cfdei-canvas-budget,calc(100dvh - 145px))}
+}
+@media(min-width:900px){
+ .uxg-mechanisms .cfdei-cad-project-fields label{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:3px!important;white-space:nowrap}
+ .uxg-mechanisms .cfdei-cad-toolbar .cfdei-restore-file{position:relative;display:inline-flex!important;align-items:center;min-height:23px;padding:3px 5px!important;line-height:1.1;cursor:pointer;border:1px solid #54738e;border-radius:4px;background:#223852;white-space:nowrap}
+ .uxg-mechanisms .cfdei-cad-toolbar .cfdei-restore-file input[type=file]{position:absolute;inset:0;width:100%!important;max-width:none;opacity:0;cursor:pointer}
+ .uxg-mechanisms .cfdei-cad-toolbar .cfdei-restore-file:focus-within{outline:2px solid #7dd3fc;outline-offset:2px}
+ .desktop-shell:has([data-cad-active="true"]:not([hidden] *)) .uxg-dock-head{padding:3px 6px;gap:4px;font-size:10.5px}
+ .desktop-shell:has([data-cad-active="true"]:not([hidden] *)) .uxg-dock-head button{min-height:22px;padding:3px 5px!important;font-size:10.5px!important}
+}
+/* Short desktop ribbon labels retain their complete accessible names. */
+@media(min-width:900px) and (max-width:1100px){
+ .uxg-mechanisms .cfdei-cad-project-fields input{width:85px!important}
+ .uxg-mechanisms .cfdei-cad-header .local-actions{gap:2px 3px}
+ .uxg-mechanisms .cfdei-cad-header{padding:2px 4px;gap:2px}
+ .uxg-mechanisms .cfdei-cad-toolbar{gap:2px}
+ .uxg-mechanisms .cfdei-cad-toolbar button{padding-inline:4px!important}
+ .uxg-mechanisms .cfdei-cad-header .cfdei-dock-sep{margin-inline:1px}
+ .uxg-mechanisms .spatial-toolbar{padding:2px;margin-top:1px}
+ .uxg-mechanisms .spatial-overlays{padding-block:0}
+ .uxg-mechanisms .spatial-model-summary{margin:1px 0}
+}

@@ -70,6 +70,8 @@ jobs:
             cat "$CFDEI_BROWSER_EVIDENCE/tk01-tk03-$engine.log"
             CFDEI_BROWSER="$engine" node scripts/test-tk04-symbol-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk04-$engine.log" 2>&1 || status=1
             cat "$CFDEI_BROWSER_EVIDENCE/tk04-$engine.log"
+            CFDEI_BROWSER="$engine" node scripts/test-tk05-layout-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk05-layout-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/tk05-layout-$engine.log"
           done
           for engine in chromium firefox webkit; do
             CFDEI_BROWSER="$engine" node scripts/test-pr52-cross-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/cross-$engine.log" 2>&1 || status=1
@@ -81,3 +83,65 @@ jobs:
         with:
           name: cfdei-pr52-corrective-evidence
           path: frontend/browser-evidence/pr52-corrective/
+
+  tk05-paired:
+    name: TK05 same-runner baseline and candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CFDEI_DESKTOP_ONLY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install exact application and browser dependencies
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false playwright@1.66.1
+          npx playwright install --with-deps chromium
+      - name: Build exact frozen baseline and candidate
+        run: |
+          set -e
+          git worktree add --detach "$RUNNER_TEMP/tk05-baseline" 18061082855889c0f545923f65b6412102dd9538
+          test "$(git -C "$RUNNER_TEMP/tk05-baseline" rev-parse HEAD)" = 18061082855889c0f545923f65b6412102dd9538
+          cmp package-lock.json "$RUNNER_TEMP/tk05-baseline/frontend/package-lock.json"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/tk05-baseline/frontend/node_modules"
+          (cd "$RUNNER_TEMP/tk05-baseline/frontend" && npm run build:pages)
+          npm run build:pages
+      - name: Same-runner actual desktop layout and split selection traces
+        run: |
+          set -e
+          root="$PWD/browser-evidence/tk05-paired"
+          mkdir -p "$root/baseline" "$root/candidate"
+          run_case() {
+            local name="$1" dist="$2" port="$3" baseline="$4"
+            local out="$root/$name"
+            export CFDEI_TEST_URL="http://127.0.0.1:$port/CFDEI/"
+            export CFDEI_BROWSER_EVIDENCE="$out" CFDEI_TK05_BASELINE="$baseline"
+            npx vite preview --outDir "$dist" --host 127.0.0.1 --port "$port" --strictPort --base /CFDEI/ > "$out/preview.log" 2>&1 &
+            local pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' RETURN
+            for i in {1..30}; do curl -fsS "$CFDEI_TEST_URL" >/dev/null && break; sleep 1; done
+            curl -fsS "$CFDEI_TEST_URL" >/dev/null
+            node scripts/test-tk05-layout-browser.mjs | tee "$out/layout.log"
+            node scripts/test-tk05-selection-browser.mjs | tee "$out/selection.log"
+            kill "$pid" 2>/dev/null || true
+            trap - RETURN
+          }
+          set -o pipefail
+          run_case baseline "$RUNNER_TEMP/tk05-baseline/frontend/dist" 8846 1
+          run_case candidate "$PWD/dist" 8847 0
+          node scripts/compare-tk05-paired.mjs "$root" | tee "$root/comparison.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-tk05-paired-evidence
+          path: frontend/browser-evidence/tk05-paired/

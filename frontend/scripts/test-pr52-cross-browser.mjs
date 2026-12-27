@@ -40,6 +40,9 @@ try{
  const svg=spatial.locator('svg[data-spatial-canvas="true"]');
  const btn=name=>spatial.getByRole('button',{name,exact:true});
  await svg.waitFor();
+ // TK05 starts canvas-first. Open the two docks explicitly for the existing dock/focus falsifiers.
+ if(!await spatial.locator('.spatial-explorer').count())await btn('Show explorer').click();
+ if(!await spatial.locator('.spatial-inspector').count())await btn('Show inspector').click();
  await check('real source topology is preserved',async()=>{
   assert.match(await spatial.innerText(),/36 nodes · 35 members · 1 connected group/);
   assert.equal(await svg.locator('[data-layer="nodes"] [data-spatial-entity]').count(),36);

@@ -50,6 +50,9 @@ try{
    await fit.getByRole('button',{name:'Open full 3D source network',exact:true}).click();
    const spatial=fit.getByRole('region',{name:'Full UXML spatial network graph'});
    const svg=spatial.locator('svg[data-spatial-canvas="true"]');await svg.waitFor();
+   // Preserve the historical dock-open measurement condition.
+   if(!await spatial.locator('.spatial-explorer').count())await spatial.getByRole('button',{name:'Show explorer',exact:true}).click();
+   if(!await spatial.locator('.spatial-inspector').count())await spatial.getByRole('button',{name:'Show inspector',exact:true}).click();
    const nodes=svg.locator('[data-layer="nodes"] > [data-spatial-entity]');const n=await nodes.count();
    assert.ok(n>=2,`${test.name}: fewer than 2 spatial nodes`);
    if(test.expectedNodes!==undefined)assert.equal(n,test.expectedNodes,`${test.name}: unexpected spatial node count`);

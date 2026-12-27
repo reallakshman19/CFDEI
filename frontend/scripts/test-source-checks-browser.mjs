@@ -22,7 +22,7 @@ try{
  const spatial=fit.getByRole('region',{name:'Full UXML spatial network graph'}),button=name=>spatial.getByRole('button',{name,exact:true}),svg=spatial.locator('svg[data-spatial-canvas="true"]');await svg.waitFor();
  const download=async name=>{const [f]=await Promise.all([page.waitForEvent('download'),button(name).click()]);return readFile(await f.path())};
  const topologyBefore=await download('Export working topology evidence');assert.equal(hash(await download('Download original UXML')),hash(source));checks.push('Pinned public source and topology exports have established pre-check bytes');
- await button('Focus model').click();assert.equal(await spatial.locator('.spatial-inspector').count(),0);
+ if((await button('Focus model').getAttribute('aria-pressed'))!=='true')await button('Focus model').click();assert.equal(await spatial.locator('.spatial-inspector').count(),0);
  await button('Source checks').click();const panel=spatial.getByRole('region',{name:'Imported source model checks'});await panel.waitFor();assert.equal(await panel.locator('..').evaluate(e=>e.open),true);checks.push('Source checks opens the inspector and its details from focused mode');
  assert.match(await panel.innerText(),/no explicit DRY-MASS-KG/i);assert.match(await panel.innerText(),/no mass is assumed/i);checks.push('Missing dry mass and the non-assumption of mass are visible as warnings');
  await panel.getByLabel('Source warning category',{exact:true}).selectOption('weight');const weightRows=panel.locator('ul[aria-label="Source model check findings"] > li');assert.ok(await weightRows.count()>0);for(const row of await weightRows.all())assert.match(await row.innerText(),/Warning · weight/);
