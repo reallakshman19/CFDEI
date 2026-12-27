@@ -1,4 +1,4 @@
-import type {FipDraft,FipMethod} from './fipNetwork.ts';
+import {reviewedFipEiFlow,type FipDraft,type FipMethod} from './fipNetwork.ts';
 import type {Device} from './cavitationNetwork.ts';
 
 /** Advisory checks for the actual, committed case. Never change inputs or run eligibility. */
@@ -29,6 +29,13 @@ export function checkFipNetwork(d:FipDraft,method:FipMethod):NetworkWarning[]{
   if(s.flowBasis==='velocity')range(w,'VELOCITY','Velocity',s.velocity,'nonnegative',true);
   if(s.flowBasis==='mass')range(w,'MASS_FLOW','Mass flow',s.mass,'nonnegative',true);
   range(w,'VISCOSITY','Viscosity',s.viscosity,'positive',true);
+  // Same reviewed incident main reach and governing velocity as prepareFip;
+  // no comparison against an unrelated branch or default gas property.
+  const flow=reviewedFipEiFlow(d);
+  if(flow&&(!Number.isFinite(flow.velocityMps)||flow.velocityMps>=flow.soundMps)){
+   const context=Number.isFinite(flow.velocityMps)?`${flow.velocityMps} m/s is at or above sound speed ${flow.soundMps} m/s`:'the derived velocity is nonfinite';
+   w.push({code:'FIP_FLOW_REGIME',message:`Reviewed main reach ${flow.mainEdge}: ${context}. Outside the bounded EI screen; no EI LOF. Review the governing flow basis and source properties.`});
+  }
  }else{
   range(w,'MODES','Requested modes',s.modes,'integer',true,method==='FIP'?12:16);
   if(method==='BRANCH_ACOUSTIC'){

@@ -46,14 +46,20 @@ export function checkSourceReadiness(draft:GeometryDraft,topology:SpatialTopolog
    if(!c.section)issues.push({code:'PIPE_SECTION_UNDECLARED',category:'metadata',message:`${c.id} has no qualified source OD and wall section.`,action:'Review source section dimensions; do not infer a pipe mass.',...locationPart});
    const density=a['MATERIAL-DENSITY-KG-M3']??eng['MATERIAL-DENSITY-KG-M3'];
    if(!numeric(density)||numeric(density)!<=0)issues.push({code:'PIPE_MATERIAL_DENSITY_UNDECLARED',category:'weight',message:`${c.id} has no positive declared material density.`,action:'Review material and density before any calculation that needs pipe mass; no density is assumed.',...locationPart});
-   continue;
+   // Pipe mass may be section/density-based without a separately declared
+   // dry mass. If the source explicitly states weight/mass, still check it.
   }
   const dryInputs=[a['DRY-MASS-KG'],eng['DRY-MASS-KG']].filter(supplied),dryValues=dryInputs.map(numeric);
   const sourceWeights=[a.WEIGHT,dim.weightKg].filter(supplied),force=supplied(a['CII-RIGID-WEIGHT-N']);
-  const weightUnit=txt(draft.graph.units,'weight').toUpperCase();
+  const weightUnit=txt(draft.graph.units,'weight').toUpperCase(),unconfirmedUnit=supplied(a.WEIGHT)&&weightUnit!=='KG';
   if(dryInputs.length===0){
-   const qualifier=sourceWeights.length?(supplied(dim.weightKg)||weightUnit==='KG'?' A source weight is recorded; its dry-mass basis is not established here.':' A source WEIGHT is recorded without a confirmed KG unit.'):force?' A CII force value in N is recorded and is not converted here.':'';
-   issues.push({code:'DRY_MASS_NOT_DECLARED',category:'weight',message:`${c.id} (${c.kind}) has no explicit DRY-MASS-KG.${qualifier}`,action:'Review source weight, its units, basis and the selected calculation; no mass is assumed.',...locationPart});
+   // An ordinary pipe without source weights may use reviewed section/density
+   // later; don't falsely require a redundant explicit mass on every pipe.
+   // A present source weight or force is never treated as that mass.
+   if(c.kind!=='PIPE'||sourceWeights.length||force){
+    const qualifier=unconfirmedUnit?' A source WEIGHT is recorded without a confirmed KG unit; its dry-mass basis is not established here.':sourceWeights.length?' A source weight is recorded; its dry-mass basis is not established here.':force?' A CII force value in N is recorded and is not converted here.':'';
+    issues.push({code:'DRY_MASS_NOT_DECLARED',category:'weight',message:`${c.id} (${c.kind}) has no explicit DRY-MASS-KG.${qualifier}`,action:'Review source weight, its units, basis and the selected calculation; no mass is assumed.',...locationPart});
+   }
   }else if(dryValues.some(v=>v===undefined||v<0)){
    issues.push({code:'DRY_MASS_INVALID',category:'weight',message:`${c.id} has a non-finite or negative declared dry mass.`,action:'Review the original mass and its units.',...locationPart});
   }else if(dryValues.length>1&&dryValues.some(v=>v!==dryValues[0])){
@@ -61,6 +67,7 @@ export function checkSourceReadiness(draft:GeometryDraft,topology:SpatialTopolog
   }else if(dryValues[0]===0){
    issues.push({code:'DRY_MASS_ZERO',category:'weight',message:`${c.id} explicitly states zero dry mass.`,action:'Verify that zero is a physical value rather than an absent-data marker.',...locationPart});
   }
+  if(unconfirmedUnit&&dryInputs.length)issues.push({code:'SOURCE_WEIGHT_UNIT_UNCONFIRMED',category:'weight',message:`${c.id} has a separate source WEIGHT without a confirmed KG unit; the explicit DRY-MASS-KG is not a conversion of that record.`,action:'Review the original units and weight basis independently; no mass is adopted.',...locationPart});
   if(sourceWeights.some(v=>numeric(v)===undefined||numeric(v)!<0))issues.push({code:'SOURCE_WEIGHT_INVALID',category:'weight',message:`${c.id} has an invalid source WEIGHT or weightKg value.`,action:'Review original source weight and units.',...locationPart});
  }
  // Targets are only attached when the corresponding object is in the *current* graph.
