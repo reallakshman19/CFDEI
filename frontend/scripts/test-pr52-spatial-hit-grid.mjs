@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {buildSpatialHitGrid} from '../src/workspace/spatialHitGrid.ts';
+const grid=buildSpatialHitGrid([{id:'B',x:0,y:0},{id:'A',x:0,y:0},{id:'C',x:28,y:0},{id:'D',x:100,y:0}],1);
+assert.deepEqual(grid.nearby('A').map(p=>p.id),['A','B'],'coincident nodes retain identities and stable ordering');
+assert.equal(grid.hitRadiusPx('A'),4,'coincident nodes clamp target');
+assert.equal(grid.hitRadiusPx('D'),14,'isolated node retains 28px target');
+assert.deepEqual(grid.nearby('missing'),[],'unknown id does not alias a joint');
+const boundary=buildSpatialHitGrid([{id:'x',x:27.9,y:-0.1},{id:'y',x:28.1,y:0.1}],1);
+assert.deepEqual(boundary.nearby('x').map(p=>p.id),['x','y'],'adjacent cells and negative coordinates');
+const dense=buildSpatialHitGrid(Array.from({length:80},(_,i)=>({id:`joint-${String(i).padStart(3,'0')}`,x:0,y:0})),1);
+assert.equal(dense.hitRadiusPx('joint-000'),4,'dense fallback retains a small hit target');
+assert.equal(dense.nearby('joint-000').length,80,'dense chooser keeps every identity');
+const scaled=buildSpatialHitGrid([{id:'a',x:0,y:0},{id:'b',x:20,y:0}],2);
+assert.deepEqual(scaled.nearby('a').map(p=>p.id),['a','b'],'screen scale is respected');
+assert.equal(scaled.hitRadiusPx('a'),4.4,'target spacing is computed in CSS pixels');
+assert.equal(scaled.hitRadiusPx('a'),4.4,'cached radius remains stable');
+let seed=3;const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/2**32);
+const points=Array.from({length:1000},(_,i)=>({id:`n${String(i).padStart(4,'0')}`,x:(rand()-.5)*5000,y:(rand()-.5)*5000}));
+const random=buildSpatialHitGrid(points,1.5);
+for(const p of points){const expected=points.filter(q=>Math.hypot(q.x-p.x,q.y-p.y)/1.5<=12).map(q=>q.id).sort();assert.deepEqual(random.nearby(p.id).map(q=>q.id),expected,`spatial index must match exhaustive distance for ${p.id}`);const near=points.filter(q=>q.id!==p.id).reduce((d,q)=>Math.min(d,Math.hypot(q.x-p.x,q.y-p.y)/1.5),28);const radius=near<28?Math.max(4,near*.44):14;assert.equal(random.hitRadiusPx(p.id),radius);assert.equal(random.hitRadiusPx(p.id),radius)}
+console.log('PASS: 10 targeted assertions and 1000 exhaustive spatial-neighbor/radius comparisons');

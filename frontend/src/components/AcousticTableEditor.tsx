@@ -4,6 +4,16 @@ import {emptyRow,editRow,parseVisual,serializeVisual,validateVisual,segmentKeys,
 
 const labels:Record<string,string>={id:'Node ID',condition:'Boundary condition',from:'From node',to:'To node',length_m:'Length (m)',area_m2:'Area (m²)',density_kg_m3:'Density (kg/m³)',sound_m_s:'Sound speed (m/s)',elements:'Elements'};
 type Table='segments'|'nodes'|'edges';
+function AreaReview({value,table,index,onApply}:{value:unknown;table:string;index:number;onApply:(area:string)=>void}){
+ const [diameter,D]=useState('');const valid=diameter.trim()!==''&&Number.isFinite(Number(diameter))&&Number(diameter)>0;
+ const area=Number(value);const derived=area>0&&Number.isFinite(area)?Math.sqrt(4*area/Math.PI)*1000:undefined;
+ return <details className="acoustic-area-review"><summary>From reviewed ID (mm)</summary>
+  {derived!==undefined&&<small>Current area equivalent ID {Number(derived.toPrecision(8))} mm (circular assumption).</small>}
+  <label>ID mm<input aria-label={table+' '+(index+1)+' reviewed ID mm'} inputMode="decimal" value={diameter} onChange={e=>D(e.target.value)}/></label>
+  <button disabled={!valid} onClick={()=>{const a=Math.PI*(Number(diameter)/1000)**2/4;if(Number.isFinite(a)&&a>0){onApply(String(a));D('')}}}>Use circular ID → area</button>
+ </details>;
+}
+
 type Session={doc:VisualDocument;basis:string;raw:FieldValues[string];preview:boolean};
 export function AcousticTableEditor({kind,raw,basis,onApply,onInspect,selection,selectionSeq}:{kind:VisualKind;raw:FieldValues[string];basis:string;onApply:(v:FieldValues[string])=>void;onInspect:()=>void;selection?:{table:Table;index:number};selectionSeq:number}){
  const [session,setSession]=useState<Session|null>(null),[notice,setNotice]=useState('');const trigger=useRef<HTMLButtonElement>(null),body=useRef<HTMLDivElement>(null);
@@ -22,7 +32,8 @@ export function AcousticTableEditor({kind,raw,basis,onApply,onInspect,selection,
    <div className="r15-table-scroll" role="region" aria-label={title+' table viewport'} tabIndex={0}><table><thead><tr><th>Row</th>{keys.map(k=><th key={k}>{labels[k]}</th>)}<th>Draft actions</th></tr></thead><tbody>
    {rows.map((r,i)=><tr key={i} data-r15-row={table+'-'+i}><th scope="row">{table==='segments'?i+2:i+1}</th>{keys.map(k=><td key={k}>
     {k==='condition'?<select aria-label={table+' '+(i+1)+' '+labels[k]} value={r[k]??''} onChange={e=>update(table,rows.map((x,j)=>j===i?editRow(x,k,e.target.value,kind==='graph'):x))}><option value="">Select</option>{['junction','open','rigid'].map(x=><option key={x}>{x}</option>)}</select>:
-    <input aria-label={table+' '+(i+1)+' '+labels[k]} value={r[k]??''} inputMode={['id','from','to'].includes(k)?'text':'decimal'} onChange={e=>update(table,rows.map((x,j)=>j===i?editRow(x,k,e.target.value,kind==='graph'):x))}/>}</td>)}
+    <input aria-label={table+' '+(i+1)+' '+labels[k]} value={r[k]??''} inputMode={['id','from','to'].includes(k)?'text':'decimal'} onChange={e=>update(table,rows.map((x,j)=>j===i?editRow(x,k,e.target.value,kind==='graph'):x))}/>}
+    {k==='area_m2'&&<AreaReview key={JSON.stringify(r)} value={r[k]} table={table} index={i} onApply={v=>update(table,rows.map((x,j)=>j===i?editRow(x,k,v,kind==='graph'):x))}/>}</td>)}
    <td><div className="r15-row-actions">{table==='segments'&&<><button aria-label={'Move segment '+(i+2)+' up'} disabled={i===0} onClick={()=>move(i,-1)}>↑</button><button aria-label={'Move segment '+(i+2)+' down'} disabled={i===rows.length-1} onClick={()=>move(i,1)}>↓</button></>}<button aria-label={'Remove '+table+' '+(i+1)} disabled={table==='nodes'&&current?.doc.kind==='graph'&&current.doc.edges.some(e=>e.from===r.id||e.to===r.id)} title={table==='nodes'?'Remove connected edges before deleting a node.':undefined} onClick={()=>update(table,rows.filter((_,j)=>j!==i))}>Remove</button></div></td></tr>)}
    </tbody></table></div><button disabled={rows.length>=limit} onClick={()=>update(table,[...rows,emptyRow(keys)])}>{table==='segments'?'Add additional segment':table==='nodes'?'Add acoustic node':'Add acoustic edge'}</button></section>;
  }

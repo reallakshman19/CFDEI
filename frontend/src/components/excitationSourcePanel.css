@@ -1,0 +1,14 @@
+.source-diagnostic,.source-diagnostic>section,.source-diagnostic fieldset,.source-diagnostic label{min-width:0;max-width:100%;box-sizing:border-box}
+.source-diagnostic code,.source-diagnostic p,.source-diagnostic li,.source-diagnostic h3,.source-diagnostic summary,.source-diagnostic td{overflow-wrap:anywhere;word-break:normal}
+.source-diagnostic .source-diagnostic-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.source-diagnostic input:not([type=checkbox]):not([type=file]),.source-diagnostic select{min-width:0;width:100%;box-sizing:border-box}
+.source-workspace-actions{align-items:flex-end;flex-wrap:wrap}
+.source-workspace-actions .local-file{min-width:0;max-width:100%}
+.source-workspace-actions input[type=file]{max-width:100%}
+.source-diagnostic .source-checks,.source-diagnostic .source-preview{border:1px solid #64748b;border-radius:6px;padding:8px;margin:8px 0;min-width:0}
+.source-diagnostic .source-checks h4{margin:0 0 6px}
+.source-diagnostic .source-checks ul{max-height:180px;overflow:auto;margin:4px 0;padding-inline-start:24px}
+.source-diagnostic .source-recheck{color:#fbbf24}
+.source-diagnostic .source-save-status{font-size:.86rem}
+.source-diagnostic table{width:100%;table-layout:fixed;max-width:100%}
+.source-diagnostic table td,.source-diagnostic table th{overflow-wrap:anywhere;padding:4px}

@@ -25,7 +25,7 @@ export function TwSectionPicture({method,values,hot,onPropose,onParent,onParentM
  return <>
   <g role="button" tabIndex={0} aria-label="Thermowell parent pipe context" data-v17-tw-parent className="r15-svg-hot" onClick={onParent} onContextMenu={e=>onParentMenu(menuFromPointer(e))} onKeyDown={e=>{if(menuKey(e)){e.preventDefault();onParentMenu(menuFromControl(e.currentTarget));}else if(e.key==="Enter"||e.key===" "){e.preventDefault();onParent();}}}><rect x="75" y="40" width="30" height="154" className="r15-parent"/><rect x={pipeEnd} y="40" width="12" height="154" className="r15-parent"/><rect x="4" y="10" width="112" height="21" rx="4"/><text x="10" y="25">Parent section</text><title>Edit parent section evidence; context menu offers nominal catalog when selected</title></g>
   <path d={`M105 40H${pipeEnd} M105 194H${pipeEnd}`} className="r15-centerline"/>
-  <text x="119" y="25" className="r15-axis">{parentKnown?'Parent bore / declared insertion axis':'Parent pipe wall · bore not entered'}</text>
+  <text x="119" y="25" className="r15-axis">{parentKnown?'Parent bore / declared insertion axis':'Parent pipe context · wall and ID unentered'}</text>
   {n('velocity_m_s')!>0&&<path d="M445 65V95l-5 -8m5 8 5 -8 M445 143V173l-5 -8m5 8 5 -8" className="r15-force"><title>Declared process velocity, crossflow schematic</title></path>}
   <rect x="91" y="81" width="14" height="76" className="r15-parent"/><path d={profile} className="r15-pipe"/>
   {valid&&boreR>0&&<path d={`M105 ${y-boreR}H${end-4}V${y+boreR}H105Z`} className="r15-bore"/>}
@@ -33,7 +33,7 @@ export function TwSectionPicture({method,values,hot,onPropose,onParent,onParentM
   {method==='TW'&&values.mounting==='fixed'&&<line x1="104" x2="104" y1="71" y2="164" className="r15-boundary-fixed"/>}
   {method==='TW_EI'&&values.gussets==='yes'&&<path d="M105 87V65l30 22Z M105 151v22l30 -22Z" className="r15-gusset"><title>Four-way welded gussets declared; two visible, no stiffness inferred</title></path>}
   <path d="M105 119H410 M105 180H410 M105 175v10 M410 175v10" className="r15-centerline"/>
-  {hot(method==='TW_EI'?'parent_schedule':'mounting',8,55,method==='TW_EI'?'Parent schedule':'Root mount')}
+  {hot(method==='TW_EI'?'parent_schedule':'mounting',8,40,method==='TW_EI'?'Parent schedule':'Root mount')}
   {method==='TW_EI'&&hot('gussets',8,213,'Gussets')}
   {hot('root_od_m',135,60,'Root OD')}{hot('tip_od_m',332,60,'Tip OD')}{hot('length_m',181,205,'Insertion length')}{hot('bore_m',145,234,'Bore diameter')}
   {shape==='stepped'&&hot('reduced_length_m',332,234,'Reduced length')}

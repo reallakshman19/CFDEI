@@ -1,0 +1,213 @@
+name: CFDEI PR52 corrective checks
+on:
+  push:
+    branches: [dot/cfdei-unified-cad-workbench]
+permissions:
+  contents: read
+jobs:
+  corrective:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CFDEI_TEST_URL: http://127.0.0.1:8845/CFDEI/
+      CFDEI_BROWSER_EVIDENCE: browser-evidence/pr52-corrective
+      CFDEI_DESKTOP_ONLY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install application dependencies
+        run: npm ci
+      - name: Engineering and state falsifiers
+        run: |
+          set -euo pipefail
+          mkdir -p "$CFDEI_BROWSER_EVIDENCE"
+          if bash -euo pipefail -c '(printf "intentional-failure\n"; exit 17) | tee "$1"; echo FALSE_GREEN' _ "$CFDEI_BROWSER_EVIDENCE/fail-fast-negative.log"; then
+            echo "Intentional native test failure was masked by tee"; exit 1
+          else
+            test "$?" = 17
+            echo "PASS: producer exit 17 not masked by tee" | tee -a "$CFDEI_BROWSER_EVIDENCE/fail-fast-negative.log"
+          fi
+          for test in test-ta-next-numerics test-t8-mech-numerics test-tab-audit-input-safety test-tab-audit-transfer test-tab-audit-helpers test-tk-r03d-native test-tk-r03c-native test-tk-r03b-native test-tk-r02-authority test-r07-common-evidence-numerics test-tk-r01-authority test-audit-remediation-numerics test-tk04-symbol-authority test-support-graphics test-spatial-operating-review-numerics test-wt01-2x-authoring-numerics test-tk01-tk03-authority test-pr52-physical-custody test-pr52-scale-model test-pr52-viewport-falsifiers test-pr52-spatial-hit-grid test-pr52-support-graphic-protocol test-author-readiness test-source-readiness test-calculation-input-checks test-network-input-checks test-p02-direct-cad-store test-p02-holdouts-b02 test-direct-authoring-numerics test-cad-authoring-numerics test-blank-geometry-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-engineering-viewport test-spatial-topofix-numerics; do
+            node --experimental-strip-types "scripts/$test.mjs" | tee "$CFDEI_BROWSER_EVIDENCE/$test.log"
+          done
+      - name: Typecheck and build static application
+        run: npm run build:pages
+      - name: Verify actual worker inventory and lineage before packaging
+        run: |
+          set -euo pipefail
+          node scripts/verify-worker-manifest.mjs | tee "$CFDEI_BROWSER_EVIDENCE/worker-manifest.log"
+          node scripts/test-worker-manifest-lineage.mjs | tee "$CFDEI_BROWSER_EVIDENCE/worker-lineage-falsifiers.log"
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.66.1
+          npx playwright install --with-deps chromium firefox webkit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cfdei-pr52-review-dist
+          path: frontend/dist/
+          retention-days: 1
+      - name: Retrieve pinned real source fixture
+        run: |
+          git init -q "$RUNNER_TEMP/cfdei-uxml-source"
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" fetch --depth 1 https://github.com/reallakshman19/3D_Converters.git e9a4d6435b65b82a540c14cddf46aeeea669c25e
+          git -C "$RUNNER_TEMP/cfdei-uxml-source" checkout --detach FETCH_HEAD
+          echo "1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70b1088d95c  $RUNNER_TEMP/cfdei-uxml-source/tests/fixtures/uxml-cii/WT01_C2.uxml" | sha256sum -c
+          echo "CFDEI_UXML_SOURCE=$RUNNER_TEMP/cfdei-uxml-source" >> "$GITHUB_ENV"
+      - name: Browser interaction and real source replay
+        run: |
+          npx vite preview --host 127.0.0.1 --port 8845 --strictPort --base /CFDEI/ > "$CFDEI_BROWSER_EVIDENCE/preview.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS "$CFDEI_TEST_URL" >/dev/null && break; sleep 1; done
+          curl -fsS "$CFDEI_TEST_URL" >/dev/null
+          status=0
+          for test in test-ta-next-browser test-t8-mech-browser test-tab-audit-browser test-tk-r03d-browser test-tk-r03c-browser test-tk-r03b-browser test-tk-r02-browser test-r07-common-evidence-browser test-tk-r01-browser test-audit-remediation-browser test-tk04-symbol-browser test-support-graphics-browser test-spatial-operating-review-browser test-wt01-2x-authoring-browser test-tk01-tk03-browser verify-cad-workbench verify-methods-and-spatial verify-spatial-and-scale test-pr52-state-interaction-browser test-pr52-tool-inspector-browser test-pr52-review-state-browser test-pr52-review-layout test-pr52-support-graphic-browser test-source-checks-browser test-calculation-checks-browser test-network-input-checks-browser test-direct-authoring-browser test-canvas-workbench-browser test-spatial-topofix-browser test-v9-cav-browser test-pr52-spatial-performance; do
+            node "scripts/$test.mjs" > "$CFDEI_BROWSER_EVIDENCE/$test.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/$test.log"
+          done
+          for engine in firefox webkit; do
+            for test in test-ta-next-browser test-t8-mech-browser; do
+              CFDEI_BROWSER="$engine" node "scripts/$test.mjs" > "$CFDEI_BROWSER_EVIDENCE/$test-$engine.log" 2>&1 || status=1
+              cat "$CFDEI_BROWSER_EVIDENCE/$test-$engine.log"
+            done
+            CFDEI_BROWSER="$engine" node scripts/test-tab-audit-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tab-audit-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/tab-audit-$engine.log"
+            CFDEI_ENGINE="$engine" node scripts/test-tk-r03d-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk-r03d-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/tk-r03d-$engine.log"
+            CFDEI_ENGINE="$engine" node scripts/test-tk-r03c-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk-r03c-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/tk-r03c-$engine.log"
+            CFDEI_ENGINE="$engine" node scripts/test-tk-r03b-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk-r03b-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/tk-r03b-$engine.log"
+            CFDEI_BROWSER="$engine" node scripts/test-tk-r02-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk-r02-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/tk-r02-$engine.log"
+            CFDEI_BROWSER="$engine" node scripts/test-tk-r01-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk-r01-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/tk-r01-$engine.log"
+            CFDEI_BROWSER="$engine" node scripts/test-pr52-tool-inspector-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/inspector-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/inspector-$engine.log"
+            CFDEI_BROWSER="$engine" node scripts/test-tk01-tk03-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk01-tk03-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/tk01-tk03-$engine.log"
+            CFDEI_BROWSER="$engine" node scripts/test-tk04-symbol-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk04-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/tk04-$engine.log"
+            CFDEI_BROWSER="$engine" node scripts/test-tk05-layout-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk05-layout-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/tk05-layout-$engine.log"
+          done
+          for engine in chromium firefox webkit; do
+            CFDEI_BROWSER="$engine" node scripts/test-pr52-cross-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/cross-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/cross-$engine.log"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-pr52-corrective-evidence
+          path: frontend/browser-evidence/pr52-corrective/
+
+  tk05-paired:
+    name: TK05 same-runner baseline and candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CFDEI_DESKTOP_ONLY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install exact application and browser dependencies
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false playwright@1.66.1
+          npx playwright install --with-deps chromium
+      - name: Build exact frozen baseline and candidate
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/tk05-baseline" 18061082855889c0f545923f65b6412102dd9538
+          test "$(git -C "$RUNNER_TEMP/tk05-baseline" rev-parse HEAD)" = 18061082855889c0f545923f65b6412102dd9538
+          cmp package-lock.json "$RUNNER_TEMP/tk05-baseline/frontend/package-lock.json"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/tk05-baseline/frontend/node_modules"
+          (cd "$RUNNER_TEMP/tk05-baseline/frontend" && npm run build:pages)
+          npm run build:pages
+      - name: Same-runner actual desktop layout and split selection traces
+        run: |
+          set -euo pipefail
+          root="$PWD/browser-evidence/tk05-paired"
+          mkdir -p "$root/baseline" "$root/candidate"
+          run_case() {
+            local name="$1" dist="$2" port="$3" baseline="$4"
+            local out="$root/$name"
+            export CFDEI_TEST_URL="http://127.0.0.1:$port/CFDEI/"
+            export CFDEI_BROWSER_EVIDENCE="$out" CFDEI_TK05_BASELINE="$baseline"
+            npx vite preview --outDir "$dist" --host 127.0.0.1 --port "$port" --strictPort --base /CFDEI/ > "$out/preview.log" 2>&1 &
+            local pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' RETURN
+            for i in {1..30}; do curl -fsS "$CFDEI_TEST_URL" >/dev/null && break; sleep 1; done
+            curl -fsS "$CFDEI_TEST_URL" >/dev/null
+            node scripts/test-tk05-layout-browser.mjs | tee "$out/layout.log"
+            node scripts/test-tk05-selection-browser.mjs | tee "$out/selection.log"
+            kill "$pid" 2>/dev/null || true
+            trap - RETURN
+          }
+          set -o pipefail
+          run_case baseline "$RUNNER_TEMP/tk05-baseline/frontend/dist" 8846 1
+          run_case candidate "$PWD/dist" 8847 0
+          node scripts/compare-tk05-paired.mjs "$root" | tee "$root/comparison.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-tk05-paired-evidence
+          path: frontend/browser-evidence/tk05-paired/
+
+
+  tk06-lineage:
+    name: TK06 exact release stack worker lineage
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build exact parent stages and candidate with their own lockfiles
+        run: |
+          set -euo pipefail
+          root="$PWD/browser-evidence/tk06-lineage"
+          mkdir -p "$root"
+          for pair in 49:5f84cdadc19935606d0fca8178f283546c2a2026 50:cb14fd6ab57c46588f09eee069949ff49be2cd7c 51:3e73720dffbd1174b2fa03d212c68ed5a0d02824; do
+            n="${pair%%:*}"
+            sha="${pair#*:}"
+            work="$RUNNER_TEMP/tk06-pr$n"
+            git worktree add --detach "$work" "$sha"
+            test "$(git -C "$work" rev-parse HEAD)" = "$sha"
+            (cd "$work/frontend" && npm ci && npm run build:pages) 2>&1 | tee "$root/pr$n-build.log"
+          done
+          (npm ci && npm run build:pages) 2>&1 | tee "$root/candidate-build.log"
+          node scripts/verify-pr52-release-stack.mjs "$RUNNER_TEMP/tk06-pr49/frontend/dist/assets" "$RUNNER_TEMP/tk06-pr50/frontend/dist/assets" "$RUNNER_TEMP/tk06-pr51/frontend/dist/assets" "$PWD/dist/assets" | tee "$root/verified-release-stack.json"
+          node scripts/test-worker-manifest-lineage.mjs | tee "$root/lineage-falsifiers.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-tk06-release-stack-evidence
+          path: frontend/browser-evidence/tk06-lineage/

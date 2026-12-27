@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {sessionDraftFromProject} from '../src/engineering/sessionCaseReview.ts';
+import {reviewSharedInputs} from '../src/engineering/sharedInputReview.ts';
+const src=(method,inputs)=>({method,caseId:'audit-source',inputs});
+const values=a=>Object.fromEntries(a.map(r=>[r.key,r.value]));
+let n=0;const test=(name,f)=>{f();n++;console.log('PASS '+name)};
+test('FIT SI / US to support actual OD and span; no frequency, material or identity',()=>{
+ assert.deepEqual(values(reviewSharedInputs(src('FIT',{units:'SI',od_m:.27305,span_m:6,fn_hz:20}), 'FIT_SUPPORT',{})),{od_mm:273.05,span_m:6});
+ const r=values(reviewSharedInputs(src('FIT',{units:'US',od_m:4,span_m:10}), 'FIT_SUPPORT',{}));assert.ok(Math.abs(r.od_mm-101.6)<1e-10);assert.equal(r.span_m,3.048);
+});
+test('support to FIT respects current entered US units',()=>{const a=values(reviewSharedInputs(src('FIT_SUPPORT',{od_mm:101.6,span_m:3.048}), 'FIT',{units:'US'}));assert.ok(Math.abs(a.od_m-4)<1e-12);assert.ok(Math.abs(a.span_m-10)<1e-12)});
+test('FIT main geometry and only declared gas properties; no branch ID assumption',()=>{const s=src('FIT',{od_m:.3,wall_m:.01,phase:'gas',density_kg_m3:20,velocity_m_s:0,viscosity_pa_s:1e-5});const a=values(reviewSharedInputs(s,'FIP_EI',{}));assert.ok(Math.abs(a.main_id_m-.28)<1e-12);assert.equal(a.velocity_m_s,0);assert.equal(a.diameter_m,undefined);assert.equal(values(reviewSharedInputs({...s,inputs:{...s.inputs,id_m:.2,phase:'liquid'}},'FIP_EI',{})).main_id_m,undefined)});
+test('FIP method transfer no result or throat or termination assumption',()=>{const s=src('FIP_EI',{diameter_m:.1,length_m:1,sound_m_s:400,density_kg_m3:5,main_id_m:.2,velocity_m_s:10});assert.deepEqual(values(reviewSharedInputs(s,'FIP',{})),{length_m:1,diameter_m:.1,sound_m_s:400,density_kg_m3:5,velocity_m_s:10})});
+test('TW verified uniform geometry mapping, no spring/added mass/numerical default',()=>{const s=src('TW_EI',{length_m:.25,root_od_m:.02,tip_od_m:.02,bore_m:0,young_pa:193e9,solid_density:8000,shape:'straight',velocity_m_s:4.2});const a=values(reviewSharedInputs(s,'TW',{}));assert.equal(a.geometry,'tapered');assert.equal(a.bore_m,0);assert.equal(a.added_mass_kg_m,undefined);assert.equal(a.elements,undefined);assert.equal(a.mounting,undefined)});
+test('no implicit cross-family or same method transfer; old target values visible, inputs immutable',()=>{const s=src('FIP_EI',{diameter_m:.1,length_m:2});const t={diameter_m:.2};const before=JSON.stringify([s,t]);const r=reviewSharedInputs(s,'FIP',t);assert.equal(r.find(x=>x.key==='diameter_m').previous,.2);assert.deepEqual(reviewSharedInputs(s,'AIV',t),[]);assert.deepEqual(reviewSharedInputs(s,'FIP_EI',t),[]);assert.equal(JSON.stringify([s,t]),before)});
+test('protected session draft keeps exact manual data and case identity, never current solver result or property overlay',()=>{const p={method:'FIT',inputs:{od_m:.1,velocity_m_s:0},case_context:{id:'case-a',name:'A'},result:{values:{lof:.29}},effective_inputs:{od_m:.2},fluid_evidence:{},modal_evidence:{application:'active'}};const d=sessionDraftFromProject(p);assert.deepEqual(d.inputs,p.inputs);assert.equal(d.caseContext.id,'case-a');assert.equal(d.result,undefined);assert.equal(d.effective_inputs,undefined);assert.equal(d.fluid_evidence,undefined);d.inputs.od_m=.5;assert.equal(p.inputs.od_m,.1)});
+console.log(JSON.stringify({checks:n,engineeringQualified:false}));

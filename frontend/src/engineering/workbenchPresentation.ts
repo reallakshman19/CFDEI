@@ -28,8 +28,8 @@ export function fieldRequirement(method:Method,f:Field,v:FieldValues):Requiremen
  if(method==="TRANS"&&["phase","pressure_basis","initial_p_abs_pa","initial_p_gauge_pa","reference_pa","temperature_k","p_vapor_pa","pressure_uncertainty_pa","phase_property_basis"].includes(k))return conditional("Explicit pressure datum, liquid phase, property evidence and uncertainty required for the phase-domain bound; otherwise diagnostic only.");
  if(method==="CAV_FLASH"&&k==="valve_fl")return conditional("Needed for historical empirical LOF only; physical review can still be reported.");
  if(method==="SBC"){
-  if(["geometry_score","location_score","main_lof"].includes(k))return conditional("All three EI inputs are needed for the LOF score.");
-  if(["od_m","id_m","length_m","young_pa","density_kg_m3","tip_mass_kg","tip_force_n"].includes(k))return conditional("All seven cantilever inputs are needed if this optional model is requested.");
+  if(["geometry_score","location_score","main_lof"].includes(k))return conditional("EI group; all three scores required together.");
+  if(["od_m","id_m","length_m","young_pa","density_kg_m3","tip_mass_kg","tip_force_n"].includes(k))return {kind:"Conditional"};
  }
  if(method==="TW"&&["reviewed_tip_mass_kg","reviewed_tip_rotary_kg_m2","reviewed_uniform_load_n_m","reviewed_beam_basis"].includes(k))return conditional("All four explicitly reviewed inputs and a signed tip force (zero allowed) are required together; leave all blank for the legacy beam.");
  if(method==="TW"&&["root_translation_n_m","root_rotation_nm_rad","sensor_point_location_m","reduced_length_m"].includes(k))return required("Required for the selected beam configuration.");
@@ -46,31 +46,33 @@ export function namedErrorField(error:string,fields:Field[]){
  const known:[string,string][]=[["Wall leaves no internal flow area","wall_m"],["ID contradicts OD and wall","id_m"],["Supply mass flow or velocity","velocity_m_s"],["Require positive absolute pressures","up_pa"],["Require liquid upstream","p_up_abs_pa"],["Require consistent absolute pressures: liquid upstream above Pv","p_up_abs_pa"],["Local pressure exceeds upstream","p_local_abs_pa"],["declared local minimum","p_local_abs_pa"],["Valve recovery factor must","valve_fl"],["Bore must be smaller","id_m"],["Select a supported input unit","units"]];
  const match=known.find(([prefix,key])=>error.startsWith(prefix)&&fields.some(f=>f.key===key));return match?.[1];
 }
-export type DisplayUnit={symbol:string;canonical:string;factor:number};
+export type DisplayUnit={symbol:string;canonical:string;factor:number;offset?:number};
 export function inputDisplayUnit(method:Method,k:string,v:FieldValues):DisplayUnit|undefined{
  if(method==="FIT"&&v.units==="US")return undefined;
+ if(method==="TRANS"&&k==="temperature_k")return {symbol:"°C",canonical:"K",factor:1,offset:273.15};
  if(k==="young_pa")return {symbol:"GPa",canonical:"Pa",factor:1e9};
  if(["up_pa","down_pa","reference_pa","p_up_abs_pa","p_down_abs_pa","p_vapor_pa","p_local_abs_pa","initial_p_abs_pa","initial_p_gauge_pa","pressure_uncertainty_pa"].includes(k))return {symbol:"MPa",canonical:"Pa",factor:1e6};
- if((method==="FIT"&&["od_m","wall_m","id_m"].includes(k))||(["TW","TW_EI","SBC"].includes(method)&&["length_m","root_od_m","tip_od_m","bore_m","reduced_length_m","od_m","id_m","sensor_point_location_m"].includes(k)))return {symbol:"mm",canonical:"m",factor:.001};
+ if((method==="FIT"&&["od_m","wall_m","id_m"].includes(k))||(["FIP_EI","FIP"].includes(method)&&["diameter_m","main_id_m","throat_m","length_m","end_correction_m"].includes(k))||(method==="TRANS"&&k==="pipe_id_m")||(["TW","TW_EI","SBC"].includes(method)&&["length_m","root_od_m","tip_od_m","bore_m","reduced_length_m","od_m","id_m","sensor_point_location_m"].includes(k)))return {symbol:"mm",canonical:"m",factor:.001};
 }
 export function displayUnitLabel(label:string,u:DisplayUnit){return label.replace("("+u.canonical+")","("+u.symbol+")").replace("("+u.canonical+" absolute)","("+u.symbol+" absolute)");}
 export function displayValue(v:string|number|undefined,u:DisplayUnit):string{
  if(v===undefined||String(v).trim()==="")return "";
- const n=Number(v),converted=n/u.factor;return Number.isFinite(n)&&Number.isFinite(converted)?String(Number(converted.toPrecision(15))):String(v);
+ const n=Number(v),converted=(n-(u.offset??0))/u.factor;return Number.isFinite(n)&&Number.isFinite(converted)?String(Number(converted.toPrecision(15))):String(v);
 }
 export function canonicalValue(text:string,u:DisplayUnit):string{
  if(!text.trim())return "";
- const n=Number(text),converted=n*u.factor;if(!Number.isFinite(n)||!Number.isFinite(converted)||n!==0&&converted===0)return "Invalid engineering input: "+text;
+ const n=Number(text),converted=n*u.factor+(u.offset??0);if(!Number.isFinite(n)||!Number.isFinite(converted)||u.offset===undefined&&n!==0&&converted===0)return "Invalid engineering input: "+text;
  // Decimal exponent shifting preserves entered digits; toggling display never
  // rewrites canonical values. Existing solver converts strings as before.
  const m=text.trim().match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:[eE]([+-]?\d+))?$/);
  if(!m)return "Invalid engineering input: "+text;
+ if(u.offset!==undefined)return String(Number(converted.toPrecision(15)));
  return m[1]+"e"+((m[2]?Number(m[2]):0)+Math.round(Math.log10(u.factor)));
 }
 export function engineeringResultValue(key:string,value:unknown):string|undefined{
  if(typeof value!=="number"||!Number.isFinite(value))return;
  const u=key==="tip_deflection_m"||key==="tip_displacement_m"?{factor:.001,symbol:"mm"}:
-   key.endsWith("_pa")&&/(stress|pressure|dp_|abs_pa)/.test(key)?{factor:1e6,symbol:"MPa"}:
+   key.endsWith("_pa")&&/(stress|pressure|dp_|abs_pa|delta_pa|minus_vapor_pa)/.test(key)?{factor:1e6,symbol:"MPa"}:
    key.endsWith("_n")&&/(force)/.test(key)?{factor:1000,symbol:"kN"}:undefined;
  if(u)return Number((value/u.factor).toPrecision(7))+" "+u.symbol;
 }

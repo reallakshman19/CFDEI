@@ -12,7 +12,7 @@ function Arrow({base,tip,color,marker}:{base:ScreenPoint;tip:ScreenPoint;color:s
  return <g stroke={color} strokeWidth="2" fill={color}><line x1={base.x} y1={base.y} x2={center.x} y2={center.y}/><polygon points={`${tip.x},${tip.y} ${center.x-uy*w},${center.y+ux*w} ${center.x+uy*w},${center.y-ux*w}`}/>{marker&&<circle cx={tip.x} cy={tip.y} r="2.5" fill="none"/>}</g>;
 }
 function DrawPrimitive({p,graphic,mode,xy,pxPerMm,index}:{p:Primitive;graphic:SupportGraphic;mode:ViewMode;xy:(v:PointMm)=>ScreenPoint;pxPerMm:number;index:number}){
- const color=SUPPORT_COLORS[graphic.family],anchor=xy(graphic.pointMm);
+ const color=p.kind==="axis-cue"||p.kind==="warning"?SUPPORT_COLORS.SINGLE_AXIS_WARNING:SUPPORT_COLORS[graphic.family],anchor=xy(graphic.pointMm);
  if(p.kind==="arrow"){
    const projection=projectArrow(p,mode,xy,graphic.pointMm,graphic.odMm!,pxPerMm);
    if(projection.endOn){
@@ -108,7 +108,7 @@ export function SupportDiagram({draft,selected,onSelect,selectedRow,onSelectRow,
   </g>}
   {[...groups].map(([id,group],groupIndex)=>{const first=group[0],anchor=xy(first.pointMm),active=first.row.componentId===selected;const short=shortLabels.get(id);return <g key={id} data-support-id={id}>
     <circle cx={anchor.x} cy={anchor.y} r={active?5:2.7} stroke="#cbd5e1" fill={first.row.host?"#0f172a":"#fb7185"} onClick={()=>select(first)} />
-    {group.map((g,j)=><g key={g.row.rowId} data-support-row-id={g.row.rowId} data-family={g.family} data-mapping-state={g.row.host&&g.row.sourceDirectionQualified?"source-direction":"unresolved"} data-selected={String(selectedRow===g.row.rowId)}
+    {group.map((g,j)=><g key={g.row.rowId} data-support-row-id={g.row.rowId} data-family={g.family} data-mapping-state={g.row.host&&g.row.sourceDirectionQualified?(g.family==="GUIDE"&&g.row.sourceAxisCandidates.length!==1?"choose-direction":"source-direction"):"unresolved"} data-selected={String(selectedRow===g.row.rowId)}
      onClick={()=>select(g)} onContextMenu={onContext?e=>onContext({componentId:g.row.componentId,rowId:g.row.rowId},menuFromPointer(e)):undefined} onKeyDown={e=>{if(onContext&&menuKey(e)){e.preventDefault();e.stopPropagation();onContext({componentId:g.row.componentId,rowId:g.row.rowId},menuFromControl(e.currentTarget));}else if(e.key==="Enter"||e.key===" "){e.preventDefault();select(g);}else if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key)){e.preventDefault();const i=graphics.findIndex(x=>x.row.rowId===g.row.rowId),next=e.key==="Home"?0:e.key==="End"?graphics.length-1:(i+(e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:1)+graphics.length)%graphics.length;select(graphics[next]);const nodes=e.currentTarget.closest("svg")?.querySelectorAll<SVGGElement>("[data-support-row-id]");Array.from(nodes??[]).find(el=>el.getAttribute("data-support-row-id")===graphics[next].row.rowId)?.focus();}}} role="button" tabIndex={selectedRow===g.row.rowId||(!selectedRowExists&&groupIndex===0&&j===0)?0:-1} aria-label={g.label+" support row"}>
       <title>{g.label} · {g.warning?"review source warnings":"source direction only; not a solver restraint"}</title>
       {g.primitives.map((p,i)=><DrawPrimitive key={i} p={p} graphic={g} mode={mode} xy={xy} pxPerMm={factor} index={i}/>)}

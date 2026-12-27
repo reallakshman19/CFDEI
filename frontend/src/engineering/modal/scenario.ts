@@ -7,7 +7,8 @@ import type {FieldValues} from "../values.ts";
 import type {GeometryBinding} from "../project.ts";
 import {validateScenario,type ModalScenario,type ModalRestraint,type Vector,type ModalReceipt,PIPE_MODAL_REVISION,RESIDUAL_LIMIT,CONVERGENCE_LIMIT} from "./pipeModes.ts";
 export type ModalRowForm={id:string;source:string;station:string;condition:""|"pin"|"clamp"|"spring";stiffness:string;basis:string};
-export type ModalForm={revision:number;tangent:string[];plane:string[];young:string;metalDensity:string;mass:""|"dry"|"filled";fluidDensity:string;maxElements:32|64;rows:ModalRowForm[];engaged:boolean};
+export type ModalMaterialReview={sourceId:"ALLEIMA-3R60-PIPE-20C";temperatureC:20;youngPa:200000000000;densityKgM3:8000;state:"REVIEWED"|"HISTORICAL";sourceUrl:string};
+export type ModalForm={materialReview?:ModalMaterialReview;revision:number;tangent:string[];plane:string[];young:string;metalDensity:string;mass:""|"dry"|"filled";fluidDensity:string;maxElements:32|64;rows:ModalRowForm[];engaged:boolean};
 export const emptyModalForm=():ModalForm=>({revision:0,tangent:["","",""],plane:["","",""],young:"",metalDensity:"",mass:"",fluidDensity:"",maxElements:32,rows:[],engaged:false});
 export const blankModalRow=(id:string):ModalRowForm=>({id,source:"manual",station:"",condition:"",stiffness:"",basis:""});
 const fail=(m:string):never=>{throw Error(m);};
@@ -77,5 +78,6 @@ export function parseModalForm(raw:unknown):ModalForm {
  const r=raw as ModalForm,txt=(x:unknown)=>typeof x==="string"&&x.length<=2000?x:"";
  const vec=(x:unknown)=>Array.isArray(x)&&x.length===3?x.map(txt):["","",""];
  const rows=Array.isArray(r.rows)?r.rows.slice(0,9).map((x,i)=>({id:"restraint-"+(i+1),source:txt(x?.source)||"manual",station:txt(x?.station),condition: (["pin","clamp","spring"].includes(x?.condition)?x.condition:"") as ModalRowForm["condition"],stiffness:txt(x?.stiffness),basis:txt(x?.basis)})):[];
- return {revision:Number.isSafeInteger(r.revision)&&r.revision>=0?r.revision:0,tangent:vec(r.tangent),plane:vec(r.plane),young:txt(r.young),metalDensity:txt(r.metalDensity),mass:["dry","filled"].includes(r.mass)?r.mass:"",fluidDensity:txt(r.fluidDensity),maxElements:r.maxElements===64?64:32,rows,engaged:false};
+ const witness=r.materialReview;const historical:ModalMaterialReview|undefined=witness?.sourceId==="ALLEIMA-3R60-PIPE-20C"&&witness.temperatureC===20&&witness.youngPa===200e9&&witness.densityKgM3===8000&&Number(r.young)===200e9&&Number(r.metalDensity)===8000?{sourceId:"ALLEIMA-3R60-PIPE-20C",temperatureC:20,youngPa:200000000000,densityKgM3:8000,state:"HISTORICAL",sourceUrl:"https://www.alleima.com/en/technical-center/material-datasheets/tube-and-pipe-seamless/alleima-3r60/"}:undefined;
+ return {...(historical?{materialReview:historical}:{}),revision:Number.isSafeInteger(r.revision)&&r.revision>=0?r.revision:0,tangent:vec(r.tangent),plane:vec(r.plane),young:txt(r.young),metalDensity:txt(r.metalDensity),mass:["dry","filled"].includes(r.mass)?r.mass:"",fluidDensity:txt(r.fluidDensity),maxElements:r.maxElements===64?64:32,rows,engaged:false};
 }

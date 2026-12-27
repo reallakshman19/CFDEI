@@ -50,9 +50,13 @@ export function compileSupportGraphic(row:SourceSupportRow,worldUp:PointMm=WORLD
  }
  const pair=(role:string,v:PointMm,axial=false,scaleLength=1)=>{arrow(role+"_PLUS",v,axial,scaleLength);arrow(role+"_MINUS",neg(v),axial,scaleLength);};
  function warn(reason:string){out.primitives.push({kind:"warning",pointMm,reason});out.warning=true;}
- if(family==="REST"&&row.sourceDirectionQualified)arrow("REST_UP",up);
+ if(family==="REST"&&row.sourceDirectionQualified&&row.unilateral===true)arrow("REST_UP",up);
+ else if(family==="REST"&&row.sourceDirectionQualified)warn("Bilateral REST conflicts with the single upward REST graphic; review the source restraint");
  else if(family==="HOLDDOWN"&&row.sourceDirectionQualified)pair("HOLDDOWN",up);
- else if(family==="GUIDE"&&row.sourceDirectionQualified){const dirs=frame.visualVertical?frame.horizontal:[frame.lateralH];dirs.forEach((v,i)=>pair("GUIDE_"+(i+1),v));}
+ else if(family==="GUIDE"&&row.sourceDirectionQualified){
+  if(row.sourceAxisCandidates.length===1)pair("GUIDE_1",row.sourceAxisCandidates[0]);
+  else {const half=Math.max(od*1.15,110);for(const v of row.sourceAxisCandidates)out.primitives.push({kind:"axis-cue",direction:v,startMm:sub(pointMm,scale(v,half)),endMm:plus(pointMm,scale(v,half))});warn("Choose one source guide direction; alternatives are not simultaneous constraints");}
+ }
  else if((family==="LINE_STOP"||family==="LIMIT_STOP")&&row.sourceDirectionQualified){
   if(row.unilateral===true&&row.reactionDirections.length===1)arrow(family+"_SIGNED_REACTION",row.reactionDirections[0],true);
   else if(row.unilateral===false)pair(family,frame.tangent,true);

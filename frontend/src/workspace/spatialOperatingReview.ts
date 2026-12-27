@@ -11,7 +11,7 @@ export type FittingRow={id:string;kind:string;members:string[];sourceDryMassKg:n
 export type ElbowRow={id:string;nodeId:string;members:string[];radiusMm:number|null;angleDeg:number|null;geometryConflict:boolean;nativeArc?:boolean;fromNodeId?:string;toNodeId?:string;cpMm?:PointMm};
 export type OperatingCatalog={sourceDigest:string;materials:MaterialRow[];supports:SupportRow[];fittings:FittingRow[];elbows:ElbowRow[];blocking:string[]};
 export type MaterialReview={eGPa:string;poisson:string;basis:string};
-export type SupportReview={condition:'unreviewed'|'free'|'fixed'|'spring';axes:number[];engagement:'unreviewed'|'inactive'|'engaged';stiffness:string;basis:string;manualDirection?:[string,string,string]};
+export type SupportReview={condition:'unreviewed'|'free'|'fixed'|'spring';axes:number[];engagement:'unreviewed'|'inactive'|'engaged';stiffness:string;basis:string;manualDirection?:[string,string,string];independentGuideAxes?:boolean};
 export type FittingReview={model:'unreviewed'|'rigid'|'equivalent';mass:'unreviewed'|'source'|'manual'|'estimate';massKg:string;basis:string;areaMm2:string;inertiaMm4:string;polarMm4:string;eGPa:string;poisson:string;torsionalInertiaKgM:string};
 export type ElbowReview={model:'unreviewed'|'sharp'|'arc';radiusMm:string;angleDeg:string;kIn:string;kOut:string;kTorsion:string;overrideGeometry:boolean;basis:string};
 export type OperatingReview={schema:'CFDEI-spatial-operating-review/1';sourceDigest:string;workingRevision:string;caseId:string;caseBasis:string;filled:boolean;insulated:boolean;materials:Record<string,MaterialReview>;supports:Record<string,SupportReview>;fittings:Record<string,FittingReview>;elbows:Record<string,ElbowReview>;addedJoints:string[];reviewed:boolean};
@@ -46,6 +46,16 @@ export function operatingCatalog(g:GeometryDraft,t:SpatialTopology,added:string[
  for(const x of t.issues)if(!x.startsWith('Visual-corner elbow at ')&&!x.startsWith('Declared source connection not coincident:'))blocking.push(x);
  return {sourceDigest:g.source.sha256,materials:[...materials.values()],supports:supportRows,fittings:fittingRows,elbows:elbowRows,blocking}
 }
+// The source kernel provides alternative horizontal directions for a near-
+ // vertical GUIDE. A separate explicitly named two-axis hypothesis preserves
+ // historical benchmarks without relabelling either choice as source truth.
+export const hasGuideAxisAlternatives=(row:SupportRow)=>row.source?.family==='GUIDE'&&row.directions.length>1;
+export function validateGuideAxisChoice(row:SupportRow,review:SupportReview):void{
+ if(!hasGuideAxisAlternatives(row)||review.condition==='unreviewed'||review.condition==='free'||review.manualDirection)return;
+ if(review.independentGuideAxes===true){
+  if(review.axes.length!==2||new Set(review.axes).size!==2||review.axes.some(i=>i!==0&&i!==1)||!review.basis.trim())throw Error('Independent two-axis guide hypothesis requires both explicit axes and a review basis: '+row.label);
+ }else if(review.axes.length!==1)throw Error('Choose exactly one source guide direction alternative, or declare an independent two-axis hypothesis: '+row.label);
+}
 export const blankSupport=():SupportReview=>({condition:'unreviewed',axes:[],engagement:'unreviewed',stiffness:'',basis:''});
 export const blankFitting=():FittingReview=>({model:'unreviewed',mass:'unreviewed',massKg:'',basis:'',areaMm2:'',inertiaMm4:'',polarMm4:'',eGPa:'',poisson:'',torsionalInertiaKgM:''});
 export const blankElbow=(r:ElbowRow):ElbowReview=>({model:'unreviewed',radiusMm:r.radiusMm===null?'':String(r.radiusMm),angleDeg:r.angleDeg===null?'':String(r.angleDeg),kIn:'',kOut:'',kTorsion:'',overrideGeometry:false,basis:''});
@@ -76,7 +86,7 @@ export function computeCenterlineArcForSharedNetwork(t:SpatialTopology,row:Elbow
 }
 const Eparams=(e:string,nu:string,label:string)=>{const E=val(e,label+' E (GPa)')*1e9,p=val(nu,label+' Poisson ratio');if(E>5e11||p>=.5)throw Error('Elastic modulus or Poisson ratio out of bounds '+label);return {E,G:E/(2*(1+p))}};
 const bool6=()=>[false,false,false,false,false,false] as FrameSupport['fixed'],num6=()=>[0,0,0,0,0,0] as FrameSupport['springs'];
-export type ReviewedOperatingModel={scenario:SpatialScenario;catalog:OperatingCatalog;arcPreviews:TangentArcPreview[];review:OperatingReview;supportAudit:{id:string;nodeId:string;condition:SupportReview['condition'];basis:string;sourceGapMm:number|null;sourceStiffnessNPerM:number|null;sourceKind:string}[]};
+export type ReviewedOperatingModel={scenario:SpatialScenario;catalog:OperatingCatalog;arcPreviews:TangentArcPreview[];review:OperatingReview;supportAudit:{id:string;nodeId:string;condition:SupportReview['condition'];basis:string;sourceGapMm:number|null;sourceStiffnessNPerM:number|null;sourceKind:string;directionBasis?:string}[]};
 export function buildReviewedOperatingModel(g:GeometryDraft,t:SpatialTopology,r:OperatingReview):ReviewedOperatingModel{
  if(r.schema!=='CFDEI-spatial-operating-review/1'||r.sourceDigest!==t.sourceSha256||r.workingRevision!==workingRevision(t))throw Error('Review is stale for current source/working topology');
  const c=operatingCatalog(g,t,r.addedJoints);if(c.blocking.length)throw Error(c.blocking.join('; '));basis(r.caseBasis,'Case');basis(r.caseId,'Case name');
@@ -135,6 +145,12 @@ export function buildReviewedOperatingModel(g:GeometryDraft,t:SpatialTopology,r:
   supportAudit.push({id:row.id,nodeId:row.nodeId,condition:v.condition,basis:v.basis,sourceGapMm:row.source?.gap.mm??null,sourceStiffnessNPerM:row.source?.stiffness.newtonsPerMetre??row.source?.springRate.newtonsPerMetre??null,sourceKind:row.source?.sourceKind??'WORKING EXPLICIT'});
   if(v.condition==='free'){if(v.engagement!=='inactive')throw Error('Free row must be explicitly inactive '+row.label);continue}
   if(v.engagement!=='engaged')throw Error('Active row must be explicitly engaged in linearized condition '+row.label);
+  validateGuideAxisChoice(row,v);
+  if(hasGuideAxisAlternatives(row)){
+   const directionBasis=v.manualDirection?'independent manual direction override':v.independentGuideAxes?'independent two-axis hypothesis, not source direction':'one selected source direction alternative';
+   supportAudit[supportAudit.length-1]!.directionBasis=directionBasis;
+   assumptions.push(row.label+': '+directionBasis+'; '+v.basis);
+  }
   const s=supports.get(row.nodeId)??{nodeId:row.nodeId,fixed:bool6(),springs:num6(),basis:'',directional:[]},prior=issued.get(row.nodeId)??[];
   const spring=v.condition==='spring'?val(v.stiffness,'Reviewed linear spring stiffness'):0;
   const dirs:{direction:V3;rotation:boolean;global?:number}[]=row.anchor?v.axes.map(i=>{if(!Number.isInteger(i)||i<0||i>5)throw Error('Invalid global DOF');return {direction:globalAxes[i%3]!,rotation:i>=3,global:i}}):v.manualDirection? [{direction:manualVector(v.manualDirection),rotation:false}]:v.axes.map(i=>{if(!Number.isInteger(i)||i<0||i>=row.directions.length)throw Error('Invalid source axis selection');return {direction:unit(row.directions[i]!),rotation:false}});

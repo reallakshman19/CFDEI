@@ -3,6 +3,7 @@
 import {blankAuthorDraft,blankAuthorComponent,addAuthorNode,addAuthorProfile,addAuthorComponent,addAuthorSupportRow,isTrueArcElbow,validateAuthorDraft,terminalKinds,type AuthorDraft,type AuthorComponent,type AuthorNode,type EquipmentMeta,type NozzleMeta} from './pipingAuthoring.ts';
 import {plus,sub,scale,unit,dot,distance,interpolate,type PointMm} from './model.ts';
 import {bindCatalogue,componentValues,type Entry} from './authorCatalogue.ts';
+import {invalidateChangedDryMass,dryMassChangeNotice} from './authorMassCustody.ts';
 const need=(ok:boolean,message:string)=>{if(!ok)throw Error(message)};
 const getNode=(d:AuthorDraft,id:string)=>{const n=d.nodes.find(n=>n.id===id);if(!n)throw Error('Choose existing exact joint '+id);return n};
 const getComponent=(d:AuthorDraft,id:string)=>{const c=d.components.find(c=>c.id===id);if(!c)throw Error('Choose existing component '+id);return c};
@@ -46,8 +47,8 @@ export function previewPipeRoute(d:AuthorDraft,s:RouteSpec):CadPreview{
     const shifted=prev.from===start.id?cut:0;
     const supports=next.supports.map(r=>r.hostPipeId===prev.id?{...r,stationMm:r.stationMm-shifted}:r);
     const components=next.components.map(c=>c.id===prev.id?trimmedPrev:c.hostPipeId===prev.id&&c.hostStationMm!==null?{...c,hostStationMm:c.hostStationMm-shifted}:c);
-    const updated=revalidate({...next,supports,components:[...components,newElbow,newPipe]},d);
-    return {draft:updated,paths:[[prevOther,ep1Node,ep2Node,end]],summary:`Route ${s.id} with true-arc ${elbowId} (${angDeg.toFixed(1)}°, R=${radiusMm!.toFixed(1)} mm, cut=${cut.toFixed(1)} mm): ${prev.id} trimmed, EP1→CP→EP2 inserted`,revision:d.revision};
+    const updated=revalidate(invalidateChangedDryMass(d,{...next,supports,components:[...components,newElbow,newPipe]}),d);
+    return {draft:updated,paths:[[prevOther,ep1Node,ep2Node,end]],summary:`Route ${s.id} with true-arc ${elbowId} (${angDeg.toFixed(1)}°, R=${radiusMm!.toFixed(1)} mm, cut=${cut.toFixed(1)} mm): ${prev.id} trimmed, EP1→CP→EP2 inserted`+dryMassChangeNotice(d,updated),revision:d.revision};
    }
   }
  }
@@ -83,8 +84,8 @@ export function previewConvertVisualElbowsToTrueArc(d:AuthorDraft):CadPreview{
   working.components=working.components.map(x=>x.id===p1.id?trimPipe(p1,ep1Id):x.id===p2.id?trimPipe(p2,ep2Id):x.id===c.id?{...x,elbowRepresentation:'true-arc' as const,from:ep1Id,to:ep2Id}:x);
   paths.push([ep1Pt,center,ep2Pt]);converted++;
  }
- const validated=revalidate(working,d);
- return {draft:validated,paths,summary:`Converted ${converted} visual-corner elbow(s) to true-arc EP1/CP/EP2`+(shiftedSupports.length?`; relocated corner-zone supports onto tangent weld joints: ${shiftedSupports.join(', ')}`:''),revision:d.revision};
+ const validated=revalidate(invalidateChangedDryMass(d,working),d);
+ return {draft:validated,paths,summary:`Converted ${converted} visual-corner elbow(s) to true-arc EP1/CP/EP2`+(shiftedSupports.length?`; relocated corner-zone supports onto tangent weld joints: ${shiftedSupports.join(', ')}`:'')+dryMassChangeNotice(d,validated),revision:d.revision};
 }
 export type EquipmentSpec={id:string;line:string;profileId:string;basePoint:PointMm;diameterMm:number;lengthMm:number;meta:EquipmentMeta};
 export function previewAddEquipment(d:AuthorDraft,s:EquipmentSpec):CadPreview{
@@ -113,19 +114,19 @@ export function previewBranchInsertion(d:AuthorDraft,s:BranchSpec):CadPreview{
  const downstreamId=s.prefix+'.PIPE',teeId=s.prefix+'.TEE';need(!d.components.some(c=>c.id===downstreamId||c.id===teeId)&&!d.supports.some(x=>x.id===downstreamId||x.id===teeId),'Branch transaction IDs already used');
  const values=s.catalogueRow?{...componentValues(s.catalogueRow),catalogue:bindCatalogue(s.catalogueRow)}:{dryMassKg:s.dryMassKg??null};
  const tee:AuthorComponent={...blankAuthorComponent('TEE'),id:teeId,line:host.line,profileId:host.profileId,secondaryProfileId:s.secondaryProfileId,from:from.id,center:cp.id,to:to.id,branch:branch.id,...values};
- const up={...host,to:from.id},down={...host,id:downstreamId,from:to.id};
+ const up={...host,to:from.id,dryMassKg:null},down={...host,id:downstreamId,from:to.id,dryMassKg:null};
  const comps=d.components.flatMap(c=>c.id===host.id?[up,tee,down]:[c.hostPipeId===host.id&&c.hostStationMm!>cutB?{...c,hostPipeId:downstreamId,hostStationMm:c.hostStationMm!-cutB}:c]);
  const supports=d.supports.map(r=>r.hostPipeId===host.id&&r.stationMm>cutB?{...r,hostPipeId:downstreamId,stationMm:r.stationMm-cutB}:r);
  next=revalidate({...next,components:comps,supports},d);
- return {draft:next,paths:[[a,from],[from,cp,to],[cp,branch],[to,b]],summary:`Insert ${teeId}: cut ${(cutB-cutA).toFixed(3)} mm at ${s.stationMm} mm; retain ${host.id}, add ${downstreamId}; preserve ${hosted.length} support and ${outlets.length} outlet physical stations.`,revision:d.revision}
+ return {draft:next,paths:[[a,from],[from,cp,to],[cp,branch],[to,b]],summary:`Insert ${teeId}: cut ${(cutB-cutA).toFixed(3)} mm at ${s.stationMm} mm; retain ${host.id}, add ${downstreamId}; preserve ${hosted.length} support and ${outlets.length} outlet physical stations.`+(host.dryMassKg===null?'':' Original pipe dry mass was cleared from both remaining spans; enter independently verified masses.'),revision:d.revision}
 }
 export function previewJointEdit(d:AuthorDraft,id:string,point:PointMm):CadPreview{
  const old=getNode(d,id);need([point.x,point.y,point.z].every(Number.isFinite),'Enter exact finite XYZ');need(!d.nodes.some(n=>n.id!==id&&distance(n,point)<1e-6),'Edit would overlap a distinct existing joint; review topology instead');
  const incident=d.components.filter(c=>[c.from,c.to,c.center,c.branch,c.branchOpposite??''].includes(id)),pipes=incident.filter(c=>c.kind==='PIPE');
  need(!pipes.some(c=>d.supports.some(s=>s.hostPipeId===c.id)||d.components.some(x=>x.hostPipeId===c.id)),'Hosted support or outlet would move; edit that geometry explicitly before changing host joint');
- const next=revalidate({...d,nodes:d.nodes.map(n=>n.id===id?{id,...point}:n)},d);
+ const next=revalidate(invalidateChangedDryMass(d,{...d,nodes:d.nodes.map(n=>n.id===id?{id,...point}:n)}),d);
  const paths=incident.flatMap(c=>[c.from,c.to,c.center,c.branch,c.branchOpposite??''].filter(k=>k&&k!==id).map(k=>[point,getNode(d,k)]));
- return {draft:next,paths,summary:`Move ${id} from (${old.x}, ${old.y}, ${old.z}) to (${point.x}, ${point.y}, ${point.z}) mm; ${incident.length} incident components checked.`,revision:d.revision}
+ return {draft:next,paths,summary:`Move ${id} from (${old.x}, ${old.y}, ${old.z}) to (${point.x}, ${point.y}, ${point.z}) mm; ${incident.length} incident components checked.`+dryMassChangeNotice(d,next),revision:d.revision}
 }
 const ports=(c:AuthorComponent)=>c.kind==='ELBOW'?(isTrueArcElbow(c)?['from','center','to']:['center']):c.kind==='TEE'?['from','center','to','branch']:c.kind==='CROSS'?['from','center','to','branch','branchOpposite']:terminalKinds.includes(c.kind)?['from','to','closed']:['from','to'];
 export function previewComponentReplacement(d:AuthorDraft,id:string,replacement:AuthorComponent):CadPreview{

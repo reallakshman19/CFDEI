@@ -3,6 +3,7 @@ import {rec,norm,sub,type GeometryDraft,type PointMm} from '../engineering/uxml/
 import {mapSourceSupports} from '../engineering/geometry/supportMapping.ts';
 import {buildSourceSpatialTopology,spatialGroups,terminalNodes,type SpatialTopology,type SpatialNode,type SpatialEdge,type SpatialRepair} from './sourceSpatialTopology.ts';
 const tol=1e-5,dist=(a:PointMm,b:PointMm)=>norm(sub(a,b));
+const samePoint=(a:PointMm,b:PointMm)=>{const d=dist(a,b);return Number.isFinite(d)&&d<=tol};
 export function recoverCiiRigidTopology(g:GeometryDraft):SpatialTopology{
  const base=buildSourceSpatialTopology(g),anchors=new Map(g.anchors.map(a=>[a.id,a])),comps=new Map(g.components.map(c=>[c.id,c])),ports=new Map(g.ports.map(p=>[p.id,p])),parents=new Map(g.anchors.map(a=>[a.id,a.id]));
  const find=(id:string):string=>{let a=id;while(parents.get(a)!==a)a=parents.get(a)!;while(parents.get(id)!==id){const next=parents.get(id)!;parents.set(id,a);id=next}return a};
@@ -15,14 +16,28 @@ export function recoverCiiRigidTopology(g:GeometryDraft):SpatialTopology{
  for(const n of nodes)for(const id of n.anchors){const root=find(id),prior=byRoot.get(root);if(prior&&prior.id!==n.id)throw Error('Source anchor group has incompatible existing nodes');byRoot.set(root,n)}
  const node=(id:string)=>{const key=find(id),old=byRoot.get(key);if(old)return old;const a=anchors.get(key)!,ids=groups.get(key)??[key],n:SpatialNode={id:'J'+(++ni),pointMm:{...a.pointMm},anchors:[...ids],label:a.role+' · '+a.componentId,kind:'joint',sourceSupports:[],corners:[],protectedSource:protection(ids)};nodes.push(n);byRoot.set(key,n);return n};
  const supportRows=mapSourceSupports(g);
+ const rigidCounts=new Map<string,number>();
+ for(const s of g.segments)if(s.kind==='RIGID_AXIS')rigidCounts.set(s.componentId,(rigidCounts.get(s.componentId)??0)+1);
  for(const s of g.segments.filter(s=>s.kind==='RIGID_AXIS')){
   const c=comps.get(s.componentId),a=anchors.get(s.startAnchorId),b=anchors.get(s.endAnchorId);
-  if(!c||c.kind!=='UNKNOWN'||rec(c.raw.rawAttributes)['CII-ELEMENT-TYPE']!=='RIGID'||!c.segmentIds.includes(s.id)||!a||!b||a.componentId!==c.id||b.componentId!==c.id||a.role!=='EP1'||b.role!=='EP2'||a.raw.confidence!=='EXACT_SOURCE'||b.raw.confidence!=='EXACT_SOURCE'||dist(a.pointMm,b.pointMm)<=tol||find(a.id)===find(b.id))continue;
+  if(!c||c.kind!=='UNKNOWN'||rec(c.raw.rawAttributes)['CII-ELEMENT-TYPE']!=='RIGID'||rigidCounts.get(c.id)!==1||!c.segmentIds.includes(s.id)||!a||!b||!c.anchorIds.includes(a.id)||!c.anchorIds.includes(b.id)||a.componentId!==c.id||b.componentId!==c.id||a.role!=='EP1'||b.role!=='EP2'||a.raw.confidence!=='EXACT_SOURCE'||b.raw.confidence!=='EXACT_SOURCE'||!s.endMm||!Number.isFinite(dist(a.pointMm,b.pointMm))||!samePoint(s.startMm,a.pointMm)||!samePoint(s.endMm,b.pointMm)||dist(a.pointMm,b.pointMm)<=tol||find(a.id)===find(b.id))continue;
   const first=node(a.id),last=node(b.id),length=dist(first.pointMm,last.pointMm);if(length<=tol)continue;
   const attrs=rec(c.raw.rawAttributes);
   edges.push({id:'M'+(++ei),from:first.id,to:last.id,componentId:c.id,segmentId:s.id,kind:'RIGID_AXIS',lengthMm:length,line:typeof c.raw.pipelineRef==='string'?c.raw.pipelineRef:typeof attrs['PIPELINE-REFERENCE']==='string'?attrs['PIPELINE-REFERENCE']:'',sourceLineKey:typeof c.raw.lineKey==='string'&&c.raw.lineKey?c.raw.lineKey:undefined,sourceBasis:'Explicit CII RIGID_AXIS endpoints, geometry-only; no structural equivalence adopted',structural:'fitting-review'});
   accepted.add(c.id);const message='Geometry-only CII rigid member '+c.id+'; structural mass/stiffness and boundary still unqualified';issues.push(message);issueOwners.push({message,componentIds:[c.id],nodeIds:[first.id,last.id]});
-  for(const r of supportRows.filter(r=>!r.host)){const sr=g.supports.find(x=>x.id===r.supportId),cs=sr?.hostCandidates.filter(h=>h.confidence==='EXPLICIT_ENGINEERING')??[];if(cs.length!==1||cs[0].segmentId!==s.id||cs[0].componentId!==c.id)continue;const h=cs[0];if(h.stationMm===0&&dist(r.pointMm,a.pointMm)<=tol)first.sourceSupports.push(r);else if(h.stationMm!==null&&Math.abs(h.stationMm-length)<=tol&&dist(r.pointMm,b.pointMm)<=tol)last.sourceSupports.push(r)}
+  for(const r of supportRows.filter(r=>!r.host)){
+   const sr=g.supports.find(x=>x.id===r.supportId),cs=sr?.hostCandidates.filter(h=>h.confidence==='EXPLICIT_ENGINEERING')??[];
+   if(cs.length!==1||cs[0].segmentId!==s.id||cs[0].componentId!==c.id)continue;
+   const h=cs[0],target=h.stationMm===0&&samePoint(r.pointMm,a.pointMm)?first:h.stationMm!==null&&Math.abs(h.stationMm-length)<=tol&&samePoint(r.pointMm,b.pointMm)?last:null;
+   if(!target)continue;
+   target.sourceSupports.push(r);
+   const prefix='Unresolved support '+r.rowId+':',i=issues.findIndex(x=>x.startsWith(prefix));
+   if(i>=0){
+    const old=issues[i],message=prefix+' source identifies this rigid endpoint; host acceptance and structural restraint remain unqualified';
+    issues[i]=message;
+    for(let j=0;j<issueOwners.length;j++)if(issueOwners[j].message===old)issueOwners[j]={...issueOwners[j],message};
+   }
+  }
  }
  const attached=new Set(edges.flatMap(e=>[e.from,e.to])),active=nodes.filter(n=>attached.has(n.id));
  return {...base,nodes:active,edges,groups:spatialGroups(active,edges),issues:[...new Set(issues.filter(x=>!x.startsWith('Unsupported source component UNKNOWN ')||!accepted.has(x.slice('Unsupported source component UNKNOWN '.length))))],issueOwners};

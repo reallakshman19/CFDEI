@@ -1,4 +1,6 @@
 import {WorkspaceDisclosure} from './DesktopWorkspace';
+import NetworkInputWarnings from './NetworkInputWarnings';
+import {checkFipNetwork} from '../workspace/networkInputChecks';
 import {keptNote,saveSlot,useDraftEditor} from '../workspace/draftRegistry';
 import {useInventoryBundle} from './ResultHubContext';
 import {fipRows} from '../workspace/graphResultAdapters';
@@ -96,6 +98,7 @@ export default function FipNetworkPanel({geometry:sharedGeometry,pipingGeometry}
  {method!=="FIP_EI"&&text("modes","Requested positive modes")}{method==="BRANCH_ACOUSTIC"&&<>{text("tolerance","Eigen tolerance")}{text("sweeps","Eigen sweeps")}<p>Solver caps eigen tolerance at 1e-14; both requested and doubled meshes must pass residual and 1% frequency-change checks within 360 free pressure DOFs.</p></>}
  {method==="FIP"&&<>{select("mouthCondition","Serial mouth boundary",opts(["open","rigid"]))}{text("endCorrection","Explicit end correction m")}{text("strouhal","Strouhal (optional)")}{text("throat","Throat ID m (optional)")}{text("velocity","Excitation velocity m/s (optional)")}{text("forcingHz","Forced response Hz (optional)")}{text("sourcePressure","Harmonic source pressure Pa")}{text("attenuation","Declared attenuation Np/m")}{select("forcedTermination","Forced termination",opts(["open","rigid","impedance"]))}{text("resistance","Impedance resistance")}{text("reactance","Impedance reactance")}</>}
  <label><input aria-label="Review FIP case" type="checkbox" disabled={block} checked={d.settings.reviewed} onChange={e=>change({reviewed:e.target.checked})}/> Review current operating inputs</label></fieldset>
+ <NetworkInputWarnings scope="FIP" warnings={checkFipNetwork(d,method)} pending={inspectorDirty||pending||!!gasPreview||!!setupPreview} error={ready.error}/>
  <div className="v5-status" role="status" data-v5-eligibility>{inspectorDirty?"Pending inspector draft: apply or cancel before running.":ready.error?"Unassessed: "+ready.error:"Eligible bounded request: "+ready.request!.scope+" · path "+highlight.join(" → ")+(ready.request!.lengthM!==null?" · "+fmt(ready.request!.lengthM)+" m":"")}</div>
  <div className="local-actions" data-uxg-anchor="review" tabIndex={-1}><button disabled={block||!ready.request} onClick={run}>Run FIP network locally</button><button disabled={!running} onClick={()=>{stop();msg("Cancelled; no result adopted.");}}>Cancel FIP worker</button><button disabled={!active} onClick={()=>download("cfdei-fip-network-receipt.json",JSON.stringify(active,null,2))}>Export FIP receipt JSON</button><button disabled={!active} onClick={()=>download("cfdei-fip-network-result.csv",fipCsv(active!),"text/csv")}>Export FIP result CSV</button></div>
  <R11Disclosure/><R23AcousticTreeDisclosure/><R23SourceAcousticDisclosure/>

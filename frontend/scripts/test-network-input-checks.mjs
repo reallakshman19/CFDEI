@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {exampleFip,emptyFip} from '../src/workspace/fipNetwork.ts';
+import {exampleCav} from '../src/workspace/cavitationNetwork.ts';
+import {checkFipNetwork,checkCavNetwork} from '../src/workspace/networkInputChecks.ts';
+const has=(warnings,code)=>warnings.some(w=>w.code===code);
+let count=0;
+const run=(name,fn)=>{fn();count++;console.log('PASS',name)};
+const baseFip=()=>exampleFip('TEST');
+const fip=(settings={},method='FIP_EI')=>{const d=baseFip();return checkFipNetwork({...d,settings:{...d.settings,...settings}},method)};
+const baseCav=()=>exampleCav('TEST').nodes.find(n=>n.id==='V');
+const cav=(patch={})=>checkCavNetwork({...baseCav(),...patch});
+// FIP: five adversarial cases and general cases against declared method semantics.
+run('FIP rejects negative selected velocity',()=>assert.ok(has(fip({velocity:'-5'}),'VELOCITY')));
+run('FIP rejects missing viscosity',()=>assert.ok(has(fip({viscosity:''}),'VISCOSITY')));
+run('FIP rejects simultaneous flow bases',()=>assert.ok(has(fip({velocity:'5',mass:'6'}),'FLOW_CONFLICT')));
+run('FIP detects invalid entered edge density even when operating case reviewed',()=>{let d=baseFip();d.edges[0].density='-5';assert.ok(has(checkFipNetwork(d,'FIP_EI'),`EDGE_density:${d.edges[0].id}`))});
+run('FIP detects invalid graph length',()=>{let d=baseFip();d.graph.edges[0].lengthM=-1;assert.ok(has(checkFipNetwork(d,'FIP_EI'),`EDGE_LENGTH:${d.graph.edges[0].id}`))});
+run('FIP finite zero flow is valid for EI',()=>assert.ok(!has(fip({velocity:'0'}),'VELOCITY')));
+run('FIP serial impedance allows signed reactance',()=>assert.ok(!has(fip({mouthCondition:'open',endCorrection:'0',modes:'1',forcingHz:'3',sourcePressure:'0',attenuation:'0',forcedTermination:'impedance',resistance:'0',reactance:'-5'},'FIP'),'REACTANCE')));
+run('FIP branch modes bounded independently',()=>assert.ok(has(fip({modes:'17',tolerance:'0.01',sweeps:'1'},'BRANCH_ACOUSTIC'),'MODES')));
+run('empty FIP network reports case, phase, topology',()=>{let a=checkFipNetwork(emptyFip('EMPTY'),'FIP_EI');for(const code of ['CASE_BASIS','PHASE','GRAPH_EMPTY'])assert.ok(has(a,code))});
+// Cavitation: absolute pressures and optional fields, not blanket negativity rules.
+run('CAV rejects negative upstream absolute pressure',()=>assert.ok(has(cav({p1:'-50'}),'P1')));
+run('CAV rejects downstream absolute pressure below zero',()=>assert.ok(has(cav({p2:'-1'}),'P2')));
+run('CAV reports p2 above p1',()=>assert.ok(has(cav({p1:'100',p2:'101',pv:'20'}),'PRESSURE_ORDER')));
+run('CAV rejects explicit recovery coefficient beyond one',()=>assert.ok(has(cav({fl:'1.01'}),'FL')));
+run('CAV rejects vapour pressure at or above upstream pressure',()=>assert.ok(has(cav({p1:'100',pv:'100'}),'UPSTREAM_VAPOUR')));
+run('CAV keeps explicit zero downstream pressure valid',()=>assert.ok(!has(cav({p2:'0',local:'0'}),'P2')));
+run('CAV B5 unknown Pv does not invent mandatory pressures or temperature',()=>{const w=cav({pvBasis:'B5',p1:'',p2:'',pv:'',local:'',temperature:'',uncertainty:''});for(const code of ['P1','P2','PV','TEMPERATURE'])assert.ok(!has(w,code))});
+run('CAV gauge datum is disclosed rather than converted',()=>assert.ok(has(cav({datum:'gauge',p1:'-1'}),'DATUM')));
+run('CAV input checker does not mutate selected device',()=>{const n=baseCav(),before=JSON.stringify(n);checkCavNetwork(n);assert.equal(JSON.stringify(n),before)});
+run('FIP input checker does not mutate case',()=>{const d=baseFip(),before=JSON.stringify(d);checkFipNetwork(d,'FIP_EI');assert.equal(JSON.stringify(d),before)});
+run('no device is explicitly unassessed',()=>assert.ok(has(checkCavNetwork(undefined),'DEVICE')));
+console.log(`PASS ${count} network input checks`);

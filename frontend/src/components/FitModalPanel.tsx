@@ -1,3 +1,4 @@
+import {materialData} from "../engineering/sourcePropertyReview";
 import {lazy,Suspense,useEffect,useRef,useState} from "react";
 const FitRestraintCanvas=lazy(()=>import("./FitRestraintCanvas").then(m=>({default:m.FitRestraintCanvas})));
 import {DisplayNumberInput} from "./DisplayNumberInput";
@@ -6,13 +7,14 @@ import {PIPE_MODAL_REVISION,RESIDUAL_LIMIT,type ModalReceipt,type ModalScenario}
 import {blankModalRow,eligibleModalRows,modalScenarioKey,type ModalForm,type ModalRowForm,type ModalSpanBasis} from "../engineering/modal/scenario";
 import {quantityLabel} from "../engineering/geometry/supportMapping";
 import type {ModalWorkerReply,ModalWorkerRequest} from "../engineering/modal/modalWorkerProtocol";
-type Props={form:ModalForm;engineeringUnits?:boolean;onForm:(form:ModalForm)=>void;basis:ModalSpanBasis|null;scenario:ModalScenario|null;scenarioError:string;
+export type FitModalProps={form:ModalForm;declaredBulkDensity?:number;engineeringUnits?:boolean;onForm:(form:ModalForm)=>void;basis:ModalSpanBasis|null;scenario:ModalScenario|null;scenarioError:string;
  receipt:ModalReceipt|null;current:boolean;applied:boolean;onReceipt:(receipt:ModalReceipt|null)=>void;onBusy:(busy:boolean)=>void;fitRunning:boolean;onApply:()=>void;onRemove:()=>void};
 const fmt=(n:number)=>Number(n.toPrecision(7)).toString();
 const vec=(n:{x:number;y:number;z:number})=>[n.x,n.y,n.z].map(fmt).join(", ");
 function download(receipt:ModalReceipt){const url=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="cfdei-fit-modal-receipt.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario,scenarioError,receipt,current,applied,onReceipt,onBusy,fitRunning,onApply,onRemove}:Props){
- const [canvasOpened,setCanvasOpened]=useState(false),[graphicPreview,setGraphicPreview]=useState(false);
+export function FitModalPanelContent({form,declaredBulkDensity,engineeringUnits=false,onForm,basis,scenario,scenarioError,receipt,current,applied,onReceipt,onBusy,fitRunning,onApply,onRemove}:FitModalProps){
+ const [graphicPreview,setGraphicPreview]=useState(false);
+ const [materialT,MT]=useState(""),[materialConfirm,MC]=useState(false);
  const [state,setState]=useState<"idle"|"queued"|"running"|"cancelled"|"completed"|"unassessed">("idle"),[progress,setProgress]=useState<{completed:number;total:number}|null>(null),[applyConfirmed,setApplyConfirmed]=useState(false);
  const active=useRef<{worker:Worker;release:()=>void;request:ModalWorkerRequest}|null>(null),seq=useRef(0);
  const key=scenario?modalScenarioKey(scenario):"",latest=useRef(key);latest.current=key;
@@ -23,7 +25,7 @@ export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario
  }
  useEffect(()=>{if(active.current&&active.current.request.scenarioKey!==key)stop("Scenario changed; late result discarded",true);setApplyConfirmed(false);},[key]);
  useEffect(()=>()=>{const p=active.current;active.current=null;p?.worker.terminate();p?.release();},[]);
- function change(patch:Partial<ModalForm>){if(active.current)stop("Scenario edited; inputs retained",true);onForm({...form,engaged:false,...patch,revision:form.revision+1});setApplyConfirmed(false);if(!active.current)setState("idle");}
+ function change(patch:Partial<ModalForm>){if(active.current)stop("Scenario edited; inputs retained",true);onForm({...form,engaged:false,...((patch.young!==undefined||patch.metalDensity!==undefined)&&!patch.materialReview?{materialReview:undefined}:{}),...patch,revision:form.revision+1});setApplyConfirmed(false);if(!active.current)setState("idle");}
  function rowChange(i:number,patch:Partial<ModalRowForm>){change({rows:form.rows.map((r,j)=>j===i?{...r,...patch}:r)});}
  function preset(kind:"pins"|"cantilever"){
   if(!basis)return;
@@ -61,13 +63,12 @@ export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario
  function vectorFields(field:"tangent"|"plane",label:string){
   return <div className="uxml-vector">{["X","Y","Z"].map((axis,i)=><label key={axis}>{label} {axis}<input aria-label={label+" "+axis} inputMode="decimal" value={form[field][i]} onChange={e=>change({[field]:form[field].map((v,j)=>j===i?e.target.value:v)})}/></label>)}</div>;
  }
- return <details className="connected-section fit-modal" aria-label="FIT pipe-span modal solver" onToggle={e=>{if(e.currentTarget.open)setCanvasOpened(true);}}>
-  <summary>Pipe-span modal solver (local FIT)</summary>
+ return <>
   <h3>First natural frequency · one bending plane</h3>
   <p>A separate browser numerical model, not an EI screening or coupled CFD/FSI result. Use a uniform straight circular span and explicit equivalent bilateral operating restraints. Source graphics never supply boundary conditions automatically.</p>
   <p data-modal-basis>{basis?<>Span {fmt(basis.span.lengthM)} m · OD {fmt(basis.sectionSI.odM)} m · wall {fmt(basis.sectionSI.wallM)} m · {basis.selected?"UXML "+basis.span.segmentId+" · revision "+basis.geometryRevision:"manual FIT scalar geometry"} · tangent ({vec(basis.span.tangent)})</>:"Enter FIT scalar geometry or apply a qualified UXML span, then select an explicit basis."}</p>
   {basis&&basis.span.lengthM/basis.sectionSI.odM<10&&<p data-modal-short-span className="modal-warning"><strong>Short span: L/OD = {fmt(basis.span.lengthM/basis.sectionSI.odM)} (&lt;10).</strong> Euler–Bernoulli omits shear deformation and rotary inertia and may overpredict frequency. Adjacent spans, bends and restraint compliance are not modelled. This is a bounded isolated-span estimate, not a plant modal result.</p>}
-  {canvasOpened&&<Suspense fallback={<p>Preparing graphical restraint editor…</p>}><FitRestraintCanvas form={form} basis={basis} receipt={receipt} current={current} onRows={rows=>change({rows})} onPreviewChange={setGraphicPreview}/></Suspense>}
+  {<Suspense fallback={<p>Preparing graphical restraint editor…</p>}><FitRestraintCanvas form={form} basis={basis} receipt={receipt} current={current} onRows={rows=>change({rows})} onPreviewChange={setGraphicPreview}/></Suspense>}
   {!basis?.selected&&<>{vectorFields("tangent","Manual tangent")}<div className="local-actions">{["X","Y","Z"].map((a,i)=><button key={a} onClick={()=>change({tangent:[0,1,2].map(j=>i===j?"1":"0")})}>Manual pipe tangent +{a}</button>)}</div></>}
   <p>Selected plane means the transverse displacement direction; explicitly choose a nonzero vector perpendicular to the pipe tangent.</p>
   {vectorFields("plane","Modal transverse")}
@@ -76,9 +77,10 @@ export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario
    <label>{engineeringUnits?"Young modulus (GPa)":"Young modulus (Pa)"}{engineeringUnits?<DisplayNumberInput aria-label="Modal Young modulus GPa" value={form.young} unit={{symbol:"GPa",canonical:"Pa",factor:1e9}} onEdit={young=>change({young})}/>:<input aria-label="Modal Young modulus Pa" inputMode="decimal" value={form.young} onChange={e=>change({young:e.target.value})}/>} {engineeringUnits&&<small className="field-hint">Stored: {form.young||"—"} Pa</small>}</label>
    <label>Metal density (kg/m³)<input aria-label="Modal metal density kg/m3" inputMode="decimal" value={form.metalDensity} onChange={e=>change({metalDensity:e.target.value})}/></label>
    <label>Distributed mass basis<select aria-label="Modal mass basis" value={form.mass} onChange={e=>change({mass:e.target.value as ModalForm["mass"]})}><option value="">Choose explicitly</option><option value="dry">Dry metal only</option><option value="filled">Filled bore + metal</option></select></label>
-   {form.mass==="filled"&&<label>Filled fluid density (kg/m³)<input aria-label="Modal fluid density kg/m3" inputMode="decimal" value={form.fluidDensity} onChange={e=>change({fluidDensity:e.target.value})}/></label>}
+   {form.mass==="filled"&&<><label>Filled fluid density (kg/m³)<input aria-label="Modal fluid density kg/m3" inputMode="decimal" value={form.fluidDensity} onChange={e=>change({fluidDensity:e.target.value})}/></label>{declaredBulkDensity&&<button type="button" onClick={()=>change({fluidDensity:String(declaredBulkDensity)})}>Use declared FIT bulk density {fmt(declaredBulkDensity)} kg/m³ (confirm same filled span)</button>}</>}
    <label>Mesh convergence<select aria-label="Modal mesh levels" value={form.maxElements} onChange={e=>change({maxElements:Number(e.target.value) as 32|64})}><option value="32">8 → 16 → 32 elements</option><option value="64">8 → 16 → 32 → 64 elements</option></select></label>
   </div>
+  <details className="case-fields" aria-label="Reviewed pipe modal material"><summary>Reviewed pipe material (20 °C source point)</summary><a href={materialData("FIT",20).source.url} target="_blank" rel="noreferrer">{materialData("FIT",20).source.title}</a><p>Nominal modulus 200 GPa and density 8000 kg/m³ for this exact seamless pipe product; not a generic 316L or carbon steel preset. Requires actual material identity and temperature confirmation.</p><label>Declared pipe material temperature (°C)<input aria-label="Reviewed modal material temperature C" value={materialT} onChange={e=>{MT(e.target.value);MC(false)}} inputMode="decimal"/></label><label><input type="checkbox" checked={materialConfirm} onChange={e=>MC(e.target.checked)}/> I confirm the actual product, material condition and 20 °C applicability; use the stated values for this bounded model only.</label><button disabled={!materialConfirm||materialT.trim()===""||Number(materialT)!==20||running||fitRunning} onClick={()=>{const d=materialData("FIT",Number(materialT));change({young:String(d.young),metalDensity:String(d.density),materialReview:{sourceId:"ALLEIMA-3R60-PIPE-20C",temperatureC:20,youngPa:200000000000,densityKgM3:8000,state:"REVIEWED",sourceUrl:d.source.url!}});MC(false)}}>Apply reviewed pipe modulus and density</button>{form.materialReview&&<p data-modal-material-review={form.materialReview.state}>{form.materialReview.state==="HISTORICAL"?"Historical material source; review again before asserting source applicability.":"Explicit source recorded in modal form."} Manual edits replace the reviewed material basis.</p>}</details>
   <h4>Exact operating scenario register</h4>
   {!scenario&&<p className="modal-review-blocked" data-modal-validation>Unassessed: {scenarioError}</p>}
   {scenario&&<p className="modal-review-ready">Declared scenario accepted for a bounded modal calculation; physical engagement is not independently verified.</p>}
@@ -120,5 +122,5 @@ export function FitModalPanel({form,engineeringUnits=false,onForm,basis,scenario
    <div className="local-actions"><button disabled={!current||!applyConfirmed||applied||fitRunning||running||graphicPreview} onClick={()=>{onApply();setApplyConfirmed(false);}}>Apply frequency to FIT</button><button disabled={!applied} onClick={onRemove}>Remove model frequency from FIT</button><button onClick={()=>download(receipt)}>Export modal receipt JSON</button></div>
   </section>}
   {receipt&&receipt.status!=="completed"&&<button onClick={()=>download(receipt)}>Export modal receipt JSON</button>}
- </details>;
+ </>;
 }

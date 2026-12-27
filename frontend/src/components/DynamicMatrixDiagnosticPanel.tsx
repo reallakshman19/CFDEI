@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {beginBrowserRun} from '../engineering/browserRuns';
 import {dynamicInputKey,dynamicScope,readDynamicRequest,type DynamicResult,type DynamicRequest} from '../engineering/dynamicResponse';
+import {saveDynamicReceiptArchive} from '../workspace/referenceDiagnosticArchive';
 import {exampleDynamicMatrix,makeDynamicReceipt,type DynamicReceipt} from '../workspace/dynamicMatrixCase';
 type Kind=DynamicRequest['request']['kind'];
 const modes:Kind[]=['static','harmonic','base-motion','psd','time-harmonic','time-history'];
@@ -44,7 +45,7 @@ export default function DynamicMatrixDiagnosticPanel(){
  <label>Explicit matrix and load JSON<textarea aria-label="R09 matrix input JSON" value={input} onChange={e=>edit(e.target.value)} rows={18} spellCheck={false} style={{display:'block',width:'100%',fontFamily:'monospace',boxSizing:'border-box'}}/></label>
  <label><input type="checkbox" aria-label="Review R09 current matrix" checked={review} onChange={e=>{stop();R(e.target.checked);S(null);E('');M('')}}/> Review current matrices, DOF axes, source/load and damping basis (not engineering qualification)</label>
  <p role="status" data-r09-eligibility>{ready.error||'Explicit bounded reviewed diagnostic request ready.'}</p>
- <div className="local-actions"><button disabled={busy||!ready.request} onClick={run}>Run R09 matrix diagnostic</button><button disabled={!busy} onClick={()=>{stop();S(null);M('Cancelled; no result adopted')}}>Cancel matrix Worker</button><button disabled={!active} onClick={()=>active&&download('cfdei-r09-matrix-receipt.json',active)}>Export current matrix receipt</button></div>
+ <div className="local-actions"><button disabled={busy||!ready.request} onClick={run}>Run R09 matrix diagnostic</button><button disabled={!busy} onClick={()=>{stop();S(null);M('Cancelled; no result adopted')}}>Cancel matrix Worker</button><button disabled={!active} onClick={()=>active&&download('cfdei-r09-matrix-receipt.json',active)}>Export current matrix receipt</button><button disabled={!active||busy} onClick={()=>{if(active)void saveDynamicReceiptArchive(active).then(()=>M('Saved historical R09 diagnostic for Results & exports. No live case or load adoption.')).catch(e=>E(err(e)))}}>Save R09 receipt for Results &amp; exports</button></div>
  {error&&<p role="alert" data-r09-error>{error}</p>}{message&&<p role="status">{message}</p>}
  {active&&<section className="v5-result" data-r09-current="yes"><h4>Diagnostic only · {active.result.kind}</h4><p>No engineering qualification, stress, fatigue or load adoption. Input SHA256 {active.inputSha256}; result SHA256 {active.outputSha256}.</p><pre className="r15-json" style={{maxHeight:420,overflow:'auto'}} data-r09-result>{JSON.stringify(active.result.data,null,2)}</pre></section>}
  </section>;
