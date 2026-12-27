@@ -27,9 +27,14 @@ try{for(const [width,height] of sizes){
   await cad.getByRole('button',{name:'Return to FIT workspace',exact:true}).click();const scope=fit.getByText('Modal scope, files and example',{exact:true});if(!await scope.locator('..').evaluate(e=>e.open))await scope.click();
   await fit.getByLabel('Import UXML directly to FIT network',{exact:true}).setInputFiles({name:'generated-100.uxml',mimeType:'application/xml',buffer:data});await fit.getByRole('button',{name:'Confirm modal replacement',exact:true}).click();await fit.getByRole('button',{name:'Open full 3D source network',exact:true}).click();
   const spatial=fit.getByRole('region',{name:'Full UXML spatial network graph'}),svg=spatial.locator('svg[data-spatial-canvas]');await svg.waitFor();await painted(p);const initial=await measure(svg);check(initial,width+' spatial');await p.screenshot({path:join(output,'spatial-'+width+'x'+height+'.png')});
-  let sharedCaseSelected=null;
+  let sharedCaseSelected=null,compactSelects=null;
   if(!baseline){
-   const selector=spatial.getByLabel('Shared case result',{exact:true});assert.equal(await selector.inputValue(),'OFF');assert.ok(await selector.isVisible());await selector.selectOption('FIT');await spatial.getByRole('status',{name:'Shared case result status'}).waitFor();assert.match(await spatial.getByRole('status',{name:'Shared case result status'}).innerText(),/FIT · NOT ASSESSED/);await painted(p);
+   const selector=spatial.getByLabel('Shared case result',{exact:true});assert.equal(await selector.inputValue(),'OFF');assert.ok(await selector.isVisible());
+   if(width<=1100){
+    compactSelects=await spatial.locator('.spatial-case-result select,.spatial-overlays select').evaluateAll(es=>es.map(e=>({label:e.getAttribute('aria-label'),height:e.getBoundingClientRect().height,appearance:getComputedStyle(e).appearance})));
+    assert.ok(compactSelects.length>=2);for(const control of compactSelects){assert.ok(control.height>=22&&control.height<=23.5,control.label+' unexpected desktop select height '+control.height);assert.equal(control.appearance,'none')}
+   }
+   await selector.selectOption('FIT');await spatial.getByRole('status',{name:'Shared case result status'}).waitFor();assert.match(await spatial.getByRole('status',{name:'Shared case result status'}).innerText(),/FIT · NOT ASSESSED/);await painted(p);
    sharedCaseSelected=await measure(svg);check(sharedCaseSelected,width+' spatial with selected shared FIT family');assert.ok(sharedCaseSelected.spatialOverlays.h<=initial.spatialOverlays.h+1);assert.ok(sharedCaseSelected.spatialTitle.h<=initial.spatialTitle.h+1);
    await p.screenshot({path:join(output,'spatial-shared-fit-'+width+'x'+height+'.png')});await selector.selectOption('OFF');await painted(p);check(await measure(svg),width+' spatial after shared result reset');
   }
@@ -49,6 +54,6 @@ try{for(const [width,height] of sizes){
    await p.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('.cfdei-spatial-stage.cfdei-fullscreen-fallback'));await painted(p);
    for(const x of await duplicates.all())assert.equal(await x.isVisible(),false);
   }
-  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);const row={size:width+'x'+height,direct,reopened,spatial:initial,sharedCaseSelected,docks,focused,errors,external};results.push(row);console.log(JSON.stringify(row));
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);const row={size:width+'x'+height,direct,reopened,spatial:initial,sharedCaseSelected,compactSelects,docks,focused,errors,external};results.push(row);console.log(JSON.stringify(row));
  }catch(e){await p.screenshot({path:join(output,'failure-'+width+'x'+height+'.png')}).catch(()=>{});throw e}finally{await ctx.close()}
 }}finally{await writeFile(join(output,'report.json'),JSON.stringify({engine,baseline,method:'64×64 hit-grid sampling of viewport-clipped SVG; excludes actually occluded DOM and visible HUD/form rectangles',results},null,2));await browser.close()}
