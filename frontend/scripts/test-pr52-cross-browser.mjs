@@ -18,7 +18,7 @@ assert.equal(sourceHash,'1c0e054500db018a9daae0ae6b2bd31bb837131d436994ed80e4b70
 await mkdir(output,{recursive:true});
 const resolutions=[{width:1762,height:900},{width:1440,height:900},{width:1366,height:768},{width:1280,height:800},{width:1024,height:768},{width:960,height:650}];
 const report={engine:engineName,sourceHash,checks:[],viewportMetrics:[],fullscreen:[],zoom:[],errors:[],external:[]};
-const launch=engineName==='chromium'?{args:['--no-sandbox','--disable-dev-shm-usage']} : {};
+const launch=engineName==='chromium'?{executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']} : {};
 const browser=await engine.launch(launch);
 const ctx=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true,serviceWorkers:'block'});
 const page=await ctx.newPage();

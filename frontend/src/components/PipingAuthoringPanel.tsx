@@ -90,6 +90,18 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
  useEffect(()=>{Cad(null)},[cadMode,route,branchPlan,move,eqForm,component,editTarget,fixIds,fixReason,opIds,opValues,opBasis,opRef]);
  useEffect(()=>{FixScan(null);FixIds([]);Cad(null)},[draft.revision,fixTol]);
  useEffect(()=>{OpIds(v=>v.filter(id=>draft.components.some(c=>c.id===id)))},[draft.revision]);
+ // A reviewed fitting's dimensions and mass belong to its exact catalogue binding.
+ // Clear them when the selected connection or filters no longer admit that row.
+ useEffect(()=>{
+  const row=directPlacement.catalogue;
+  if(!row||!catalogue)return;
+  const eligible=eligibleComponentEntries(catalogue,directPlacement.kind,draft.profiles.find(x=>x.id===defaults.profileId),draft.profiles.find(x=>x.id===directPlacement.secondaryProfileId),{pressureClass:defaults.rating||undefined,facing:defaults.facing||undefined,subtype:directPlacement.kind==='VALVE'?defaults.valveType||undefined:undefined});
+  if(!eligible.some(x=>x.id===row.id)){
+   DirectPlacement(v=>v.catalogue?.id===row.id?{...v,catalogue:undefined,length:0,mass:null,branchLength:undefined}:v);
+   HoverStation(null);
+   T('Fitting catalogue selection cleared: review a compatible row for the active profile.');
+  }
+ },[catalogue,directPlacement.catalogue,directPlacement.kind,directPlacement.secondaryProfileId,draft.profiles,defaults.profileId,defaults.rating,defaults.facing,defaults.valveType]);
 
  const canvasRef=useRef<HTMLDivElement>(null),svgRef=useRef<SVGSVGElement|null>(null);
  const by=new Map(draft.nodes.map(n=>[n.id,n])),pipes=draft.components.filter(c=>c.kind==='PIPE'),equipments=draft.components.filter(c=>c.kind==='EQUIPMENT');
@@ -287,12 +299,12 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
   resetLineDefaults:modelStore.getState().resetLineDefaults,
   mode:directMode,
   setMode:(m,openPalette=true)=>{
-   DirectMode(m);Place(false);
+   HoverStation(null);DirectMode(m);Place(false);
    if(m==='pipe'&&view==='iso')preset('xy');
    if(m==='component'&&openPalette)setDock({paletteOpen:true,paletteTab:'components'});
    if(m==='support'&&openPalette)setDock({paletteOpen:true,paletteTab:'supports'});
   },
-  placement:directPlacement,setPlacement:DirectPlacement,selected,select:S,apply:commit,perform:tryChange,catalogue,loadCatalogue:activateCatalogue,
+  placement:directPlacement,setPlacement:DirectPlacement,onInspectorTabChange:()=>HoverStation(null),selected,select:S,apply:commit,perform:tryChange,catalogue,loadCatalogue:activateCatalogue,
  };
 
  const anyDirectDockOpen=tab==='direct'&&(docks.paletteOpen||docks.inspectorOpen||docks.tableOpen);
@@ -324,7 +336,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
    <div className="cfdei-cad-toolbar">
     {(['direct','profiles','joints','components','cad','supports','topofix','operating','review'] as Tab[]).map(t=>(
      <button key={t} aria-pressed={tab===t} onClick={()=>{
-      Tab(t);
+      HoverStation(null);Tab(t);
       if(t==='direct'){
        Place(false);DirectFrame(frameFor(view));SetCanvasView(INITIAL_VIEW);
        setDock({inspectorOpen:true});

@@ -68,6 +68,7 @@ export function checkAuthoringReadiness(d:AuthorDraft,method:ReadinessMethod):Re
   if(!c.line.trim())warn('MISSING_LINE','metadata',`${c.id} has no line identity.`,'Enter or select the intended line identity.',target,'line');
   if(c.dryMassKg===null||c.dryMassKg===undefined){if(c.kind!=='PIPE')warn('MASS_UNDECLARED','weight',`${c.id} (${c.kind}) has no declared dry mass in this draft.`, 'Review its source, catalogue or calculation-specific mass basis; do not assume zero.',target,'dryMassKg')}
   else if(!isNum(c.dryMassKg)||c.dryMassKg<0)warn('MASS_INVALID','weight',`${c.id} has an invalid declared dry mass.`, 'Enter a valid nonnegative source-supported mass.',target,'dryMassKg');
+  else if(c.dryMassKg===0)warn('DRY_MASS_ZERO','weight',`${c.id} has an explicitly declared zero dry mass.`, 'Review the declared zero against the source and the applicable calculation.',target,'dryMassKg');
   if(c.catalogue){
    // Validators use Array.find; pass only the referenced records so a fully
    // catalogued 1,000-member draft does not cause a quadratic rescan.

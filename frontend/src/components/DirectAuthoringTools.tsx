@@ -16,6 +16,7 @@ export type DirectToolsProps={
  setDefaults:(x:Partial<DirectDefaults>)=>void;resetLineDefaults?:(line?:string)=>void;
  mode:DirectMode;setMode:(m:DirectMode,openPalette?:boolean)=>void;
  placement:InlinePlacement;setPlacement:(p:InlinePlacement)=>void;
+ onInspectorTabChange?:()=>void;
  selected:DirectSelection;select:(s:DirectSelection)=>void;
  apply:(next:AuthorDraft,message:string)=>void;perform:(f:()=>void)=>void;
  catalogue:Entry[]|null;loadCatalogue:()=>void;
@@ -111,9 +112,9 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
  const [splitStation,SplitStation]=useState('');
  const [replaceKind,ReplaceKind]=useState<ComponentKind>('VALVE');
  const inspectorTabs:InspectorTab[]=checks?['pipe','fitting','support','checks']:['pipe','fitting','support'];
- const changeTab=(tab:InspectorTab)=>{InspectorTab(tab);if(tab!=='checks')p.setMode(tab==='fitting'?'component':tab,false)};
+ const changeTab=(tab:InspectorTab)=>{p.onInspectorTabChange?.();InspectorTab(tab);if(tab!=='checks')p.setMode(tab==='fitting'?'component':tab,false)};
  useEffect(()=>{if(p.mode==='pipe')InspectorTab('pipe');else if(p.mode==='component')InspectorTab('fitting');else if(p.mode==='support')InspectorTab('support')},[p.mode]);
- useEffect(()=>{if(checksRequest&&checks)InspectorTab('checks')},[checksRequest]);
+ useEffect(()=>{if(checksRequest&&checks){p.onInspectorTabChange?.();InspectorTab('checks')}},[checksRequest]);
  const profile=draft.profiles.find(x=>x.id===defaults.profileId);
  const pipeRows=(p.catalogue??[]).filter(x=>x.kind==='PIPE'&&(!size.nps||x.nps===size.nps)&&(!size.schedule||x.schedule===size.schedule));
 

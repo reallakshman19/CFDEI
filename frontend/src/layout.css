@@ -306,6 +306,20 @@
 .uxg-mechanisms .spatial-batch-preview p{margin:4px 0 2px}
 .uxg-mechanisms .spatial-manual-repair{margin-top:8px}
 @media(max-width:1100px){.uxg-mechanisms .spatial-graph-grid{grid-template-columns:minmax(120px,140px) minmax(0,1fr) minmax(215px,240px)}.uxg-mechanisms .spatial-graph-grid.spatial-no-left{grid-template-columns:minmax(0,1fr) minmax(215px,240px)}.uxg-mechanisms .spatial-graph-grid.spatial-no-right{grid-template-columns:minmax(120px,140px) minmax(0,1fr)}}
+/* Keep source controls visible while avoiding oversized wrapped rows on narrow desktops. */
+@media (min-width:901px) and (max-width:1100px){
+ .uxg-mechanisms .spatial-title{gap:2px 8px}
+ .uxg-mechanisms .spatial-title .local-actions{gap:4px;margin:0}
+ .uxg-mechanisms .spatial-title h2{font-size:14px}
+ .uxg-mechanisms .spatial-model-summary{gap:4px 8px;margin:4px 0 2px;font-size:11px}
+ .uxg-mechanisms .spatial-model-summary strong{font-size:12px}
+ .uxg-mechanisms .spatial-topology :is(.spatial-connected,.spatial-gap-message){font-size:12px;line-height:1.35;padding:4px 6px}
+ .uxg-mechanisms .spatial-toolbar{gap:4px;padding:3px}
+ .uxg-mechanisms .spatial-toolgroup{display:contents}
+ .uxg-mechanisms .spatial-overlays{gap:3px 8px;padding:3px 2px}
+ .uxg-mechanisms .spatial-overlays label{font-size:11px}
+ .uxg-mechanisms .spatial-overlays select{width:auto;padding:3px 5px;font-size:11px;min-height:28px}
+}
 @media(max-width:900px){.uxg-mechanisms .spatial-graph-grid,.uxg-mechanisms .spatial-graph-grid.spatial-no-left,.uxg-mechanisms .spatial-graph-grid.spatial-no-right{grid-template-columns:minmax(0,1fr)}.uxg-mechanisms .spatial-explorer{max-height:155px}.uxg-mechanisms .spatial-inspector{max-height:none}}
 .uxg-mechanisms .spatial-overlays label{flex-direction:row}
 .uxg-mechanisms .spatial-context-menu{max-height:285px;overflow:auto}.uxg-mechanisms .spatial-pick-alternatives{display:flex;flex-direction:column;gap:3px;padding-bottom:5px;border-bottom:1px solid #4a647f}
@@ -537,9 +551,9 @@
 .uxg-mechanisms .authoring-controls input[type=number], .uxg-mechanisms .authoring-controls select { width: 64px; padding: 1px 4px; font-size: 11px; }
 .cfdei-cad-stage:fullscreen, .cfdei-cad-stage.cfdei-fullscreen-fallback { width: 100vw !important; height: 100dvh !important; border: 0; border-radius: 0; }
 .uxg-mechanisms .authoring-grid.cfdei-cad-body .authoring-canvas.cfdei-cad-stage:is(:fullscreen, .cfdei-fullscreen-fallback) > svg[role=group] { height: calc(100dvh - 28px) !important; min-height: 0 !important; }
-.cfdei-cad-stage-hud-top { position: absolute; top: 8px; left: 8px; z-index: 5; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; background: #0f172ae0; padding: 4px 6px; border: 1px solid #334155; border-radius: 5px; max-width: calc(100% - 16px); }
-.cfdei-cad-stage-hud-right { position: absolute; top: 8px; right: 8px; z-index: 5; display: flex; align-items: center; gap: 4px; background: #0f172ae0; padding: 4px; border: 1px solid #334155; border-radius: 5px; }
-.cfdei-route-pill { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; background: #0f172af0; border: 1px solid #38bdf8; border-radius: 6px; padding: 4px 10px; color: #e0f2fe; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px #0008; }
+.cfdei-cad-stage-hud-top { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 5; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; background: #0f172ae0; padding: 4px 6px; border: 1px solid #334155; border-radius: 5px; }
+.cfdei-cad-stage-hud-right { position: absolute; bottom: 8px; right: 8px; z-index: 5; display: flex; align-items: center; gap: 4px; background: #0f172ae0; padding: 4px; border: 1px solid #334155; border-radius: 5px; }
+.cfdei-route-pill { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); z-index: 6; max-width:calc(100% - 16px); overflow:hidden; text-overflow:ellipsis; background: #0f172af0; border: 1px solid #38bdf8; border-radius: 6px; padding: 4px 10px; color: #e0f2fe; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px #0008; }
 .cfdei-dock-bottom-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; background: #101b2d; border: 1px solid #354c64; border-radius: 5px; font-size: 12px; }
 @media(max-width:900px) {
  .uxg-mechanisms .authoring-grid.cfdei-cad-body.has-left, .uxg-mechanisms .authoring-grid.cfdei-cad-body.has-right, .uxg-mechanisms .authoring-grid.cfdei-cad-body.has-left.has-right { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const url=process.env.CFDEI_TEST_URL??'http://127.0.0.1:4173/CFDEI/';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']});
+const page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'}), errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+const checks=[];
+try{
+ await page.goto(url);
+ await page.getByRole('tab',{name:'FIP',exact:true}).click();
+ await page.getByRole('button',{name:'Open FIP acoustic network editor',exact:true}).click();
+ const f=page.locator('[data-v5-fip]'), fw=f.locator('[data-network-input-checks="FIP"]');
+ const fb=n=>f.getByRole('button',{name:n,exact:true}), fl=n=>f.getByLabel(n,{exact:true});
+ await fb('Load simple branch fixture').click();await fb('Confirm FIP replacement').click();
+ await fl('FIP velocity').fill('-5');await fw.locator('[data-warning-code="VELOCITY"]').waitFor();checks.push('FIP negative velocity warning updates as typed');
+ await fl('FIP velocity').fill('0');assert.equal(await fw.locator('[data-warning-code="VELOCITY"]').count(),0);checks.push('FIP zero velocity accepted');
+ await fl('FIP viscosity').fill('-5');await fw.locator('[data-warning-code="VISCOSITY"]').waitFor();checks.push('FIP viscosity warning updates');
+ await fl('FIP velocity').fill('4');await fl('FIP mass').fill('1');await fw.locator('[data-warning-code="FLOW_CONFLICT"]').waitFor();checks.push('FIP conflicting bases identified');
+ await fl('FIP method').selectOption('BRANCH_ACOUSTIC');await fl('FIP modes').fill('17');await fw.locator('[data-warning-code="MODES"]').waitFor();assert.equal(await fw.locator('[data-warning-code="FLOW_CONFLICT"]').count(),0);checks.push('FIP method switch changes active domain and hides unrelated flow warning');
+ await fl('FIP modes').fill('3');assert.equal(await fw.locator('[data-warning-code="MODES"]').count(),0);checks.push('FIP corrected value clears warning');
+ assert.ok(await fb('Export FIP draft').isEnabled());checks.push('FIP draft export stays available');
+ await page.getByRole('tab',{name:'CAV/FLASH',exact:true}).click();
+ await page.getByRole('button',{name:'Open cavitation device network',exact:true}).click();
+ const c=page.locator('[data-v9-cav]'),cw=c.locator('[data-network-input-checks="Cavitation"]');
+ const cb=n=>c.getByRole('button',{name:n,exact:true}),cl=n=>c.getByLabel(n,{exact:true});
+ await cb('Load two-device fixture').click();await cb('Confirm cavitation replacement').click();
+ await cl('CAV selected device').selectOption('V');
+ await cl('CAV p1').fill('-50');await cw.locator('[data-warning-code="P1"]').waitFor();checks.push('CAV negative absolute P1 warning updates');
+ await cl('CAV p1').fill('1000000');assert.equal(await cw.locator('[data-warning-code="P1"]').count(),0);checks.push('CAV correction clears warning');
+ await cl('CAV p2').fill('2000000');await cw.locator('[data-warning-code="PRESSURE_ORDER"]').waitFor();checks.push('CAV pressure-order warning updates');
+ await cl('CAV p2').fill('0');assert.equal(await cw.locator('[data-warning-code="P2"]').count(),0);checks.push('CAV zero downstream pressure accepted');
+ await cl('CAV fl').fill('1.2');await cw.locator('[data-warning-code="FL"]').waitFor();checks.push('CAV FL range warning updates');
+ await cl('CAV datum').selectOption('gauge');await cw.locator('[data-warning-code="DATUM"]').waitFor();checks.push('CAV gauge datum disclosed');
+ await cl('CAV selected device').selectOption('O');assert.equal(await cw.locator('[data-warning-code="FL"]').count(),0);assert.equal(await cw.locator('[data-warning-code="DATUM"]').count(),0);checks.push('CAV check follows selected device');
+ assert.ok(await cb('Export cavitation draft').isEnabled());checks.push('CAV draft export stays available');
+ assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:checks.length,checks,pageErrors:errors}));
+}finally{await browser.close()}

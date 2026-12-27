@@ -1,5 +1,7 @@
 import CavAdvancedEvidencePanel from './CavAdvancedEvidencePanel';
 import {WorkspaceDisclosure} from './DesktopWorkspace';
+import NetworkInputWarnings from './NetworkInputWarnings';
+import {checkCavNetwork} from '../workspace/networkInputChecks';
 import {keptNote,saveSlot,useDraftEditor} from '../workspace/draftRegistry';
 import {useInventoryBundle} from './ResultHubContext';
 import {cavRows} from '../workspace/graphResultAdapters';
@@ -81,6 +83,7 @@ export default function CavitationNetworkPanel({geometry}:{geometry?:ImportedGeo
  {n.pvBasis==='local-fluid'&&<FluidPropertyPanel key={n.id+':'+n.p1+':'+n.temperature+':'+n.fluid} method="CAV_FLASH" values={propertyValues} active={prop} disabled={block} onApply={a=>{if(a.receipt.input.fluid!==n.fluid||a.receipt.input.T_K!==Number(n.temperature)){fail('Property fluid and temperature must match device');return}F(p=>({...p,[n.id]:a}));change({confirmed:false},true)}} onRemove={()=>{F(p=>{const q={...p};delete q[n.id];return q});change({confirmed:false},true)}}/>}
  <p data-v9-pv>Effective Pv {fmt(pv)} Pa · {n.pvBasis==='local-fluid'?(prop?'Reviewed pinned local property':'Fresh matching property receipt required'):n.pvBasis==='B5'?'B.5 unknown Pv rule only':n.pvSource||'source unknown'}</p>
  {ext&&<section className="engineering-receipt"><h3>Declared affected support extent</h3>{(['upstream','downstream'] as const).map(k=><p data-v9-extent={k} key={k}>{k}: {ext[k].status} · {ext[k].distanceM===null?'extent unresolved':fmt(ext[k].distanceM)+' m'} · {ext[k].supports.map(x=>x.id+' @ '+fmt(x.stationFromValveM)+' m').join(', ')||'no eligible supports'}</p>)}<p>Up to two reviewed engaged partial/full supports each side. Spring and constant-load excluded; branch or missing evidence unresolved. Highlighted edges are visited reaches, not full-length force or risk assignment.</p></section>}</>}
+ <NetworkInputWarnings scope="Cavitation" warnings={checkCavNetwork(n)} pending={dirty||pending||!!sharedPreview} error={ready.error}/>
  <p className="v5-status" data-v9-eligibility role="status">{dirty?'Pending evidence: apply or cancel':ready.error?'Unassessed: '+ready.error:'Eligible local device arithmetic and bounded diagnostic only'}</p>
  <div className="local-actions" data-uxg-anchor="review" tabIndex={-1}><button disabled={block||!ready.req} onClick={()=>void run()}>Run cavitation locally</button><button disabled={!running} onClick={()=>{stop();msg('Cancelled; no result adopted')}}>Cancel cavitation worker</button><button disabled={!active||block} onClick={()=>download('cfdei-cavitation-device-receipt.json',JSON.stringify(active,null,2))}>Export cavitation receipt JSON</button><button disabled={!active||block} onClick={()=>download('cfdei-cavitation-device.csv',cavCsv(active!),'text/csv')}>Export cavitation CSV</button></div>
  {error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}{receipts[activeId]&&!active&&<p data-v9-stale>Prior receipt stale; review and rerun.</p>}

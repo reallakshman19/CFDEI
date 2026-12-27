@@ -29,7 +29,7 @@ jobs:
       - name: Engineering and state falsifiers
         run: |
           mkdir -p "$CFDEI_BROWSER_EVIDENCE"
-          for test in test-pr52-physical-custody test-pr52-scale-model test-pr52-viewport-falsifiers test-pr52-spatial-hit-grid test-pr52-support-graphic-protocol test-author-readiness test-source-readiness test-calculation-input-checks test-p02-direct-cad-store test-p02-holdouts-b02 test-direct-authoring-numerics test-cad-authoring-numerics test-blank-geometry-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-engineering-viewport test-spatial-topofix-numerics; do
+          for test in test-pr52-physical-custody test-pr52-scale-model test-pr52-viewport-falsifiers test-pr52-spatial-hit-grid test-pr52-support-graphic-protocol test-author-readiness test-source-readiness test-calculation-input-checks test-network-input-checks test-p02-direct-cad-store test-p02-holdouts-b02 test-direct-authoring-numerics test-cad-authoring-numerics test-blank-geometry-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-engineering-viewport test-spatial-topofix-numerics; do
             node --experimental-strip-types "scripts/$test.mjs" | tee "$CFDEI_BROWSER_EVIDENCE/$test.log"
           done
       - name: Typecheck and build static application
@@ -58,7 +58,7 @@ jobs:
           for i in {1..30}; do curl -fsS "$CFDEI_TEST_URL" >/dev/null && break; sleep 1; done
           curl -fsS "$CFDEI_TEST_URL" >/dev/null
           status=0
-          for test in verify-cad-workbench verify-methods-and-spatial verify-spatial-and-scale test-pr52-state-interaction-browser test-pr52-tool-inspector-browser test-pr52-support-graphic-browser test-source-checks-browser test-calculation-checks-browser test-direct-authoring-browser test-canvas-workbench-browser test-spatial-topofix-browser test-v9-cav-browser test-pr52-spatial-performance; do
+          for test in verify-cad-workbench verify-methods-and-spatial verify-spatial-and-scale test-pr52-state-interaction-browser test-pr52-tool-inspector-browser test-pr52-review-state-browser test-pr52-review-layout test-pr52-support-graphic-browser test-source-checks-browser test-calculation-checks-browser test-network-input-checks-browser test-direct-authoring-browser test-canvas-workbench-browser test-spatial-topofix-browser test-v9-cav-browser test-pr52-spatial-performance; do
             node "scripts/$test.mjs" > "$CFDEI_BROWSER_EVIDENCE/$test.log" 2>&1 || status=1
             cat "$CFDEI_BROWSER_EVIDENCE/$test.log"
           done
