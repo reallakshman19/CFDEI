@@ -4,9 +4,12 @@ import type {ImportedGeometry} from "../engineering/uxml/parse";
 import type {SpatialTopology} from "../workspace/sourceSpatialTopology";
 import type {CommonSharedSource} from "./CommonOperatingEvidencePanel";
 import type {CommonCanvasEvidence} from "../workspace/commonFitAdapter";
-import {useCallback,useEffect,useState,lazy,Suspense,type ReactNode} from "react";
+import {useCallback,useEffect,useState,useRef,lazy,Suspense,type ReactNode} from "react";
 import {mechanisms,mechanismCases} from "../engineering/mechanisms";
 import {readProject,type LocalDraft,type LocalProject} from "../engineering/project";
+import {sessionDraftFromProject} from "../engineering/sessionCaseReview";
+import type {Method} from "../engineering/runner";
+import type {SharedInputSource} from "../engineering/sharedInputReview";
 import type {Catalog} from "../workspace/catalog";
 import {LocalEngineeringWorkbench} from "./LocalEngineeringWorkbench";
 
@@ -41,7 +44,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   const desktop=useDesktopWorkspace()&&!screening;
   const [desktopMode,setDesktopMode]=useState<DesktopView>("model"),[dockOpen,setDockOpen]=useState(false);
   const [selected,setSelected]=useState(()=>screening?"FIT":initialSelection(draft));
-  const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
+  const [entry,setEntry]=useState<{sequence:number;focus?:"benchmark"|"inputs";draft?:LocalDraft;temporary?:boolean}>({sequence:0,focus:draft?"inputs":undefined,draft:draft??undefined});
   const [importError,setImportError]=useState("");
   const [libraryOpen,setLibraryOpen]=useState(false),[libraryMounted,setLibraryMounted]=useState(false);
   const [cavOpen,setCavOpen]=useState(false),[cavMounted,setCavMounted]=useState(false);
@@ -54,6 +57,11 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   const [flareOpen,setFlareOpen]=useState(false),[flareMounted,setFlareMounted]=useState(false);
   const [dynamicOpen,setDynamicOpen]=useState(false);
   const [networkOpen,setNetworkOpen]=useState(false),[networkMounted,setNetworkMounted]=useState(false);
+  const [transferSource,setTransferSource]=useState<SharedInputSource|null>(null);
+  const sessionDrafts=useRef(new Map<Method,LocalDraft>()),lastFamilyMethod=useRef(new Map<string,Method>()),sessionTemporary=useRef(false);
+  const clearSessionDrafts=()=>{sessionDrafts.current.clear();lastFamilyMethod.current.clear();sessionTemporary.current=false};
+  const captureSessionDraft=useCallback((p:LocalProject|null,temporary:boolean)=>{sessionTemporary.current=temporary;if(!p||!temporary)return;sessionDrafts.current.set(p.method,sessionDraftFromProject(p));lastFamilyMethod.current.set(familyFor(p.method),p.method)},[]);
+  const getSessionDraft=useCallback((m:Method)=>sessionDrafts.current.get(m),[]);
   const [namedWorkspace,setNamedWorkspace]=useState(false),[currentCase,setCurrentCase]=useState<LocalProject|null>(null),[catalog,setCatalog]=useState<Catalog|null>(null);
   const [sharedGeometry,setSharedGeometry]=useState<ImportedGeometry|null>(null);
   const [sharedPipingGeometry,setSharedPipingGeometry]=useState<ImportedGeometry|null>(null);
@@ -69,8 +77,8 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   const [fitObservation,setFitObservation]=useState<LocalProject["modal_evidence"]>();
   const [standalone,setStandalone]=useState<{selected:string;geometry:ImportedGeometry|null;pipingGeometry:ImportedGeometry|null;fitObservation:LocalProject["modal_evidence"]}|null>(null);
   const [confirmExit,setConfirmExit]=useState(false);
-  const beginNamed=()=>{if(!namedWorkspace)setStandalone({selected,geometry:sharedGeometry,pipingGeometry:sharedPipingGeometry,fitObservation});setConfirmExit(false);setNamedWorkspace(true);};
-  const exitNamed=()=>{const prior=standalone;setNamedWorkspace(false);setConfirmExit(false);setStandalone(null);setLibraryOpen(false);setSharedGeometry(prior?.geometry??null);sharePipingGeometry(prior?.pipingGeometry??null);setFitObservation(prior?.fitObservation);choose(prior?.selected??"FIT");publishCase(null);setEntry(e=>({sequence:e.sequence+1}));};
+  const beginNamed=()=>{clearSessionDrafts();setTransferSource(null);if(!namedWorkspace)setStandalone({selected,geometry:sharedGeometry,pipingGeometry:sharedPipingGeometry,fitObservation});setConfirmExit(false);setNamedWorkspace(true);};
+  const exitNamed=()=>{clearSessionDrafts();setTransferSource(null);const prior=standalone;setNamedWorkspace(false);setConfirmExit(false);setStandalone(null);setLibraryOpen(false);setSharedGeometry(prior?.geometry??null);sharePipingGeometry(prior?.pipingGeometry??null);setFitObservation(prior?.fitObservation);choose(prior?.selected??"FIT");publishCase(null);setEntry(e=>({sequence:e.sequence+1}));};
   // Local-only observation of the last FIT run; it is never a field transfer.
   // A fresh/invalidated FIT case supersedes the earlier observation.
   const publishCase=useCallback((p:LocalProject|null)=>{
@@ -99,10 +107,14 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   },[nav,screening]);
   // Returning to an already-mounted graph must not remount or adopt physics.
   useEffect(()=>{if(!desktop)return;const id=selected;const open=id==="FIT"?fitNetworkOpen:id==="AIV"?flareOpen:id==="FIP"?fipOpen:id==="SBC"?sbcOpen:id==="TRANS"?transOpen||slugOpen:id==="CAV_FLASH"?cavOpen:false;if(!open)return;const t=requestAnimationFrame(()=>{const node=Array.from(document.querySelectorAll<HTMLElement>('[data-uxg-anchor="model"][data-uxg-has-content="yes"]')).find(el=>el.getClientRects().length&&!el.closest("[hidden]"));if(node)node.scrollIntoView({block:"start"})});return ()=>cancelAnimationFrame(t)},[desktop,selected,fitNetworkOpen,flareOpen,fipOpen,sbcOpen,transOpen,slugOpen,cavOpen]);
-  const select=(id:string)=>{if(id===selected)return;resetNavigation();choose(id);setEntry(e=>({sequence:e.sequence+1}));if(references.includes(id))publishCase(null);};
-  const enter=(focus:"benchmark"|"inputs")=>{resetNavigation();setEntry(e=>({sequence:e.sequence+1,focus}));};
+  const select=(id:string)=>{if(id===selected)return;setTransferSource(currentCase?{method:currentCase.method,caseId:currentCase.case_context?.id??"Current scalar case",name:currentCase.case_context?.name,inputs:{...currentCase.inputs},origin:currentCase.input_origin}:null);resetNavigation();choose(id);
+    const preserve=!screening&&(namedWorkspace||sessionTemporary.current);
+    const prior=preserve?lastFamilyMethod.current.get(id):undefined,restore=prior?sessionDrafts.current.get(prior):undefined;
+    setEntry(e=>preserve?{sequence:e.sequence+1,draft:restore,focus:restore?undefined:"inputs",temporary:!namedWorkspace}:{sequence:e.sequence+1});
+    if(references.includes(id))publishCase(null);};
+  const enter=(focus:"benchmark"|"inputs")=>{clearSessionDrafts();setTransferSource(null);resetNavigation();setEntry(e=>({sequence:e.sequence+1,focus}));};
   const importCase=async(file:File)=>{
-    setImportError("");
+    setImportError("");clearSessionDrafts();setTransferSource(null);
     try{
       const imported=readProject(await file.text());
       // Ordinary cases always reopen in their actual engineering family;
@@ -118,7 +130,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       <div className="local-actions">
         <button disabled={!families.includes(selected)||confirmExit} onClick={()=>enter("benchmark")}>Open a benchmark</button>
         <button disabled={!families.includes(selected)||confirmExit} onClick={()=>enter("inputs")}>Start a case</button>
-        {selected==="AIV"&&<button aria-expanded={flareOpen} onClick={()=>{setFlareMounted(true);setFlareOpen(v=>!v);}}>{flareOpen?"Hide flare network":"Open AIV flare network"}</button>}
+
         <button aria-expanded={networkOpen} onClick={()=>{setNetworkMounted(true);setNetworkOpen(v=>!v)}}>{networkOpen?"Hide network draft":"Open network / section draft"}</button>
         <label className="local-file">Import case JSON<input aria-label="Import any local case JSON" type="file" disabled={namedWorkspace} accept=".json,application/json" onChange={e=>{
           const file=e.target.files?.[0];e.target.value="";if(file)void importCase(file);
@@ -163,12 +175,9 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       {!screening&&fipMounted&&<div hidden={!fipOpen||selected!=="FIP"}><Suspense fallback={<p>Loading FIP workspace…</p>}><FipNetworkPanel geometry={sharedGeometry} pipingGeometry={sharedPipingGeometry}/></Suspense></div>}
       {!screening&&selected==="SBC"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={sbcOpen} onClick={()=>{setSbcMounted(true);setSbcOpen(v=>!v);}}>{sbcOpen?"Return to legacy SBC calculator":"Open SBC topology editor"}</button></div>}
       {!screening&&sbcMounted&&<div hidden={!sbcOpen||selected!=="SBC"}><Suspense fallback={<p>Loading SBC workspace…</p>}><SbcTopologyPanel geometry={sharedGeometry} catalog={catalog}/></Suspense></div>}
-      {!screening&&selected==="TRANS"&&<div className="local-actions"><button aria-expanded={prescribedSlugOpen} onClick={()=>setPrescribedSlugOpen(v=>!v)}>{prescribedSlugOpen?"Close prescribed slug momentum diagnostic":"Open prescribed slug momentum diagnostic"}</button></div>}
+      {!screening&&selected==="TRANS"&&<div className="local-actions compact-transient-tools" aria-label="Transient model tools"><button aria-expanded={prescribedSlugOpen} onClick={()=>setPrescribedSlugOpen(v=>!v)}>{prescribedSlugOpen?"Close prescribed slug momentum diagnostic":"Open prescribed slug momentum diagnostic"}</button><button aria-expanded={mocOpen} onClick={()=>setMocOpen(v=>!v)}>{mocOpen?"Close bounded lossless MOC diagnostic":"Open bounded lossless MOC diagnostic"}</button><button aria-expanded={transOpen} onClick={()=>{setTransMounted(true);setTransOpen(v=>!v);setSlugOpen(false);}}>{transOpen?"Return to legacy transient calculator":"Open transient reach editor"}</button><button aria-expanded={slugOpen} onClick={()=>{setSlugMounted(true);setSlugOpen(v=>!v);setTransOpen(false);}}>{slugOpen?"Return from slug candidate":"Open slug force and history editor"}</button></div>}
       {!screening&&selected==="TRANS"&&prescribedSlugOpen&&<Suspense fallback={<p>Loading prescribed slug…</p>}><PrescribedSlugPanel/></Suspense>}
-      {!screening&&selected==="TRANS"&&<div className="local-actions"><button aria-expanded={mocOpen} onClick={()=>setMocOpen(v=>!v)}>{mocOpen?"Close bounded lossless MOC diagnostic":"Open bounded lossless MOC diagnostic"}</button></div>}
       {!screening&&selected==="TRANS"&&mocOpen&&<Suspense fallback={<p>Loading bounded MOC…</p>}><LosslessMocPanel/></Suspense>}
-      {!screening&&selected==="TRANS"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={transOpen} onClick={()=>{setTransMounted(true);setTransOpen(v=>!v);setSlugOpen(false);}}>{transOpen?"Return to legacy transient calculator":"Open transient reach editor"}</button></div>}
-      {!screening&&selected==="TRANS"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={slugOpen} onClick={()=>{setSlugMounted(true);setSlugOpen(v=>!v);setTransOpen(false);}}>{slugOpen?"Return from slug candidate":"Open slug force and history editor"}</button></div>}
       {!screening&&slugMounted&&<div hidden={!slugOpen||selected!=="TRANS"}><Suspense fallback={<p>Loading slug candidate…</p>}><SlugCandidatePanel/></Suspense></div>}
       {!screening&&transMounted&&<div hidden={!transOpen||selected!=="TRANS"}><Suspense fallback={<p>Loading transient workspace…</p>}><TransientReachPanel geometry={sharedGeometry} catalog={catalog}/></Suspense></div>}
       {!screening&&selected==="CAV_FLASH"&&<div className="local-actions uxg-mode-switch"><button aria-expanded={cavOpen} onClick={()=>{setCavMounted(true);setCavOpen(v=>!v);}}>{cavOpen?"Return to legacy cavitation calculator":"Open cavitation device network"}</button></div>}
@@ -177,8 +186,8 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
       {mechanism?.reference?<section className="local-workbench">
         <h2>{mechanism.title}</h2><p>Reference only in this phase. EI AVIFF 2008 {mechanism.locator}.</p><p>{mechanism.reference}</p>{!screening&&selected==="MECH"&&<><button aria-expanded={dynamicOpen} onClick={()=>setDynamicOpen(v=>!v)}>{dynamicOpen?"Close independent dynamic matrix diagnostic":"Open independent dynamic matrix diagnostic"}</button>{dynamicOpen&&<Suspense fallback={<p role="status">Loading matrix diagnostic…</p>}><DynamicMatrixDiagnosticPanel/></Suspense>}</>}
         {!screening&&(selected==="MECH"||selected==="REC"||selected==="RS")&&<Suspense fallback={<p>Loading reviewed source diagnostics…</p>}><ExcitationSourcePanel key={selected} mechanism={selected}/></Suspense>}
-      </section>:scalarMounted?<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={Boolean(temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
-        namedWorkspace={namedWorkspace} catalog={catalog} onCaseChange={publishCase} openResults={openResults} sharedFitObservation={screening?undefined:fitObservation} sharedGeometry={screening?null:sharedGeometry} onSharedGeometryChange={screening?undefined:setSharedGeometry}
+      </section>:scalarMounted?<LocalEngineeringWorkbench key={selected+":"+entry.sequence} draft={entry.draft} temporaryDraft={entry.temporary??Boolean(temporaryDraft&&entry.draft===draft)} entryFocus={entry.focus} openNative={openNative} hasEntryImport={!screening}
+        namedWorkspace={namedWorkspace} catalog={catalog} transferSource={screening?null:transferSource} onSessionDraft={screening?undefined:captureSessionDraft} getSessionDraft={screening?undefined:getSessionDraft} onCaseChange={publishCase} openResults={openResults} sharedFitObservation={screening?undefined:fitObservation} sharedGeometry={screening?null:sharedGeometry} onSharedGeometryChange={screening?undefined:setSharedGeometry}
         scope={mechanism&&{id:mechanism.id,title:mechanism.title,methods:mechanism.methods,cases:mechanismCases(mechanism)}}/>:null}
       </div>
     </div>

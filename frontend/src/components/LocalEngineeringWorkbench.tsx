@@ -29,6 +29,9 @@ import {FLUID_METHODS,type FluidAdoption} from "../engineering/fluidAdoption";
 import {BenchmarkComparison} from "./BenchmarkComparison";
 import {CaseDecision,CaseProvenance} from "./CaseReviewSummary";
 import {fieldRequirement,namedErrorField,inputDisplayUnit,displayUnitLabel,displayValue} from "../engineering/workbenchPresentation";
+import {WaveSpeedReviewPanel} from "./WaveSpeedReviewPanel";
+import {SharedInputReviewPanel} from "./SharedInputReviewPanel";
+import type {SharedInputSource} from "../engineering/sharedInputReview";
 import {CalculationInputChecks} from "./CalculationInputChecks";
 import {DisplayNumberInput} from "./DisplayNumberInput";
 import {geometryLineage,newCaseContext,readCaseContext,type CaseContext} from "../engineering/casePresentation";
@@ -70,7 +73,7 @@ function readDraft(scope:Scope|undefined,method:Method|null):Snapshot|null{
  }catch{return null;}
 }
 const FitCaseRegister=lazy(()=>import("./FitCaseRegister").then(m=>({default:m.FitCaseRegister})));
-export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entryFocus,openNative,hasEntryImport,onCaseChange,openResults,sharedGeometry,onSharedGeometryChange,sharedFitObservation,namedWorkspace=false,catalog}:{draft?:LocalDraft|null;temporaryDraft?:boolean;scope?:Scope;entryFocus?:"benchmark"|"inputs";openNative?:()=>void;hasEntryImport?:boolean;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void;sharedGeometry?:ImportedGeometry|null;onSharedGeometryChange?:(next:ImportedGeometry)=>void;sharedFitObservation?:LocalProject["modal_evidence"];namedWorkspace?:boolean;catalog?:Catalog|null}){
+export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entryFocus,openNative,hasEntryImport,onCaseChange,openResults,sharedGeometry,onSharedGeometryChange,sharedFitObservation,namedWorkspace=false,catalog,transferSource,onSessionDraft,getSessionDraft}:{draft?:LocalDraft|null;temporaryDraft?:boolean;scope?:Scope;entryFocus?:"benchmark"|"inputs";openNative?:()=>void;hasEntryImport?:boolean;onCaseChange?:(p:LocalProject|null)=>void;openResults?:()=>void;sharedGeometry?:ImportedGeometry|null;onSharedGeometryChange?:(next:ImportedGeometry)=>void;sharedFitObservation?:LocalProject["modal_evidence"];namedWorkspace?:boolean;catalog?:Catalog|null;transferSource?:SharedInputSource|null;onSessionDraft?:(p:LocalProject|null,protectedSession:boolean)=>void;getSessionDraft?:(m:Method)=>LocalDraft|undefined}){
  const desktop=useDesktopWorkspace();
  const allowed=scope?.methods??methods, cases=scope?.cases??benchmarks;
  const savedKey=scope?storage+"/"+scope.id:storage;
@@ -88,6 +91,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
  // existing autosave slot; abandoning the panel leaves the previous draft intact.
  const [temporary,setTemporary]=useState(Boolean(temporaryDraft||!draft&&entryFocus==="inputs"));
  const [confirmReplace,setConfirmReplace]=useState(false);
+ const [previousSource,setPreviousSource]=useState<SharedInputSource|null>(transferSource??null);
  const [method,setMethod]=useState<Method|null>(initialMethod),[values,setValues]=useState<FieldValues>(initial?.inputs??draft?.inputs??{});
  const [caseContext,setCaseContext]=useState<CaseContext>(()=>contextFromDraft(initial?.caseContext??draft?.caseContext,initial?.loadedId??draft?.benchmarkId,initial?.geometryBinding??draft?.geometryBinding));
  const [catalogState,setCatalogState]=useState<{caseId:string;rows:FieldEvidence[]}>(()=>({caseId:caseContext.id,rows:initial?.catalogProvenance??draft?.catalogProvenance??[]}));
@@ -117,7 +121,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
  const [error,setError]=useState(""),[elapsed,setElapsed]=useState<number|undefined>();
  const [benchmarkSearch,setBenchmarkSearch]=useState("");
  const [benchmarkOpen,setBenchmarkOpen]=useState(entryFocus==="benchmark");
- const [engineeringUnits,setEngineeringUnits]=useState(false);
+ const [engineeringUnits,setEngineeringUnits]=useState(()=>{try{return localStorage.getItem("cfdei-engineering-display-units")==="yes"}catch{return false}});
  const [selectedBenchmark,setSelectedBenchmark]=useState(initial?.selectedBenchmark??draft?.benchmarkId??"");
  const [loadedBenchmark,setLoadedBenchmark]=useState<Benchmark|null>(()=>cases.find(b=>b.id===(initial?.loadedId??draft?.benchmarkId))??null);
  useEffect(()=>{
@@ -165,6 +169,15 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
    setStatus(wasRunning?"Run cancelled after input edit; calculate to refresh":"Inputs edited; run to refresh");
  }
  function choose(m:Method|null){
+   if(method&&m!==method)setPreviousSource({method,caseId:caseContext.id,name:caseContext.name,inputs:{...values},origin:inputOrigin});
+   if(temporary||namedWorkspace){
+    onSessionDraft?.(p,true);
+    const kept=m?getSessionDraft?.(m):undefined;
+    if(kept){
+     const cx=contextFromDraft(kept.caseContext,kept.benchmarkId,kept.geometryBinding);
+     setMethod(m);edit(kept.inputs);setCaseContext(cx);setCatalogState({caseId:cx.id,rows:kept.catalogProvenance??[]});resetModal(kept.modalForm);setGeometryBinding(kept.geometryBinding);setFitFrequencyManual(true);setInputOrigin(kept.inputOrigin??"Retained session draft");setSelectedBenchmark(kept.benchmarkId??"");setLoadedBenchmark(cases.find(b=>b.id===kept.benchmarkId)??null);setMode(kept.runMode??"reference");setStatus("Unsaved workspace inputs restored; calculate to verify");return;
+    }
+   }
    const previous=temporary||namedWorkspace?null:readDraft(scope,m);
    setMethod(m);edit(previous?.inputs??{});const cx=contextFromDraft(previous?.caseContext,previous?.loadedId,previous?.geometryBinding);setCaseContext(cx);setCatalogState({caseId:cx.id,rows:previous?.catalogProvenance??[]});resetModal(previous?.modalForm);setGeometryBinding(previous?.geometryBinding);setFitFrequencyManual(previous?.fitFrequencyManual??false);setInputOrigin(previous?.inputOrigin??"Manual entry");
    setSelectedBenchmark(previous?.selectedBenchmark??"");setBenchmarkSearch("");
@@ -217,8 +230,16 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
      w.postMessage({id,method,values:effectiveValues,telemetry:true});
    }catch(e){terminate();setError(String(e));setStatus("Worker error");}
  }
+ const unitRoundTrip=useRef<{caseId:string;system:string;before:FieldValues;after:string}|null>(null);
  function switchUnits(to:string){
-   try{edit(convertFitUnits(values,to),true);}catch(e){setError(e instanceof Error?e.message:String(e));}
+   try{
+    const previous=unitRoundTrip.current,system=values.units==="US"?"US":"SI",target=to==="US"?"US":"SI";
+    // Only recover the exact preceding entered values when every converted
+    // field and the case identity are unchanged. Any real edit invalidates it.
+    const next=previous&&previous.caseId===caseContext.id&&previous.system===target&&previous.after===JSON.stringify(values)?{...previous.before,units:to}:convertFitUnits(values,to);
+    unitRoundTrip.current=system===target?null:{caseId:caseContext.id,system,before:{...values},after:JSON.stringify(next)};
+    edit(next,true);
+   }catch(e){setError(e instanceof Error?e.message:String(e));}
  }
  function restorePreviousDraft(){
    const prior=readDraft(scope,method);
@@ -244,6 +265,9 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
    return true;
  };
  const inputFields=method?profiles[method].fields.filter(f=>visible(f.key)):[];
+ const phaseGuardFields=new Set(["phase","pressure_basis","initial_p_abs_pa","initial_p_gauge_pa","reference_pa","temperature_k","p_vapor_pa","pressure_uncertainty_pa","phase_property_basis"]);
+ const formGroup=(key:string)=>method==="TRANS"?key==="event"?"Model":phaseGuardFields.has(key)?"Optional phase-domain check":inputGroup(key):inputGroup(key);
+ const groups=method==="TRANS"?["Model","Geometry","Fluid and operating conditions","Method options","Optional phase-domain check"]:["Geometry","Fluid and operating conditions","Method options"];
  // Structured messages from the existing validators name known, visible fields only.
  const errorField=namedErrorField(error,inputFields);
  const visibleResult=modalApplied&&!modalCurrent?null:result;
@@ -258,6 +282,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
  useLocalInventory(p,sharedGeometry,Boolean(hasEntryImport),Boolean(visibleResult&&visibleResult===actualInventoryResult.current));
  const {nav}=useResultHub();const lastInventoryNav=useRef(0);useEffect(()=>{if(!nav||!p||nav.documentId!==p.case_context?.id||nav.selection||lastInventoryNav.current===nav.sequence)return;lastInventoryNav.current=nav.sequence;requestAnimationFrame(()=>{if(nav.method==="FIT_MODAL")openModalReview();else scrollToReview(fieldId+"-result");});},[nav,p?.case_context?.id,fieldId]);
  useEffect(()=>{onCaseChange?.(p);},[onCaseChange,p]);
+ useEffect(()=>{onSessionDraft?.(p,temporary||namedWorkspace);},[onSessionDraft,p,temporary,namedWorkspace]);
  useEffect(()=>{if(errorField)document.getElementById(fieldId+"-"+errorField)?.focus();},[errorField,error,fieldId]);
  useEffect(()=>{if(!running&&restoreCalculateFocus.current){restoreCalculateFocus.current=false;if(!errorField&&document.activeElement===document.body)calculateControl.current?.focus();}},[running,errorField]);
  function saveCase(replace=false){
@@ -286,7 +311,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
       }}/>
 </div>:null;
  const openFluidReview=()=>{const node=document.getElementById(fieldId+"-fluid");const details=node?.querySelector("details");if(details)details.open=true;scrollToReview(fieldId+"-fluid");};
- return <section className="local-workbench">
+ return <section className="local-workbench" onKeyDown={e=>{if(e.ctrlKey&&e.key==="Enter"&&e.target instanceof HTMLElement&&e.target.hasAttribute("data-field")&&calculateControl.current&&!calculateControl.current.disabled){e.preventDefault();calculateControl.current.click();}}}>
   <div className="case-selectors r13-method-header"><h2>{scope?.title??"Advanced Diagnostics · all methods"}</h2><label><span className="method-label">Method</span><select ref={methodControl} aria-label="Local method" value={method??""} onChange={e=>choose(e.target.value as Method||null)}>{!scope&&<option value="">Choose method</option>}{allowed.map(m=><option key={m} value={m}>{profiles[m].title}</option>)}</select></label>
   <details className="benchmark-chooser" open={benchmarkOpen} onToggle={e=>setBenchmarkOpen(e.currentTarget.open)}><summary>Frozen reference benchmarks</summary><div className="benchmark-controls benchmark-search"><label>Find reference benchmark<input aria-label="Search reference benchmarks" value={benchmarkSearch} placeholder="Name, ID or source" onChange={e=>{setBenchmarkSearch(e.target.value);setSelectedBenchmark("");}}/></label><label>Benchmark<select ref={benchmarkControl} aria-label="Local benchmark" value={selectedBenchmark} onChange={e=>setSelectedBenchmark(e.target.value)}><option value="">Choose a benchmark</option>{allowed.filter(m=>matchingCases.some(b=>b.method===m)).map(m=><optgroup key={m} label={profiles[m].title}>{matchingCases.filter(b=>b.method===m).map(b=><option key={b.id} value={b.id} title={b.source}>{b.label} · {b.id}</option>)}</optgroup>)}</select></label><button onClick={loadBenchmark} disabled={!matchingCases.some(b=>b.id===selectedBenchmark)}>Load benchmark</button>{benchmarkSearch&&<p data-benchmark-search-count>{matchingCases.length} matching reference cases</p>}{matchingCases.some(b=>b.id===selectedBenchmark)&&<p className="field-hint" data-selected-benchmark-source>Selected source: {matchingCases.find(b=>b.id===selectedBenchmark)?.source}. Load explicitly to reproduce the reference.</p>}</div></details></div>
 
@@ -297,14 +322,14 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
     </div>
     <div className="local-actions case-action-buttons"><button ref={calculateControl} disabled={running||modalBusy||Boolean(geometryBinding?.stale)} onClick={solve}>{method==="DFG2D"?(mode==="preview"?"Run DFG preview":"Run DFG reference"):"Calculate locally"}</button>
       <button disabled={!running} onClick={()=>{terminate();setStatus("Cancelled; inputs retained");}}>Cancel worker</button>
-      {!namedWorkspace?<button onClick={()=>saveCase()}>Save case</button>:<span>Named case: save revisions from Offline projects and catalogs</span>}<button className="case-jump" onClick={()=>{const first=document.getElementById(fieldId+"-inputs")?.querySelector<HTMLElement>("[data-field]");first?.focus();}}>Jump to inputs</button>{visibleResult&&<button className="case-jump" onClick={()=>scrollToReview(fieldId+"-result")}>Jump to current result</button>}{openResults&&<button onClick={openResults}>View local result</button>}{method==="FIT"&&hasEntryImport&&<><button onClick={()=>document.getElementById("uxml-import")?.focus()}>Open UXML geometry</button><button onClick={openModalReview}>Review modal model</button><button onClick={openFluidReview}>Review fluid properties</button></>}
+      {!namedWorkspace?<button onClick={()=>saveCase()}>Save case</button>:<span>Named case: save revisions from Offline projects and catalogs</span>}<button className="case-jump" onClick={()=>{const first=document.getElementById(fieldId+"-inputs")?.querySelector<HTMLElement>("[data-field]");first?.scrollIntoView({block:"center"});first?.focus({preventScroll:true});}}>Jump to inputs</button>{visibleResult&&<button className="case-jump" onClick={()=>scrollToReview(fieldId+"-result")}>Jump to current result</button>}{openResults&&<button onClick={openResults}>View local result</button>}{method==="FIT"&&hasEntryImport&&<><button onClick={()=>document.getElementById("uxml-import")?.focus()}>Open UXML geometry</button><button onClick={openModalReview}>Review modal model</button><button onClick={openFluidReview}>Review fluid properties</button></>}
       {confirmReplace&&<div role="group" aria-label="Replace previous case">
         <p>A previous draft or saved case exists for this workbench. Replace it with this case?</p>
         <button onClick={()=>saveCase(true)}>Replace previous case</button>
         <button onClick={()=>setConfirmReplace(false)}>Keep editing</button>
       </div>}
     </div>
-  <div className="case-status-line"><p role="status" data-local-status>{status}{elapsed===undefined?"":" · "+elapsed.toFixed(1)+" ms"}</p><CaseDecision p={p} compact/></div>
+  <div className="case-status-line"><p role="status" data-local-status>{status}{elapsed===undefined?"":" · "+elapsed.toFixed(1)+" ms"}</p><CaseDecision p={p} compact/>{method==="AIV"&&visibleResult&&visibleResult.values.source_pwl_db==null&&<strong className="case-risk" data-aiv-partial>Pressure review only · sound power not assessed</strong>}</div>
   <div className="case-warning-links">
     {geometryBinding&&<span data-case-geometry-state>{geometryBinding.stale?"Stale UXML span":"Applied UXML span"} · {caseContext.geometry?.sourceFile??"Source digest bound"} · rev {geometryBinding.span.geometryRevision}</span>}
     {geometryBinding?.stale&&<strong className="case-risk">Geometry stale: reapply selected span</strong>}
@@ -316,17 +341,18 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
       {error&&<p className="validation-summary">{errorField?<a href={"#"+fieldId+"-"+errorField} onClick={e=>{e.preventDefault();document.getElementById(fieldId+"-"+errorField)?.focus();}}>Review {inputFields.find(f=>f.key===errorField)?.label}: {error}</a>:<span role="alert">{error}. Edit or save/export as entered.</span>}</p>}
     </div>}
   <div className="local-actions">{!hasEntryImport&&<label className="local-file">Import case JSON<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];if(file)restore(await file.text());e.target.value="";}}/></label>}
-    {!namedWorkspace&&<button onClick={()=>{try{const raw=localStorage.getItem(savedKey);if(raw)restore(raw,"Saved");else restorePreviousDraft();}catch(e){setError(String(e));}}}>Restore saved case</button>}{temporary&&!namedWorkspace&&<button onClick={restorePreviousDraft}>Restore previous draft</button>}{method&&<><button onClick={()=>{edit({...profiles[method].reference});setCaseContext({...newCaseContext(),reference:{kind:"preset",id:method}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference preset");setMode("reference");setStatus("Reference inputs loaded explicitly");}} title="Editable method example, separate from the selected frozen benchmark">Use editable example</button><button onClick={()=>{edit({});setCaseContext(newCaseContext());resetModal();setGeometryBinding(undefined);}}>Clear inputs</button><label className="engineering-unit-toggle"><input type="checkbox" checked={engineeringUnits} onChange={e=>setEngineeringUnits(e.target.checked)}/> Engineering display units (where supported)</label></>}</div>
+    {!namedWorkspace&&<button onClick={()=>{try{const raw=localStorage.getItem(savedKey);if(raw)restore(raw,"Saved");else restorePreviousDraft();}catch(e){setError(String(e));}}}>Restore saved case</button>}{temporary&&!namedWorkspace&&<button onClick={restorePreviousDraft}>Restore previous draft</button>}{method&&<><button onClick={()=>{edit({...profiles[method].reference});setCaseContext({...newCaseContext(),reference:{kind:"preset",id:method}});resetModal();setGeometryBinding(undefined);setFitFrequencyManual(false);setInputOrigin("Reference preset");setMode("reference");setStatus("Reference inputs loaded explicitly");}} title="Editable method example, separate from the selected frozen benchmark">Use editable example</button><button onClick={()=>{edit({});setCaseContext(newCaseContext());resetModal();setGeometryBinding(undefined);}}>Clear inputs</button><label className="engineering-unit-toggle"><input type="checkbox" checked={engineeringUnits} onChange={e=>{setEngineeringUnits(e.target.checked);try{localStorage.setItem("cfdei-engineering-display-units",e.target.checked?"yes":"no")}catch{}}}/> Engineering display units (where supported)</label></>}</div>
   {method&&<>
     {temporary&&!namedWorkspace&&<p>Temporary case. Leaving before Save case keeps the previous draft. Save case replaces the saved case and current method draft.</p>}
     <div data-uxg-anchor="model" tabIndex={-1} className={fitCanvas?"fit-workspace-grid":methodCanvas?"r15-workspace-grid":"case-input-workspace"} data-fit-workspace={fitCanvas?"yes":undefined} data-method-workspace={methodCanvas?method:undefined}>
     {geometryCanvas}
     {methodCanvas&&<Suspense fallback={<div className="r15-visual-pane" role="status">Loading method schematic…</div>}><MethodVisualCanvas key={method+":"+caseContext.id} method={method as VisualMethod} fields={inputFields} values={values} engineeringUnits={engineeringUnits} result={visibleResult} runMode={method==="DFG2D"?mode:undefined} hasAdoption={Boolean(fluidAdoption)} effectiveOverlay={fluidAdoption?.applied} onEdit={edit} onInspect={key=>document.getElementById(fieldId+"-"+key)?.focus()} onReviewParentCatalog={catalog&&(method==="TW"||method==="TW_EI")?()=>{const area=document.getElementById(fieldId+"-catalog");const details=area?.querySelector("details");if(details)details.open=true;area?.scrollIntoView({block:"start"});area?.querySelector<HTMLInputElement>('[aria-label="Find thermowell parent catalog schedule"]')?.focus({preventScroll:true});}:undefined}/></Suspense>}
     <div data-uxg-anchor="operating" tabIndex={-1} id={fieldId+"-inputs"} className={fitCanvas||methodCanvas?"fit-input-inspector":undefined}>
-    {(fitCanvas||methodCanvas)&&<div className="inspector-heading"><h3>Exact case inputs</h3><p>Manual entry · existing solver requirements</p>{fitCanvas&&catalog&&<button onClick={()=>{const area=document.getElementById(fieldId+"-catalog");const details=area?.querySelector("details");if(details)details.open=true;area?.scrollIntoView({block:"start"});}}>Review selected catalog dimensions</button>}</div>}
+    {(fitCanvas||methodCanvas)&&<div className="inspector-heading"><h3>Exact case inputs</h3><p>Manual entry · existing solver requirements. Ctrl+Enter calculates from an exact input.</p>{fitCanvas&&!catalog&&<small>No nominal pipe catalog selected. Open Offline projects and catalogs to select a source-qualified NPS / schedule pack; manual dimensions remain available.</small>}{fitCanvas&&catalog&&<button onClick={()=>{const area=document.getElementById(fieldId+"-catalog");const details=area?.querySelector("details");if(details)details.open=true;area?.scrollIntoView({block:"start"});}}>Review selected catalog dimensions</button>}</div>}
+    {previousSource&&<SharedInputReviewPanel key={previousSource.caseId+previousSource.method+method} source={previousSource} method={method} values={values} onApply={(next,label)=>{const geometryChanged=["od_m","wall_m","id_m","span_m"].some(k=>next[k]!==values[k]);edit(next);if(geometryChanged)setCaseContext(c=>({...c,geometry:undefined}));setInputOrigin(label);setStatus("Reviewed compatible inputs applied explicitly; calculate to verify");}}/>}
     <CalculationInputChecks method={method} fields={inputFields} values={values} effective={effectiveValues} onFocus={key=>{const e=document.getElementById(fieldId+"-"+key);e?.scrollIntoView({block:"nearest"});e?.focus({preventScroll:true});}}/>
-    {(["Geometry","Fluid and operating conditions","Method options"] as const).map(group=>{
-      const fields=inputFields.filter(f=>inputGroup(f.key)===group);
+    {groups.map(group=>{
+      const fields=inputFields.filter(f=>formGroup(f.key)===group);
       return fields.length>0&&<fieldset key={group} className="case-fields">
         <legend>{group}</legend><div className="local-fields">{fields.map(f=>{
           const invalid=errorField===f.key,req=fieldRequirement(method,f,values),displayUnit=engineeringUnits?inputDisplayUnit(method,f.key,values):undefined;
@@ -337,11 +363,16 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
           const effective=effectiveValues[f.key],shown=displayUnit?displayValue(effective,displayUnit):String(effective??"not used");
           const editField=(v:string)=>edit({...values,[f.key]:v});
           return <label key={f.key} className={f.wide?"local-wide":""}><span>{text} <small className="field-requirement" data-requirement={req.kind}>{req.kind}</small></span>
-            {f.options?<select {...a11y} data-field={f.key} value={values[f.key]??""} onChange={e=>method==="FIT"&&f.key==="units"?switchUnits(e.target.value):editField(e.target.value)}><option value="">Choose</option>{f.options.map(x=><option key={x}>{x}</option>)}</select>:
+            {f.options?<select {...a11y} data-field={f.key} value={values[f.key]??""} onChange={e=>method==="FIT"&&f.key==="units"?switchUnits(e.target.value):editField(e.target.value)}><option value="">{method==="FIT"&&f.key==="units"?"Choose (blank calculates in SI; select explicitly for helpers)":"Choose"}</option>{f.options.map(x=><option key={x}>{x}</option>)}</select>:
             f.wide?<textarea {...a11y} data-field={f.key} value={values[f.key]??""} onChange={e=>editField(e.target.value)}/>:
             displayUnit?<DisplayNumberInput key={f.key+displayUnit.symbol} {...a11y} data-field={f.key} value={values[f.key]} unit={displayUnit} onEdit={editField}/>:
             <input {...a11y} data-field={f.key} inputMode={["source","phase_property_basis"].includes(f.key)?"text":"decimal"} value={values[f.key]??""} onChange={e=>editField(e.target.value)}/>}
             {req.hint&&<small className="field-hint" id={helpId}>{req.hint}</small>}
+            {f.key==="reference_pa"&&values.pressure_basis==="gauge"&&<button type="button" onClick={e=>{e.preventDefault();editField("101325")}}>Use 101325 Pa (standard atmosphere; confirm datum)</button>}
+            {method==="FIP"&&f.key==="throat_m"&&Number(values.diameter_m)>0&&<button type="button" onClick={e=>{e.preventDefault();editField(String(values.diameter_m))}}>Use branch ID (no restriction; confirm)</button>}
+            {method==="TW"&&f.key==="elements"&&<button type="button" onClick={e=>{e.preventDefault();const ref=profiles.TW.reference;edit({...values,elements:ref.elements,tolerance:ref.tolerance,iterations:ref.iterations})}}>Use editable example numerical settings (16 / 1e−7 / 100)</button>}
+            {method==="TW"&&f.key==="tolerance"&&<small className="field-hint">Tighter tolerance is not automatically higher accuracy. Review mesh convergence; the editable example uses 1e−7.</small>}
+            {method==="TW"&&["sensor_mass_kg_m","added_mass_kg_m"].includes(f.key)&&<button type="button" onClick={e=>{e.preventDefault();editField("0")}}>Confirm explicit zero</button>}
             {displayUnit&&<small className="field-hint">Stored: {values[f.key]??"—"} {displayUnit.canonical}</small>}
             {(adopted||modelApplied)&&<small className="effective-field" data-effective-field={f.key}>Effective: {shown}{displayUnit?" "+displayUnit.symbol:""} · {adopted?"reviewed pure-fluid property":"adopted FIT structural mode"}. Editable field retains manual value; editing removes adoption.</small>}
             {invalid&&<span id={errorId} role="alert">{error.replace(f.key,text)}</span>}
@@ -349,7 +380,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
         })}</div>
       </fieldset>;
     })}</div></div>
-    {desktop&&method==="FIT"&&<Suspense fallback={<p role="status">Loading FIV register…</p>}><FitCaseRegister context={caseContext} fields={inputFields.map(f=>({...f,label:fieldLabel(f.label)}))} values={values} effective={effectiveValues} requirements={k=>fieldRequirement(method,inputFields.find(f=>f.key===k)!,values)} catalog={catalogEvidence} origin={inputOrigin} result={visibleResult} focus={k=>{const e=document.getElementById(fieldId+"-"+k);e?.scrollIntoView({block:"nearest"});e?.focus({preventScroll:true})}}/></Suspense>}
+
     {method==="FIT"&&catalog&&<div className="r14-catalog-review" id={fieldId+"-catalog"}><Suspense fallback={<p>Loading catalog preview…</p>}><CatalogSchedulePanel key={catalog.sha256+caseContext.id} pack={catalog} values={values} clearReferenceFrequency={!fitFrequencyManual&&/reference|benchmark/i.test(inputOrigin)&&(values.fn_hz!==undefined||values.fn_rpm!==undefined)} onApply={(next,evidence)=>{edit(next);setGeometryBinding(undefined);setCaseContext(c=>({...c,geometry:undefined}));setModalApplied(false);setModalForm(f=>({...f,engaged:false,revision:f.revision+1}));setCatalogState({caseId:caseContext.id,rows:evidence});setInputOrigin("Explicit catalog schedule · review source properties");setStatus("Catalog dimensions applied explicitly; calculate to verify");}}/></Suspense></div>}
     {(method==="TW"||method==="TW_EI")&&catalog&&<div className="r14-catalog-review" id={fieldId+"-catalog"}><Suspense fallback={<p>Loading nominal parent context…</p>}><TwParentCatalogPanel key={catalog.sha256+caseContext.id+method} pack={catalog} method={method} values={values} onApply={(next,evidence)=>{edit(next);setCatalogState({caseId:caseContext.id,rows:evidence});setInputOrigin("Explicit nominal parent catalog context · not plant geometry");setStatus("Nominal parent context applied explicitly; calculate to verify");}}/></Suspense></div>}
     {(method==="FIT"||method==="TW"||method==="TW_EI")&&catalogEvidence.length>0&&<details className="r14-catalog-review"><summary>Catalog field provenance ({catalogEvidence.length}) · recorded, not independently authenticated</summary><ul>{catalogEvidence.map(e=><li key={e.field}>{e.field} · {e.state} · {e.packId} {e.packVersion} / {e.rowId} · {e.basis} · {e.sources.map(s=>s.title+" "+s.locator).join("; ")}</li>)}</ul></details>}
@@ -357,7 +388,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
     <p className="method-note">{methodLimit[method]} Field badges explain the selected basis; existing worker validation determines assessed, unassessed or invalid results.</p>
     {p&&<details className="case-provenance-details"><summary>Case identity, input source and reference lineage</summary><CaseProvenance p={p} showInputBasis={false}/></details>}
     {method==="FIT"&&hasEntryImport&&<>
-      <div id={fieldId+"-modal"} className="case-review-target" tabIndex={-1}><FitModalPanel key={modalSession} form={modalForm} engineeringUnits={engineeringUnits} basis={modalBasis} scenario={modalBuild.scenario} scenarioError={modalBuild.error} receipt={modalReceipt} current={modalCurrent} applied={activeModal} fitRunning={running}
+      <div id={fieldId+"-modal"} className="case-review-target" tabIndex={-1}><FitModalPanel key={modalSession} declaredBulkDensity={method==="FIT"&&["gas","liquid"].includes(String(values.phase))&&Number(values.density_kg_m3)>0?Number(values.density_kg_m3)*(values.units==="US"?16.01846337396:1):undefined} form={modalForm} engineeringUnits={engineeringUnits} basis={modalBasis} scenario={modalBuild.scenario} scenarioError={modalBuild.error} receipt={modalReceipt} current={modalCurrent} applied={activeModal} fitRunning={running}
         onForm={next=>{invalidateAppliedModal("Modal scenario edited; model frequency removed. Recalculate FIT or rerun modes");setModalForm(next);}}
         onReceipt={next=>{invalidateAppliedModal("Modal rerun supersedes earlier evidence; model frequency removed");setModalReceipt(next);}}
         onBusy={setModalBusy}
@@ -367,6 +398,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
     </>}
     {hasEntryImport&&method!=="FIT"&&["FIT_SUPPORT","FIP_EI","FIP","BRANCH_ACOUSTIC","TW_EI","TW","SBC","AIV","TRANS","CAV_FLASH"].includes(method)&&<Suspense fallback={<p role="status">Loading shared source reference…</p>}><SupportReferencePanel namedWorkspace={namedWorkspace} geometry={sharedGeometry??null} onChange={onSharedGeometryChange} modalEvidence={sharedFitObservation} method={method}/></Suspense>}
     {FLUID_METHODS.includes(method)&&<div id={fieldId+"-fluid"} className="case-review-target" tabIndex={-1}><FluidPropertyPanel key={fluidEpoch} method={method} values={values} active={fluidAdoption} disabled={running||modalBusy} onApply={a=>{if(busy.current||modalBusy)return;setFluidAdoption(a);setLoadedBenchmark(null);setResult(null);setElapsed(undefined);setTiming({});setRenderStarted(null);setHistory(undefined);setStatus("Reviewed pure-fluid properties applied; calculate locally to use them");}} onRemove={removeFluid}/></div>}
+    {method==="TRANS"&&<WaveSpeedReviewPanel values={values} activeFluid={Boolean(fluidAdoption)} onApply={(wave,basis)=>{edit({...values,wave_speed_m_s:wave});setInputOrigin(basis);setStatus("Reviewed wave-speed estimate applied; calculate to verify");}}/>}
     {fluidAdoption&&<p className="engineering-receipt" data-fluid-active>Active pure-fluid property overlay: {fluidAdoption.receipt.input.fluid} · {fluidAdoption.receipt.input.T_K} K · {fluidAdoption.receipt.input.P_MPa_abs} MPa abs. Manual input fields are retained; effective fields: {Object.entries(fluidAdoption.applied).map(([k,v])=>k+" = "+(typeof v==="number"?v.toPrecision(8):v)).join("; ")}. Editing any case input removes this overlay.</p>}
     {method==="DFG2D"&&<section aria-label="DFG run plan">
       <h3>DFG run plan</h3>
@@ -389,6 +421,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
   {!method&&<p role="status" data-local-status>{status}</p>}
   {loadedBenchmark&&mode!=="preview"&&<BenchmarkComparison benchmark={loadedBenchmark} result={visibleResult}/>}
   {visibleResult&&method&&<section className="case-review-target" id={fieldId+"-result"} tabIndex={-1}><LocalResult result={visibleResult} method={method} hideMesh={methodCanvas&&["FLOW2D","DFG2D","ACOUSTIC2D"].includes(method)}/></section>}
+    {desktop&&method==="FIT"&&<Suspense fallback={<p role="status">Loading FIV register…</p>}><FitCaseRegister context={caseContext} fields={inputFields.map(f=>({...f,label:fieldLabel(f.label)}))} values={values} effective={effectiveValues} requirements={k=>fieldRequirement(method,inputFields.find(f=>f.key===k)!,values)} catalog={catalogEvidence} origin={inputOrigin} result={visibleResult} focus={k=>{const e=document.getElementById(fieldId+"-"+k);e?.scrollIntoView({block:"nearest"});e?.focus({preventScroll:true})}}/></Suspense>}
   {method&&<section aria-label="Case files"><h3>Case files</h3><div className="local-actions">
       <button disabled={!preparedExport.value} onClick={()=>{if(preparedExport.value)download("cfdei-local-case.json",JSON.stringify(preparedExport.value,null,2),"application/json");}}>Export JSON</button>{preparedExport.error&&<span role="alert">Case JSON preparation failed: {preparedExport.error}</span>}
       <button disabled={!visibleResult} onClick={()=>p&&visibleResult&&download("cfdei-local-result.csv",resultCsv(p),"text/csv")}>Export CSV</button>

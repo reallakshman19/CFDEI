@@ -657,3 +657,18 @@
  .uxg-mechanisms .spatial-model-summary strong{font-size:11px}
  .uxg-mechanisms .cfdei-spatial-stage:not(:fullscreen):not(.cfdei-fullscreen-fallback) .cfdei-spatial-float [data-spatial-duplicate-view]{display:none}
 }
+
+/* Five-tab audit: compact, non-overlapping schematic control header. */
+.cfdei-detail-canvas .canvas-caption{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}
+.cfdei-detail-canvas .canvas-caption>strong{grid-column:1;min-width:0;overflow-wrap:anywhere}
+.cfdei-detail-canvas .canvas-caption>span{grid-column:1;grid-row:2;white-space:normal;overflow:visible;text-overflow:clip;min-width:0}
+.cfdei-detail-canvas .cfdei-detail-fullscreen{position:static;grid-column:2;grid-row:1 / span 2;align-self:center}
+.scale-review-badge{color:#fbbf24;font-size:inherit}
+.compact-transient-tools{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.compact-transient-tools>button{font-size:12px;padding:5px 8px;flex:0 1 auto;white-space:normal}
+.shared-input-review{display:grid;gap:4px}
+.shared-input-review>label{display:flex;align-items:flex-start;gap:6px}
+.shared-input-review small{display:block;color:#cbd5e1}
+.r15-chip-disclosure summary{font-size:12px;color:#b6cde2}
+.offline-delivery:has([data-offline-ready="yes"]) {padding:4px 8px;gap:4px 8px}
+.offline-delivery:has([data-offline-ready="yes"]) p{margin:2px 0}

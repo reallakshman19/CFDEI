@@ -2,6 +2,7 @@
 // remain authoritative; a clear list is not an engineering qualification.
 import {fieldRequirement} from './workbenchPresentation.ts';
 import {fit} from './fit.ts';
+import {checkScaleAdvisories} from './calculationScaleAdvisories.ts';
 import {checkScalarDomains} from './calculationDomainChecks.ts';
 import type {Field} from './profiles.ts';
 import type {Method} from './runner.ts';
@@ -24,6 +25,7 @@ export function checkCalculationInputs(method:Method,fields:readonly Field[],val
  }
  const has=(k:string)=>present(effective[k]);
  checkScalarDomains(method,effective,new Map(fields.map(f=>[f.key,f.label])),add);
+ checkScaleAdvisories(method,effective,add);
  if(method==='FIT'){
   const phase=['gas_mass_kg_s','gas_density_kg_m3','liquid_mass_kg_s','liquid_density_kg_m3'];
   const phaseInput=values.phase==='multiphase'&&phase.some(has);

@@ -59,8 +59,8 @@ export function FitScalarCanvas({values,engineeringUnits,sourceBound,activeAdopt
   </g>;
  };
  const fullscreenRef=useRef<HTMLDivElement>(null);
- return <div ref={fullscreenRef} className="cfdei-detail-canvas fit-scalar-canvas" data-fit-scalar-canvas><div className="cfdei-detail-fullscreen"><ViewportFullscreen target={fullscreenRef}/></div>
-   <div className="canvas-caption"><strong>Scalar span · input schematic</strong><span>{proportion?"Longitudinal scale follows entered dimensions":"Not to scale · dimensions absent or exaggerated"}</span></div>
+ return <div ref={fullscreenRef} className="cfdei-detail-canvas fit-scalar-canvas" data-fit-scalar-canvas>
+   <div className="canvas-caption"><strong>Scalar span · input schematic</strong><span>{proportion?"Longitudinal scale follows entered dimensions":"Not to scale · dimensions absent or exaggerated"}</span><div className="cfdei-detail-fullscreen"><ViewportFullscreen target={fullscreenRef}/></div></div>
    <svg viewBox="0 0 520 246" role="group" aria-label="Interactive scalar pipe span">
     <rect x="1" y="1" width="518" height="244" rx="7" className="canvas-sheet"/>
     <rect x={x} y={y} width={w} height={h} rx={Math.min(4,h/3)} fill="#294660" stroke="#8ab7d6" strokeWidth="1.5"/>

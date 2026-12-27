@@ -6,7 +6,7 @@ type Props={method:ProcessMethod;values:FieldValues;engineeringUnits:boolean;hot
 const fmt=(n:number)=>String(Number(n.toPrecision(5)));
 const compact=(n:number)=>Math.abs(n)>=1e5||n!==0&&Math.abs(n)<1e-3?n.toExponential(3).replace(/\.0+e/,'e').replace('e+','e'):fmt(n);
 function pressureText(method:ProcessMethod,v:FieldValues,k:string,eng:boolean){const u=eng?inputDisplayUnit(method,k,v):undefined,raw=rawProcess(v,k);return raw===null?'not entered':u?displayValue(v[k],u)+' '+u.symbol:String(raw)+' Pa';}
-function diagramPressure(method:ProcessMethod,v:FieldValues,k:string,eng:boolean){const u=eng?inputDisplayUnit(method,k,v):undefined,n=rawProcess(v,k);if(n===null)return 'not entered';const shown=u?n/u.factor:n,short=compact(shown);return (Number(short)===shown?'':'≈')+short+' '+(u?.symbol??'Pa');}
+function diagramPressure(method:ProcessMethod,v:FieldValues,k:string,eng:boolean){const u=eng?inputDisplayUnit(method,k,v):undefined,n=rawProcess(v,k);if(n===null)return 'not entered';const natural=!u?(Math.abs(n)>=1e6?{factor:1e6,symbol:"MPa"}:Math.abs(n)>=1e3?{factor:1e3,symbol:"kPa"}:{factor:1,symbol:"Pa"}):u;const shown=n/natural.factor,short=compact(shown);return (Number(short)===shown?'':'≈')+short+' '+natural.symbol;}
 export function ProcessVisualDiagram({method,values:v,engineeringUnits:eng,hot}:Props){
  if(method==='AIV'){
   const datum=gaugeDatum(v);return <g data-process-visual="aiv" data-pressure-datum={datum.basis??'missing'} data-datum-available={datum.available?'yes':'no'}>
