@@ -127,6 +127,11 @@ export function checkAuthoringReadiness(d:AuthorDraft,method:ReadinessMethod):Re
   }
   if(!s.rows.length)warn('SUPPORT_NO_ROWS','metadata',`${s.id} has no restraint rows.`, 'Declare the intended support behavior.',target,'rows');
   for(const r of s.rows){
+   if(r.kind==='GUIDE'&&pointValid(a)&&pointValid(b)){
+    const len=pointDistance(a,b);
+    if(len>0&&Math.hypot(b.x-a.x,b.y-a.y)/len<Math.sin(Math.PI/180))
+     warn('SUPPORT_GUIDE_DIRECTION_REVIEW','metadata',`${s.id} guide is near vertical; the pipe-lateral direction requires explicit review.`, 'Choose the intended physical global restraint direction or review one explicit analysis direction. Dashed alternatives are not simultaneous restraints.',target,'orientation');
+   }
    if(r.kind!=='ANCHOR'&&(!r.orientation||!r.orientation.direction))warn('SUPPORT_DIRECTION_UNKNOWN','metadata',`${s.id} ${r.kind} has no explicit direction/frame in this draft.`, 'Review the source support direction and frame; no direction has been inferred.',target,'orientation');
    if(r.unilateral&&r.orientation?.direction&&!/[+-]$/.test(r.orientation.direction))warn('SUPPORT_SIGN_UNKNOWN','metadata',`${s.id} ${r.kind} is one-way but its direction does not state a sign.`, 'Review the engaged direction in the source and selected calculation.',target,'orientation');
    try{validateSupportMetadata(r)}catch(e){warn('SUPPORT_METADATA_INVALID','metadata',`${s.id} ${r.kind}: ${e instanceof Error?e.message:String(e)}.`, 'Review the declared support family, orientation and source template.',target,'orientation')}

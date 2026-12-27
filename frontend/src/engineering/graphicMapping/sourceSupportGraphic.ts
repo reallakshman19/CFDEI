@@ -16,7 +16,9 @@ export function sourceSupportGraphic(rows:readonly SourceSupportRow[],orientatio
   return {kind:r.sourceKind,gapMm:r.gap.state==='value'||r.gap.state==='zero'?r.gap.mm??null:null,
    unilateral:r.unilateral,orientation:r.rawAxis?{direction:r.rawAxis,frame:r.frame}:undefined,
    explicitSignedDirection:r.sourceDirectionQualified?r.blockedMotionDirections[0]:undefined,
-   uncertainDirection:!r.sourceDirectionQualified&&!explicitUnsignedAxis,
+   ...(r.family==='AXIS_BILATERAL'&&r.sourceDirectionQualified&&r.sourceAxisCandidates?.length===1?{explicitBilateralDirection:r.sourceAxisCandidates[0]}:{}),
+   ...(r.family==='GUIDE'?{sourceGuideAxes:r.sourceDirectionQualified?r.sourceAxisCandidates??[]:[]}:{}),
+   uncertainDirection:!r.sourceDirectionQualified&&!explicitUnsignedAxis&&r.family!=='GUIDE',
    springRateNPerMm:r.springRate.newtonsPerMetre===undefined?null:r.springRate.newtonsPerMetre/1000,
    travelMm:numeric(r.raw.travelMm??r.raw.displacementMm??r.raw.springTravelMm),coldLoadN:numeric(r.raw.coldLoadN??r.raw.load)};
  });

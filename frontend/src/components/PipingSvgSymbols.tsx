@@ -1,5 +1,6 @@
 // Physical-scale piping members paired with unified screen-space semantic SVG glyphs.
 // Keeps pipe/reducer/equipment axes in world projection while fittings stay 16-22 CSS px on screen.
+import {useId} from 'react';
 import {type AuthorComponent,type AuthorProfile} from '../engineering/uxml/pipingAuthoring';
 import {glyphKindForComponent,ScreenSpaceSymbol,type GlyphStatus} from './PipingGlyphs';
 type ScreenPoint={x:number;y:number};
@@ -14,6 +15,7 @@ type Props={
  secondaryProfile?:AuthorProfile;
  pxPerMm:number;
  status?:GlyphStatus;
+ advisoryLabel?:string;
  onSelect:(e:React.MouseEvent<SVGGElement>)=>void;
 };
 const unitVec=(a:ScreenPoint,b:ScreenPoint)=>{
@@ -27,7 +29,8 @@ const halfOdPx=(odMm:number|undefined,pxPerMm:number)=>{
  const raw=odMm*0.5*pxPerMm;
  return Math.max(2.5,Math.min(14,raw));
 };
-export function PipingComponentSvg({component:c,paths,color,isSelected,lod,invScale=1,profile,secondaryProfile,pxPerMm,status='declared',onSelect}:Props){
+export function PipingComponentSvg({component:c,paths,color,isSelected,lod,invScale=1,profile,secondaryProfile,pxPerMm,status='declared',advisoryLabel,onSelect}:Props){
+ const advisoryId=useId();
  if(!paths.length)return null;
  const mainPath=paths[0]!;
  const start=mainPath[0]!,end=mainPath[mainPath.length-1]!;
@@ -86,10 +89,12 @@ export function PipingComponentSvg({component:c,paths,color,isSelected,lod,invSc
  const glyphKind=glyphKindForComponent(c.kind,{elbowRepresentation:c.elbowRepresentation,subtype:c.catalogue?.subtype});
  const upright=c.kind==='EQUIPMENT'||c.kind==='ELBOW';
 
- return <g data-author-entity-wrap={c.id} data-render-mode={lod?'simplified':'full'} className={isSelected?'cfdei-comp-selected':''}>
+ return <g data-author-entity-wrap={c.id} data-method-advisory={advisoryLabel?'warning':undefined} data-render-mode={lod?'simplified':'full'} className={isSelected?'cfdei-comp-selected':''}>
   <g role="button" tabIndex={0} aria-label={'Drawn component '+c.id+' '+c.kind+(unknownSize?' (size unknown; schematic)':'')} data-author-entity
-   className="cfdei-entity-focus-target"
+   className="cfdei-entity-focus-target" aria-describedby={advisoryLabel?advisoryId:undefined}
    onClick={onSelect} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect(e as unknown as React.MouseEvent<SVGGElement>);}}}>
+   {advisoryLabel&&<desc id={advisoryId}>Model advisory: {advisoryLabel}</desc>}
+   {advisoryLabel&&<g pointerEvents="none" data-method-warning="true" transform={`translate(${mid.x},${mid.y}) scale(${invScale})`}><circle cx="9" cy="-9" r="6" fill="#27354b" stroke="#fbbf24" strokeWidth="1.2"/><text x="9" y="-6" fill="#fbbf24" textAnchor="middle" fontSize="9">!</text><title>Model advisory: {advisoryLabel}</title></g>}
    <polyline points={mainPts} stroke="transparent" strokeWidth={24} fill="none" vectorEffect="non-scaling-stroke"/>
    {lod
     ?paths.map((pth,i)=><polyline key={i} points={ptsStr(pth)} stroke={isSelected?'#fde047':color} strokeWidth={c.kind==='PIPE'?2.5:3.5} strokeDasharray={c.kind==='OLET'?'6 3':c.kind==='RIGID'?'8 3':undefined} fill="none" vectorEffect="non-scaling-stroke"/>)

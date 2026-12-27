@@ -1,5 +1,5 @@
 import {useMemo, useState} from 'react';
-import {checkAuthoringReadiness, type ReadinessIssue, type ReadinessMethod} from '../engineering/uxml/authorReadiness';
+import {checkAuthoringReadiness, type ReadinessIssue, type ReadinessMethod, type ReadinessReport} from '../engineering/uxml/authorReadiness';
 import type {AuthorDraft} from '../engineering/uxml/pipingAuthoring';
 
 const methods: {value: ReadinessMethod; label: string}[] = [
@@ -15,14 +15,15 @@ const methods: {value: ReadinessMethod; label: string}[] = [
 
 type Props = {
   draft: AuthorDraft;
+  reportOverride?: ReadinessReport;
   method: ReadinessMethod;
   onMethodChange: (method: ReadinessMethod) => void;
   onLocate: (target: ReadinessIssue['target']) => void;
 };
 
 /** Read-only diagnostics: results never alter the model or block export. */
-export function AuthoringChecksPanel({draft, method, onMethodChange, onLocate}: Props) {
-  const report = useMemo(() => checkAuthoringReadiness(draft, method), [draft, method]);
+export function AuthoringChecksPanel({draft, method, reportOverride, onMethodChange, onLocate}: Props) {
+  const report = useMemo(() => reportOverride?.method===method?reportOverride:checkAuthoringReadiness(draft, method), [draft, method,reportOverride]);
   const [expanded, setExpanded] = useState(false);
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');

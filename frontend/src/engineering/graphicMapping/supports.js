@@ -43,6 +43,7 @@ const FAMILY_COLOR_ROLE = Object.freeze({
   LIMIT_STOP: 'axial',
   ANCHOR: 'axial',
   AXIS_RESTRAINT_SIGNED: 'axial',
+  AXIS_RESTRAINT_BILATERAL: 'axial',
   SPRING_CAN: 'spring',
   SPRING_HANGER: 'spring',
   SINGLE_AXIS_WARNING: 'warning',
@@ -133,8 +134,19 @@ export function resolveSupportProtocolRecord(record = {}, context = {}) {
   const signedVector = Array.isArray(rawDirection) && rawDirection.length === 3 &&
     rawDirection.every(Number.isFinite) && Math.hypot(...rawDirection) > 1e-9
     ? normalize(rawDirection) : null;
+  // Optional source-qualified guide axes are a display adapter contract.
+  // The generic owner protocol (without these axes) retains its schematic
+  // vertical convention. Alternatives never turn into applied arrows.
+  const guideAxes = Array.isArray(record.sourceGuideAxes)
+    ? record.sourceGuideAxes.filter(v => Array.isArray(v) && v.length === 3 &&
+      v.every(Number.isFinite) && Math.hypot(...v) > 1e-9).map(v=>normalize(v)) : null;
   const classified = classifyFamily(rawKind, parsedAxis);
-  const family = signedVector && classified === 'SINGLE_AXIS_WARNING' ? 'AXIS_RESTRAINT_SIGNED' : classified;
+  const rawBilateral = record.explicitBilateralDirection;
+  const bilateralVector = Array.isArray(rawBilateral) && rawBilateral.length===3 &&
+    rawBilateral.every(Number.isFinite) && Math.hypot(...rawBilateral)>1e-9 ? normalize(rawBilateral) : null;
+  const family = signedVector && classified === 'SINGLE_AXIS_WARNING' ? 'AXIS_RESTRAINT_SIGNED'
+    : bilateralVector && !signedVector && (classified==='SINGLE_AXIS_WARNING'||classified==='UNKNOWN_RESTRAINT')
+      ? 'AXIS_RESTRAINT_BILATERAL' : classified;
   const gap = normalizeRecordGapMm(record);
   const explicitDirection = signedVector || (parsedAxis?.hasExplicitSign ? parsedAxis.dir : null);
 
@@ -158,6 +170,11 @@ export function resolveSupportProtocolRecord(record = {}, context = {}) {
   if (family === 'AXIS_RESTRAINT_SIGNED') {
     bidirectional = false;
   }
+  if (family === 'GUIDE' && guideAxes !== null && guideAxes.length !== 1) {
+    resolutionState = 'REVIEW_DIRECTION_REQUIRED';
+    popupRequired = true;
+    bidirectional = false;
+  }
 
   return {
     schema: SUPPORT_GRAPHIC_PROTOCOL_SCHEMA,
@@ -169,6 +186,8 @@ export function resolveSupportProtocolRecord(record = {}, context = {}) {
     colorRole: FAMILY_COLOR_ROLE[family] || 'warning',
     axisToken: parsedAxis ? `${parsedAxis.sign}${parsedAxis.axis}` : '',
     axisLineDir: parsedAxis ? parsedAxis.dir : null,
+    guideAxes,
+    explicitBilateralDir: bilateralVector,
     explicitSignedDir: explicitDirection,
     explicitSignApplied: Boolean(explicitDirection),
     bidirectional,
@@ -272,7 +291,19 @@ function buildSupportIrPrimitives(semantic, frame, metrics) {
       makeArrow(topTip, scale(frame.worldUp, -1), 'HOLDDOWN_DOWN', colorRole, metrics)
     );
   } else if (family === 'GUIDE') {
-    const lateralDirs = frame.isVertical ? frame.horizontalAxes : [frame.lateralH];
+    if (semantic.guideAxes !== null && semantic.guideAxes.length !== 1) {
+      const halfCue = Math.max(metrics.odMm * 1.15, 110) * metrics.supportScale;
+      semantic.guideAxes.forEach((dir, idx) => rawPrimitives.push({
+        kind: 'axis_cue', role: `GUIDE_DIRECTION_OPTION_${idx + 1}`,
+        startMm: roundVec3(sub(pointMm, scale(dir, halfCue))),
+        endMm: roundVec3(add(pointMm, scale(dir, halfCue))),
+        dir: roundVec3(dir), dashed: true, colorRole: 'warning'
+      }));
+      rawPrimitives.push(makeWarningBadge(add(pointMm, scale(frame.worldUp,
+        contactRadiusMm + Math.max(metrics.odMm * .7, 65))), '!', 'warning', null, metrics.odMm * .55));
+      return rawPrimitives;
+    }
+    const lateralDirs = semantic.guideAxes ?? (frame.isVertical ? frame.horizontalAxes : [frame.lateralH]);
     lateralDirs.forEach((dir, idx) => {
       const plusTip = add(pointMm, scale(dir, contactRadiusMm + radialGapMm));
       const minusTip = add(pointMm, scale(dir, -(contactRadiusMm + radialGapMm)));
@@ -294,6 +325,15 @@ function buildSupportIrPrimitives(semantic, frame, metrics) {
         makeArrow(minusTip, dir, `ANCHOR_RAD_${idx + 1}_NEG`, colorRole, metrics, { lengthFactor: 0.85 })
       );
     });
+  } else if (family === 'AXIS_RESTRAINT_BILATERAL') {
+    const dir=semantic.explicitBilateralDir;
+    const parallel=Math.abs(dot(dir,frame.tangent))>0.85;
+    const offset=parallel?metrics.visualGapSeparationMm*.5:contactRadiusMm+radialGapMm;
+    for(const sign of [1,-1]) {
+      const outward=scale(dir,sign);
+      rawPrimitives.push(makeArrow(add(pointMm,scale(outward,offset)),scale(outward,-1),
+        `AXIS_BILATERAL_${sign>0?'POS':'NEG'}`,colorRole,metrics));
+    }
   } else if (family === 'AXIS_RESTRAINT_SIGNED') {
     const stopDir = semantic.explicitSignedDir || frame.tangent;
     const isParallel = Math.abs(dot(stopDir, frame.tangent)) > 0.85;

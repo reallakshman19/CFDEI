@@ -30,6 +30,10 @@ check("world up, REST reaction, radial contact and no lane",()=>{
  vec(a.physicalTipMm,{x:100,y:0,z:-60});vec(a.displayTipMm,a.physicalTipMm);assert.equal(a.pipeParallel,false);
  const f=deriveGraphicFrame(X,Y);vec(f.worldUp,Y);assert.equal(f.visualVertical,false);vec(deriveGraphicFrame(X,Z).worldUp,Z);
 });
+check("bilateral REST cannot render as a one-way source symbol",()=>{
+ const g=graphic(support(X,{kind:"REST",frame:"GLOBAL",direction:"Z",unilateral:false,gap:0},0,"REST"));
+ assert.equal(arrows(g).length,0);assert.ok(g.warning);
+});
 check("hold down, two opposed vertical arrows",()=>{
  const g=graphic(support(X,{kind:"HOLDDOWN",frame:"GLOBAL",direction:"Z",unilateral:false,gap:0},0,"HOLDDOWN"));
  assert.equal(arrows(g).length,2);vec(arrows(g)[0].direction,Z);vec(arrows(g)[1].direction,neg(Z));
@@ -39,9 +43,9 @@ check("non-axis-aligned and vertical guide thresholds independent",()=>{
  const g=graphic(d);assert.equal(arrows(g).length,2);
  for(const a of arrows(g)){approx(dot(a.direction,t),0);approx(dot(a.direction,Z),0);}
  const nearVert=support({x:.2,y:0,z:.98},{kind:"GUIDE",frame:"PIPE",direction:"LATERAL",unilateral:false,gap:0},0,"GUIDE");
- assert.equal(graphic(nearVert).frame.visualVertical,true);assert.equal(row(nearVert).engineeringVertical,false);assert.equal(arrows(graphic(nearVert)).length,4);assert.equal(row(nearVert).sourceAxisCandidates.length,1);
+ assert.equal(graphic(nearVert).frame.visualVertical,true);assert.equal(row(nearVert).engineeringVertical,false);assert.equal(arrows(graphic(nearVert)).length,2);assert.equal(row(nearVert).sourceAxisCandidates.length,1);
  const vertical=support(Z,{kind:"GUIDE",frame:"PIPE",direction:"LATERAL",unilateral:false,gap:0},0,"GUIDE");
- assert.equal(row(vertical).engineeringVertical,true);assert.equal(arrows(graphic(vertical)).length,4);assert.equal(row(vertical).sourceAxisCandidates.length,2);
+ assert.equal(row(vertical).engineeringVertical,true);assert.equal(arrows(graphic(vertical)).length,0);assert.equal(graphic(vertical).primitives.filter(p=>p.kind==="axis-cue").length,2);assert.equal(graphic(vertical).warning,true);assert.equal(row(vertical).sourceAxisCandidates.length,2);
  const r=row(vertical),review=reviewEngineeringChoice(r,{geometryId:r.geometryId,geometryRevision:r.geometryRevision,rowId:r.rowId,transverse:X,engagement:"approved-equivalent-bilateral",condition:"pinned-translation",basis:"Explicit selected operating restraint"});
  assert.deepEqual(review.dofs,["translation"]);assert.equal(review.stationM,.1);
 });

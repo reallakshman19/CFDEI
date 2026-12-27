@@ -1,11 +1,13 @@
 import {ViewportFullscreen} from './ViewportFullscreen';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useStore} from 'zustand';
-import {createAuthorStore,type DirectSelection} from '../engineering/uxml/directAuthoringStore';
+import {createAuthorStore,isMethodOverlayCurrent,type DirectSelection} from '../engineering/uxml/directAuthoringStore';
 import {dryMassChangeNotice} from '../engineering/uxml/authorMassCustody';
 import {directRoute,directSupport,directInline,directEditPipeEnd,type DirectPoint,type DirectMode,type InlinePlacement,type DirectInlineKind} from '../engineering/uxml/directAuthoring';
 import {DirectPalettePanel,DirectInspectorSetupPanel,DirectMasterTablePanel,type DirectToolsProps} from './DirectAuthoringTools';
 import {AuthoringChecksPanel} from './AuthoringChecksPanel';
+import {authoredSupportGraphicRows} from '../engineering/graphicMapping/authoredSupportGraphic';
+import {methodStatusLabel,prepareAuthorMethodStatus} from '../engineering/uxml/authorMethodStatus';
 import {assertAuthoringEnvelope,componentKinds,supportKinds,fittingDimensions,terminalKinds,specialtyKinds,isTrueArcElbow,cornerSupportConflicts,blankAuthorDraft,blankAuthorComponent,addAuthorNode,addAuthorProfile,addAuthorComponent,addAuthorSupportRow,removeAuthorObject,authoredExport,type AuthorDraft,type AuthorProfile,type AuthorComponent,type AuthorSupportRow,type ComponentKind,type SupportKind,type EquipmentMeta,type NozzleMeta} from '../engineering/uxml/pipingAuthoring';
 import {bindCatalogue,previousCatalogueRevision,rebindDraftLegacyCatalogue,profileDimensions,componentValues,eligibleComponentEntries,verifiedBinding,unpackCatalogue,normalizeClassRating,type CatalogueBinding,type Entry,type CatalogueChunk} from '../engineering/uxml/authorCatalogue';
 import {previewPipeRoute,previewConvertVisualElbowsToTrueArc,previewAddEquipment,previewAttachNozzle,previewBranchInsertion,previewJointEdit,previewComponentReplacement,type CadPreview,type SignedAxis} from '../engineering/uxml/cadAuthoring';
@@ -54,6 +56,15 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
  const projectSession=useStore(modelStore,s=>s.projectSession);
  const docks=useStore(modelStore,s=>s.docks);
  const activeMethod=useStore(modelStore,s=>s.activeMethod);
+ const epoch=useStore(modelStore,s=>s.epoch);
+ const storedMethodOverlay=useStore(modelStore,s=>s.activeMethod==='DIRECT'?undefined:s.methodOverlays[s.activeMethod]);
+ const methodReview=useMemo(()=>activeMethod==='DIRECT'?null:prepareAuthorMethodStatus(draft,activeMethod),[draft,activeMethod]);
+ useEffect(()=>{if(activeMethod!=='DIRECT'&&methodReview)modelStore.getState().setMethodOverlay(activeMethod,methodReview.overlay,epoch)},[activeMethod,methodReview,epoch,modelStore]);
+ const methodOverlay=isMethodOverlayCurrent(storedMethodOverlay,draft.revision,epoch)?storedMethodOverlay:undefined;
+ const advisory=(kind:'node'|'component'|'support',id:string)=>{
+  const map=kind==='node'?methodOverlay?.nodeStatus:kind==='component'?methodOverlay?.edgeStatus:methodOverlay?.supportStatus;
+  return map&&Object.prototype.hasOwnProperty.call(map,id)?map[id]:undefined;
+ };
  const S=modelStore.getState().select;
  const setDock=modelStore.getState().setDockState;
 
@@ -402,6 +413,11 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
      <button onClick={()=>SetCanvasView(v=>zoomCanvas(v,0.8))}>Zoom +</button>
      <button onClick={()=>SetCanvasView(v=>zoomCanvas(v,1.25))}>Zoom −</button>
      <button onClick={fit}>Fit drawing</button>
+     {activeMethod!=='DIRECT'&&<span className="cfdei-method-advisory" role="status" aria-label="Canvas calculation review status"
+      data-method-scope={activeMethod} data-method-revision={methodOverlay?.modelRevision} data-method-epoch={methodOverlay?.computedAtEpoch}
+      data-method-status={methodOverlay?.status??'refreshing'} title="Geometry warnings only; calculation inputs, solver results and engagement are separate. Amber marks model warnings, never utilization or failure.">
+      {methodStatusLabel[activeMethod]} · {methodOverlay?.summary??'Refreshing model checks; no bound result'}
+     </span>}
     </div>
     <div className="cfdei-cad-stage-hud-right">
      <button aria-pressed={docks.focusMode} onClick={()=>{const entering=!docks.focusMode;modelStore.getState().toggleFocusMode();if(entering)requestAnimationFrame(()=>canvasRef.current?.scrollIntoView({block:'start'}));}}>{docks.focusMode?'Restore authoring docks':'Focus drawing'}</button>
@@ -470,8 +486,9 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
      <g data-layer="geometry">
       {(tab==='direct'?[...draft.components].sort((a,b)=>Number(a.kind!=='PIPE')-Number(b.kind!=='PIPE')):draft.components).map(c=>{
        const color=tab==='operating'&&opIds.includes(c.id)?'#4ade80':selected?.kind==='component'&&selected.id===c.id?'#fde047':c.kind==='PIPE'?'#38bdf8':c.kind==='ELBOW'?'#facc15':c.kind==='OLET'?'#f472b6':c.kind==='RIGID'?'#c084fc':specialtyKinds.includes(c.kind)?'#c4b5fd':'#fbbf24';
+       const issue=advisory('component',c.id);
        const compStatus:GlyphStatus=c.kind==='ELBOW'&&!isTrueArcElbow(c)?'held':tab==='operating'&&opIds.includes(c.id)?'reviewed':'declared';
-       return <PipingComponentSvg key={c.id} component={c} paths={componentPaths(c).map(path=>path.map(p))} color={color} isSelected={selected?.kind==='component'&&selected.id===c.id} lod={isLod} invScale={invScale} profile={draft.profiles.find(x=>x.id===c.profileId)} secondaryProfile={draft.profiles.find(x=>x.id===c.secondaryProfileId)} pxPerMm={pxPerMm} status={compStatus} onSelect={e=>{if(tab==='direct'&&(directMode==='support'||directMode==='component'))return;e.stopPropagation();selectMember(c.id,e)}}/>;
+       return <PipingComponentSvg key={c.id} component={c} paths={componentPaths(c).map(path=>path.map(p))} color={color} isSelected={selected?.kind==='component'&&selected.id===c.id} lod={isLod} invScale={invScale} profile={draft.profiles.find(x=>x.id===c.profileId)} secondaryProfile={draft.profiles.find(x=>x.id===c.secondaryProfileId)} pxPerMm={pxPerMm} status={compStatus} advisoryLabel={issue?.label} onSelect={e=>{if(tab==='direct'&&(directMode==='support'||directMode==='component'))return;e.stopPropagation();selectMember(c.id,e)}}/>;
       })}
 
       {draft.supports.map(s=>{
@@ -481,12 +498,12 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
        const isSel=selected?.kind==='support'&&selected.id===s.id;
        return <ScreenSpaceSymbol key={s.id} x={q.x} y={q.y} invScale={invScale}
         kind={glyphKindForSupport(s.rows[0]?.kind??'UNKNOWN')} color="#a7f3d0" angleDeg={angleDeg}
-        supportGraphic={{rows:s.rows,start:a,end:b,odMm:draft.profiles.find(x=>x.id===c.profileId)?.odMm,orientation:viewToOrientation(view)}}
+        supportGraphic={{rows:authoredSupportGraphicRows(s.rows),start:a,end:b,odMm:draft.profiles.find(x=>x.id===c.profileId)?.odMm,orientation:viewToOrientation(view)}}
         selected={isSel} status="declared" badgeCount={s.rows.length} entityId={s.id}
-        ariaLabel={'Drawn support '+s.id} dataAttributes={{'data-author-entity':'','data-host-pipe-id':s.hostPipeId}}
+        ariaLabel={'Drawn support '+s.id} dataAttributes={{'data-author-entity':'','data-host-pipe-id':s.hostPipeId,'data-method-advisory':advisory('support',s.id)?'warning':undefined}}
         onClick={ev=>{if(tab==='direct'&&(directMode==='support'||directMode==='component'))return;ev.stopPropagation();S({kind:'support',id:s.id});}}
         onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();S({kind:'support',id:s.id});}}}
-        title={`${s.id} · ${s.rows.map(r=>r.kind).join(' + ')} @ ${s.hostPipeId} (${s.stationMm.toFixed(1)} mm)`}/>;
+        title={`${s.id} · ${s.rows.map(r=>r.kind).join(' + ')} @ ${s.hostPipeId} (${s.stationMm.toFixed(1)} mm)${advisory('support',s.id)?' · Model advisory: '+advisory('support',s.id)?.label:''}`}>{advisory('support',s.id)&&<text x={11} y={-11} fontSize={9} fill='#fbbf24' data-method-warning='true' pointerEvents='none'>!</text>}</ScreenSpaceSymbol>;
       })}
 
       {(tab!=='direct'||directMode==='pipe'?draft.nodes:[]).map(n=>{
@@ -497,10 +514,10 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
         {jointHandles.has(n.id)&&<line x1={actual.x} y1={actual.y} x2={q.x} y2={q.y} stroke="#fbbf24" strokeDasharray="3 2" vectorEffect="non-scaling-stroke" pointerEvents="none"/>}
         <ScreenSpaceSymbol x={q.x} y={q.y} invScale={invScale} kind={compactJoints&&deg>1&&!isSel?'NODE_JUNCTION':gKind}
          color="#7dd3fc" selected={isSel} status="declared" entityId={n.id}
-         ariaLabel={'Authored joint '+n.id} dataAttributes={{'data-author-entity':''}}
+         ariaLabel={'Authored joint '+n.id} dataAttributes={{'data-author-entity':'','data-method-advisory':advisory('node',n.id)?'warning':undefined}}
          onClick={ev=>{ev.stopPropagation();selectJoint(n.id);}}
          onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectJoint(n.id);}}}
-         title={`${n.id} (${fmt(n.x)}, ${fmt(n.y)}, ${fmt(n.z)}) mm`}/>
+         title={`${n.id} (${fmt(n.x)}, ${fmt(n.y)}, ${fmt(n.z)}) mm${advisory('node',n.id)?' · Model advisory: '+advisory('node',n.id)?.label:''}`}>{advisory('node',n.id)&&<text x={9} y={-9} fontSize={9} fill='#fbbf24' data-method-warning='true' pointerEvents='none'>!</text>}</ScreenSpaceSymbol>
        </g>;
       })}
 
@@ -549,7 +566,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
    </div>
 
    {showRightDock&&<aside className="cfdei-cad-dock-right authoring-inspector">
-    {tab==='direct'&&<DirectInspectorSetupPanel key={projectSession} p={directProps} checksRequest={checksRequest} checks={<AuthoringChecksPanel draft={draft} method={activeMethod} onMethodChange={modelStore.getState().setActiveMethod} onLocate={target=>{if(target.kind==='profile'){ReviewProfileId(target.id??'');Tab('profiles');return}if(target.id&&(target.kind==='node'||target.kind==='component'||target.kind==='support')){const selection:Exclude<DirectSelection,null>={kind:target.kind,id:target.id};S(selection);focusEntityOnCanvas(selection)}}}/>}/>}
+    {tab==='direct'&&<DirectInspectorSetupPanel key={projectSession} p={directProps} checksRequest={checksRequest} checks={<AuthoringChecksPanel draft={draft} reportOverride={methodReview?.report} method={activeMethod} onMethodChange={modelStore.getState().setActiveMethod} onLocate={target=>{if(target.kind==='profile'){ReviewProfileId(target.id??'');Tab('profiles');return}if(target.id&&(target.kind==='node'||target.kind==='component'||target.kind==='support')){const selection:Exclude<DirectSelection,null>={kind:target.kind,id:target.id};S(selection);focusEntityOnCanvas(selection)}}}/>}/>}
     {tab==='profiles'&&<>{reviewProfileId&&(()=>{const q=draft.profiles.find(x=>x.id===reviewProfileId);return q?<section aria-label="Selected profile for review" className="catalogue-source"><strong>Review profile {q.id}</strong><small>OD {q.odMm} mm · wall {q.wallMm} mm · nominal bore {q.nominalBoreMm} mm</small><small>Material: {q.material||'not stated'} · temperature: {q.geometryUnknownOperating?'not stated':q.temperatureC} °C · pressure: {q.geometryUnknownOperating?'not stated':q.pressureKPa} kPa</small><small>Existing profile shown read-only. Use an explicitly reviewed assignment or create a new profile for changes.</small><button onClick={()=>ReviewProfileId('')}>Close profile review</button></section>:null})()}<h3>New pipe / fitting profile</h3>{!catalogue?<button onClick={activateCatalogue}>Load published component catalogue</button>:<details open><summary>Exact published pipe schedules ({pipeCatalogueRows.length})</summary><div className="local-actions"><label>NPS<select aria-label="Filter profile NPS" value={npsFilter} onChange={e=>{NpsFilter(e.target.value);SchFilter('');ProfileChoice('')}}><option value="">All NPS</option>{uniquePipeNps.map(n=><option key={n}>{n}</option>)}</select></label><label>Schedule<select aria-label="Filter profile schedule" value={schFilter} onChange={e=>{SchFilter(e.target.value);ProfileChoice('')}}><option value="">All Sch</option>{uniquePipeSch.map(s=><option key={s}>{s}</option>)}</select></label></div><Field label="Search pipe catalogue" value={catalogueFilter} onChange={v=>{CatFilter(v);ProfileChoice('')}}/><label>Pipe catalogue row<select aria-label="Pipe catalogue row" value={profileChoice} onChange={e=>ProfileChoice(e.target.value)}><option value="">Choose exact NPS/schedule…</option>{visiblePipeRows.map(r=><option key={r.id} value={r.id}>{rowLabel(r)}</option>)}</select></label><button onClick={applyProfileCatalogue}>Apply exact pipe dimensions</button></details>}{profile.catalogue&&<><CatalogueDetails row={profile.catalogue}/><button onClick={()=>Profile(v=>{const {catalogue,...custom}=v;return {...custom,description:'Custom dimensions — detached '+catalogue?.id}})}>Detach pipe catalogue (custom)</button></>}<Field label="Profile ID" value={profile.id} onChange={id=>Profile(v=>({...v,id}))}/><Field label="Profile description" value={profile.description} onChange={description=>Profile(v=>({...v,description}))}/><label><input type="checkbox" aria-label="Geometry-only profile" checked={!!profile.geometryOnly} onChange={e=>Profile(v=>({...v,geometryOnly:e.target.checked,...(e.target.checked?{material:'',metalDensity:''}:{})}))}/> Geometry-only profile; material and metal density unqualified</label><Field label="Material" disabled={profile.geometryOnly} value={profile.material} onChange={material=>Profile(v=>({...v,material}))}/><div className="local-actions"><label>Pressure class<select aria-label="Profile pressure class" value={profile.pressureClass} onChange={e=>Profile(v=>({...v,pressureClass:e.target.value}))}><option value="">Unfiltered / all</option>{['150','300','400','600','900','1500','2500'].map(c=><option key={c} value={c}>CL{c}</option>)}</select></label><label>Flange facing<select aria-label="Profile facing" value={profile.facing} onChange={e=>Profile(v=>({...v,facing:e.target.value}))}><option value="">All facings</option>{['RF','RTJ','FF','BW'].map(f=><option key={f}>{f}</option>)}</select></label></div>{profileFields.map(([k,label])=><Field key={k} label={label} type="number" disabled={k==='metalDensity'&&profile.geometryOnly} value={profile[k]} onChange={val=>Profile(v=>({...v,[k]:val}))}/>)}<button onClick={addProfile}>Add explicit profile</button><p>Catalogue dimensions or explicit custom profiles. No nearest match; material and operating properties are always entered explicitly.</p></>}
     {tab==='joints'&&<><h3>Draw exact joint</h3><Field label="Joint ID" value={joint.id} onChange={id=>Joint(v=>({...v,id}))}/><Field label="Joint X mm" type="number" value={joint.x} onChange={x=>Joint(v=>({...v,x}))}/><Field label="Joint Y mm" type="number" value={joint.y} onChange={y=>Joint(v=>({...v,y}))}/><Field label="Joint Z mm" type="number" value={joint.z} onChange={z=>Joint(v=>({...v,z}))}/><button onClick={addJoint}>Add exact joint</button><details><summary>Chain exact signed-axis length</summary>{nodeSelect('Axis start joint',axisStart,AxisStart)}<label>Signed axis<select aria-label="Drawing signed axis" value={axisDir} onChange={e=>AxisDir(e.target.value)}>{['X+','X-','Y+','Y-','Z+','Z-'].map(x=><option key={x}>{x}</option>)}</select></label><Field label="Exact axis length mm" value={axisLength} onChange={AxisLength} type="number"/><button onClick={proposeAxisPoint}>Propose exact axis endpoint</button></details><p>Independent coincident joints remain separate; connect by choosing an existing joint ID. Click the plane in Place mode or type XYZ.</p></>}
     {tab==='components'&&<><h3>Draw component</h3><Field label="Component ID" value={component.id} onChange={id=>Component(v=>({...v,id}))}/><label>Component type<select aria-label="Author component type" value={component.kind} onChange={e=>{const kind=e.target.value as ComponentKind;Component(v=>({...blankComp(kind),id:v.id,line:v.line,profileId:v.profileId,from:v.from,...(editTarget?{to:v.to,center:v.center,branch:v.branch,branchOpposite:v.branchOpposite,secondaryProfileId:v.secondaryProfileId,hostPipeId:v.hostPipeId,hostStationMm:v.hostStationMm}:{})}));Role(kind==='ELBOW'?'center':'from');FitClass('');FitFacing('');FitSubtype('');FitSearch('');FittingChoice('')}}>{componentKinds.map(k=><option key={k}>{k}</option>)}</select></label><Field label="Line reference" value={component.line} onChange={line=>Component(v=>({...v,line}))}/>{profileSelect('Component primary profile',component.profileId,profileId=>Component(v=>({...v,profileId})))}

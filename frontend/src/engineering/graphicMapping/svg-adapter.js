@@ -82,7 +82,13 @@ function renderSupportItemSvg(ir, view, palette, strokeFloor, options, elements,
       const b = projectPointTo2D(p.endMm, view);
       includePoint(bounds, a.x, a.y);
       includePoint(bounds, b.x, b.y);
-      elements.push(`<line x1="${fmt(a.x)}" y1="${fmt(a.y)}" x2="${fmt(b.x)}" y2="${fmt(b.y)}" stroke="${pColor}" stroke-width="${fmt(Math.max(strokeFloor, od * 0.04))}" stroke-dasharray="${fmt(od * 0.12)} ${fmt(od * 0.08)}" data-role="${escapeXml(p.role)}"/>`);
+      if (Math.hypot(a.x-b.x,a.y-b.y)<od*.05) {
+        const r=Math.max(od*.14,strokeFloor*2);
+        includePoint(bounds,anchor2d.x-r,anchor2d.y-r);includePoint(bounds,anchor2d.x+r,anchor2d.y+r);
+        elements.push(`<circle cx="${fmt(anchor2d.x)}" cy="${fmt(anchor2d.y)}" r="${fmt(r)}" fill="none" stroke="${pColor}" stroke-width="${fmt(strokeFloor)}" stroke-dasharray="${fmt(od*.08)} ${fmt(od*.04)}" data-role="${escapeXml(p.role)}" data-axis-end-on="true"/>`);
+      } else {
+        elements.push(`<line x1="${fmt(a.x)}" y1="${fmt(a.y)}" x2="${fmt(b.x)}" y2="${fmt(b.y)}" stroke="${pColor}" stroke-width="${fmt(Math.max(strokeFloor, od * 0.04))}" stroke-dasharray="${fmt(od * 0.12)} ${fmt(od * 0.08)}" data-role="${escapeXml(p.role)}"/>`);
+      }
     }
   }
   elements.push('</g>');
@@ -110,7 +116,7 @@ function drawSupportArrowSvg(arrow, anchor2d, od, view, color, strokeFloor, opti
     includePoint(bounds, tip2d.x - r, tip2d.y - r);
     includePoint(bounds, tip2d.x + r, tip2d.y + r);
     const sw = Math.max(strokeFloor, r * 0.18);
-    elements.push(`<g data-role="${escapeXml(arrow.role)}" data-foreshortened="true">`);
+    elements.push(`<g data-role="${escapeXml(arrow.role)}" data-world-direction="${escapeXml(JSON.stringify(arrow.dir))}" data-foreshortened="true">`);
     elements.push(`<circle cx="${fmt(tip2d.x)}" cy="${fmt(tip2d.y)}" r="${fmt(r)}" stroke="${color}" stroke-width="${fmt(sw)}" fill="none"/>`);
     if (dir2d.depth >= 0) {
       elements.push(`<circle cx="${fmt(tip2d.x)}" cy="${fmt(tip2d.y)}" r="${fmt(r * 0.32)}" fill="${color}"/>`);
@@ -124,7 +130,7 @@ function drawSupportArrowSvg(arrow, anchor2d, od, view, color, strokeFloor, opti
 
   // The optional floor is a presentation unit in the projected SVG; it does
   // not alter the 3D support IR, contact point, signed direction or source.
-  draw2DArrow(base2d, tip2d, color, Math.max(strokeFloor, arrow.stemRadiusMm * 2), Math.max(arrow.headLengthMm, od * 0.28), Math.max(arrow.headRadiusMm, od * 0.14, Number(options.minArrowHeadRadiusMm)||0), arrow.role, elements, bounds);
+  draw2DArrow(base2d, tip2d, color, Math.max(strokeFloor, arrow.stemRadiusMm * 2), Math.max(arrow.headLengthMm, od * 0.28), Math.max(arrow.headRadiusMm, od * 0.14, Number(options.minArrowHeadRadiusMm)||0), arrow.role, elements, bounds, arrow.dir);
 }
 
 function drawSpringCoilSvg(coil, view, color, strokeFloor, elements, bounds) {
@@ -404,7 +410,7 @@ function renderTeeOrOletSvg(ir, view, p1, p2, r, color, sw, elements, bounds) {
   }
 }
 
-function draw2DArrow(base, tip, color, stemW, headLen, headRadius, role, elements, bounds) {
+function draw2DArrow(base, tip, color, stemW, headLen, headRadius, role, elements, bounds, worldDirection) {
   const dx = tip.x - base.x;
   const dy = tip.y - base.y;
   const len = Math.hypot(dx, dy) || 1;
@@ -419,7 +425,7 @@ function draw2DArrow(base, tip, color, stemW, headLen, headRadius, role, element
   includePoint(bounds, tip.x, tip.y);
   includePoint(bounds, shaftEndX + px, shaftEndY + py);
   includePoint(bounds, shaftEndX - px, shaftEndY - py);
-  elements.push(`<g data-role="${escapeXml(role)}">`);
+  elements.push(`<g data-role="${escapeXml(role)}" data-world-direction="${escapeXml(JSON.stringify(worldDirection))}">`);
   elements.push(`<line x1="${fmt(base.x)}" y1="${fmt(base.y)}" x2="${fmt(shaftEndX)}" y2="${fmt(shaftEndY)}" stroke="${color}" stroke-width="${fmt(stemW)}"/>`);
   elements.push(`<polygon points="${fmt(tip.x)},${fmt(tip.y)} ${fmt(shaftEndX + px)},${fmt(shaftEndY + py)} ${fmt(shaftEndX - px)},${fmt(shaftEndY - py)}" fill="${color}"/>`);
   elements.push('</g>');

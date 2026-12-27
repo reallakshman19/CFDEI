@@ -4,7 +4,7 @@ import {orthographic,type Orientation,type XYZ} from '../../workspace/engineerin
 import {compileSupportGraphicIR,type SupportGraphicIR} from './supports.js';
 import {renderGraphicIrToSvg} from './svg-adapter.js';
 
-export type GraphicSupportRow={kind:string;gapMm?:number|null;unilateral?:boolean;orientation?:{direction:string|null;frame?:string;vector?:XYZ};springRateNPerMm?:number|null;travelMm?:number|null;coldLoadN?:number|null;explicitSignedDirection?:XYZ;uncertainDirection?:boolean};
+export type GraphicSupportRow={kind:string;gapMm?:number|null;unilateral?:boolean;orientation?:{direction:string|null;frame?:string;vector?:XYZ};springRateNPerMm?:number|null;travelMm?:number|null;coldLoadN?:number|null;explicitSignedDirection?:XYZ;explicitBilateralDirection?:XYZ;uncertainDirection?:boolean;sourceGuideAxes?:readonly XYZ[]};
 export type SupportGraphicInput={rows:readonly GraphicSupportRow[];start:XYZ;end:XYZ;odMm?:number;orientation:Orientation;yaw?:number;pitch?:number};
 export type SupportGraphicResult={svgInner:string;scale:number;warnings:string[];irs:SupportGraphicIR[];hostAxis:{x:number;y:number;endOn:boolean}};
 const values=(p:XYZ)=>[p.x,p.y,p.z];
@@ -15,6 +15,17 @@ function viewProjection(orientation:Orientation,yaw?:number,pitch?:number){
  const axes=[{x:1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:0,z:1}].map(p=>orthographic(p,orientation,yaw,pitch));
  const right=axes.map(p=>p.x),up=axes.map(p=>-p.y);
  return {name:orientation,right,up,forward:cross(right,up)};
+}
+// Same 1° source convention as supportMapping.axisDirection, not the
+// owner protocol's separate visual-vertical threshold.
+function authorGuideAxes(row:GraphicSupportRow,tangent:number[]):number[][]|undefined{
+ const axis=row.orientation?.direction?.toUpperCase();
+ if(!row.orientation)return undefined; // generic schematic controls only
+ if(row.orientation.frame!=='PIPE'||row.unilateral!==false||!['LATERAL','LATERAL_2'].includes(axis??''))return [];
+ const t=tangent.map(v=>v/norm(tangent)),h=cross([0,0,1],t);
+ if(norm(h)<Math.sin(Math.PI/180))return axis==='LATERAL'?[[1,0,0],[0,1,0]]:[];
+ const v=axis==='LATERAL_2'?cross(t,h):h;
+ return [v.map(x=>x/norm(v))];
 }
 function explicitDirection(r:GraphicSupportRow,tangent:number[]):number[]|undefined{
  if(r.unilateral!==true)return undefined;
@@ -36,16 +47,19 @@ export function compileCfdeiSupportGraphic(input:SupportGraphicInput):SupportGra
  for(const [i,row] of input.rows.entries()){
   const kind=row.kind.toUpperCase().replace(/[\s_-]+/g,'');
   const signed=explicitDirection(row,tangent);
+  const guideAxes=kind==='GUIDE'?(row.sourceGuideAxes!==undefined?row.sourceGuideAxes.map(values):authorGuideAxes(row,tangent)):undefined;
+  const bilateral=row.unilateral===false&&row.explicitBilateralDirection&&valid(row.explicitBilateralDirection)&&norm(values(row.explicitBilateralDirection))>1e-9?values(row.explicitBilateralDirection):undefined;
   const generic=kind==='RESTRAINT'||kind==='SINGLEAXIS'||kind==='AXISRESTRAINT';
   const axis=row.orientation?.direction?.toUpperCase()??'';
   const globalAxis=row.orientation?.frame==='GLOBAL'&&/^[XYZ][+-]?$/.test(axis)?axis.slice(-1)==='+'||axis.slice(-1)==='-'?axis.slice(-1)+axis[0]:axis:'';
   const isSpring=kind.includes('SPRING');
   const springResolved=isSpring&&typeof row.springRateNPerMm==='number'&&Number.isFinite(row.springRateNPerMm)&&row.springRateNPerMm>0&&[row.travelMm,row.coldLoadN].every(v=>typeof v==='number'&&Number.isFinite(v));
   if(row.gapMm===null||row.gapMm===undefined||!Number.isFinite(row.gapMm)||row.gapMm<0)warnings.push('Source gap is unknown; symbol contact is schematic');
-  if(row.uncertainDirection||(kind==='REST'&&row.unilateral===false)||(kind==='GUIDE'&&axis==='LATERAL_2')||(/[+-]$/.test(axis)&&row.unilateral!==true&&(generic||kind==='LINESTOP'||kind==='LIMITSTOP'))||(row.unilateral===true&&!signed&&['LINESTOP','LIMITSTOP','GUIDE'].includes(kind))||(generic&&!signed&&!globalAxis)){warnings.push('Source restraint direction is unresolved or unsupported by this graphic');continue}
+  if(row.uncertainDirection||(kind==='REST'&&row.unilateral===false)||(/[+-]$/.test(axis)&&row.unilateral!==true&&(generic||kind==='LINESTOP'||kind==='LIMITSTOP'))||(row.unilateral===true&&!signed&&['LINESTOP','LIMITSTOP','GUIDE'].includes(kind))||(generic&&!signed&&!bilateral&&!globalAxis)){warnings.push('Source restraint direction is unresolved or unsupported by this graphic');continue}
   if(isSpring&&!springResolved)warnings.push('Spring rate, travel or cold load is missing or unqualified');
   const family=kind==='SPRINGHANGER'?'SPRING_HANGER':kind==='SPRING'?'SPRING_CAN':generic?'SINGLE_AXIS':kind;
-  const ir=compileSupportGraphicIR({family,...(globalAxis?{axis:globalAxis}:{}),...(signed?{explicitSignedDirection:signed}:{}),...(typeof row.gapMm==='number'&&Number.isFinite(row.gapMm)&&row.gapMm>=0?{gapMm:row.gapMm}:{}),springResolved},{point:[0,0,0],tangent,worldUp:[0,0,1],odMm:input.odMm,slotIndex:i});
+  const ir=compileSupportGraphicIR({family,...(globalAxis?{axis:globalAxis}:{}),...(signed?{explicitSignedDirection:signed}:{}),...(bilateral?{explicitBilateralDirection:bilateral}:{}),...(typeof row.gapMm==='number'&&Number.isFinite(row.gapMm)&&row.gapMm>=0?{gapMm:row.gapMm}:{}),springResolved,...(guideAxes!==undefined?{sourceGuideAxes:guideAxes}:{})},{point:[0,0,0],tangent,worldUp:[0,0,1],odMm:input.odMm,slotIndex:i});
+  if(kind==='GUIDE'&&guideAxes!==undefined&&guideAxes.length!==1)warnings.push('Source guide direction requires review; dashed alternatives are not simultaneous constraints');
   if(ir.resolutionState!=='RESOLVED')warnings.push(`Support ${row.kind}: ${ir.resolutionState.replace(/_/g,' ').toLowerCase()}`);
   irs.push(ir);
  }

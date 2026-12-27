@@ -559,3 +559,9 @@
  .uxg-mechanisms .authoring-grid.cfdei-cad-body.has-left, .uxg-mechanisms .authoring-grid.cfdei-cad-body.has-right, .uxg-mechanisms .authoring-grid.cfdei-cad-body.has-left.has-right { grid-template-columns: minmax(0, 1fr); }
  .uxg-mechanisms .authoring-canvas.cfdei-cad-stage > svg[role=group] { height: clamp(360px, 68dvh, 720px) !important; }
 }
+
+.cfdei-method-advisory{padding:2px 6px;border:1px solid #a16207;border-radius:4px;color:#fde68a;background:#18243a;font-size:10px;white-space:normal;min-width:0;overflow-wrap:anywhere}
+/* Keep single-choice directional tokens legible; radio controls must not
+   inherit numeric-field widths in this compact engineering inspector. */
+.uxg-mechanisms .op-doffs input[type=radio]{width:auto;max-width:none;min-width:0;flex:0 0 auto}
+.uxg-mechanisms .op-doffs label:has(input[type=radio]){white-space:nowrap;min-width:max-content}
