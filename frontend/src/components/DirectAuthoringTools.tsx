@@ -1,11 +1,12 @@
 import {useEffect,useId,useMemo,useRef,useState,type ReactNode} from 'react';
 import {
  directProfile,directEditPipeEnd,directEditPipeLength,directMoveSupport,directRoute,directChain,
- directSupportSchedule,directAssignPipes,directReversePipe,directSplitPipe,directReplaceComponent,directDeleteObject,
+ directSupportSchedule,directAssignPipes,directReversePipe,directSplitPipe,directReplaceComponent,directDeleteObject,directDeleteDependencies,
  directSupportPresets,directInlineKinds,emptyDirectDefaults,
  type DirectDefaults,type DirectMode,type DirectInlineKind,type InlinePlacement,
 } from '../engineering/uxml/directAuthoring';
-import {readDirectDefaults,saveDirectDefaults,type DirectSelection} from '../engineering/uxml/directAuthoringStore';
+import {readDirectDefaults,type DirectSelection} from '../engineering/uxml/directAuthoringStore';
+import {saveScopedProjectDefaults,readScopedProjectDefaults,automaticScopedDefaults,explicitScopedDefaults} from '../engineering/uxml/directProjectDefaults';
 import {bindCatalogue,profileDimensions,eligibleComponentEntries,componentValues,verifiedBinding,type Entry} from '../engineering/uxml/authorCatalogue';
 import {distance,type PointMm} from '../engineering/uxml/model';
 import {addAuthorProfile,type AuthorDraft,type AuthorProfile,type AuthorSupportRow,type ComponentKind,type SupportKind} from '../engineering/uxml/pipingAuthoring';
@@ -13,7 +14,7 @@ const n=(x:string,label:string)=>{if(!x.trim()||!Number.isFinite(Number(x)))thro
 const label=(r:Entry)=>[r.nps,r.schedule,r.variant,r.classRating,r.id].filter(Boolean).join(' · ');
 export type DirectToolsProps={
  draft:AuthorDraft;defaults:DirectDefaults;defaultSource:string;
- setDefaults:(x:Partial<DirectDefaults>)=>void;resetLineDefaults?:(line?:string)=>void;
+ setDefaults:(x:Partial<DirectDefaults>)=>void;resetLineDefaults?:(line?:string)=>void;resetProjectDefaults?:()=>void;
  mode:DirectMode;setMode:(m:DirectMode,openPalette?:boolean)=>void;
  placement:InlinePlacement;setPlacement:(p:InlinePlacement)=>void;
  onInspectorTabChange?:()=>void;
@@ -25,9 +26,9 @@ const field=(title:string,value:string,onChange:(s:string)=>void,type='text')=>(
  <label>{title}<input type={type} step={type==='number'?'any':undefined} aria-label={title} value={value} onChange={e=>onChange(e.target.value)}/></label>
 );
 function EditNumber({label,value,commit}:{label:string;value:number;commit:(n:number)=>void}){
- const [text,S]=useState(String(value));useEffect(()=>S(String(value)),[value]);
- const apply=()=>{if(text===String(value))return;const v=Number(text);if(text.trim()&&Number.isFinite(v))commit(v);S(String(value))};
- return <input type="number" step="any" aria-label={label} value={text} onChange={e=>S(e.target.value)} onBlur={apply} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();if(e.key==='Escape'){S(String(value));e.currentTarget.blur()}}}/>;
+ const [text,S]=useState(String(value)),cancelled=useRef(false);useEffect(()=>S(String(value)),[value]);
+ const apply=()=>{if(cancelled.current){cancelled.current=false;S(String(value));return}if(text===String(value))return;const v=Number(text);if(text.trim()&&Number.isFinite(v))commit(v);S(String(value))};
+ return <input type="number" step="any" aria-label={label} value={text} onFocus={()=>{cancelled.current=false}} onChange={e=>S(e.target.value)} onBlur={apply} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancelled.current=true;S(String(value));e.currentTarget.blur()}}}/>;
 }
 
 export function DirectPalettePanel({
@@ -103,7 +104,7 @@ export function DirectPalettePanel({
 
 type InspectorTab='pipe'|'fitting'|'support'|'checks';
 export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectToolsProps;checks?:ReactNode;checksRequest?:number}){
- const {draft,defaults,setDefaults,resetLineDefaults,selected,select,apply,perform}=p;
+ const {draft,defaults,setDefaults,resetLineDefaults,resetProjectDefaults,selected,select,apply,perform}=p;
  const [inspectorTab,InspectorTab]=useState<InspectorTab>('pipe');
  const tabId=useId(),tabRefs=useRef<Partial<Record<InspectorTab,HTMLButtonElement|null>>>({});
  const [source,Source]=useState('Project setup'),[row,Row]=useState(''),[size,Size]=useState({nps:'',schedule:'',od:'',wall:'',bore:'',description:''});
@@ -111,6 +112,7 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
  const [routeText,RouteText]=useState('');
  const [splitStation,SplitStation]=useState('');
  const [replaceKind,ReplaceKind]=useState<ComponentKind>('VALVE');
+ const [pendingDelete,PendingDelete]=useState<{id:string;revision:number;corners:string[]}|null>(null);
  const inspectorTabs:InspectorTab[]=checks?['pipe','fitting','support','checks']:['pipe','fitting','support'];
  const changeTab=(tab:InspectorTab)=>{p.onInspectorTabChange?.();InspectorTab(tab);if(tab!=='checks')p.setMode(tab==='fitting'?'component':tab,false)};
  useEffect(()=>{if(p.mode==='pipe')InspectorTab('pipe');else if(p.mode==='component')InspectorTab('fitting');else if(p.mode==='support')InspectorTab('support')},[p.mode]);
@@ -125,26 +127,50 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
   apply(result.draft,'Created geometry-only project profile; operating and material metadata unknown');setDefaults({profileId:result.profileId});Source('Project setup');
  });
  const save=()=>perform(()=>{
-  saveDirectDefaults(localStorage,draft.name,defaults);
-  if(profile){localStorage.setItem('CFDEI-direct-profile-1:'+encodeURIComponent(draft.name.trim()),JSON.stringify(profile))}Source('Project setup saved')
+  saveScopedProjectDefaults(localStorage,draft,defaults);Source('Project setup saved with exact profile/source scope')
  });
  const restore=()=>perform(()=>{
-  const s=readDirectDefaults(localStorage,draft.name);if(!s)throw Error('No saved defaults for this project');
-  const existing=draft.profiles.find(x=>x.id===s.profileId);
-  if(s.profileId&&!existing){
-   const raw=localStorage.getItem('CFDEI-direct-profile-1:'+encodeURIComponent(draft.name.trim()));
-   if(raw){const q=JSON.parse(raw) as AuthorProfile;if(q.id!==s.profileId||!q.geometryOnly)throw Error('Saved profile needs explicit review');if(q.catalogue){if(!p.catalogue)throw Error('Load published catalogue to verify saved source row');verifiedBinding(q.catalogue,p.catalogue)}apply(addAuthorProfile(draft,q),'Restored reviewed saved project profile')}
-   else s.profileId='';
+  const record=readScopedProjectDefaults(localStorage,draft);
+  if(!record){
+   if(readDirectDefaults(localStorage,draft.name))throw Error('Legacy saved preferences have no verified project/source scope; review the intended line and profile and save new preferences. Legacy entries retained.');
+   throw Error('No saved defaults for this exact project and source basis');
   }
-  setDefaults(s);Source('Last used — same project, explicitly loaded')
+  const {defaults:restored,profileToAdd}=explicitScopedDefaults(record,draft);
+  if(profileToAdd){
+   if(profileToAdd.catalogue){if(!p.catalogue)throw Error('Load published catalogue to verify saved source row');verifiedBinding(profileToAdd.catalogue,p.catalogue)}
+   apply(addAuthorProfile(draft,profileToAdd),'Restored reviewed saved geometry-only project profile');
+  }
+  setDefaults(restored);Source('Last used — exact project, explicitly reviewed')
  });
- useEffect(()=>{if(!defaults.line&&!defaults.profileId&&draft.name!=='New piping model'){try{const saved=readDirectDefaults(localStorage,draft.name);if(saved){const compatible=draft.profiles.find(x=>x.id===saved.profileId);if(compatible){setDefaults(saved);Source('Last used — compatible existing project profile')}else Source('Saved project defaults available — verify and load')}}catch{Source('Saved defaults need review')}}},[draft.name]);
- useEffect(()=>{if(defaults.remember&&defaults.line.trim()&&profile&&draft.name!=='New piping model'){try{saveDirectDefaults(localStorage,draft.name,defaults);if(profile.geometryOnly)localStorage.setItem('CFDEI-direct-profile-1:'+encodeURIComponent(draft.name.trim()),JSON.stringify(profile))}catch{}}},[draft.name,defaults,profile]);
+ useEffect(()=>{
+  if(defaults.line||defaults.profileId||draft.name==='New piping model')return;
+  try{
+   const saved=readScopedProjectDefaults(localStorage,draft);
+   if(saved){
+    const compatible=automaticScopedDefaults(saved,draft);
+    if(compatible){setDefaults(compatible);Source('Last used — exact project, line and profile source')}
+    else Source('Saved project preferences available — verify exact source and load');
+   }else if(readDirectDefaults(localStorage,draft.name))Source('Legacy preferences retained; review and save scoped defaults');
+  }catch{Source('Saved defaults need source review')}
+ },[draft.name,draft.basis]);
+ useEffect(()=>{
+  if(defaults.remember&&defaults.line.trim()&&profile&&draft.name!=='New piping model'&&draft.basis.trim()){
+   try{saveScopedProjectDefaults(localStorage,draft,defaults)}catch{/* preferences must not affect geometry or engineering qualification */}
+  }
+ },[draft.name,draft.basis,defaults,profile]);
 
  const update=(x:Partial<DirectDefaults>)=>{setDefaults(x);Source('Project setup')};
  const selectedComponent=draft.components.find(c=>selected?.kind==='component'&&selected.id===c.id);
  const selectedSupport=draft.supports.find(s=>selected?.kind==='support'&&selected.id===s.id);
  const selectedNode=draft.nodes.find(nd=>selected?.kind==='node'&&selected.id===nd.id);
+ const deleteSelected=(id:string)=>perform(()=>{
+  const corners=directDeleteDependencies(draft,id);
+  if(corners.length){PendingDelete({id,revision:draft.revision,corners});return}
+  const next=directDeleteObject(draft,{kind:'component',id});
+  apply(next,'Deleted component '+id+(!next.components.some(c=>c.kind==='PIPE')?' — no pipe remains; draft is editable, engineering export awaits actual piping.':''));select(null);PendingDelete(null);
+ });
+ useEffect(()=>{PendingDelete(null)},[selected?.id,selected?.kind,draft.revision]);
+
 
  return <section className="direct-tools" aria-label="Direct modelling master panel">
   <div className="direct-default-summary">
@@ -170,8 +196,15 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
      <div className="local-actions">
       <button onClick={()=>perform(()=>apply(directReversePipe(draft,selectedComponent.id),'Reversed FROM/TO ports; world station coordinates preserved'))}>Reverse FROM/TO</button>
       <button onClick={()=>perform(()=>{const st=n(splitStation,'split station mm');const res=directSplitPipe(draft,selectedComponent.id,st);apply(res.draft,'Split '+selectedComponent.id+' into '+selectedComponent.id+' + '+res.tailPipeId+(res.warning?' — '+res.warning:''));SplitStation('');})}>Split pipe</button>
-      <button className="v0-delete" onClick={()=>perform(()=>{apply(directDeleteObject(draft,{kind:'component',id:selectedComponent.id}),'Deleted component '+selectedComponent.id);select(null);})}>Delete</button>
+      <button className="v0-delete" onClick={()=>deleteSelected(selectedComponent.id)}>Delete</button>
      </div>
+     {pendingDelete?.id===selectedComponent.id&&pendingDelete.revision===draft.revision&&<div className="catalogue-source" role="status">
+      Deleting {pendingDelete.id} also removes dependent visual corner(s) {pendingDelete.corners.join(', ')}. Unrelated joints and components are preserved.
+      <div className="local-actions"><button className="v0-delete" onClick={()=>perform(()=>{
+       const preview=pendingDelete;const next=directDeleteObject(draft,{kind:'component',id:preview.id},preview.corners);
+       apply(next,'Deleted '+preview.id+' and reviewed visual corner(s) '+preview.corners.join(', '));select(null);PendingDelete(null);
+      })}>Confirm pipe and reviewed corners deletion</button><button onClick={()=>PendingDelete(null)}>Cancel deletion</button></div>
+     </div>}
     </>;
    })()}
    {selectedComponent.kind!=='PIPE'&&<div className="local-actions">
@@ -179,7 +212,7 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
      {directInlineKinds.filter(k=>!['TEE','OLET','REDUCER'].includes(k)).map(k=><option key={k} value={k}>{k}</option>)}
     </select>
     <button onClick={()=>perform(()=>apply(directReplaceComponent(draft,selectedComponent.id,{kind:replaceKind}),'Replaced '+selectedComponent.id+' kind → '+replaceKind+(selectedComponent.kind!==replaceKind?' — replacement mass and catalogue data are unknown; review fitting dimensions.':'')))}>Replace kind</button>
-    <button className="v0-delete" onClick={()=>perform(()=>{apply(directDeleteObject(draft,{kind:'component',id:selectedComponent.id}),'Deleted component '+selectedComponent.id);select(null);})}>Delete</button>
+    <button className="v0-delete" onClick={()=>deleteSelected(selectedComponent.id)}>Delete</button>
    </div>}
   </div>}
 
@@ -233,7 +266,7 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
   </div>
   {inspectorTab!=='checks'&&<details><summary>Project preferences</summary><div className="direct-fields">
    <label><input type="checkbox" checked={defaults.remember} onChange={e=>update({remember:e.target.checked})}/>Remember project preferences</label>
-  </div><div className="local-actions"><button onClick={save}>Save project defaults</button><button onClick={restore}>Use saved project defaults</button><button onClick={()=>{setDefaults(emptyDirectDefaults());Source('Reset — no defaults')}}>Reset defaults</button>{defaults.line.trim()&&resetLineDefaults&&<button onClick={()=>{resetLineDefaults(defaults.line);Source('Project setup inherited')}}>Reset line override</button>}</div></details>}
+  </div><div className="local-actions"><button onClick={save}>Save project defaults</button><button onClick={restore}>Use saved project defaults</button><button onClick={()=>{(resetProjectDefaults??(()=>setDefaults(emptyDirectDefaults())))();Source('Reset — no defaults')}}>Reset defaults</button>{defaults.line.trim()&&resetLineDefaults&&<button onClick={()=>{resetLineDefaults(defaults.line);Source('Project setup inherited')}}>Reset line override</button>}</div></details>}
  </section>;
 }
 

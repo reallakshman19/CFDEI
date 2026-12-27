@@ -1,9 +1,10 @@
 // Direct-model commands: immutable, exact mm, one transaction per gesture.
 // The validated AuthorDraft remains the interchange graph; generated nodes are not UI inputs.
-import {blankAuthorDraft,blankAuthorComponent,addAuthorNode,addAuthorProfile,addAuthorComponent,addAuthorSupportRow,removeAuthorObject,validateAuthorDraft,type AuthorDraft,type AuthorComponent,type AuthorProfile,type AuthorSupportRow,type ComponentKind} from './pipingAuthoring.ts';
+import {blankAuthorDraft,blankAuthorComponent,addAuthorNode,addAuthorProfile,addAuthorComponent,addAuthorSupportRow,removeAuthorObject,validateAuthorDraft,isTrueArcElbow,type AuthorDraft,type AuthorComponent,type AuthorProfile,type AuthorSupportRow,type ComponentKind} from './pipingAuthoring.ts';
 import {previewJointEdit,previewBranchInsertion,previewComponentReplacement,axisVector,type SignedAxis} from './cadAuthoring.ts';
 import {distance,plus,sub,scale,dot,norm,unit,interpolate,type PointMm} from './model.ts';
 import {componentValues,bindCatalogue,type Entry} from './authorCatalogue.ts';
+import {invalidateChangedDryMass} from './authorMassCustody.ts';
 const need=(v:boolean,m:string)=>{if(!v)throw Error(m)};
 export type DirectDefaults={line:string;profileId:string;rating:string;facing:string;valveType:string;elbowRadius:string;supportPreset:string;supportFriction:string;supportGap:string;restUnilateral:boolean;restDirection:string;remember:boolean};
 export const emptyDirectDefaults=():DirectDefaults=>({line:'',profileId:'',rating:'',facing:'',valveType:'',elbowRadius:'',supportPreset:'',supportFriction:'',supportGap:'',restUnilateral:false,restDirection:'',remember:true});
@@ -149,7 +150,7 @@ export function directSupportSchedule(d:AuthorDraft,rows:SupportScheduleRow[]){
 export function directAssignPipes(d:AuthorDraft,ids:string[],line:string,profileId:string){
  need(ids.length>0&&!!line.trim(),'Select straight pipes and an explicit line');getProfile(d,profileId);
  const chosen=new Set(ids);need(ids.every(id=>d.components.some(c=>c.id===id&&c.kind==='PIPE')),'Group profile assignment is limited to straight pipes');
- const next={...d,components:d.components.map(c=>chosen.has(c.id)?{...c,line,profileId}:c),revision:d.revision+1};
+ const next=invalidateChangedDryMass(d,{...d,components:d.components.map(c=>chosen.has(c.id)?{...c,line,profileId}:c),revision:d.revision+1});
  let check={...blankAuthorDraft(),name:next.name,basis:next.basis};for(const q of next.nodes)check=addAuthorNode(check,q);for(const q of next.profiles)check=addAuthorProfile(check,q);for(const q of [...next.components.filter(c=>c.kind==='PIPE'),...next.components.filter(c=>c.kind!=='PIPE')])check=addAuthorComponent(check,q);for(const q of next.supports)for(const row of q.rows)check=addAuthorSupportRow(check,q.id,q.hostPipeId,q.stationMm,row);
  return fullIfComplete(d,next)
 }
@@ -197,9 +198,36 @@ export function directReplaceComponent(d:AuthorDraft,id:string,patch:{kind?:Comp
  const nextMating=nextKind==='FLANGE'?(patch.matingFace??existing.matingFace):'';
  const {catalogue,...unbound}=existing;
  const nextComp:AuthorComponent={...unbound,...(nextKind===existing.kind&&catalogue?{catalogue}:{}),kind:nextKind,line:patch.line?.trim()||existing.line,dryMassKg:patch.dryMassKg!==undefined?patch.dryMassKg:nextKind===existing.kind?existing.dryMassKg:null,dimensions:nextDims,matingFace:nextMating};
- return fullIfComplete(d,previewComponentReplacement(d,id,nextComp).draft);
+ const proposal=patch.dryMassKg===undefined?invalidateChangedDryMass(d,{...d,components:d.components.map(c=>c.id===id?nextComp:c)}).components.find(c=>c.id===id)!:nextComp;
+ return fullIfComplete(d,previewComponentReplacement(d,id,proposal).draft);
 }
-export function directDeleteObject(d:AuthorDraft,target:{kind:'node'|'profile'|'component'|'support';id:string}):AuthorDraft{
- const removed=removeAuthorObject(d,target.kind,target.id);
- return fullIfComplete(d,{...removed,revision:d.revision+1});
+const componentRefs=(c:AuthorComponent)=>[c.from,c.to,c.center,c.branch,c.branchOpposite??''].filter(Boolean);
+export function directDeleteDependencies(d:AuthorDraft,id:string):string[]{
+ const c=getComponent(d,id);
+ return c.kind==='PIPE'?d.components.filter(x=>x.kind==='ELBOW'&&!isTrueArcElbow(x)&&[c.from,c.to].includes(x.center)).map(x=>x.id).sort():[];
+}
+/** A CAD deletion is an editing transaction, not an export. Remove exclusively
+ * orphaned joints from the selected component (and explicitly reviewed visual
+ * corners) only; never join across the removed component or cascade to a
+ * physical hosted object. The last pipe may be removed; validation/export still
+ * requires an actual model before an engineering operation. */
+export function directDeleteObject(d:AuthorDraft,target:{kind:'node'|'profile'|'component'|'support';id:string},reviewedCornerIds:readonly string[]=[]):AuthorDraft{
+ if(target.kind!=='component'){
+  const rows=target.kind==='node'?d.nodes:target.kind==='profile'?d.profiles:d.supports;
+  need(rows.some(x=>x.id===target.id),'Select an existing '+target.kind);
+  const removed=removeAuthorObject(d,target.kind,target.id);
+  return fullIfComplete(d,{...removed,revision:d.revision+1});
+ }
+ const selected=getComponent(d,target.id),cornerIds=directDeleteDependencies(d,target.id);
+ // Invoke the existing hosted restraint/outlet/nozzle guards before planning
+ // any dependent corner removal. Nothing is published until all checks pass.
+ let removed=removeAuthorObject(d,'component',selected.id);
+ need(JSON.stringify(cornerIds)===JSON.stringify([...reviewedCornerIds].sort()),
+  cornerIds.length?'Review the dependent visual corner(s) '+cornerIds.join(', ')+' before deleting the pipe.':'Deletion dependencies changed; repeat the preview.');
+ const removedRefs=new Set(componentRefs(selected));
+ for(const id of cornerIds){const corner=getComponent(d,id);for(const n of componentRefs(corner))removedRefs.add(n);removed=removeAuthorObject(removed,'component',id);}
+ const liveRefs=new Set(removed.components.flatMap(componentRefs));
+ removed={...removed,nodes:removed.nodes.filter(n=>!removedRefs.has(n.id)||liveRefs.has(n.id)),revision:d.revision+1};
+ if(!removed.components.some(c=>c.kind==='PIPE'))return removed;
+ return fullIfComplete(d,removed);
 }
