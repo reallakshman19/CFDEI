@@ -476,6 +476,8 @@
 .cfdei-cad-dock-left .direct-palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cfdei-cad-dock-left .direct-palette button { font-size: 10.5px; padding: 4px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .direct-palette button{font-size:.73rem;overflow-wrap:anywhere;cursor:grab}
+.cfdei-cad-dock-right .direct-palette{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cfdei-cad-dock-right .direct-palette button{font-size:10.5px;padding:4px;white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .direct-master-scroll{max-height:17rem;overflow:auto;border:1px solid #36556b}
 .direct-master-scroll table{font-size:.75rem;width:100%;border-collapse:collapse;table-layout:fixed}
 .direct-master-scroll td,.direct-master-scroll th{padding:.22rem;overflow-wrap:anywhere;text-align:left}
