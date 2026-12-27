@@ -29,6 +29,7 @@ import {FLUID_METHODS,type FluidAdoption} from "../engineering/fluidAdoption";
 import {BenchmarkComparison} from "./BenchmarkComparison";
 import {CaseDecision,CaseProvenance} from "./CaseReviewSummary";
 import {fieldRequirement,namedErrorField,inputDisplayUnit,displayUnitLabel,displayValue} from "../engineering/workbenchPresentation";
+import {CalculationInputChecks} from "./CalculationInputChecks";
 import {DisplayNumberInput} from "./DisplayNumberInput";
 import {geometryLineage,newCaseContext,readCaseContext,type CaseContext} from "../engineering/casePresentation";
 import type {Catalog} from "../workspace/catalog";
@@ -323,6 +324,7 @@ export function LocalEngineeringWorkbench({draft,temporaryDraft=false,scope,entr
     {methodCanvas&&<Suspense fallback={<div className="r15-visual-pane" role="status">Loading method schematic…</div>}><MethodVisualCanvas key={method+":"+caseContext.id} method={method as VisualMethod} fields={inputFields} values={values} engineeringUnits={engineeringUnits} result={visibleResult} runMode={method==="DFG2D"?mode:undefined} hasAdoption={Boolean(fluidAdoption)} effectiveOverlay={fluidAdoption?.applied} onEdit={edit} onInspect={key=>document.getElementById(fieldId+"-"+key)?.focus()} onReviewParentCatalog={catalog&&(method==="TW"||method==="TW_EI")?()=>{const area=document.getElementById(fieldId+"-catalog");const details=area?.querySelector("details");if(details)details.open=true;area?.scrollIntoView({block:"start"});area?.querySelector<HTMLInputElement>('[aria-label="Find thermowell parent catalog schedule"]')?.focus({preventScroll:true});}:undefined}/></Suspense>}
     <div data-uxg-anchor="operating" tabIndex={-1} id={fieldId+"-inputs"} className={fitCanvas||methodCanvas?"fit-input-inspector":undefined}>
     {(fitCanvas||methodCanvas)&&<div className="inspector-heading"><h3>Exact case inputs</h3><p>Manual entry · existing solver requirements</p>{fitCanvas&&catalog&&<button onClick={()=>{const area=document.getElementById(fieldId+"-catalog");const details=area?.querySelector("details");if(details)details.open=true;area?.scrollIntoView({block:"start"});}}>Review selected catalog dimensions</button>}</div>}
+    <CalculationInputChecks method={method} fields={inputFields} values={values} effective={effectiveValues} onFocus={key=>{const e=document.getElementById(fieldId+"-"+key);e?.scrollIntoView({block:"nearest"});e?.focus({preventScroll:true});}}/>
     {(["Geometry","Fluid and operating conditions","Method options"] as const).map(group=>{
       const fields=inputFields.filter(f=>inputGroup(f.key)===group);
       return fields.length>0&&<fieldset key={group} className="case-fields">

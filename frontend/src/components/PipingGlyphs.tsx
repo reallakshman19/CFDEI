@@ -2,8 +2,9 @@
 // Every symbol renders inside translate(x,y) scale(invScale) so 1 local SVG unit === 1.00 CSS px
 // regardless of camera zoom (0.5x..8x+) or viewport aspect ratio.
 // Hit target, halos, focus rings and badges use <path>/<rect> so node glyphs keep strictly one <circle>.
-import type {ReactNode} from 'react';
+import {useMemo,type ReactNode} from 'react';
 import type {ComponentKind,SupportKind} from '../engineering/uxml/pipingAuthoring';
+import {compileCfdeiSupportGraphic,type SupportGraphicInput} from '../engineering/graphicMapping/cfdeiSupportGraphic';
 export const GLYPH_METRICS={
  jointRadiusPx:4.2,
  endpointRadiusPx:5.8,
@@ -304,7 +305,7 @@ export function ScreenSpaceSymbol({
  x,y,invScale,kind,color,angleDeg=0,selected=false,status,badgeCount,
  entityId,role='button',tabIndex=0,ariaLabel,ariaHasPopup,title,
  onClick,onContextMenu,onPointerDown,onKeyDown,extraClass='',
- dataAttributes,children,
+ dataAttributes,children,supportGraphic,
 }:{
  x:number;y:number;invScale:number;kind:PipingGlyphKind;color:string;angleDeg?:number;
  selected?:boolean;status?:GlyphStatus;badgeCount?:number;entityId?:string;
@@ -315,8 +316,12 @@ export function ScreenSpaceSymbol({
  onKeyDown?:(e:React.KeyboardEvent<SVGGElement>)=>void;
  extraClass?:string;
  dataAttributes?:Record<string,string|undefined>;
+ /** null explicitly denotes a support whose physical host is unresolved. */
+ supportGraphic?:SupportGraphicInput|null;
  children?:ReactNode;
 }){
+ const protocol=useMemo(()=>supportGraphic?compileCfdeiSupportGraphic(supportGraphic):null,[supportGraphic?.rows,supportGraphic?.start,supportGraphic?.end,supportGraphic?.odMm,supportGraphic?.orientation,supportGraphic?.yaw,supportGraphic?.pitch]);
+ const supportWarnings=supportGraphic===undefined?[]:protocol?.warnings??['Support host tangent or pipe OD is unknown; symbol is schematic'];
  const isJoint=kind==='NODE_JUNCTION'||kind==='NODE_ENDPOINT';
  const selRadius=isJoint?GLYPH_METRICS.endpointRadiusPx+GLYPH_METRICS.selectionOffsetPx+1:11.5;
  const focusRadius=isJoint?GLYPH_METRICS.endpointRadiusPx+GLYPH_METRICS.focusOffsetPx+1:14.5;
@@ -336,7 +341,10 @@ export function ScreenSpaceSymbol({
   {showHeld&&<rect x={-(selRadius+1)} y={-(selRadius+1)} width={(selRadius+1)*2} height={(selRadius+1)*2} rx={selRadius+1} ry={selRadius+1} fill="none" stroke="#f59e0b" strokeWidth={1.6} strokeDasharray="3 2" pointerEvents="none"/>}
   {selected&&<rect x={-selRadius} y={-selRadius} width={selRadius*2} height={selRadius*2} rx={selRadius} ry={selRadius} fill="none" stroke="#fde047" strokeWidth={2} className="cfdei-selection-halo" pointerEvents="none"/>}
   <rect x={-focusRadius} y={-focusRadius} width={focusRadius*2} height={focusRadius*2} rx={focusRadius} ry={focusRadius} fill="none" stroke="#7dd3fc" strokeWidth={2} strokeDasharray="3 2" className="cfdei-focus-ring" pointerEvents="none"/>
-  <g transform={angleDeg?`rotate(${angleDeg})`:undefined} className="cfdei-glyph-shape">{renderGlyphShape(kind,color,status)}</g>
+  <g transform={supportGraphic===undefined&&angleDeg?`rotate(${angleDeg})`:undefined} className="cfdei-glyph-shape">
+   {supportGraphic===undefined?renderGlyphShape(kind,color,status):protocol?.svgInner?<g data-support-protocol="SupportGraphicMappingProtocol.v1" transform={`scale(${protocol.scale})`} dangerouslySetInnerHTML={{__html:protocol.svgInner}}/>:renderGlyphShape('UNKNOWN','#fb923c','unknown')}
+  </g>
+  {supportWarnings.length>0&&<g data-support-warning="true" transform="translate(9,-9)" pointerEvents="none"><path d="M0 -5 L5 4 H-5 Z" fill="#f97316" stroke="#0f172a" strokeWidth={1}/><text x={0} y={2} textAnchor="middle" fontSize={6} fontWeight={700} fill="#0f172a">!</text></g>}
   {showReviewed&&<g transform="translate(8,-8)" pointerEvents="none">
    <ellipse rx={4.2} ry={4.2} fill="#064e3b" stroke={accent} strokeWidth={1.2}/>
    <polyline points="-2,0 -0.4,1.6 2.2,-1.6" fill="none" stroke="#a7f3d0" strokeWidth={1.4} strokeLinecap="round"/>
@@ -346,7 +354,7 @@ export function ScreenSpaceSymbol({
    <text x={0} y={3} textAnchor="middle" fontSize={8.5} fontWeight={700} fill="#e0f2fe">{'+'+badgeCount}</text>
   </g>}
   {children}
-  {title&&<title>{title}</title>}
+  {(title||supportWarnings.length>0)&&<title>{[title,...supportWarnings].filter(Boolean).join(' · ')}</title>}
  </g>;
 }
 

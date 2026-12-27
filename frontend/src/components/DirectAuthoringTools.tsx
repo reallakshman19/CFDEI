@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useId,useMemo,useRef,useState,type ReactNode} from 'react';
 import {
  directProfile,directEditPipeEnd,directEditPipeLength,directMoveSupport,directRoute,directChain,
  directSupportSchedule,directAssignPipes,directReversePipe,directSplitPipe,directReplaceComponent,directDeleteObject,
@@ -14,7 +14,7 @@ const label=(r:Entry)=>[r.nps,r.schedule,r.variant,r.classRating,r.id].filter(Bo
 export type DirectToolsProps={
  draft:AuthorDraft;defaults:DirectDefaults;defaultSource:string;
  setDefaults:(x:Partial<DirectDefaults>)=>void;resetLineDefaults?:(line?:string)=>void;
- mode:DirectMode;setMode:(m:DirectMode)=>void;
+ mode:DirectMode;setMode:(m:DirectMode,openPalette?:boolean)=>void;
  placement:InlinePlacement;setPlacement:(p:InlinePlacement)=>void;
  selected:DirectSelection;select:(s:DirectSelection)=>void;
  apply:(next:AuthorDraft,message:string)=>void;perform:(f:()=>void)=>void;
@@ -30,17 +30,20 @@ function EditNumber({label,value,commit}:{label:string;value:number;commit:(n:nu
 }
 
 export function DirectPalettePanel({
- p,paletteTab,onTabChange,search,onSearchChange,
+ p,paletteTab,onTabChange,search,onSearchChange,inInspector=false,
 }:{
  p:DirectToolsProps;paletteTab:'components'|'supports'|'search';
  onTabChange:(t:'components'|'supports'|'search')=>void;
  search:string;onSearchChange:(v:string)=>void;
+ inInspector?:boolean;
 }){
  const {draft,defaults,setDefaults,select,perform}=p;
  const [length,Length]=useState(p.placement.length?String(p.placement.length):'');
- const [mass,Mass]=useState('');
+ const [mass,Mass]=useState(p.placement.mass==null?'':String(p.placement.mass));
  const [fitRow,FitRow]=useState('');
- useEffect(()=>{if(p.placement.length&&String(p.placement.length)!==length)Length(String(p.placement.length))},[p.placement.length]);
+ useEffect(()=>{Length(p.placement.length?String(p.placement.length):'')},[p.placement.length]);
+ useEffect(()=>{Mass(p.placement.mass==null?'':String(p.placement.mass))},[p.placement.mass]);
+ useEffect(()=>{FitRow(p.placement.catalogue?.id??'')},[p.placement.catalogue?.id]);
  const profile=draft.profiles.find(x=>x.id===defaults.profileId);
  const eligible=p.placement.kind==='OLET'?[]:eligibleComponentEntries(p.catalogue??[],p.placement.kind,profile,draft.profiles.find(x=>x.id===p.placement.secondaryProfileId),{pressureClass:defaults.rating||undefined,facing:defaults.facing||undefined,subtype:p.placement.kind==='VALVE'?defaults.valveType||undefined:undefined});
  const update=(x:Partial<DirectDefaults>)=>setDefaults(x);
@@ -53,32 +56,32 @@ export function DirectPalettePanel({
  ].filter(x=>!q||x.id.toLowerCase().includes(q)||x.sub.toLowerCase().includes(q)).slice(0,120),[draft,q]);
 
  return <div className="direct-tools" aria-label="Direct CAD Palette Dock">
-  <div className="local-actions" role="tablist" aria-label="Palette sections">
+  {!inInspector&&<div className="local-actions" role="tablist" aria-label="Palette sections">
    <button role="tab" aria-selected={paletteTab==='components'} aria-pressed={paletteTab==='components'} onClick={()=>{onTabChange('components');p.setMode('component');}}>Components</button>
    <button role="tab" aria-selected={paletteTab==='supports'} aria-pressed={paletteTab==='supports'} onClick={()=>{onTabChange('supports');p.setMode('support');}}>Supports</button>
    <button role="tab" aria-selected={paletteTab==='search'} aria-pressed={paletteTab==='search'} onClick={()=>onTabChange('search')}>Search</button>
-  </div>
+  </div>}
 
   {paletteTab==='components'&&<div className="direct-insert">
    <h3>Inline component palette</h3>
    <div className="direct-palette">{directInlineKinds.map(kind=>(
-    <button key={kind} draggable
+    <button key={kind} draggable aria-label={inInspector?'Inspector fitting '+kind:undefined}
      onDragStart={e=>{e.dataTransfer.setData('application/cfdei-placement','component:'+kind);e.dataTransfer.effectAllowed='copy';p.setPlacement({...p.placement,kind,catalogue:undefined});}}
      aria-pressed={p.placement.kind===kind}
      onClick={()=>{p.setMode('component');updatePlacement({kind,catalogue:undefined});FitRow('');}}>{kind}</button>
    ))}</div>
-   {field('Fitting length mm',length,v=>{Length(v);updatePlacement({length:Number(v),catalogue:undefined});FitRow('');},'number')}
-   {field('Declared dry mass kg',mass,v=>{Mass(v);updatePlacement({mass:v.trim()?Number(v):null,catalogue:undefined});FitRow('');},'number')}
-   {['REDUCER','TEE','OLET'].includes(p.placement.kind)&&<label>Outlet/branch profile<select aria-label="Direct reducer outlet profile" value={p.placement.secondaryProfileId??''} onChange={e=>updatePlacement({secondaryProfileId:e.target.value,catalogue:undefined})}><option value="">Choose exact profile</option>{draft.profiles.filter(x=>p.placement.kind!=='REDUCER'||x.id!==profile?.id).map(x=><option key={x.id}>{x.id}</option>)}</select></label>}
-   {['TEE','OLET'].includes(p.placement.kind)&&<><label>Branch axis<select aria-label="Direct branch axis" value={p.placement.branchAxis??''} onChange={e=>updatePlacement({branchAxis:e.target.value as InlinePlacement['branchAxis']})}><option value="">Choose axis</option>{['X+','X-','Y+','Y-','Z+','Z-'].map(x=><option key={x}>{x}</option>)}</select></label>{p.placement.kind==='TEE'&&field('Tee branch center-to-end mm',p.placement.branchLength?String(p.placement.branchLength):'',v=>updatePlacement({branchLength:Number(v),catalogue:undefined}),'number')}</>}
-   {!p.catalogue?<button onClick={p.loadCatalogue}>Load fitting catalogue</button>:<label>Compatible reviewed fitting<select aria-label="Direct fitting catalogue row" value={fitRow} onChange={e=>{const v=e.target.value;FitRow(v);perform(()=>{const r=eligible.find(x=>x.id===v);if(!r){updatePlacement({catalogue:undefined});return}verifiedBinding(bindCatalogue(r),p.catalogue!);const values=componentValues(r),l=(r.kind==='TEE'&&r.fields.runCenterMm?2*r.fields.runCenterMm[0]:undefined)??r.fields.lengthMm?.[0]??values.dimensions.oletHeightMm??values.dimensions.faceToFaceMm??values.dimensions.overallLengthMm??values.dimensions.flangeThicknessMm??values.dimensions.gasketThicknessMm;if(!l)throw Error('Catalogue row has no exact axial length');Length(String(l));Mass(values.dryMassKg===null?'':String(values.dryMassKg));updatePlacement({catalogue:r,length:l,mass:values.dryMassKg,branchLength:r.fields.branchCenterMm?.[0]});});}}><option value="">Manual declared geometry</option>{eligible.slice(0,200).map(x=><option key={x.id} value={x.id}>{label(x)}</option>)}</select></label>}
+   {field(inInspector?'Inspector fitting length mm':'Fitting length mm',length,v=>{Length(v);updatePlacement({length:Number(v),catalogue:undefined});FitRow('');},'number')}
+   {field(inInspector?'Inspector fitting dry mass kg':'Declared dry mass kg',mass,v=>{Mass(v);updatePlacement({mass:v.trim()?Number(v):null,catalogue:undefined});FitRow('');},'number')}
+   {['REDUCER','TEE','OLET'].includes(p.placement.kind)&&<label>Outlet/branch profile<select aria-label={inInspector?'Inspector reducer outlet profile':'Direct reducer outlet profile'} value={p.placement.secondaryProfileId??''} onChange={e=>updatePlacement({secondaryProfileId:e.target.value,catalogue:undefined})}><option value="">Choose exact profile</option>{draft.profiles.filter(x=>p.placement.kind!=='REDUCER'||x.id!==profile?.id).map(x=><option key={x.id}>{x.id}</option>)}</select></label>}
+   {['TEE','OLET'].includes(p.placement.kind)&&<><label>Branch axis<select aria-label={inInspector?'Inspector branch axis':'Direct branch axis'} value={p.placement.branchAxis??''} onChange={e=>updatePlacement({branchAxis:e.target.value as InlinePlacement['branchAxis']})}><option value="">Choose axis</option>{['X+','X-','Y+','Y-','Z+','Z-'].map(x=><option key={x}>{x}</option>)}</select></label>{p.placement.kind==='TEE'&&field(inInspector?'Inspector tee branch center-to-end mm':'Tee branch center-to-end mm',p.placement.branchLength?String(p.placement.branchLength):'',v=>updatePlacement({branchLength:Number(v),catalogue:undefined}),'number')}</>}
+   {!p.catalogue?<button aria-label={inInspector?'Load fitting catalogue in inspector':undefined} onClick={p.loadCatalogue}>Load fitting catalogue</button>:<label>Compatible reviewed fitting<select aria-label={inInspector?'Inspector fitting catalogue row':'Direct fitting catalogue row'} value={fitRow} onChange={e=>{const v=e.target.value;FitRow(v);perform(()=>{const r=eligible.find(x=>x.id===v);if(!r){updatePlacement({catalogue:undefined});return}verifiedBinding(bindCatalogue(r),p.catalogue!);const values=componentValues(r),l=(r.kind==='TEE'&&r.fields.runCenterMm?2*r.fields.runCenterMm[0]:undefined)??r.fields.lengthMm?.[0]??values.dimensions.oletHeightMm??values.dimensions.faceToFaceMm??values.dimensions.overallLengthMm??values.dimensions.flangeThicknessMm??values.dimensions.gasketThicknessMm;if(!l)throw Error('Catalogue row has no exact axial length');Length(String(l));Mass(values.dryMassKg===null?'':String(values.dryMassKg));updatePlacement({catalogue:r,length:l,mass:values.dryMassKg,branchLength:r.fields.branchCenterMm?.[0]});});}}><option value="">Manual declared geometry</option>{eligible.slice(0,200).map(x=><option key={x.id} value={x.id}>{label(x)}</option>)}</select></label>}
    <small>Drag onto a pipe or click station. Ambiguous splits are refused.</small>
   </div>}
 
   {paletteTab==='supports'&&<div className="direct-insert">
    <h3>Support palette</h3>
    <div className="direct-palette">{directSupportPresets.map(kind=>(
-    <button key={kind} draggable aria-pressed={defaults.supportPreset===kind}
+    <button key={kind} draggable aria-label={inInspector?'Inspector support '+kind:undefined} title="The support graphic resolves after its host and dimensions are known" aria-pressed={defaults.supportPreset===kind}
      onClick={()=>{p.setMode('support');update({supportPreset:kind});}}
      onDragStart={e=>{e.dataTransfer.setData('application/cfdei-placement','support:'+kind);e.dataTransfer.effectAllowed='copy';update({supportPreset:kind});}}>{kind}</button>
    ))}</div>
@@ -97,13 +100,20 @@ export function DirectPalettePanel({
  </div>;
 }
 
-export function DirectInspectorSetupPanel({p}:{p:DirectToolsProps}){
+type InspectorTab='pipe'|'fitting'|'support'|'checks';
+export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectToolsProps;checks?:ReactNode;checksRequest?:number}){
  const {draft,defaults,setDefaults,resetLineDefaults,selected,select,apply,perform}=p;
- const [setup,Setup]=useState(true),[source,Source]=useState('Project setup'),[row,Row]=useState(''),[size,Size]=useState({nps:'',schedule:'',od:'',wall:'',bore:'',description:''});
+ const [inspectorTab,InspectorTab]=useState<InspectorTab>('pipe');
+ const tabId=useId(),tabRefs=useRef<Partial<Record<InspectorTab,HTMLButtonElement|null>>>({});
+ const [source,Source]=useState('Project setup'),[row,Row]=useState(''),[size,Size]=useState({nps:'',schedule:'',od:'',wall:'',bore:'',description:''});
  const [independent,Independent]=useState(false),[chainStart,ChainStart]=useState(''),[chainText,ChainText]=useState(''),[supportText,SupportText]=useState('');
  const [routeText,RouteText]=useState('');
  const [splitStation,SplitStation]=useState('');
  const [replaceKind,ReplaceKind]=useState<ComponentKind>('VALVE');
+ const inspectorTabs:InspectorTab[]=checks?['pipe','fitting','support','checks']:['pipe','fitting','support'];
+ const changeTab=(tab:InspectorTab)=>{InspectorTab(tab);if(tab!=='checks')p.setMode(tab==='fitting'?'component':tab,false)};
+ useEffect(()=>{if(p.mode==='pipe')InspectorTab('pipe');else if(p.mode==='component')InspectorTab('fitting');else if(p.mode==='support')InspectorTab('support')},[p.mode]);
+ useEffect(()=>{if(checksRequest&&checks)InspectorTab('checks')},[checksRequest]);
  const profile=draft.profiles.find(x=>x.id===defaults.profileId);
  const pipeRows=(p.catalogue??[]).filter(x=>x.kind==='PIPE'&&(!size.nps||x.nps===size.nps)&&(!size.schedule||x.schedule===size.schedule));
 
@@ -139,6 +149,9 @@ export function DirectInspectorSetupPanel({p}:{p:DirectToolsProps}){
   <div className="direct-default-summary">
    <strong>{defaults.line||'No active line'}</strong> · {profile?profile.odMm+' × '+profile.wallMm+' mm':'No profile'} · {defaults.rating||'Rating unknown'} · {defaults.supportPreset||'No support preset'}
    <small>{p.defaultSource} · {source}</small>
+  </div>
+  <div className="local-actions" role="tablist" aria-label="Inspector tool sections">
+   {inspectorTabs.map((tab,index)=><button key={tab} id={`${tabId}-${tab}`} ref={el=>{tabRefs.current[tab]=el}} role="tab" aria-selected={inspectorTab===tab} aria-controls={`${tabId}-panel`} tabIndex={inspectorTab===tab?0:-1} onClick={()=>changeTab(tab)} onKeyDown={e=>{let next=index;if(e.key==='ArrowRight')next=(index+1)%inspectorTabs.length;else if(e.key==='ArrowLeft')next=(index+inspectorTabs.length-1)%inspectorTabs.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=inspectorTabs.length-1;else return;e.preventDefault();const choice=inspectorTabs[next]!;changeTab(choice);tabRefs.current[choice]?.focus()}}>{({pipe:'Pipe',fitting:'Fitting',support:'Support',checks:'Checks'})[tab]}</button>)}
   </div>
 
   {selectedComponent&&<div className="direct-insert" key={selectedComponent.id+':'+draft.revision}>
@@ -180,34 +193,45 @@ export function DirectInspectorSetupPanel({p}:{p:DirectToolsProps}){
    <small>XYZ: {selectedNode.x}, {selectedNode.y}, {selectedNode.z} mm</small>
   </div>}
 
-  <div className="local-actions"><button aria-pressed={setup} onClick={()=>Setup(v=>!v)}>Project setup</button>{defaults.line.trim()&&resetLineDefaults&&<button onClick={()=>{resetLineDefaults(defaults.line);Source('Project setup inherited');}}>Reset line override</button>}</div>
-  {setup&&<div className="direct-setup"><h3>Project setup</h3><p>New placement inherits these defaults; existing components never change silently.</p><div className="direct-fields">
+  <div id={`${tabId}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${inspectorTab}`}>
+  {inspectorTab==='pipe'&&<div className="direct-setup"><h3>Pipe modelling</h3><p>New placements inherit only the active project and line values. Unknown information stays blank.</p><div className="direct-fields">
    {field('Active line name',defaults.line,v=>update({line:v}))}
    <label>Active pipe profile<select aria-label="Direct active profile" value={defaults.profileId} onChange={e=>update({profileId:e.target.value})}><option value="">Choose profile</option>{draft.profiles.map(x=><option key={x.id} value={x.id}>{x.id} · {x.odMm} × {x.wallMm} mm</option>)}</select></label>
    {field('Project rating',defaults.rating,v=>update({rating:v}))}{field('Project facing',defaults.facing,v=>update({facing:v}))}
-   <label>Standard valve type<select aria-label="Project valve type" value={defaults.valveType} onChange={e=>update({valveType:e.target.value})}><option value="">Unspecified</option>{['GATE','GLOBE','BALL','CHECK','BUTTERFLY','PLUG'].map(x=><option key={x}>{x}</option>)}</select></label>
    {field('Project elbow radius mm',defaults.elbowRadius,v=>update({elbowRadius:v}),'number')}
-   <label>Default support<select aria-label="Project default support" value={defaults.supportPreset} onChange={e=>update({supportPreset:e.target.value})}><option value="">Choose preset</option>{directSupportPresets.map(x=><option key={x}>{x}</option>)}</select></label>
-   {field('Default support friction (optional)',defaults.supportFriction,v=>update({supportFriction:v}),'number')}{field('Default line-stop gap mm (optional)',defaults.supportGap,v=>update({supportGap:v}),'number')}
-   <label>Rest direction<select aria-label="Project rest direction" value={defaults.restDirection} onChange={e=>update({restDirection:e.target.value})}><option value="">Undeclared</option>{['X','Y','Z'].map(x=><option key={x}>{x}</option>)}</select></label>
-   <label><input type="checkbox" checked={defaults.restUnilateral} onChange={e=>update({restUnilateral:e.target.checked})}/>Rest unilateral</label>
-   <label><input type="checkbox" checked={defaults.remember} onChange={e=>update({remember:e.target.checked})}/>Remember project preferences</label>
-  </div><details open={!profile}><summary>Create pipe profile (exact dimensions)</summary><div className="direct-fields">
+  </div>
+  <details open={!profile}><summary>Create pipe profile (exact dimensions)</summary><div className="direct-fields">
    {field('Project NPS',size.nps,v=>{Size(s=>({...s,nps:v}));Row('')})}{field('Project wall schedule',size.schedule,v=>{Size(s=>({...s,schedule:v}));Row('')})}
    {!p.catalogue?<button onClick={p.loadCatalogue}>Load project component catalogue</button>:<label>Exact pipe catalogue row<select aria-label="Project pipe catalogue row" value={row} onChange={e=>Row(e.target.value)}><option value="">Manual sizes (reviewed)</option>{pipeRows.slice(0,200).map(x=><option key={x.id} value={x.id}>{label(x)}</option>)}</select></label>}
    {!row&&<>{field('Project OD mm',size.od,v=>Size(s=>({...s,od:v})),'number')}{field('Project wall mm',size.wall,v=>Size(s=>({...s,wall:v})),'number')}{field('Project bore mm',size.bore,v=>Size(s=>({...s,bore:v})),'number')}{field('Profile dimension source',size.description,v=>Size(s=>({...s,description:v})))}</>}
-  </div><button onClick={applyProfile}>Create and activate profile</button></details><div className="local-actions"><button onClick={save}>Save project defaults</button><button onClick={restore}>Use saved project defaults</button><button onClick={()=>{setDefaults(emptyDirectDefaults());Source('Reset — no defaults')}}>Reset defaults</button></div></div>}
-
-  {p.mode==='pipe'&&<details><summary>Precise route coordinate rows</summary><label>Route point rows XYZ mm (one point per row)<textarea aria-label="Direct route coordinate rows" value={routeText} onChange={e=>RouteText(e.target.value)} placeholder="0,0,0"/></label><button onClick={()=>perform(()=>{const pts=routeText.trim().split(/\r?\n/).map(line=>{const v=line.split(/[\t,]+/);if(v.length!==3)throw Error('Each route point needs X,Y,Z in mm');return {x:n(v[0]!,'X'),y:n(v[1]!,'Y'),z:n(v[2]!,'Z')}});apply(directRoute(draft,defaults,pts),'Committed exact route from user-entered points');RouteText('')})}>Apply coordinate route</button></details>}
+  </div><button onClick={applyProfile}>Create and activate profile</button></details>  {p.mode==='pipe'&&<details><summary>Precise route coordinate rows</summary><label>Route point rows XYZ mm (one point per row)<textarea aria-label="Direct route coordinate rows" value={routeText} onChange={e=>RouteText(e.target.value)} placeholder="0,0,0"/></label><button onClick={()=>perform(()=>{const pts=routeText.trim().split(/\r?\n/).map(line=>{const v=line.split(/[\t,]+/);if(v.length!==3)throw Error('Each route point needs X,Y,Z in mm');return {x:n(v[0]!,'X'),y:n(v[1]!,'Y'),z:n(v[2]!,'Z')}});apply(directRoute(draft,defaults,pts),'Committed exact route from user-entered points');RouteText('')})}>Apply coordinate route</button></details>}
   <details><summary>Rapid physical route schedule / repeated assemblies</summary>
    {field('Chain start XYZ mm',chainStart,ChainStart)}<label><input type="checkbox" checked={independent} onChange={e=>Independent(e.target.checked)}/> Preserve independent coincident ports</label>
    <label>Physical segment rows, tab-separated: kind, end X/Y/Z mm, profile, reducer outlet, mass kg, reverse (Y), elbow radius after mm<textarea aria-label="Physical chain segment rows" value={chainText} onChange={e=>ChainText(e.target.value)} placeholder={'PIPE\t1000\t0\t0\t\t\t\t\t'}/></label>
    <button onClick={()=>perform(()=>{const start=chainStart.split(/[\t,]+/);if(start.length!==3)throw Error('Enter chain start X,Y,Z');const rows=chainText.split(/\r?\n/).filter(x=>x.trim()).map(line=>{const v=line.split('\t');if(v.length<4||v.length>9)throw Error('Each physical segment row needs kind + end X/Y/Z and optional metadata');const kind=(v[0]?.trim()||'PIPE') as 'PIPE'|'RIGID'|'REDUCER';if(!['PIPE','RIGID','REDUCER'].includes(kind))throw Error('Unsupported physical chain segment '+kind);if(v[7]?.trim()&&!['Y','N'].includes(v[7].trim()))throw Error('Reverse is Y or N');return {kind,end:{x:n(v[1]!,'X'),y:n(v[2]!,'Y'),z:n(v[3]!,'Z')},profileId:v[4]?.trim()||undefined,secondaryProfileId:v[5]?.trim()||undefined,mass:v[6]?.trim()?n(v[6],'kg'):null,reverse:v[7]?.trim()==='Y',elbowRadiusAfter:v[8]?.trim()?n(v[8],'elbow radius'):null}});const result=directChain(draft,defaults,{x:n(start[0]!,'X'),y:n(start[1]!,'Y'),z:n(start[2]!,'Z')},rows,independent);apply(result.draft,'Created '+result.generated.length+' physical segments in one transaction');ChainText('')})}>Apply physical chain rows</button>
   </details>
+  </div>}
+  {inspectorTab==='fitting'&&<div className="direct-setup"><h3>Fitting setup</h3><p>Uses the active line and profile shown above. Choose an exact compatible catalogue row or enter reviewed geometry.</p>
+   <label>Standard valve type<select aria-label="Project valve type" value={defaults.valveType} onChange={e=>update({valveType:e.target.value})}><option value="">Unspecified</option>{['GATE','GLOBE','BALL','CHECK','BUTTERFLY','PLUG'].map(x=><option key={x}>{x}</option>)}</select></label>
+   <DirectPalettePanel p={{...p,setMode:(m)=>p.setMode(m,false)}} paletteTab="components" onTabChange={()=>{}} search="" onSearchChange={()=>{}} inInspector/>
+  </div>}
+  {inspectorTab==='support'&&<div className="direct-setup"><h3>Support setup</h3><p>Choose or drag a support onto its host. Unstated support properties remain unknown.</p><div className="direct-fields">
+   <label>Default support<select aria-label="Project default support" value={defaults.supportPreset} onChange={e=>update({supportPreset:e.target.value})}><option value="">Choose preset</option>{directSupportPresets.map(x=><option key={x}>{x}</option>)}</select></label>
+   {field('Default support friction (optional)',defaults.supportFriction,v=>update({supportFriction:v}),'number')}{field('Default line-stop gap mm (optional)',defaults.supportGap,v=>update({supportGap:v}),'number')}
+   <label>Rest direction<select aria-label="Project rest direction" value={defaults.restDirection} onChange={e=>update({restDirection:e.target.value})}><option value="">Undeclared</option>{['X','Y','Z'].map(x=><option key={x}>{x}</option>)}</select></label>
+   <label><input type="checkbox" checked={defaults.restUnilateral} onChange={e=>update({restUnilateral:e.target.checked})}/>Rest unilateral</label>
+  </div>
+   <DirectPalettePanel p={{...p,setMode:(m)=>p.setMode(m,false)}} paletteTab="supports" onTabChange={()=>{}} search="" onSearchChange={()=>{}} inInspector/>
   <details><summary>Exact grouped support station schedule</summary>
    <label>Support schedule rows, tab-separated<textarea aria-label="Exact support schedule rows" value={supportText} onChange={e=>SupportText(e.target.value)}/></label>
    <button onClick={()=>perform(()=>{const rows=supportText.split(/\r?\n/).filter(x=>x.trim()).map(line=>{const v=line.split('\t');if(v.length<5||v.length>11||!v[0]?.trim()||!v[1]?.trim()||!['Y','N'].includes(v[4]!))throw Error('Support row needs group, host, station, kind, Y/N');if(!!v[5]?.trim()!==!!v[6]?.trim())throw Error('Frame and direction must be supplied together');const optional=(i:number)=>v[i]?.trim()?n(v[i]!,'support metadata'):null;const row:AuthorSupportRow={kind:v[3] as SupportKind,unilateral:v[4]==='Y',gapMm:optional(8),stiffnessNPerMm:optional(9),springRateNPerMm:optional(10),...(v[7]?.trim()?{frictionCoefficient:optional(7)}:{}),...(v[5]?.trim()?{orientation:{frame:v[5] as 'GLOBAL'|'PIPE',direction:v[6]!}}:{})};return {id:v[0]!,hostId:v[1]!,stationMm:n(v[2]!,'station'),row}});const result=directSupportSchedule(draft,rows);apply(result.draft,'Placed '+result.ids.size+' explicit support locations');SupportText('')})}>Apply exact support schedule</button>
   </details>
+  </div>}
+  {inspectorTab==='checks'&&checks}
+  </div>
+  {inspectorTab!=='checks'&&<details><summary>Project preferences</summary><div className="direct-fields">
+   <label><input type="checkbox" checked={defaults.remember} onChange={e=>update({remember:e.target.checked})}/>Remember project preferences</label>
+  </div><div className="local-actions"><button onClick={save}>Save project defaults</button><button onClick={restore}>Use saved project defaults</button><button onClick={()=>{setDefaults(emptyDirectDefaults());Source('Reset — no defaults')}}>Reset defaults</button>{defaults.line.trim()&&resetLineDefaults&&<button onClick={()=>{resetLineDefaults(defaults.line);Source('Project setup inherited')}}>Reset line override</button>}</div></details>}
  </section>;
 }
 

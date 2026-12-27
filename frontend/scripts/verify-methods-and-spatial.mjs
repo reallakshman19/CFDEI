@@ -50,8 +50,9 @@ try {
   await lbl('Project bore mm').fill('102');
   await lbl('Profile dimension source').fill('Synthetic check');
   await lbl('Project elbow radius mm').fill('152.4');
-  await lbl('Project default support').selectOption('REST+GUIDE');
   await btn('Create and activate profile').click();
+  await workbench.getByRole('tab',{name:'Support',exact:true}).click();
+  await lbl('Project default support').selectOption('REST+GUIDE');
 
   await btn('Draw pipe').click();
   const directSvg = workbench.locator('svg[data-direct-canvas="true"]');

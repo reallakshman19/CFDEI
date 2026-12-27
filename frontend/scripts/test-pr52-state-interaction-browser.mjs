@@ -85,6 +85,7 @@ try {
   // Place a second support through the existing support hit-target, at a small
   // offset along its host. The graph confirms the actual host and added record.
   await button('Project setup').click();
+  await app.getByRole('tab',{name:'Support',exact:true}).click();
   await app.getByLabel('Project default support', {exact:true}).selectOption('REST');
   await app.locator('.cfdei-cad-toolbar').getByRole('button', {name:'Project setup', exact:true}).click();
   await button('Place support').click();
