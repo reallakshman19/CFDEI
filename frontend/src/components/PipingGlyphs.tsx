@@ -344,7 +344,7 @@ export function ScreenSpaceSymbol({
   <g transform={supportGraphic===undefined&&angleDeg?`rotate(${angleDeg})`:undefined} className="cfdei-glyph-shape">
    {supportGraphic===undefined?renderGlyphShape(kind,color,status):protocol?.svgInner?<g data-support-protocol="SupportGraphicMappingProtocol.v1" transform={`scale(${protocol.scale})`} dangerouslySetInnerHTML={{__html:protocol.svgInner}}/>:renderGlyphShape('UNKNOWN','#fb923c','unknown')}
   </g>
-  {supportWarnings.length>0&&<g data-support-warning="true" transform="translate(9,-9)" pointerEvents="none"><path d="M0 -5 L5 4 H-5 Z" fill="#f97316" stroke="#0f172a" strokeWidth={1}/><text x={0} y={2} textAnchor="middle" fontSize={6} fontWeight={700} fill="#0f172a">!</text></g>}
+  {supportWarnings.length>0&&<g data-support-warning="true" transform="translate(-9,-9)" pointerEvents="none"><path d="M0 -5 L5 4 H-5 Z" fill="#f97316" stroke="#0f172a" strokeWidth={1}/><text x={0} y={2} textAnchor="middle" fontSize={6} fontWeight={700} fill="#0f172a">!</text></g>}
   {showReviewed&&<g transform="translate(8,-8)" pointerEvents="none">
    <ellipse rx={4.2} ry={4.2} fill="#064e3b" stroke={accent} strokeWidth={1.2}/>
    <polyline points="-2,0 -0.4,1.6 2.2,-1.6" fill="none" stroke="#a7f3d0" strokeWidth={1.4} strokeLinecap="round"/>

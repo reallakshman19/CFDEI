@@ -85,7 +85,7 @@ export function checkAuthoringReadiness(d:AuthorDraft,method:ReadinessMethod):Re
  if(!d.components.some(c=>c.kind==='PIPE'))warn('NO_PIPE','topology','No straight pipe is present in this draft.','Add or import the intended piping geometry.',{kind:'model'});
  if(!d.basis.trim())warn('NO_MODEL_BASIS','metadata','Model basis is not entered.','Record the origin and intended scope of the model.',{kind:'model'},'basis');
  for(const n of d.nodes){
-  if(!pointValid(n)){warn('INVALID_COORDINATES','geometry',`Joint ${n.id} has non-finite coordinates.`, 'Enter finite XYZ coordinates.',{kind:'node',id:n.id});continue}
+  if(![n.x,n.y,n.z].every(isNum)){warn('INVALID_COORDINATES','geometry',`Joint ${n.id} has non-finite coordinates.`, 'Enter finite XYZ coordinates.',{kind:'node',id:n.id});continue}
   const key=[n.x,n.y,n.z].map(v=>Object.is(v,-0)?0:v).join(',');const group=coordinates.get(key)??[];group.push(n.id);coordinates.set(key,group);
  }
  for(const c of d.components){
