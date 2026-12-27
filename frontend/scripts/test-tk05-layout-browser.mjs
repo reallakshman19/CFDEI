@@ -44,6 +44,15 @@ try{for(const [width,height] of sizes){
   if(!await spatial.locator('.spatial-inspector').count())await spatial.getByRole('button',{name:'Show inspector',exact:true}).click();
   await painted(p);const docks=await measure(svg);check(docks,width+' spatial docks',false);assert.ok(await spatial.getByLabel('Select spatial joint',{exact:true}).isVisible());
   await spatial.getByRole('button',{name:'Focus model from canvas',exact:true}).click();await painted(p);const focused=await measure(svg);check(focused,width+' focus');assert.ok(focused.usableRatio>=docks.usableRatio);
+  if(!baseline&&width<=1100){
+   const duplicates=spatial.locator('[data-spatial-duplicate-view]');assert.equal(await duplicates.count(),5);for(const x of await duplicates.all())assert.equal(await x.isVisible(),false);
+   await spatial.getByRole('button',{name:'Full screen canvas',exact:true}).click();
+   await p.waitForFunction(()=>!!document.fullscreenElement||!!document.querySelector('.cfdei-spatial-stage.cfdei-fullscreen-fallback'));
+   for(const x of await duplicates.all())await x.waitFor({state:'visible'});
+   await spatial.getByRole('button',{name:/^(Exit full screen|Exit maximized canvas)$/}).click();
+   await p.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('.cfdei-spatial-stage.cfdei-fullscreen-fallback'));await painted(p);
+   for(const x of await duplicates.all())assert.equal(await x.isVisible(),false);
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);const row={size:width+'x'+height,direct,reopened,spatial:initial,docks,focused,errors,external};results.push(row);console.log(JSON.stringify(row));
  }catch(e){await p.screenshot({path:join(output,'failure-'+width+'x'+height+'.png')}).catch(()=>{});throw e}finally{await ctx.close()}
 }}finally{await writeFile(join(output,'report.json'),JSON.stringify({engine,baseline,method:'64×64 hit-grid sampling of viewport-clipped SVG; excludes actually occluded DOM and visible HUD/form rectangles',results},null,2));await browser.close()}

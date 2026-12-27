@@ -634,3 +634,10 @@
  .uxg-mechanisms .spatial-overlays{padding-block:0}
  .uxg-mechanisms .spatial-model-summary{margin:1px 0}
 }
+/* Narrow desktop: the main ribbon already provides these camera actions.
+   Keep the on-canvas duplicates in full-screen mode, where the ribbon is absent. */
+@media(min-width:900px) and (max-width:1100px){
+ .uxg-mechanisms .spatial-model-summary{gap:2px 4px}
+ .uxg-mechanisms .spatial-model-summary strong{font-size:11px}
+ .uxg-mechanisms .cfdei-spatial-stage:not(:fullscreen):not(.cfdei-fullscreen-fallback) .cfdei-spatial-float [data-spatial-duplicate-view]{display:none}
+}
