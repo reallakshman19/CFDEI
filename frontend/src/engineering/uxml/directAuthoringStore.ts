@@ -1,6 +1,6 @@
 import {createStore} from 'zustand/vanilla';
 import {blankAuthorDraft,type AuthorDraft} from './pipingAuthoring.ts';
-import {emptyDirectDefaults,type DirectDefaults} from './directAuthoring.ts';
+import {emptyDirectDefaults,validateSupportOverrides,type DirectDefaults} from './directAuthoring.ts';
 import {profileFingerprint} from './directProjectDefaults.ts';
 export type DirectSelection={kind:'node'|'component'|'support';id:string}|null;
 export type MethodScope='DIRECT'|'FIT'|'FIP'|'AIV'|'SBC'|'TRANS'|'CAV_FLASH'|'TW';
@@ -59,5 +59,5 @@ const settingsKey=(name:string)=>'CFDEI-direct-project-1:'+encodeURIComponent(na
 export function saveDirectDefaults(storage:Storage,name:string,d:DirectDefaults){if(!name.trim())throw Error('Name the project before saving defaults');storage.setItem(settingsKey(name),JSON.stringify({schema:1,project:name.trim(),defaults:d}))}
 export function readDirectDefaults(storage:Storage,name:string):DirectDefaults|null{
  const raw=storage.getItem(settingsKey(name));if(!raw)return null;
- const x=JSON.parse(raw);if(x?.schema!==1||x.project!==name.trim()||!x.defaults||typeof x.defaults.remember!=='boolean'||Object.keys(emptyDirectDefaults()).some(k=>k!=='remember'&&k!=='restUnilateral'&&x.defaults[k]!==undefined&&typeof x.defaults[k]!=='string'))throw Error('Stored project defaults invalid');return {...emptyDirectDefaults(),...x.defaults}
+ const x=JSON.parse(raw);if(x?.schema!==1||x.project!==name.trim()||!x.defaults||typeof x.defaults.remember!=='boolean'||Object.keys(emptyDirectDefaults()).some(k=>k!=='remember'&&k!=='restUnilateral'&&k!=='supportRowOverrides'&&x.defaults[k]!==undefined&&typeof x.defaults[k]!=='string'))throw Error('Stored project defaults invalid');if(x.defaults.supportRowOverrides!==undefined)validateSupportOverrides(x.defaults.supportRowOverrides);return {...emptyDirectDefaults(),...x.defaults}
 }

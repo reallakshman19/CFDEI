@@ -1,7 +1,7 @@
 // Stored preferences are not engineering input authority. Bind them to a
 // declared project and the exact selected profile, not a reusable local ID.
 import type {AuthorDraft,AuthorProfile} from './pipingAuthoring.ts';
-import {emptyDirectDefaults,type DirectDefaults} from './directAuthoring.ts';
+import {emptyDirectDefaults,type DirectDefaults,validateSupportOverrides} from './directAuthoring.ts';
 
 function canonical(v:unknown):unknown{
  if(Array.isArray(v))return v.map(canonical);
@@ -16,6 +16,7 @@ function validateDefaults(v:unknown):DirectDefaults{
  if(!v||typeof v!=='object')throw Error('Stored project preferences invalid');
  const x=v as Record<string,unknown>,base=emptyDirectDefaults();
  for(const k of Object.keys(base) as (keyof DirectDefaults)[]){
+  if(k==='supportRowOverrides'){if(x[k]!==undefined)validateSupportOverrides(x[k]);continue;}
   if(x[k]!==undefined&&typeof x[k]!==typeof base[k])throw Error('Stored project preferences invalid: '+k);
  }
  if(typeof x.remember!=='boolean')throw Error('Stored project preference flags invalid');

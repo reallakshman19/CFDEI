@@ -1,10 +1,11 @@
+import {emptyPrecision} from './DirectPrecisionPanel';
 import {useCanvasWorkspaceBudget} from './useCanvasWorkspaceBudget';
 import {ViewportFullscreen} from './ViewportFullscreen';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useStore} from 'zustand';
 import {createAuthorStore,isMethodOverlayCurrent,type DirectSelection} from '../engineering/uxml/directAuthoringStore';
 import {dryMassChangeNotice} from '../engineering/uxml/authorMassCustody';
-import {directRoute,directSupport,directInline,directEditPipeEnd,type DirectPoint,type DirectMode,type InlinePlacement,type DirectInlineKind} from '../engineering/uxml/directAuthoring';
+import {directRoute,directSupport,directInline,directStandaloneFitting,directEditPipeEnd,type DirectPoint,type DirectMode,type InlinePlacement,type DirectInlineKind} from '../engineering/uxml/directAuthoring';
 import {DirectPalettePanel,DirectInspectorSetupPanel,DirectMasterTablePanel,type DirectToolsProps} from './DirectAuthoringTools';
 import {AuthoringChecksPanel} from './AuthoringChecksPanel';
 import {authoredSupportGraphicRows} from '../engineering/graphicMapping/authoredSupportGraphic';
@@ -75,6 +76,8 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
  const [directMode,DirectMode]=useState<DirectMode>('select');
  const [checksRequest,ChecksRequest]=useState(0);
  const [reviewProfileId,ReviewProfileId]=useState('');
+ const [precision,Precision]=useState(emptyPrecision);
+ useEffect(()=>{if(precision.startId&&!draft.nodes.some(n=>n.id===precision.startId))Precision(v=>({...v,startId:''}));},[draft.nodes,precision.startId]);
  const [directPlacement,DirectPlacement]=useState<InlinePlacement>({kind:'RIGID',length:0,mass:null});
  const [directStroke,DirectStroke]=useState<DirectPoint[]>([]);
  const [directOrtho,DirectOrtho]=useState(true);
@@ -95,7 +98,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
  const [fitClass,FitClass]=useState(''),[fitFacing,FitFacing]=useState(''),[fitSubtype,FitSubtype]=useState(''),[fitSearch,FitSearch]=useState('');
  const [legacyDraft,LegacyDraft]=useState<AuthorDraft|null>(null);
  const [exportTextModal,ExportModal]=useState<{title:string;fileName:string;content:string}|null>(null);
- useEffect(()=>{DirectPlacement({kind:'RIGID',length:0,mass:null});HoverStation(null);DirectStroke([]);ExactSegLen('');stroke.current=null;DirectMode('select');Profile(blankProfile);Joint({id:'',x:'',y:'',z:''});Component(blankComp());Support(blankSupport);Role('from');AxisStart('');SupportPick(false);OpIds([]);FixScan(null);FixIds([]);ProfileChoice('');FittingChoice('');Cad(null);P(null);},[projectSession]);
+ useEffect(()=>{Precision(emptyPrecision());DirectPlacement({kind:'RIGID',length:0,mass:null});HoverStation(null);DirectStroke([]);ExactSegLen('');stroke.current=null;DirectMode('select');Profile(blankProfile);Joint({id:'',x:'',y:'',z:''});Component(blankComp());Support(blankSupport);Role('from');AxisStart('');SupportPick(false);OpIds([]);FixScan(null);FixIds([]);ProfileChoice('');FittingChoice('');Cad(null);P(null);},[projectSession]);
  const activateCatalogue=()=>{void loadRows().then(Cat).catch(e=>E('Catalogue load failed: '+String(e)))};
  const [authorSearch,AuthorSearch]=useState(''),[compactJoints,CompactJoints]=useState(false);
  const [opIds,OpIds]=useState<string[]>([]),[opLine,OpLine]=useState(''),[opSearch,OpSearch]=useState(''),[opBasis,OpBasis]=useState(''),[opRef,OpRef]=useState(''),[opValues,OpValues]=useState<Record<OperatingKey,string>>(()=>Object.fromEntries(operatingFields.map(k=>[k,''])) as Record<OperatingKey,string>);
@@ -254,7 +257,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
   const host=findDirectHost(q,mode,presetVal,explicit);
   const result=mode==='support'?directSupport(draft,host.c.id,host.stationMm,presetVal,defaults):directInline(draft,host.c.id,host.stationMm,{...directPlacement,kind,...(kind!==directPlacement.kind?{catalogue:undefined}:{})});
   HoverStation(null);
-  commit(result.draft,'Placed '+result.id+' at exact station '+fmt(host.stationMm)+' mm'+('warning' in result&&typeof result.warning==='string'&&result.warning?' · '+result.warning:''));
+  commit(result.draft,'Placed '+result.id+' at exact station '+fmt('stationMm' in result?result.stationMm:host.stationMm)+' mm'+('stationAdjusted' in result&&result.stationAdjusted?' · numerical tolerance resolved to exact endpoint':'')+('warning' in result&&typeof result.warning==='string'&&result.warning?' · '+result.warning:''));
   S({kind:mode==='support'?'support':'component',id:result.id});
  });
  const appendDirectPoint=(points:DirectPoint[],q:DirectPoint,exact=false)=>{
@@ -317,11 +320,12 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
   mode:directMode,
   setMode:(m,openPalette=true)=>{
    HoverStation(null);DirectMode(m);Place(false);
-   if(m==='pipe'&&view==='iso')preset('xy');
+   if((m==='pipe'||m==='component'&&directPlacement.extend)&&view==='iso')preset('xy');
    if(m==='component'&&openPalette)setDock({paletteOpen:true,paletteTab:'components'});
    if(m==='support'&&openPalette)setDock({paletteOpen:true,paletteTab:'supports'});
   },
-  placement:directPlacement,setPlacement:DirectPlacement,onInspectorTabChange:()=>HoverStation(null),selected,select:S,apply:commit,perform:tryChange,catalogue,loadCatalogue:activateCatalogue,
+  precision,setPrecision:patch=>Precision(v=>({...v,...patch})),focusExact:point=>{const v=view==='iso'?'xy':view,q=projectFor(point,v);V(v);Plane(String(v==='xy'?point.z:v==='xz'?point.y:point.x));DirectFrame(f=>({...f,cx:q.x,cy:q.y}));SetCanvasView(INITIAL_VIEW);},
+  placement:directPlacement,setPlacement:p=>{DirectPlacement(p);if(p.extend&&view==='iso')preset('xy');},onInspectorTabChange:()=>HoverStation(null),selected,select:S,apply:commit,perform:tryChange,catalogue,loadCatalogue:activateCatalogue,
  };
 
  const anyDirectDockOpen=tab==='direct'&&(docks.paletteOpen||docks.inspectorOpen||docks.tableOpen);
@@ -437,7 +441,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
      label="Blank piping drawing canvas"
      onKeyDown={e=>{if(e.key==='Escape'){Place(false);S(null);Cad(null);EditTarget('');HoverStation(null);stroke.current=null;DirectStroke([])}if(e.key==='Home'){fit();e.preventDefault()}}}
      onPointerDownBackground={(pt,e)=>{
-      if(tab==='direct'&&directMode==='pipe'){
+      if(tab==='direct'&&(directMode==='pipe'||directMode==='component'&&directPlacement.extend)){
        tryChange(()=>{const q=directPoint(pt,true);stroke.current={id:e.pointerId,points:[q]};DirectStroke([q]);e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();});
       }
      }}
@@ -447,7 +451,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
        try{const q=directPoint(pt,false);r.points=r.move?[r.points[0]!,q]:appendDirectPoint(r.points,q);DirectStroke(r.points);}catch{/* ignore */}
        return;
       }
-      if(tab==='direct'&&(directMode==='support'||directMode==='component')){
+      if(tab==='direct'&&(directMode==='support'||directMode==='component'&&!directPlacement.extend)){
        try{
         const h=findDirectHost(pt,directMode);
         const a=by.get(h.c.from)!,b=by.get(h.c.to)!;
@@ -460,7 +464,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
       if(r?.id===e.pointerId){
        stroke.current=null;DirectStroke([]);lastDrag.current=Date.now();tick('clickDrag');
        if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
-       tryChange(()=>{const q=directPoint(pt,!r.move);if(r.move){commit(directEditPipeEnd(draft,r.move.id,r.move.side,q),'Moved exact pipe endpoint')}else{const pts=appendDirectPoint(r.points,q,!!q.nodeId);if(pts.length<2)throw Error('Drag at least one snapped pipe segment');commit(directRoute(draft,defaults,pts),'Committed '+(pts.length-1)+' route segments from one gesture')}});
+       tryChange(()=>{const q=directPoint(pt,!r.move);if(!r.move&&r.points.length===1&&distance(r.points[0]!,q)<1e-6&&r.points[0]!.nodeId){S({kind:'node',id:r.points[0]!.nodeId!});return;}if(r.move){commit(directEditPipeEnd(draft,r.move.id,r.move.side,q),'Moved exact pipe endpoint')}else if(directMode==='component'&&directPlacement.extend){const start=r.points[0]!,dir=unit(sub(q,start)),end=plus(start,scale(dir,directPlacement.length));const target=q.nodeId&&distance(q,end)<1e-6?q:end;const placed=directStandaloneFitting(draft,defaults,start,target,directPlacement);commit(placed.draft,'Placed exact standalone fitting '+placed.id);S({kind:'node',id:placed.endId});Precision(v=>({...v,startId:placed.endId}));}else{const pts=appendDirectPoint(r.points,q,!!q.nodeId);if(pts.length<2)throw Error('Drag at least one snapped pipe segment');commit(directRoute(draft,defaults,pts),'Committed '+(pts.length-1)+' route segments from one gesture')}});
       }
      }}
      onPointerCancel={()=>{stroke.current=null;DirectStroke([]);HoverStation(null)}}
@@ -479,6 +483,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
       if(kind==='support'){placeDirect(pt,'support',value)}else if(kind==='component'){placeDirect(pt,'component',defaults.supportPreset,value as DirectInlineKind)}
      }}
      onPoint={(pt,e)=>{
+      if(tab==='direct'&&directMode==='component'&&directPlacement.extend)return;
       if(tab==='direct'&&(directMode==='support'||directMode==='component')){
        const g=(e.target as Element).closest('[data-author-entity]'),m=g?.getAttribute('aria-label')?.match(/^Drawn component (\S+) /);
        placeDirect(pt,directMode,defaults.supportPreset,directPlacement.kind,g?.getAttribute('data-host-pipe-id')??m?.[1]);return;
@@ -511,7 +516,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
         title={`${s.id} · ${s.rows.map(r=>r.kind).join(' + ')} @ ${s.hostPipeId} (${s.stationMm.toFixed(1)} mm)${advisory('support',s.id)?' · Model advisory: '+advisory('support',s.id)?.label:''}`}>{advisory('support',s.id)&&<text x={11} y={-11} fontSize={9} fill='#fbbf24' data-method-warning='true' pointerEvents='none'>!</text>}</ScreenSpaceSymbol>;
       })}
 
-      {(tab!=='direct'||directMode==='pipe'?draft.nodes:[]).map(n=>{
+      {(tab!=='direct'||directMode==='pipe'||directMode==='component'&&directPlacement.extend?draft.nodes:[]).map(n=>{
        const actual=p(n),q=jointHandles.get(n.id)??actual,deg=physicalDegree.get(n.id)??0;
        const isSel=selected?.kind==='node'&&selected.id===n.id;
        const gKind=deg<=1?'NODE_ENDPOINT':'NODE_JUNCTION';
@@ -520,6 +525,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
         <ScreenSpaceSymbol x={q.x} y={q.y} invScale={invScale} kind={compactJoints&&deg>1&&!isSel?'NODE_JUNCTION':gKind}
          color="#7dd3fc" selected={isSel} status="declared" entityId={n.id}
          ariaLabel={'Authored joint '+n.id} dataAttributes={{'data-author-entity':'','data-method-advisory':advisory('node',n.id)?'warning':undefined}}
+         onPointerDown={tab==='direct'&&(directMode==='pipe'||directMode==='component'&&directPlacement.extend)?e=>{if(e.button!==0||e.shiftKey)return;e.stopPropagation();e.preventDefault();const q={...n,nodeId:n.id};stroke.current={id:e.pointerId,points:[q]};DirectStroke([q]);svgRef.current?.setPointerCapture(e.pointerId);}:undefined}
          onClick={ev=>{ev.stopPropagation();selectJoint(n.id);}}
          onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectJoint(n.id);}}}
          title={`${n.id} (${fmt(n.x)}, ${fmt(n.y)}, ${fmt(n.z)}) mm${advisory('node',n.id)?' · Model advisory: '+advisory('node',n.id)?.label:''}`}>{advisory('node',n.id)&&<text x={9} y={-9} fontSize={9} fill='#fbbf24' data-method-warning='true' pointerEvents='none'>!</text>}</ScreenSpaceSymbol>

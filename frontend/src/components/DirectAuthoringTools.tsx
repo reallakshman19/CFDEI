@@ -1,7 +1,9 @@
+import {DirectPrecisionPanel,type PrecisionSession} from './DirectPrecisionPanel';
+import {DirectPresetRowsEditor,DirectSelectedRowsEditor,DirectExactSupportPanel} from './DirectSupportRowsEditor';
 import {useEffect,useId,useMemo,useRef,useState,type ReactNode} from 'react';
 import {
  directProfile,directEditPipeEnd,directEditPipeLength,directMoveSupport,directRoute,directChain,
- directSupportSchedule,directAssignPipes,directReversePipe,directSplitPipe,directReplaceComponent,directDeleteObject,directDeleteDependencies,
+ directSupportSchedule,directInline,directEditDeclaredMass,directAssignPipes,directReversePipe,directSplitPipe,directReplaceComponent,directDeleteObject,directDeleteDependencies,
  directSupportPresets,directInlineKinds,emptyDirectDefaults,
  type DirectDefaults,type DirectMode,type DirectInlineKind,type InlinePlacement,
 } from '../engineering/uxml/directAuthoring';
@@ -14,6 +16,7 @@ const n=(x:string,label:string)=>{if(!x.trim()||!Number.isFinite(Number(x)))thro
 const label=(r:Entry)=>[r.nps,r.schedule,r.variant,r.classRating,r.id].filter(Boolean).join(' · ');
 export type DirectToolsProps={
  draft:AuthorDraft;defaults:DirectDefaults;defaultSource:string;
+ precision?:PrecisionSession;setPrecision?:(patch:Partial<PrecisionSession>)=>void;focusExact?:(point:PointMm)=>void;
  setDefaults:(x:Partial<DirectDefaults>)=>void;resetLineDefaults?:(line?:string)=>void;resetProjectDefaults?:()=>void;
  mode:DirectMode;setMode:(m:DirectMode,openPalette?:boolean)=>void;
  placement:InlinePlacement;setPlacement:(p:InlinePlacement)=>void;
@@ -77,7 +80,7 @@ export function DirectPalettePanel({
    {['REDUCER','TEE','OLET'].includes(p.placement.kind)&&<label>Outlet/branch profile<select aria-label={inInspector?'Inspector reducer outlet profile':'Direct reducer outlet profile'} value={p.placement.secondaryProfileId??''} onChange={e=>updatePlacement({secondaryProfileId:e.target.value,catalogue:undefined})}><option value="">Choose exact profile</option>{draft.profiles.filter(x=>p.placement.kind!=='REDUCER'||x.id!==profile?.id).map(x=><option key={x.id}>{x.id}</option>)}</select></label>}
    {['TEE','OLET'].includes(p.placement.kind)&&<><label>Branch axis<select aria-label={inInspector?'Inspector branch axis':'Direct branch axis'} value={p.placement.branchAxis??''} onChange={e=>updatePlacement({branchAxis:e.target.value as InlinePlacement['branchAxis']})}><option value="">Choose axis</option>{['X+','X-','Y+','Y-','Z+','Z-'].map(x=><option key={x}>{x}</option>)}</select></label>{p.placement.kind==='TEE'&&field(inInspector?'Inspector tee branch center-to-end mm':'Tee branch center-to-end mm',p.placement.branchLength?String(p.placement.branchLength):'',v=>updatePlacement({branchLength:Number(v),catalogue:undefined}),'number')}</>}
    {!p.catalogue?<button aria-label={inInspector?'Load fitting catalogue in inspector':undefined} onClick={p.loadCatalogue}>Load fitting catalogue</button>:<label>Compatible reviewed fitting<select aria-label={inInspector?'Inspector fitting catalogue row':'Direct fitting catalogue row'} value={fitRow} onChange={e=>{const v=e.target.value;FitRow(v);perform(()=>{const r=eligible.find(x=>x.id===v);if(!r){updatePlacement({catalogue:undefined});return}verifiedBinding(bindCatalogue(r),p.catalogue!);const values=componentValues(r),l=(r.kind==='TEE'&&r.fields.runCenterMm?2*r.fields.runCenterMm[0]:undefined)??r.fields.lengthMm?.[0]??values.dimensions.oletHeightMm??values.dimensions.faceToFaceMm??values.dimensions.overallLengthMm??values.dimensions.flangeThicknessMm??values.dimensions.gasketThicknessMm;if(!l)throw Error('Catalogue row has no exact axial length');Length(String(l));Mass(values.dryMassKg===null?'':String(values.dryMassKg));updatePlacement({catalogue:r,length:l,mass:values.dryMassKg,branchLength:r.fields.branchCenterMm?.[0]});});}}><option value="">Manual declared geometry</option>{eligible.slice(0,200).map(x=><option key={x.id} value={x.id}>{label(x)}</option>)}</select></label>}
-   <small>Drag onto a pipe or click station. Ambiguous splits are refused.</small>
+   <label><input type="checkbox" aria-label={inInspector?'Inspector fitting from port':'Draw fitting from port'} checked={!!p.placement.extend} onChange={e=>updatePlacement({extend:e.target.checked})}/>Draw standalone / extend from port</label><small>{p.placement.extend?'Drag from blank or a visible exact port to indicate direction. Reviewed length fixes the face.':'Drag onto a pipe or click station. Ambiguous splits are refused.'}</small>
   </div>}
 
   {paletteTab==='supports'&&<div className="direct-insert">
@@ -112,6 +115,7 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
  const [routeText,RouteText]=useState('');
  const [splitStation,SplitStation]=useState('');
  const [replaceKind,ReplaceKind]=useState<ComponentKind>('VALVE');
+ const [replacementMass,ReplacementMass]=useState('');
  const [pendingDelete,PendingDelete]=useState<{id:string;revision:number;corners:string[]}|null>(null);
  const inspectorTabs:InspectorTab[]=checks?['pipe','fitting','support','checks']:['pipe','fitting','support'];
  const changeTab=(tab:InspectorTab)=>{p.onInspectorTabChange?.();InspectorTab(tab);if(tab!=='checks')p.setMode(tab==='fitting'?'component':tab,false)};
@@ -161,6 +165,7 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
 
  const update=(x:Partial<DirectDefaults>)=>{setDefaults(x);Source('Project setup')};
  const selectedComponent=draft.components.find(c=>selected?.kind==='component'&&selected.id===c.id);
+ const [selectedMass,SelectedMass]=useState('');useEffect(()=>{SelectedMass(selectedComponent?.dryMassKg==null?'':String(selectedComponent.dryMassKg))},[selectedComponent?.id,selectedComponent?.dryMassKg]);
  const selectedSupport=draft.supports.find(s=>selected?.kind==='support'&&selected.id===s.id);
  const selectedNode=draft.nodes.find(nd=>selected?.kind==='node'&&selected.id===nd.id);
  const deleteSelected=(id:string)=>perform(()=>{
@@ -198,6 +203,7 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
       <button onClick={()=>perform(()=>{const st=n(splitStation,'split station mm');const res=directSplitPipe(draft,selectedComponent.id,st);apply(res.draft,'Split '+selectedComponent.id+' into '+selectedComponent.id+' + '+res.tailPipeId+(res.warning?' — '+res.warning:''));SplitStation('');})}>Split pipe</button>
       <button className="v0-delete" onClick={()=>deleteSelected(selectedComponent.id)}>Delete</button>
      </div>
+     <details><summary>Replace complete pipe span with fitting</summary><label>Fitting kind<select aria-label="Replace pipe span kind" value={replaceKind} onChange={e=>ReplaceKind(e.target.value as ComponentKind)}>{directInlineKinds.filter(k=>!['TEE','OLET','REDUCER'].includes(k)).map(k=><option key={k}>{k}</option>)}</select></label>{field('Replacement declared dry mass kg',replacementMass,ReplacementMass,'number')}<button onClick={()=>perform(()=>{const r=directInline(draft,selectedComponent.id,len/2,{kind:replaceKind as DirectInlineKind,length:len,mass:replacementMass.trim()?n(replacementMass,'replacement dry mass'):null});apply(r.draft,'Replaced exact span with '+r.id);select({kind:'component',id:r.id});ReplacementMass('');})}>Replace complete span</button></details>
      {pendingDelete?.id===selectedComponent.id&&pendingDelete.revision===draft.revision&&<div className="catalogue-source" role="status">
       Deleting {pendingDelete.id} also removes dependent visual corner(s) {pendingDelete.corners.join(', ')}. Unrelated joints and components are preserved.
       <div className="local-actions"><button className="v0-delete" onClick={()=>perform(()=>{
@@ -207,19 +213,20 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
      </div>}
     </>;
    })()}
-   {selectedComponent.kind!=='PIPE'&&<div className="local-actions">
+   {selectedComponent.kind!=='PIPE'&&<><div className="direct-fields">{field('Selected fitting declared dry mass kg',selectedMass,SelectedMass,'number')}<button onClick={()=>perform(()=>apply(directEditDeclaredMass(draft,selectedComponent.id,selectedMass.trim()?n(selectedMass,'declared dry mass'):null),'Updated explicitly declared dry mass for '+selectedComponent.id))}>Apply selected fitting mass</button></div><div className="local-actions">
     <select aria-label="Replace component kind" value={replaceKind} onChange={e=>ReplaceKind(e.target.value as ComponentKind)}>
      {directInlineKinds.filter(k=>!['TEE','OLET','REDUCER'].includes(k)).map(k=><option key={k} value={k}>{k}</option>)}
     </select>
     <button onClick={()=>perform(()=>apply(directReplaceComponent(draft,selectedComponent.id,{kind:replaceKind}),'Replaced '+selectedComponent.id+' kind → '+replaceKind+(selectedComponent.kind!==replaceKind?' — replacement mass and catalogue data are unknown; review fitting dimensions.':'')))}>Replace kind</button>
     <button className="v0-delete" onClick={()=>deleteSelected(selectedComponent.id)}>Delete</button>
-   </div>}
+   </div></>}
   </div>}
 
-  {selectedSupport&&inspectorTab==='support'&&<div className="direct-insert" key={selectedSupport.id+':'+draft.revision}>
+  {selectedSupport&&inspectorTab==='support'&&<div className="direct-insert" key={selectedSupport.id}>
    <h3>Inspector · Support {selectedSupport.id}</h3>
    <small>Host {selectedSupport.hostPipeId} · {selectedSupport.rows.map(r=>r.kind).join(' + ')}</small>
    <label>Station mm<EditNumber label="Inspector support station mm" value={selectedSupport.stationMm} commit={v=>perform(()=>apply(directMoveSupport(draft,selectedSupport.id,v),'Updated exact support station'))}/></label>
+   <DirectSelectedRowsEditor p={p} id={selectedSupport.id}/>
    <button className="v0-delete" onClick={()=>perform(()=>{apply(directDeleteObject(draft,{kind:'support',id:selectedSupport.id}),'Deleted support '+selectedSupport.id);select(null);})}>Delete support</button>
   </div>}
 
@@ -256,6 +263,8 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
    <label>Rest direction<select aria-label="Project rest direction" value={defaults.restDirection} onChange={e=>update({restDirection:e.target.value})}><option value="">Undeclared</option>{['X','Y','Z'].map(x=><option key={x}>{x}</option>)}</select></label>
    <label><input type="checkbox" checked={defaults.restUnilateral} onChange={e=>update({restUnilateral:e.target.checked})}/>Rest unilateral</label>
   </div>
+   <DirectPresetRowsEditor p={p}/>
+   <DirectExactSupportPanel p={p}/>
    <DirectPalettePanel p={{...p,setMode:(m)=>p.setMode(m,false)}} paletteTab="supports" onTabChange={()=>{}} search="" onSearchChange={()=>{}} inInspector/>
   <details><summary>Exact grouped support station schedule</summary>
    <label>Support schedule rows, tab-separated<textarea aria-label="Exact support schedule rows" value={supportText} onChange={e=>SupportText(e.target.value)}/></label>
@@ -264,6 +273,7 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
   </div>}
   {inspectorTab==='checks'&&checks}
   </div>
+  {(inspectorTab==='pipe'||inspectorTab==='fitting')&&<DirectPrecisionPanel p={p}/>}
   {inspectorTab!=='checks'&&<details><summary>Project preferences</summary><div className="direct-fields">
    <label><input type="checkbox" checked={defaults.remember} onChange={e=>update({remember:e.target.checked})}/>Remember project preferences</label>
   </div><div className="local-actions"><button onClick={save}>Save project defaults</button><button onClick={restore}>Use saved project defaults</button><button onClick={()=>{(resetProjectDefaults??(()=>setDefaults(emptyDirectDefaults())))();Source('Reset — no defaults')}}>Reset defaults</button>{defaults.line.trim()&&resetLineDefaults&&<button onClick={()=>{resetLineDefaults(defaults.line);Source('Project setup inherited')}}>Reset line override</button>}</div></details>}
@@ -293,6 +303,7 @@ export function DirectMasterTablePanel({p,onFocusEntity}:{p:DirectToolsProps;onF
   }
  },[selected?.id,selected?.kind]);
  const selectedComponent=draft.components.find(c=>selected?.kind==='component'&&selected.id===c.id);
+ const [selectedMass,SelectedMass]=useState('');useEffect(()=>{SelectedMass(selectedComponent?.dryMassKg==null?'':String(selectedComponent.dryMassKg))},[selectedComponent?.id,selectedComponent?.dryMassKg]);
  const selectedSupport=draft.supports.find(s=>selected?.kind==='support'&&selected.id===s.id);
 
  return <div className="direct-tools" data-direct-master-dock="true">
@@ -318,7 +329,7 @@ export function DirectMasterTablePanel({p,onFocusEntity}:{p:DirectToolsProps;onF
    </table>
   </div>
   {selectedComponent&&selectedComponent.kind==='PIPE'&&(()=>{const a=draft.nodes.find(x=>x.id===selectedComponent.from)!,b=draft.nodes.find(x=>x.id===selectedComponent.to)!;return <div className="local-actions" key={selectedComponent.id+':'+draft.revision}><strong>{selectedComponent.id}</strong><label>Length mm<EditNumber label="Master selected pipe length mm" value={distance(a,b)} commit={v=>perform(()=>apply(directEditPipeLength(draft,selectedComponent.id,v),'Updated pipe length and connected ports'))}/></label>{(['from','to'] as const).flatMap(side=>(['x','y','z'] as const).map(axis=>{const point=side==='from'?a:b;return <label key={side+axis}>{side} {axis.toUpperCase()}<EditNumber label={'Master '+side+' '+axis.toUpperCase()+' mm'} value={point[axis]} commit={v=>perform(()=>apply(directEditPipeEnd(draft,selectedComponent.id,side,{x:point.x,y:point.y,z:point.z,[axis]:v} as PointMm),'Updated shared exact physical port'))}/></label>}))}</div>})()}
-  {selectedSupport&&<label>Selected support station mm<EditNumber key={selectedSupport.id+':'+draft.revision} label="Master support station mm" value={selectedSupport.stationMm} commit={v=>perform(()=>apply(directMoveSupport(draft,selectedSupport.id,v),'Updated exact support station'))}/></label>}
+  {selectedSupport&&<label>Selected support station mm<EditNumber key={selectedSupport.id} label="Master support station mm" value={selectedSupport.stationMm} commit={v=>perform(()=>apply(directMoveSupport(draft,selectedSupport.id,v),'Updated exact support station'))}/></label>}
  </div>;
 }
 

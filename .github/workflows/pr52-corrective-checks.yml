@@ -36,7 +36,7 @@ jobs:
             test "$?" = 17
             echo "PASS: producer exit 17 not masked by tee" | tee -a "$CFDEI_BROWSER_EVIDENCE/fail-fast-negative.log"
           fi
-          for test in test-tk-r02-authority test-r07-common-evidence-numerics test-tk-r01-authority test-audit-remediation-numerics test-tk04-symbol-authority test-support-graphics test-spatial-operating-review-numerics test-wt01-2x-authoring-numerics test-tk01-tk03-authority test-pr52-physical-custody test-pr52-scale-model test-pr52-viewport-falsifiers test-pr52-spatial-hit-grid test-pr52-support-graphic-protocol test-author-readiness test-source-readiness test-calculation-input-checks test-network-input-checks test-p02-direct-cad-store test-p02-holdouts-b02 test-direct-authoring-numerics test-cad-authoring-numerics test-blank-geometry-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-engineering-viewport test-spatial-topofix-numerics; do
+          for test in test-tk-r03b-native test-tk-r02-authority test-r07-common-evidence-numerics test-tk-r01-authority test-audit-remediation-numerics test-tk04-symbol-authority test-support-graphics test-spatial-operating-review-numerics test-wt01-2x-authoring-numerics test-tk01-tk03-authority test-pr52-physical-custody test-pr52-scale-model test-pr52-viewport-falsifiers test-pr52-spatial-hit-grid test-pr52-support-graphic-protocol test-author-readiness test-source-readiness test-calculation-input-checks test-network-input-checks test-p02-direct-cad-store test-p02-holdouts-b02 test-direct-authoring-numerics test-cad-authoring-numerics test-blank-geometry-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-engineering-viewport test-spatial-topofix-numerics; do
             node --experimental-strip-types "scripts/$test.mjs" | tee "$CFDEI_BROWSER_EVIDENCE/$test.log"
           done
       - name: Typecheck and build static application
@@ -70,11 +70,13 @@ jobs:
           for i in {1..30}; do curl -fsS "$CFDEI_TEST_URL" >/dev/null && break; sleep 1; done
           curl -fsS "$CFDEI_TEST_URL" >/dev/null
           status=0
-          for test in test-tk-r02-browser test-r07-common-evidence-browser test-tk-r01-browser test-audit-remediation-browser test-tk04-symbol-browser test-support-graphics-browser test-spatial-operating-review-browser test-wt01-2x-authoring-browser test-tk01-tk03-browser verify-cad-workbench verify-methods-and-spatial verify-spatial-and-scale test-pr52-state-interaction-browser test-pr52-tool-inspector-browser test-pr52-review-state-browser test-pr52-review-layout test-pr52-support-graphic-browser test-source-checks-browser test-calculation-checks-browser test-network-input-checks-browser test-direct-authoring-browser test-canvas-workbench-browser test-spatial-topofix-browser test-v9-cav-browser test-pr52-spatial-performance; do
+          for test in test-tk-r03b-browser test-tk-r02-browser test-r07-common-evidence-browser test-tk-r01-browser test-audit-remediation-browser test-tk04-symbol-browser test-support-graphics-browser test-spatial-operating-review-browser test-wt01-2x-authoring-browser test-tk01-tk03-browser verify-cad-workbench verify-methods-and-spatial verify-spatial-and-scale test-pr52-state-interaction-browser test-pr52-tool-inspector-browser test-pr52-review-state-browser test-pr52-review-layout test-pr52-support-graphic-browser test-source-checks-browser test-calculation-checks-browser test-network-input-checks-browser test-direct-authoring-browser test-canvas-workbench-browser test-spatial-topofix-browser test-v9-cav-browser test-pr52-spatial-performance; do
             node "scripts/$test.mjs" > "$CFDEI_BROWSER_EVIDENCE/$test.log" 2>&1 || status=1
             cat "$CFDEI_BROWSER_EVIDENCE/$test.log"
           done
           for engine in firefox webkit; do
+            CFDEI_ENGINE="$engine" node scripts/test-tk-r03b-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk-r03b-$engine.log" 2>&1 || status=1
+            cat "$CFDEI_BROWSER_EVIDENCE/tk-r03b-$engine.log"
             CFDEI_BROWSER="$engine" node scripts/test-tk-r02-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk-r02-$engine.log" 2>&1 || status=1
             cat "$CFDEI_BROWSER_EVIDENCE/tk-r02-$engine.log"
             CFDEI_BROWSER="$engine" node scripts/test-tk-r01-browser.mjs > "$CFDEI_BROWSER_EVIDENCE/tk-r01-$engine.log" 2>&1 || status=1
