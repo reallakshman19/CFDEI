@@ -40,6 +40,7 @@ const report = {
   indexJsName,
   indexJsBytes,
   coldStartsMs: [],
+  modalDemandLoading: null,
   viewportOccupancies: [],
   zoomInvariance: [],
   focusChecks: [],
@@ -65,6 +66,38 @@ try {
     await p.goto(base, {waitUntil: 'domcontentloaded'});
     await p.getByRole('button', {name: 'Desktop model workspace', exact: true}).waitFor();
     report.coldStartsMs.push(Number((performance.now() - t0).toFixed(1)));
+    await ctx.close();
+  }
+
+  // The modal solver is optional: cold FIT must not fetch its UI, but opening
+  // it must render the same editable fields and retain them on collapse.
+  {
+    const ctx = await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
+    const p = await ctx.newPage();
+    const modalRequests=[];
+    p.on('request',r=>{if(/\/FitModalPanel-[^/]+\.js$/.test(new URL(r.url()).pathname))modalRequests.push(r.url());});
+    p.on('pageerror',e=>report.errors.push(e.message));
+    await ctx.route('**/*',r=>{
+      const u=new URL(r.request().url());
+      return u.origin===new URL(base).origin&&u.pathname.startsWith('/CFDEI/')&&!u.pathname.includes('/api/')
+        ?r.continue():(report.external.push(u.href),r.abort());
+    });
+    await p.goto(base);
+    const section=p.locator('details[aria-label="FIT pipe-span modal solver"]');
+    await section.waitFor();
+    await p.getByRole('button',{name:'Calculate locally',exact:true}).waitFor();
+    assert.equal(modalRequests.length,0,'Cold FIT must not fetch optional modal UI');
+    const summary=section.locator(':scope > summary');
+    await summary.click();
+    const young=p.getByLabel('Modal Young modulus Pa',{exact:true});
+    await young.waitFor();
+    assert.equal(modalRequests.length,1,'Opening modal must load its own chunk exactly once');
+    await young.fill('201000000000');
+    await summary.click();
+    await summary.click();
+    assert.equal(await young.inputValue(),'201000000000','Collapse must preserve edited modal fields');
+    assert.equal(modalRequests.length,1,'Reopen must not refetch optional modal UI');
+    report.modalDemandLoading={coldRequests:0,afterOpen:1,reopenPreservesInput:true};
     await ctx.close();
   }
 

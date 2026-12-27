@@ -7,13 +7,13 @@ import {PIPE_MODAL_REVISION,RESIDUAL_LIMIT,type ModalReceipt,type ModalScenario}
 import {blankModalRow,eligibleModalRows,modalScenarioKey,type ModalForm,type ModalRowForm,type ModalSpanBasis} from "../engineering/modal/scenario";
 import {quantityLabel} from "../engineering/geometry/supportMapping";
 import type {ModalWorkerReply,ModalWorkerRequest} from "../engineering/modal/modalWorkerProtocol";
-type Props={form:ModalForm;declaredBulkDensity?:number;engineeringUnits?:boolean;onForm:(form:ModalForm)=>void;basis:ModalSpanBasis|null;scenario:ModalScenario|null;scenarioError:string;
+export type FitModalProps={form:ModalForm;declaredBulkDensity?:number;engineeringUnits?:boolean;onForm:(form:ModalForm)=>void;basis:ModalSpanBasis|null;scenario:ModalScenario|null;scenarioError:string;
  receipt:ModalReceipt|null;current:boolean;applied:boolean;onReceipt:(receipt:ModalReceipt|null)=>void;onBusy:(busy:boolean)=>void;fitRunning:boolean;onApply:()=>void;onRemove:()=>void};
 const fmt=(n:number)=>Number(n.toPrecision(7)).toString();
 const vec=(n:{x:number;y:number;z:number})=>[n.x,n.y,n.z].map(fmt).join(", ");
 function download(receipt:ModalReceipt){const url=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="cfdei-fit-modal-receipt.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-export function FitModalPanel({form,declaredBulkDensity,engineeringUnits=false,onForm,basis,scenario,scenarioError,receipt,current,applied,onReceipt,onBusy,fitRunning,onApply,onRemove}:Props){
- const [canvasOpened,setCanvasOpened]=useState(false),[graphicPreview,setGraphicPreview]=useState(false);
+export function FitModalPanelContent({form,declaredBulkDensity,engineeringUnits=false,onForm,basis,scenario,scenarioError,receipt,current,applied,onReceipt,onBusy,fitRunning,onApply,onRemove}:FitModalProps){
+ const [graphicPreview,setGraphicPreview]=useState(false);
  const [materialT,MT]=useState(""),[materialConfirm,MC]=useState(false);
  const [state,setState]=useState<"idle"|"queued"|"running"|"cancelled"|"completed"|"unassessed">("idle"),[progress,setProgress]=useState<{completed:number;total:number}|null>(null),[applyConfirmed,setApplyConfirmed]=useState(false);
  const active=useRef<{worker:Worker;release:()=>void;request:ModalWorkerRequest}|null>(null),seq=useRef(0);
@@ -63,13 +63,12 @@ export function FitModalPanel({form,declaredBulkDensity,engineeringUnits=false,o
  function vectorFields(field:"tangent"|"plane",label:string){
   return <div className="uxml-vector">{["X","Y","Z"].map((axis,i)=><label key={axis}>{label} {axis}<input aria-label={label+" "+axis} inputMode="decimal" value={form[field][i]} onChange={e=>change({[field]:form[field].map((v,j)=>j===i?e.target.value:v)})}/></label>)}</div>;
  }
- return <details className="connected-section fit-modal" aria-label="FIT pipe-span modal solver" onToggle={e=>{if(e.currentTarget.open)setCanvasOpened(true);}}>
-  <summary>Pipe-span modal solver (local FIT)</summary>
+ return <>
   <h3>First natural frequency · one bending plane</h3>
   <p>A separate browser numerical model, not an EI screening or coupled CFD/FSI result. Use a uniform straight circular span and explicit equivalent bilateral operating restraints. Source graphics never supply boundary conditions automatically.</p>
   <p data-modal-basis>{basis?<>Span {fmt(basis.span.lengthM)} m · OD {fmt(basis.sectionSI.odM)} m · wall {fmt(basis.sectionSI.wallM)} m · {basis.selected?"UXML "+basis.span.segmentId+" · revision "+basis.geometryRevision:"manual FIT scalar geometry"} · tangent ({vec(basis.span.tangent)})</>:"Enter FIT scalar geometry or apply a qualified UXML span, then select an explicit basis."}</p>
   {basis&&basis.span.lengthM/basis.sectionSI.odM<10&&<p data-modal-short-span className="modal-warning"><strong>Short span: L/OD = {fmt(basis.span.lengthM/basis.sectionSI.odM)} (&lt;10).</strong> Euler–Bernoulli omits shear deformation and rotary inertia and may overpredict frequency. Adjacent spans, bends and restraint compliance are not modelled. This is a bounded isolated-span estimate, not a plant modal result.</p>}
-  {canvasOpened&&<Suspense fallback={<p>Preparing graphical restraint editor…</p>}><FitRestraintCanvas form={form} basis={basis} receipt={receipt} current={current} onRows={rows=>change({rows})} onPreviewChange={setGraphicPreview}/></Suspense>}
+  {<Suspense fallback={<p>Preparing graphical restraint editor…</p>}><FitRestraintCanvas form={form} basis={basis} receipt={receipt} current={current} onRows={rows=>change({rows})} onPreviewChange={setGraphicPreview}/></Suspense>}
   {!basis?.selected&&<>{vectorFields("tangent","Manual tangent")}<div className="local-actions">{["X","Y","Z"].map((a,i)=><button key={a} onClick={()=>change({tangent:[0,1,2].map(j=>i===j?"1":"0")})}>Manual pipe tangent +{a}</button>)}</div></>}
   <p>Selected plane means the transverse displacement direction; explicitly choose a nonzero vector perpendicular to the pipe tangent.</p>
   {vectorFields("plane","Modal transverse")}
@@ -123,5 +122,5 @@ export function FitModalPanel({form,declaredBulkDensity,engineeringUnits=false,o
    <div className="local-actions"><button disabled={!current||!applyConfirmed||applied||fitRunning||running||graphicPreview} onClick={()=>{onApply();setApplyConfirmed(false);}}>Apply frequency to FIT</button><button disabled={!applied} onClick={onRemove}>Remove model frequency from FIT</button><button onClick={()=>download(receipt)}>Export modal receipt JSON</button></div>
   </section>}
   {receipt&&receipt.status!=="completed"&&<button onClick={()=>download(receipt)}>Export modal receipt JSON</button>}
- </details>;
+ </>;
 }
