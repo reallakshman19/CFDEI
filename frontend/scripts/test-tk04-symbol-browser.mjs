@@ -51,7 +51,7 @@ async function assertGlyph(svg,root,theta,view,scope){
 try{
  const angles=[0,.9,1.1,20,24,90],views=['Plan XY','Elevation XZ','Side YZ','Isometric XYZ'];
  await start();await click(fit,'Draw new 3D piping model');await click(author,'Direct model');
- const directCanvas=author.locator('svg[data-direct-canvas="true"]');
+ let directCanvas=author.locator('svg[data-direct-canvas="true"]');
  for(const theta of angles){
   const f=guideFixture(theta),before=await restore(f.draft);
   for(const view of views){await click(author,view);await assertGlyph(directCanvas,author,theta,view,'direct')}
@@ -59,9 +59,13 @@ try{
  }
  // Actual method advisories are derived from current draft, not any result
  // from another tab. The status never says PASS/solved/qualified.
+ // Independent method-check journey: Chromium's hosted failure occurred at
+ // download #21 in a single rapid synthetic session. Keep every real byte
+ // comparison but isolate independent user journeys in fresh browser contexts.
+ await newContext();await start();await click(fit,'Draw new 3D piping model');await click(author,'Direct model');directCanvas=author.locator('svg[data-direct-canvas="true"]');
  const f=guideFixture(20),original=await restore(f.draft),originalRevision=JSON.parse(original).revision;
- await click(author,'Model checks');const panel=author.getByRole('region',{name:'Model checks'}),selector=panel.getByLabel('Calculation for model checks',{exact:true});
- const hud=author.getByRole('status',{name:'Canvas calculation review status'});
+ await click(author,'Model checks');let panel=author.getByRole('region',{name:'Model checks'}),selector=panel.getByLabel('Calculation for model checks',{exact:true});
+ let hud=author.getByRole('status',{name:'Canvas calculation review status'});
  for(const method of ['FIT','FIP','AIV','SBC','TRANS','CAV_FLASH','TW']){
   await selector.selectOption(method);await hud.locator('xpath=self::*[@data-method-status="unknown"][@data-method-scope="'+method+'"]').waitFor();
   assert.equal(await hud.getAttribute('data-method-revision'),String(originalRevision));assert.match(await hud.innerText(),/not assessed.*no bound result/);
@@ -69,7 +73,9 @@ try{
   assert.ok(await directCanvas.locator('[data-method-advisory="warning"]').count());
   assert.deepEqual(await download(author,'Save authoring draft JSON'),original);mark(method+' method-specific advisory, exact draft unchanged, no bound calculation');
  }
- await selector.selectOption('FIT');const epoch=Number(await hud.getAttribute('data-method-epoch'));
+ await newContext();await start();await click(fit,'Draw new 3D piping model');await click(author,'Direct model');directCanvas=author.locator('svg[data-direct-canvas="true"]');
+ assert.deepEqual(await restore(f.draft),original);await click(author,'Model checks');panel=author.getByRole('region',{name:'Model checks'});selector=panel.getByLabel('Calculation for model checks',{exact:true});hud=author.getByRole('status',{name:'Canvas calculation review status'});
+ await selector.selectOption('FIT');await hud.locator('xpath=self::*[@data-method-status="unknown"][@data-method-scope="FIT"]').waitFor();const epoch=Number(await hud.getAttribute('data-method-epoch'));
  if((await button(author,'Master table').getAttribute('aria-pressed'))!=='true')await click(author,'Master table');await click(author,'Master row E1');
  const blocked=label('Master selected pipe length mm');await blocked.fill('1300');await blocked.press('Enter');
  await author.getByRole('alert').filter({hasText:/Hosted support or outlet would move/}).waitFor();
