@@ -2,10 +2,11 @@ import type {DirectToolsProps} from './DirectAuthoringTools';
 import {directAxialSequence,type DirectAxialRow,type DirectPoint} from '../engineering/uxml/directAuthoring';
 import {defineAssembly,placeAssembly,type ReviewedAssembly} from '../engineering/uxml/directAssemblies';
 import {appendReviewedAssembly,continuousPipeRows,parseRunLengths,varyReviewedAssembly} from '../engineering/uxml/directContinuousRun';
+import {DirectRouteAssemblyPanel,type RouteAssemblySession,emptyRouteAssemblySession} from './DirectRouteAssemblyPanel';
 import {norm,type PointMm} from '../engineering/uxml/model';
 
-export type PrecisionSession={startId:string;x:string;y:string;z:string;dx:string;dy:string;dz:string;independent:boolean;reverse:boolean;name:string;rows:DirectAxialRow[];templates:ReviewedAssembly[];templateName:string;pipeLength:string;pipeMass:string;runLengths:number[];runLength:string;runCommand:string;runBinding:string;directionOnly:boolean;variationRow:string;variationLength:string;variationMass:string};
-export const emptyPrecision=():PrecisionSession=>({startId:'',x:'',y:'',z:'',dx:'',dy:'',dz:'',independent:false,reverse:false,name:'',rows:[],templates:[],templateName:'',pipeLength:'',pipeMass:'',runLengths:[],runLength:'',runCommand:'',runBinding:'',directionOnly:false,variationRow:'',variationLength:'',variationMass:''});
+export type PrecisionSession={startId:string;x:string;y:string;z:string;dx:string;dy:string;dz:string;independent:boolean;reverse:boolean;name:string;rows:DirectAxialRow[];templates:ReviewedAssembly[];templateName:string;pipeLength:string;pipeMass:string;runLengths:number[];runLength:string;runCommand:string;runBinding:string;directionOnly:boolean;variationRow:string;variationLength:string;variationMass:string;route:RouteAssemblySession};
+export const emptyPrecision=():PrecisionSession=>({startId:'',x:'',y:'',z:'',dx:'',dy:'',dz:'',independent:false,reverse:false,name:'',rows:[],templates:[],templateName:'',pipeLength:'',pipeMass:'',runLengths:[],runLength:'',runCommand:'',runBinding:'',directionOnly:false,variationRow:'',variationLength:'',variationMass:'',route:emptyRouteAssemblySession()});
 const number=(v:string,label:string)=>{if(!v.trim()||!Number.isFinite(Number(v)))throw Error('Enter finite '+label);return Number(v)};
 export function DirectPrecisionPanel({p}:{p:DirectToolsProps}){
  const s=p.precision;if(!s||!p.setPrecision)return null;const set=p.setPrecision;
@@ -42,6 +43,7 @@ export function DirectPrecisionPanel({p}:{p:DirectToolsProps}){
  <label>Next span length mm<input type="number" step="any" aria-label="Next run span length mm" value={s.runLength} onChange={e=>set({runLength:e.target.value})} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();queueLength()}}}/></label>
  <div className="local-actions"><button onClick={queueLength}>Add run span</button><button disabled={!s.runLengths.length||!!s.runCommand.trim()||!!s.runLength.trim()} onClick={placeRun}>Place continuous pipe run</button><button disabled={!s.runLengths.length} onClick={()=>set({runLengths:[],runLength:'',runCommand:'',runBinding:''})}>Clear run spans</button></div>
  <ol>{s.runLengths.map((n,i)=><li key={i}>{n} mm <button aria-label={'Remove run span '+(i+1)} onClick={()=>set({runLengths:s.runLengths.filter((_,j)=>j!==i),...(s.runLengths.length===1?{runBinding:''}:{})})}>×</button></li>)}</ol><small>{s.runLengths.length} physical spans · {s.runLengths.reduce((a,b)=>a+b,0)} mm</small></details>
+ <DirectRouteAssemblyPanel p={p} point={point} vector={vector} fitting={fitting} pipe={pipe}/>
  <hr/><h4>Reusable axial assembly</h4><small>Build one reviewed template from explicit individual component choices; no schedule paste. Scope is the open project session.</small>
  <div className="direct-fields"><label>Assembly name<input aria-label="Assembly name" value={s.name} onChange={e=>set({name:e.target.value})}/></label>{input('Assembly pipe length mm','pipeLength')}</div>
  <div className="local-actions"><button onClick={()=>p.perform(()=>set({rows:[...s.rows,pipe(number(s.pipeLength,'assembly pipe length'))]}))}>Append pipe to assembly</button><button onClick={()=>set({rows:[...s.rows,fitting()]})}>Append current fitting</button></div>

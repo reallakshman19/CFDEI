@@ -16,7 +16,7 @@ const n=(x:string,label:string)=>{if(!x.trim()||!Number.isFinite(Number(x)))thro
 const label=(r:Entry)=>[r.nps,r.schedule,r.variant,r.classRating,r.id].filter(Boolean).join(' · ');
 export type DirectToolsProps={
  draft:AuthorDraft;defaults:DirectDefaults;defaultSource:string;
- precision?:PrecisionSession;setPrecision?:(patch:Partial<PrecisionSession>)=>void;focusExact?:(point:PointMm)=>void;
+ precision?:PrecisionSession;setPrecision?:(patch:Partial<PrecisionSession>)=>void;focusExact?:(point:PointMm)=>void;focusRoutePreview?:(model:AuthorDraft)=>void;
  setDefaults:(x:Partial<DirectDefaults>)=>void;resetLineDefaults?:(line?:string)=>void;resetProjectDefaults?:()=>void;
  mode:DirectMode|'assembly';setMode:(m:DirectMode|'assembly',openPalette?:boolean)=>void;
  placement:InlinePlacement;setPlacement:(p:InlinePlacement)=>void;

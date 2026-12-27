@@ -1,6 +1,7 @@
 import {authoredExportWithEndpointCustody as authoredExport,canonicalAuthorSupportStation} from '../engineering/uxml/directEndpointCustody';
 import {placeAssembly} from '../engineering/uxml/directAssemblies';
 import {emptyPrecision} from './DirectPrecisionPanel';
+import {activeRoutePreview} from './DirectRouteAssemblyPanel';
 import {useCanvasWorkspaceBudget} from './useCanvasWorkspaceBudget';
 import {ViewportFullscreen} from './ViewportFullscreen';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -20,7 +21,7 @@ import {scanAuthorTopoFix,previewAuthorTopoFix,readAuthorRepairHistory} from '..
 import {operatingFields,previewOperatingAssignment,type OperatingKey,type OperatingPatch,type PressureReference} from '../engineering/uxml/authorOperatingData';
 import {distance,interpolate,sub,scale,plus,unit,elbowArc,type PointMm} from '../engineering/uxml/model';
 import {PipingComponentSvg} from './PipingSvgSymbols';
-import {ScreenSpaceLabel,ScreenSpaceSymbol,glyphKindForSupport,type GlyphStatus} from './PipingGlyphs';
+import {ScreenSpaceLabel,ScreenSpaceSymbol,glyphKindForSupport,glyphKindForComponent,type GlyphStatus} from './PipingGlyphs';
 import {SvgEngineeringCanvas,svgLocalPoint,zoomCanvas,type CanvasView} from './SvgEngineeringCanvas';
 import {orthographic,viewportInvScale,visibleLabels,ISO_PITCH,ISO_YAW,type LabelCandidate,type Orientation,type ViewportSize} from '../workspace/engineeringViewport';
 
@@ -174,8 +175,8 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
   }
  }
 
- const fit=()=>{SetCanvasView(INITIAL_VIEW);if(tab==='direct')DirectFrame(frameFor(view))};
- const preset=(v:View)=>{V(v);SetCanvasView(INITIAL_VIEW);if(tab==='direct')DirectFrame(frameFor(v))};
+ const fit=()=>{SetCanvasView(INITIAL_VIEW);if(tab==='direct')DirectFrame(frameFor(view,activeRoutePreview(draft,defaults,precision)?.draft??draft))};
+ const preset=(v:View)=>{V(v);SetCanvasView(INITIAL_VIEW);if(tab==='direct')DirectFrame(frameFor(v,activeRoutePreview(draft,defaults,precision)?.draft??draft))};
  const focusEntityOnCanvas=(sel:DirectSelection)=>{
   if(!sel)return;
   let pt:PointMm|undefined;
@@ -327,9 +328,11 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
    if(m==='support'&&openPalette)setDock({paletteOpen:true,paletteTab:'supports'});
   },
   precision,setPrecision:patch=>Precision(v=>({...v,...patch})),focusExact:point=>{const v=view==='iso'?'xy':view,q=projectFor(point,v);V(v);Plane(String(v==='xy'?point.z:v==='xz'?point.y:point.x));DirectFrame(f=>({...f,cx:q.x,cy:q.y}));SetCanvasView(INITIAL_VIEW);},
+  focusRoutePreview:model=>{V('iso');DirectFrame(frameFor('iso',model));SetCanvasView(INITIAL_VIEW);},
   placement:directPlacement,setPlacement:p=>{DirectPlacement(p);if(p.extend&&view==='iso')preset('xy');},onInspectorTabChange:()=>HoverStation(null),selected,select:S,apply:commit,perform:tryChange,catalogue,loadCatalogue:activateCatalogue,
  };
 
+ const reviewedRoute=activeRoutePreview(draft,defaults,precision);
  const anyDirectDockOpen=tab==='direct'&&(docks.paletteOpen||docks.inspectorOpen||docks.tableOpen);
  useCanvasWorkspaceBudget(canvasRef,'.cfdei-cad-workbench');
  const showLeftDock=(tab==='direct'&&docks.paletteOpen)||(tab!=='direct'&&!docks.focusMode);
@@ -539,6 +542,10 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
 
       {tab==='supports'&&support.hostPipeId&&support.stationMm.trim()&&(()=>{const c=pipes.find(x=>x.id===support.hostPipeId);if(!c)return null;const a=by.get(c.from)!,b=by.get(c.to)!,v=Number(support.stationMm);if(!Number.isFinite(v)||v<0||v>distance(a,b))return null;const q=p(interpolate(a,b,v));return <circle data-support-proposal cx={q.x} cy={q.y} r={11*invScale} stroke="#4ade80" strokeWidth="2" vectorEffect="non-scaling-stroke" fill="none" strokeDasharray="4 3" pointerEvents="none"/>})()}
       {cad&&cad.revision===draft.revision&&<g data-cad-preview pointerEvents="none">{cad.paths.map((path,i)=><polyline key={i} points={path.map(p).map(q=>q.x+','+q.y).join(' ')} fill="none" stroke="#4ade80" strokeWidth="4" vectorEffect="non-scaling-stroke" strokeDasharray="8 5"/>)}</g>}
+      {tab==='direct'&&reviewedRoute&&(()=>{const nodes=new Map(reviewedRoute.draft.nodes.map(n=>[n.id,n]));return <g data-route-assembly-preview aria-label="Reviewed route ghost" pointerEvents="none">
+       {reviewedRoute.addedComponents.map(c=>{const a=nodes.get(c.from),b=nodes.get(c.to),center=nodes.get(c.center);if(a&&b){const A=p(a),B=p(b);return <g key={c.id}><line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={c.kind==='PIPE'?'#4ade80':'#fbbf24'} strokeWidth="4" vectorEffect="non-scaling-stroke" strokeDasharray="7 4"/>{c.kind!=='PIPE'&&<ScreenSpaceSymbol x={(A.x+B.x)/2} y={(A.y+B.y)/2} invScale={invScale} kind={glyphKindForComponent(c.kind,{elbowRepresentation:c.elbowRepresentation,subtype:c.catalogue?.subtype})} color="#fbbf24" angleDeg={Math.atan2(B.y-A.y,B.x-A.x)*180/Math.PI} status="proposed" role="presentation" tabIndex={-1}/>}</g>}if(center){const q=p(center);return <circle key={c.id} cx={q.x} cy={q.y} r={7*invScale} fill="none" stroke="#fbbf24" strokeWidth="2" vectorEffect="non-scaling-stroke"/>}return null})}
+       {reviewedRoute.addedSupports.map(s=>{const c=reviewedRoute.draft.components.find(c=>c.id===s.hostPipeId)!,a=nodes.get(c.from)!,b=nodes.get(c.to)!,q=p(interpolate(a,b,s.stationMm));return <ScreenSpaceSymbol key={s.id} x={q.x} y={q.y} invScale={invScale} kind={glyphKindForSupport(s.rows[0]?.kind??'UNKNOWN')} color="#4ade80" status="proposed" role="presentation" tabIndex={-1} badgeCount={s.rows.length} supportGraphic={{rows:authoredSupportGraphicRows(s.rows),start:a,end:b,odMm:reviewedRoute.draft.profiles.find(x=>x.id===c.profileId)?.odMm,orientation:viewToOrientation(view)}}/>})}
+      </g>})()}
       {tab==='direct'&&directStroke.length>1&&<polyline data-direct-route-preview points={directStroke.map(p).map(q=>q.x+','+q.y).join(' ')} fill="none" stroke="#4ade80" strokeWidth="3.5" vectorEffect="non-scaling-stroke" strokeDasharray="6 4" pointerEvents="none"/>}
       {hoverStation&&(()=>{const supRows=hoverStation.kind.split('+');const firstSup=glyphKindForSupport(supRows[0]!);const gk=firstSup!=='UNKNOWN'?firstSup:(hoverStation.kind as any);return <ScreenSpaceSymbol x={p(hoverStation.pt).x} y={p(hoverStation.pt).y} invScale={invScale} kind={gk} badgeCount={supRows.length>1?supRows.length:undefined} color="#4ade80" status="proposed" role="presentation" tabIndex={-1}/>;})()}
 
@@ -569,7 +576,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
        const q=jointHandles.get(n.id)??p(n);
        return <ScreenSpaceLabel key={'ln:'+n.id} x={q.x} y={q.y} invScale={invScale} dyPx={-12} fill="#cbd5e1">{n.id}</ScreenSpaceLabel>;
       })}
-      {!draft.nodes.length&&<g transform={`translate(${canvasView.x+canvasView.width/2},${canvasView.y+canvasView.height/2}) scale(${invScale})`} pointerEvents="none">
+      {!draft.nodes.length&&!reviewedRoute&&<g transform={`translate(${canvasView.x+canvasView.width/2},${canvasView.y+canvasView.height/2}) scale(${invScale})`} pointerEvents="none">
        <text x={0} y={0} textAnchor="middle" fill="#9fb4c9" fontSize={14}>{tab==='direct'?'Blank CAD viewport — open Project setup to set profile, or Draw pipe on XY/XZ/YZ':'Blank piping model — add an exact joint or propose a workplane point'}</text>
       </g>}
      </g>
