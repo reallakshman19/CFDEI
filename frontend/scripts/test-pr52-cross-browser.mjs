@@ -58,6 +58,45 @@ try{
    viewport:{width:innerWidth,height:innerHeight},documentWidth:document.documentElement.scrollWidth,
    triad:triad?{x:triad.x,y:triad.y,right:triad.right,bottom:triad.bottom}:null};
  });
+ // Opening the source view aligns its section, not its canvas. Measure that
+ // actual condition as well as the result of the contextual canvas action.
+ // The two docks remain available; area is reported rather than used as a gate.
+ const hudFocus=spatial.getByRole('button',{name:'Focus model from canvas',exact:true});
+ for(const size of resolutions){
+  await page.setViewportSize(size);
+  await spatial.evaluate(el=>el.scrollIntoView({block:'start'}));
+  await page.waitForTimeout(100);
+  await check(`contextual focus ${size.width}x${size.height}`,async()=>{
+   assert.equal(await spatial.locator('.spatial-explorer').count(),1);
+   assert.equal(await spatial.locator('.spatial-inspector').count(),1);
+   const initial=await measure();
+   const hudBounds=()=>hudFocus.evaluate(el=>{const b=el.getBoundingClientRect(),s=el.closest('.cfdei-spatial-stage').getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {button:{x:b.x,y:b.y,right:b.right,bottom:b.bottom},stage:{x:s.x,right:s.right},reachable:hit===el||el.contains(hit)}});
+   const initialHud=await hudBounds();
+   // A short viewport can place the stage below the fold on opening. Preserve
+   // the initial measurement, then simulate scrolling to the canvas action.
+   const scrollActionsToReach=initialHud.reachable?0:1;
+   if(scrollActionsToReach){await hudFocus.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));await page.waitForTimeout(100)}
+   const hud=await hudBounds();
+   assert.ok(hud.button.x>=hud.stage.x-1 && hud.button.right<=hud.stage.right+1,'HUD escapes canvas');
+   assert.ok(hud.reachable,'HUD focus action is obscured');
+   assert.equal(await hudFocus.getAttribute('aria-pressed'),'false');
+   await hudFocus.click();await page.waitForTimeout(100);
+   const focused=await measure();
+   assert.equal(await spatial.locator('.spatial-explorer').count(),0);
+   assert.equal(await spatial.locator('.spatial-inspector').count(),0);
+   assert.equal(await hudFocus.getAttribute('aria-pressed'),'true');
+   assert.ok(focused.unobstructedRatio>initial.unobstructedRatio,'focus did not increase unobstructed canvas');
+   assert.ok(focused.documentWidth<=size.width+1,'focus caused horizontal overflow');
+   await hudFocus.focus();await hudFocus.press('Enter');
+   assert.equal(await spatial.locator('.spatial-explorer').count(),1);
+   assert.equal(await spatial.locator('.spatial-inspector').count(),1);
+   assert.equal(await hudFocus.getAttribute('aria-pressed'),'false');
+   assert.equal(await hudFocus.evaluate(el=>document.activeElement===el),true,'keyboard focus was lost');
+   report.viewportMetrics.push({...initial,docks:'both-open-initial'},{...focused,docks:'collapsed-contextual-action'});
+   return {initial,focused,initialHud,hud,scrollActionsToReach,actionsToFocus:1};
+  });
+ }
+ await page.setViewportSize({width:1440,height:900});
  // The toolbar is outside the canvas; center focus hides both side docks.
  await btn('Focus model').click();
  for(const size of resolutions){

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {normalizeGraph} from '../src/engineering/uxml/model.ts';
-import {buildSourceSpatialTopology,scanSpatialTopoFix,previewTopoFixBatch,applyTopoFixBatch,previewSpatialRepair,spatialGroups} from '../src/workspace/sourceSpatialTopology.ts';
+import {buildSourceSpatialTopology,scopeTopologyToGroup,scanSpatialTopoFix,previewTopoFixBatch,applyTopoFixBatch,previewSpatialRepair,spatialGroups} from '../src/workspace/sourceSpatialTopology.ts';
 import {recoverCiiRigidTopology,coincidentSourceBoundaries,applyHypotheticalCoincidentBoundary} from '../src/workspace/sourceTopologyRepairReview.ts';
 const raw=JSON.parse(await readFile(new URL('../tests/fixtures/uxml/synthetic-straight.json',import.meta.url),'utf8'));
 const source={fileName:'synthetic',sha256:'a'.repeat(64),sizeBytes:1000,profile:'UXML-TOPOLOGY-FULL',assumptions:[],unknownXml:[],synthetic:true};
@@ -30,6 +30,21 @@ const rp=r.graph.ports;rp[1].connectsTo=rp[2].id;rp[2].connectsTo=rp[1].id;rp[3]
 const cii=normalizeGraph(r.graph,source,'CII-RIGID'),beforeCii=JSON.stringify(cii),omitted=buildSourceSpatialTopology(cii),recovered=recoverCiiRigidTopology(cii);
 assert.equal(omitted.groups.length,2);assert.equal(recovered.groups.length,1);assert.equal(recovered.edges.length,3);const rigid=recovered.edges.find(e=>e.kind==='RIGID_AXIS');assert.equal(rigid.structural,'fitting-review');assert.ok(recovered.issues.some(x=>x.startsWith('Geometry-only CII rigid member')));assert.equal(JSON.stringify(cii),beforeCii);
 const other=structuredClone(cii.graph);other.components[1].rawAttributes['CII-ELEMENT-TYPE']='PIPE';assert.equal(recoverCiiRigidTopology(normalizeGraph(other,source,'WRONG')).edges.length,2);
+const falsifyRigid=(mutate)=>{const g=structuredClone(cii),s=g.segments.find(x=>x.kind==='RIGID_AXIS'),c=g.components.find(x=>x.id===s.componentId);mutate(g,s,c);const result=recoverCiiRigidTopology(g);assert.ok(!result.edges.some(e=>e.segmentId===s.id));assert.ok(result.issues.includes('Unsupported source component UNKNOWN '+c.id))};
+falsifyRigid((g,s,c)=>{c.anchorIds=c.anchorIds.filter(id=>id!==s.startAnchorId)});
+falsifyRigid((g,s)=>{s.startMm={...s.startMm,x:s.startMm.x+1}});
+falsifyRigid((g,s)=>{g.anchors.find(a=>a.id===s.startAnchorId).raw.confidence='INFERRED'});
+falsifyRigid((g,s,c)=>{const d={...structuredClone(s),id:s.id+':duplicate'};g.segments.push(d);c.segmentIds.push(d.id)});
+falsifyRigid((g,s)=>{const a=g.anchors.find(a=>a.id===s.startAnchorId),b=g.anchors.find(a=>a.id===s.endAnchorId);b.pointMm={...a.pointMm};s.endMm={...a.pointMm}});
+checks.push('Rigid recovery retains unsupported warnings for malformed endpoint ownership, coordinate mismatch, uncertain provenance, duplicate axes, and collapsed geometry');
+const scopeSource=structuredClone(cii),scopeSegment=scopeSource.segments.find(x=>x.kind==='RIGID_AXIS');
+scopeSource.ports[3].connectsTo='ENDPOINT';scopeSource.ports[4].connectsTo='ENDPOINT';
+scopeSource.supports.push({id:'SUPPORT-TEST',componentId:'SUPPORT-COMPONENT',kind:'ANCHOR',pointMm:{...scopeSegment.startMm},hostCandidates:[{componentId:scopeSegment.componentId,segmentId:scopeSegment.id,stationMm:0,confidence:'EXPLICIT_ENGINEERING',raw:{}}],gap:null,gapUnit:'mm',stiffness:null,stiffnessUnit:'N/mm',additionalRestraints:[],provenance:{},raw:{restraint:{kind:'ANCHOR',frame:'GLOBAL',unilateral:false}}});
+const scopeRecovered=recoverCiiRigidTopology(scopeSource),supportWarning=scopeRecovered.issues.find(x=>x.startsWith('Unresolved support SUPPORT-TEST#0:'));
+assert.match(supportWarning,/source identifies this rigid endpoint; host acceptance and structural restraint remain unqualified/);
+assert.equal(scopeRecovered.groups.length,2);
+for(let i=0;i<scopeRecovered.groups.length;i++){const scoped=scopeTopologyToGroup(scopeRecovered,i);assert.ok(scoped.issues.includes(supportWarning));for(const owner of scoped.issueOwners??[])assert.ok(scoped.issues.includes(owner.message))}
+checks.push('Rigid endpoint support warning remains globally visible and ownership-consistent when scoping disconnected groups');
 const cb=buildSourceSpatialTopology(model([{a:[0,0,0],b:[1000,0,0],line:'A'},{a:[1000,0,0],b:[2000,0,0],line:'B'}])),pairs=coincidentSourceBoundaries(cb);assert.equal(pairs.length,1);const exact=pairs[0],joined=applyHypotheticalCoincidentBoundary(cb,exact.a,exact.b,'Hypothetical continuity only');assert.equal(joined.groups.length,1);assert.equal(joined.edges.length,cb.edges.length);assert.deepEqual(joined.edges.map(e=>e.lengthMm),cb.edges.map(e=>e.lengthMm));assert.equal(joined.repairs[0].distanceMm,0);assert.ok(joined.issues.some(x=>x.startsWith('Hypothetical geometry-only continuity')));assert.throws(()=>applyHypotheticalCoincidentBoundary(cb,exact.a,exact.b,''));assert.throws(()=>applyHypotheticalCoincidentBoundary(joined,exact.a,exact.b,'stale'));
 const blockedBoundary=structuredClone(cb);blockedBoundary.nodes.find(x=>x.id===exact.a).protectedSource=['explicit independent source'];assert.throws(()=>applyHypotheticalCoincidentBoundary(blockedBoundary,exact.a,exact.b,'protected'),/Protected/);
 const triple=buildSourceSpatialTopology(model([{a:[0,0,0],b:[1000,0,0]},{a:[1000,0,0],b:[2000,0,0]},{a:[1000,0,0],b:[1000,1000,0]}])),tripleRows=coincidentSourceBoundaries(triple);assert.equal(triple.groups.length,3);assert.equal(tripleRows.length,1);assert.equal(tripleRows[0].status,'HELD');assert.equal(tripleRows[0].competingIds.length,3);assert.throws(()=>applyHypotheticalCoincidentBoundary(triple,tripleRows[0].a,tripleRows[0].b,'hypothetical'),/Ambiguous/);

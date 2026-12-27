@@ -383,7 +383,7 @@
 .cfdei-view-mode select{width:auto;max-width:150px;padding:3px 5px!important;font-size:11px!important}
 .cfdei-fullscreen-button{display:inline-flex!important;align-items:center;justify-content:center;min-width:28px;min-height:25px;padding:3px!important}
 .cfdei-fullscreen-button svg{height:18px!important;width:18px!important;min-height:0!important;max-height:18px!important;display:block;background:none!important}
-.cfdei-spatial-float{position:absolute;top:7px;right:7px;display:flex;gap:4px;z-index:4;padding:3px;background:#0f172aee;border-radius:4px}
+.cfdei-spatial-float{position:absolute;top:7px;right:7px;display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 14px);gap:4px;z-index:4;padding:3px;background:#0f172aee;border-radius:4px}
 .cfdei-canvas-stage:fullscreen,.cfdei-spatial-stage:fullscreen,.cfdei-fullscreen-fallback{background:#0b1526!important;margin:0!important;width:100vw!important;height:100dvh!important;padding:0!important;max-width:none!important;max-height:none!important;overflow:hidden!important}
 .cfdei-fullscreen-fallback{position:fixed!important;inset:0;z-index:10000!important}
 .cfdei-canvas-stage:fullscreen .v0-svg-canvas,.cfdei-canvas-stage.cfdei-fullscreen-fallback .v0-svg-canvas,.cfdei-spatial-stage:fullscreen>svg[role=group],.cfdei-spatial-stage.cfdei-fullscreen-fallback>svg[role=group]{height:calc(100dvh - 28px)!important;width:100%!important;max-height:none!important}
