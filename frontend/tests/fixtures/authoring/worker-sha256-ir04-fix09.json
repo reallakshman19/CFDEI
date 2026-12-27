@@ -1,0 +1,39 @@
+{
+  "sourceBase": "IR04 optional signed mode shape evidence; no solver default changes",
+  "previousManifest": "worker-sha256-ir04-p0.json",
+  "changedWorkers": [
+    {
+      "old": "sourcePlanarTreeBatch.worker-J8ONWIiP.js",
+      "new": "sourcePlanarTreeBatch.worker-CAAKQHGp.js",
+      "reason": "IR04 FIX09: expose optional signed mass-normalized planar source-tree vectors without altering numerical kernel eigen iteration or tolerance."
+    },
+    {
+      "old": "sparseTreeFrame.worker-BqpeN7mH.js",
+      "new": "sparseTreeFrame.worker-d3VxqVTa.js",
+      "reason": "IR04 FIX09: expose optional signed mass-normalized planar source-tree vectors without altering numerical kernel eigen iteration or tolerance."
+    }
+  ],
+  "workers": {
+    "aivRouteScale.worker-GSp2YQh-.js": "3b2f6403bfe104a977d045e2e38674a9d55e95a9848c564da101ebd36e514345",
+    "authoredAivRoutes.worker-n8zasC4j.js": "4d40275d999ce681600fb487a2fec2ed466d28a94fcf5c67407b5b266212d420",
+    "dynamicResponseWorker-Bbwn6pMf.js": "4060c73275f1f2cb12426ab51a3de4a789999c60d62f43ceb97a15426e3b7297",
+    "fitNetworkCandidateWorker-DlcpSg4L.js": "e78ed5eb2545a6d4e1e0c40cb225de58de285b9a7c90eb13965874f094e59582",
+    "fluidWorker-UXbWOhFp.js": "62d256ae94e641c0d7a8f7eb65c7e82654727570c0782fad31953331b24f96ac",
+    "historyWorker-ByS1sRi9.js": "ff0d27b98c8c5baab25bb7d5c9284f2d7f4c63c31dc35d921693d05fa49d3caa",
+    "largeAuthoring.worker-DgRHnFhp.js": "dc0b741abafc6ad16acec32b9d4d8eac6d96859d73cc76d4795eb85b5eba9eac",
+    "losslessMocWorker-DzoWGIqQ.js": "a6261df670838b09d6914eece23c8662c160f94066e67c010f71bb556e971344",
+    "modalWorker-lsK6DHZt.js": "58517df7ae57e14cde7c027c6c09709ebb366b7fed3c7a302f446defce2d0721",
+    "prescribedSlugWorker-DW9Elo3f.js": "10f55463cc2129488c8948b61cc378903d96d28a5a28b46d4f3d8930d5caf95b",
+    "r11AcousticWorker-CUzbw7NB.js": "9a2718119f79c34331ec33342b2fb005db6da4281f185a6f31b1f5781088a29f",
+    "r23AcousticTreeWorker-ALpVeHsQ.js": "c4160f3a1fde0896f505f4a01bb93b6d1f2af76c7422dc8d03b896eba2546d39",
+    "sbcReviewedFrameWorker-ajbwm5dM.js": "487fa7e365ac5f3890b968d2d4fb3bcf4432a34cd38dee9e45a1669c4a6c70fb",
+    "slugCandidateWorker-8yQNZrhj.js": "d412c1a061dab9a568abc31f989a30662ffe2d4ee3fe07fb853b9a3e6c55f99d",
+    "sourceLinkedAcoustic.worker-Co0EpKSz.js": "0d0b87c7e330ccf51b103ccf00745c62d0003b1e474c0126617a806b68a3fa09",
+    "sourcePlanarTreeBatch.worker-CAAKQHGp.js": "19bdf2b0b53411c8215793688f7a1c6e2980d794aeb3495fc84e96764413aa98",
+    "sparseTreeFrame.worker-d3VxqVTa.js": "c2773e90ecbb29c126a08d233f0c58069d03171f2aaaaa6029fff4c1b16af079",
+    "spatialFrameWorker-B-Ddbxkx.js": "5d06636dfa030a3b952509c3db62966303fc3d480035b2afb8c1e48fdd1226c1",
+    "spatialReviewedWorker-B9eyg10S.js": "e96453bf9957ade91ab84c3e49f75b27a1fd642838694c90b3fc764a45730894",
+    "uniformScale.worker-B5mbOWjL.js": "80367deede3a9a86772495b53c2a44bb3d10d9f956758daf8314ce9f373b7894",
+    "worker-C-gDYqKm.js": "03b5437a1d5fd15bd13fb5244130c28bcc4e98b5a333f4ba1dd1101dcdc22a56"
+  }
+}

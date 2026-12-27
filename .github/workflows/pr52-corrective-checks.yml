@@ -28,13 +28,24 @@ jobs:
         run: npm ci
       - name: Engineering and state falsifiers
         run: |
-          set -o pipefail
+          set -euo pipefail
           mkdir -p "$CFDEI_BROWSER_EVIDENCE"
-          for test in test-tk04-symbol-authority test-support-graphics test-spatial-operating-review-numerics test-wt01-2x-authoring-numerics test-tk01-tk03-authority test-pr52-physical-custody test-pr52-scale-model test-pr52-viewport-falsifiers test-pr52-spatial-hit-grid test-pr52-support-graphic-protocol test-author-readiness test-source-readiness test-calculation-input-checks test-network-input-checks test-p02-direct-cad-store test-p02-holdouts-b02 test-direct-authoring-numerics test-cad-authoring-numerics test-blank-geometry-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-engineering-viewport test-spatial-topofix-numerics; do
+          if bash -euo pipefail -c '(printf "intentional-failure\n"; exit 17) | tee "$1"; echo FALSE_GREEN' _ "$CFDEI_BROWSER_EVIDENCE/fail-fast-negative.log"; then
+            echo "Intentional native test failure was masked by tee"; exit 1
+          else
+            test "$?" = 17
+            echo "PASS: producer exit 17 not masked by tee" | tee -a "$CFDEI_BROWSER_EVIDENCE/fail-fast-negative.log"
+          fi
+          for test in test-audit-remediation-numerics test-tk04-symbol-authority test-support-graphics test-spatial-operating-review-numerics test-wt01-2x-authoring-numerics test-tk01-tk03-authority test-pr52-physical-custody test-pr52-scale-model test-pr52-viewport-falsifiers test-pr52-spatial-hit-grid test-pr52-support-graphic-protocol test-author-readiness test-source-readiness test-calculation-input-checks test-network-input-checks test-p02-direct-cad-store test-p02-holdouts-b02 test-direct-authoring-numerics test-cad-authoring-numerics test-blank-geometry-authoring-numerics test-author-catalogue-numerics test-author-support-catalogue-numerics test-engineering-viewport test-spatial-topofix-numerics; do
             node --experimental-strip-types "scripts/$test.mjs" | tee "$CFDEI_BROWSER_EVIDENCE/$test.log"
           done
       - name: Typecheck and build static application
         run: npm run build:pages
+      - name: Verify actual worker inventory and lineage before packaging
+        run: |
+          set -euo pipefail
+          node scripts/verify-worker-manifest.mjs | tee "$CFDEI_BROWSER_EVIDENCE/worker-manifest.log"
+          node scripts/test-worker-manifest-lineage.mjs | tee "$CFDEI_BROWSER_EVIDENCE/worker-lineage-falsifiers.log"
       - name: Install browser
         run: |
           npm install --no-save --package-lock=false playwright@1.66.1
@@ -59,7 +70,7 @@ jobs:
           for i in {1..30}; do curl -fsS "$CFDEI_TEST_URL" >/dev/null && break; sleep 1; done
           curl -fsS "$CFDEI_TEST_URL" >/dev/null
           status=0
-          for test in test-tk04-symbol-browser test-support-graphics-browser test-spatial-operating-review-browser test-wt01-2x-authoring-browser test-tk01-tk03-browser verify-cad-workbench verify-methods-and-spatial verify-spatial-and-scale test-pr52-state-interaction-browser test-pr52-tool-inspector-browser test-pr52-review-state-browser test-pr52-review-layout test-pr52-support-graphic-browser test-source-checks-browser test-calculation-checks-browser test-network-input-checks-browser test-direct-authoring-browser test-canvas-workbench-browser test-spatial-topofix-browser test-v9-cav-browser test-pr52-spatial-performance; do
+          for test in test-audit-remediation-browser test-tk04-symbol-browser test-support-graphics-browser test-spatial-operating-review-browser test-wt01-2x-authoring-browser test-tk01-tk03-browser verify-cad-workbench verify-methods-and-spatial verify-spatial-and-scale test-pr52-state-interaction-browser test-pr52-tool-inspector-browser test-pr52-review-state-browser test-pr52-review-layout test-pr52-support-graphic-browser test-source-checks-browser test-calculation-checks-browser test-network-input-checks-browser test-direct-authoring-browser test-canvas-workbench-browser test-spatial-topofix-browser test-v9-cav-browser test-pr52-spatial-performance; do
             node "scripts/$test.mjs" > "$CFDEI_BROWSER_EVIDENCE/$test.log" 2>&1 || status=1
             cat "$CFDEI_BROWSER_EVIDENCE/$test.log"
           done
@@ -109,7 +120,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Build exact frozen baseline and candidate
         run: |
-          set -e
+          set -euo pipefail
           git worktree add --detach "$RUNNER_TEMP/tk05-baseline" 18061082855889c0f545923f65b6412102dd9538
           test "$(git -C "$RUNNER_TEMP/tk05-baseline" rev-parse HEAD)" = 18061082855889c0f545923f65b6412102dd9538
           cmp package-lock.json "$RUNNER_TEMP/tk05-baseline/frontend/package-lock.json"
@@ -118,7 +129,7 @@ jobs:
           npm run build:pages
       - name: Same-runner actual desktop layout and split selection traces
         run: |
-          set -e
+          set -euo pipefail
           root="$PWD/browser-evidence/tk05-paired"
           mkdir -p "$root/baseline" "$root/candidate"
           run_case() {
@@ -145,3 +156,42 @@ jobs:
         with:
           name: cfdei-tk05-paired-evidence
           path: frontend/browser-evidence/tk05-paired/
+
+
+  tk06-lineage:
+    name: TK06 exact release stack worker lineage
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build exact parent stages and candidate with their own lockfiles
+        run: |
+          set -euo pipefail
+          root="$PWD/browser-evidence/tk06-lineage"
+          mkdir -p "$root"
+          for pair in 49:5f84cdadc19935606d0fca8178f283546c2a2026 50:cb14fd6ab57c46588f09eee069949ff49be2cd7c 51:3e73720dffbd1174b2fa03d212c68ed5a0d02824; do
+            n="${pair%%:*}"
+            sha="${pair#*:}"
+            work="$RUNNER_TEMP/tk06-pr$n"
+            git worktree add --detach "$work" "$sha"
+            test "$(git -C "$work" rev-parse HEAD)" = "$sha"
+            (cd "$work/frontend" && npm ci && npm run build:pages) 2>&1 | tee "$root/pr$n-build.log"
+          done
+          (npm ci && npm run build:pages) 2>&1 | tee "$root/candidate-build.log"
+          node scripts/verify-pr52-release-stack.mjs "$RUNNER_TEMP/tk06-pr49/frontend/dist/assets" "$RUNNER_TEMP/tk06-pr50/frontend/dist/assets" "$RUNNER_TEMP/tk06-pr51/frontend/dist/assets" "$PWD/dist/assets" | tee "$root/verified-release-stack.json"
+          node scripts/test-worker-manifest-lineage.mjs | tee "$root/lineage-falsifiers.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cfdei-tk06-release-stack-evidence
+          path: frontend/browser-evidence/tk06-lineage/
