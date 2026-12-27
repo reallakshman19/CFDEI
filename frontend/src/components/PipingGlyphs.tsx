@@ -2,9 +2,9 @@
 // Every symbol renders inside translate(x,y) scale(invScale) so 1 local SVG unit === 1.00 CSS px
 // regardless of camera zoom (0.5x..8x+) or viewport aspect ratio.
 // Hit target, halos, focus rings and badges use <path>/<rect> so node glyphs keep strictly one <circle>.
-import {useMemo,type ReactNode} from 'react';
+import {useId,useMemo,type ReactNode} from 'react';
 import type {ComponentKind,SupportKind} from '../engineering/uxml/pipingAuthoring';
-import {compileCfdeiSupportGraphic,type SupportGraphicInput} from '../engineering/graphicMapping/cfdeiSupportGraphic';
+import {compileCfdeiSupportGraphic,type SupportGraphicInput,type SupportGraphicResult} from '../engineering/graphicMapping/cfdeiSupportGraphic';
 export const GLYPH_METRICS={
  jointRadiusPx:4.2,
  endpointRadiusPx:5.8,
@@ -305,7 +305,7 @@ export function ScreenSpaceSymbol({
  x,y,invScale,kind,color,angleDeg=0,selected=false,status,badgeCount,
  entityId,role='button',tabIndex=0,ariaLabel,ariaHasPopup,title,
  onClick,onContextMenu,onPointerDown,onKeyDown,extraClass='',
- dataAttributes,children,supportGraphic,
+ dataAttributes,children,supportGraphic,supportGraphicResult,
 }:{
  x:number;y:number;invScale:number;kind:PipingGlyphKind;color:string;angleDeg?:number;
  selected?:boolean;status?:GlyphStatus;badgeCount?:number;entityId?:string;
@@ -318,10 +318,12 @@ export function ScreenSpaceSymbol({
  dataAttributes?:Record<string,string|undefined>;
  /** null explicitly denotes a support whose physical host is unresolved. */
  supportGraphic?:SupportGraphicInput|null;
+ supportGraphicResult?:SupportGraphicResult|null;
  children?:ReactNode;
 }){
- const protocol=useMemo(()=>supportGraphic?compileCfdeiSupportGraphic(supportGraphic):null,[supportGraphic?.rows,supportGraphic?.start,supportGraphic?.end,supportGraphic?.odMm,supportGraphic?.orientation,supportGraphic?.yaw,supportGraphic?.pitch]);
+ const protocol=useMemo(()=>supportGraphic?(supportGraphicResult??compileCfdeiSupportGraphic(supportGraphic)):null,[supportGraphicResult,supportGraphic?.rows,supportGraphic?.start,supportGraphic?.end,supportGraphic?.odMm,supportGraphic?.orientation,supportGraphic?.yaw,supportGraphic?.pitch]);
  const supportWarnings=supportGraphic===undefined?[]:protocol?.warnings??['Support host tangent or pipe OD is unknown; symbol is schematic'];
+ const warningId=useId();
  const isJoint=kind==='NODE_JUNCTION'||kind==='NODE_ENDPOINT';
  const selRadius=isJoint?GLYPH_METRICS.endpointRadiusPx+GLYPH_METRICS.selectionOffsetPx+1:11.5;
  const focusRadius=isJoint?GLYPH_METRICS.endpointRadiusPx+GLYPH_METRICS.focusOffsetPx+1:14.5;
@@ -330,19 +332,23 @@ export function ScreenSpaceSymbol({
  const showHeld=status==='held'||status==='critical';
 
  return <g transform={`translate(${x},${y}) scale(${invScale})`}
-  role={role} aria-haspopup={ariaHasPopup} tabIndex={tabIndex} aria-label={ariaLabel}
+  role={role} aria-haspopup={ariaHasPopup} tabIndex={tabIndex} aria-label={ariaLabel} aria-describedby={supportWarnings.length?warningId:undefined}
   data-glyph-kind={kind} data-glyph-status={status}
   {...(entityId?{'data-glyph-entity':entityId}:{})}
   {...dataAttributes}
   pointerEvents={role==='presentation'?'none':undefined}
   className={`cfdei-screen-glyph ${selected?'cfdei-glyph-selected':''} ${extraClass}`.trim()}
   onPointerDown={onPointerDown} onClick={onClick} onContextMenu={onContextMenu} onKeyDown={onKeyDown}>
+  {supportWarnings.length>0&&<desc id={warningId}>{supportWarnings.join(' · ')}</desc>}
   <rect x={-GLYPH_METRICS.hitRadiusPx} y={-GLYPH_METRICS.hitRadiusPx} width={GLYPH_METRICS.hitRadiusPx*2} height={GLYPH_METRICS.hitRadiusPx*2} rx={GLYPH_METRICS.hitRadiusPx} ry={GLYPH_METRICS.hitRadiusPx} fill="transparent" stroke="none" data-hit-target="true"/>
   {showHeld&&<rect x={-(selRadius+1)} y={-(selRadius+1)} width={(selRadius+1)*2} height={(selRadius+1)*2} rx={selRadius+1} ry={selRadius+1} fill="none" stroke="#f59e0b" strokeWidth={1.6} strokeDasharray="3 2" pointerEvents="none"/>}
   {selected&&<rect x={-selRadius} y={-selRadius} width={selRadius*2} height={selRadius*2} rx={selRadius} ry={selRadius} fill="none" stroke="#fde047" strokeWidth={2} className="cfdei-selection-halo" pointerEvents="none"/>}
   <rect x={-focusRadius} y={-focusRadius} width={focusRadius*2} height={focusRadius*2} rx={focusRadius} ry={focusRadius} fill="none" stroke="#7dd3fc" strokeWidth={2} strokeDasharray="3 2" className="cfdei-focus-ring" pointerEvents="none"/>
   <g transform={supportGraphic===undefined&&angleDeg?`rotate(${angleDeg})`:undefined} className="cfdei-glyph-shape">
-   {supportGraphic===undefined?renderGlyphShape(kind,color,status):protocol?.svgInner?<g data-support-protocol="SupportGraphicMappingProtocol.v1" transform={`scale(${protocol.scale})`} dangerouslySetInnerHTML={{__html:protocol.svgInner}}/>:renderGlyphShape('UNKNOWN','#fb923c','unknown')}
+   {supportGraphic===undefined?renderGlyphShape(kind,color,status):protocol?.svgInner?<>
+    {protocol.hostAxis.endOn?<path data-support-host-axis="end-on" d={circlePath(8)} fill="none" stroke="#7dd3fc" strokeWidth={1.3}/>:<line data-support-host-axis="projected" x1={-8*protocol.hostAxis.x} y1={-8*protocol.hostAxis.y} x2={8*protocol.hostAxis.x} y2={8*protocol.hostAxis.y} stroke="#7dd3fc" strokeWidth={1.3}/>}
+    <g data-support-protocol="SupportGraphicMappingProtocol.v1" transform={`scale(${protocol.scale})`} dangerouslySetInnerHTML={{__html:protocol.svgInner}}/>
+   </>:renderGlyphShape('UNKNOWN','#fb923c','unknown')}
   </g>
   {supportWarnings.length>0&&<g data-support-warning="true" transform="translate(-9,-9)" pointerEvents="none"><path d="M0 -5 L5 4 H-5 Z" fill="#f97316" stroke="#0f172a" strokeWidth={1}/><text x={0} y={2} textAnchor="middle" fontSize={6} fontWeight={700} fill="#0f172a">!</text></g>}
   {showReviewed&&<g transform="translate(8,-8)" pointerEvents="none">

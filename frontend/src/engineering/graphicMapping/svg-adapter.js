@@ -44,7 +44,7 @@ export function renderGraphicIrToSvg(irOrList, options = {}) {
 
   for (const ir of items) {
     if (ir.kind === 'SUPPORT') {
-      renderSupportItemSvg(ir, view, palette, strokeFloor, elements, bounds);
+      renderSupportItemSvg(ir, view, palette, strokeFloor, options, elements, bounds);
     } else if (ir.kind === 'COMPONENT') {
       renderComponentItemSvg(ir, view, palette, strokeFloor, options, elements, bounds);
     }
@@ -62,7 +62,7 @@ export function renderGraphicIrToSvg(irOrList, options = {}) {
   ].join('\n');
 }
 
-function renderSupportItemSvg(ir, view, palette, strokeFloor, elements, bounds) {
+function renderSupportItemSvg(ir, view, palette, strokeFloor, options, elements, bounds) {
   const color = palette[ir.colorRole] || palette.warning;
   const anchor2d = projectPointTo2D(ir.centerMm, view);
   const od = Math.max(Number(ir.odMm) || 100, 20);
@@ -72,7 +72,7 @@ function renderSupportItemSvg(ir, view, palette, strokeFloor, elements, bounds) 
   for (const p of ir.primitives || []) {
     const pColor = palette[p.colorRole] || color;
     if (p.kind === 'arrow') {
-      drawSupportArrowSvg(p, anchor2d, od, view, pColor, strokeFloor, elements, bounds);
+      drawSupportArrowSvg(p, anchor2d, od, view, pColor, strokeFloor, options, elements, bounds);
     } else if (p.kind === 'coil') {
       drawSpringCoilSvg(p, view, pColor, strokeFloor, elements, bounds);
     } else if (p.kind === 'warning_badge') {
@@ -88,7 +88,7 @@ function renderSupportItemSvg(ir, view, palette, strokeFloor, elements, bounds) 
   elements.push('</g>');
 }
 
-function drawSupportArrowSvg(arrow, anchor2d, od, view, color, strokeFloor, elements, bounds) {
+function drawSupportArrowSvg(arrow, anchor2d, od, view, color, strokeFloor, options, elements, bounds) {
   const dir2d = projectDirTo2D(arrow.dir, view);
   let tip2d = projectPointTo2D(arrow.tipMm, view);
   let base2d = projectPointTo2D(arrow.baseMm, view);
@@ -106,7 +106,7 @@ function drawSupportArrowSvg(arrow, anchor2d, od, view, color, strokeFloor, elem
   }
 
   if (dir2d.isForeshortened) {
-    const r = Math.max(arrow.headRadiusMm || od * 0.14, od * 0.18);
+    const r = Math.max(arrow.headRadiusMm || od * 0.14, od * 0.18, Number(options.minArrowHeadRadiusMm)||0);
     includePoint(bounds, tip2d.x - r, tip2d.y - r);
     includePoint(bounds, tip2d.x + r, tip2d.y + r);
     const sw = Math.max(strokeFloor, r * 0.18);
@@ -122,7 +122,9 @@ function drawSupportArrowSvg(arrow, anchor2d, od, view, color, strokeFloor, elem
     return;
   }
 
-  draw2DArrow(base2d, tip2d, color, Math.max(strokeFloor, arrow.stemRadiusMm * 2), Math.max(arrow.headLengthMm, od * 0.28), Math.max(arrow.headRadiusMm, od * 0.14), arrow.role, elements, bounds);
+  // The optional floor is a presentation unit in the projected SVG; it does
+  // not alter the 3D support IR, contact point, signed direction or source.
+  draw2DArrow(base2d, tip2d, color, Math.max(strokeFloor, arrow.stemRadiusMm * 2), Math.max(arrow.headLengthMm, od * 0.28), Math.max(arrow.headRadiusMm, od * 0.14, Number(options.minArrowHeadRadiusMm)||0), arrow.role, elements, bounds);
 }
 
 function drawSpringCoilSvg(coil, view, color, strokeFloor, elements, bounds) {

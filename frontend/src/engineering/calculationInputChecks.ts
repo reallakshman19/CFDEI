@@ -1,6 +1,7 @@
 // Read-only preflight for the active scalar calculation. Existing solver rules
 // remain authoritative; a clear list is not an engineering qualification.
 import {fieldRequirement} from './workbenchPresentation.ts';
+import {fit} from './fit.ts';
 import type {Field} from './profiles.ts';
 import type {Method} from './runner.ts';
 import type {FieldValues} from './values.ts';
@@ -29,6 +30,11 @@ export function checkCalculationInputs(method:Method,fields:readonly Field[],val
   if(values.phase==='gas'&&!has('viscosity_pa_s'))add('FIT_GAS_VISCOSITY','viscosity_pa_s','Gas viscosity is needed for FIT LOF; other screening may still be available.');
   const od=effective.od_m,wall=effective.wall_m;
   if(numeric(od)&&numeric(wall)&&Number(od)>0&&Number(wall)>0&&Number(od)<=2*Number(wall))add('FIT_FLOW_AREA','wall_m','Wall thickness leaves no internal flow area.');
+  // Reuse the exact scalar FIT rule: it handles SI/US conversion, explicit
+  // phase-flow balance and the solver's rounding tolerance without guessing.
+  if(has('mass_flow_kg_s')&&has('velocity_m_s')&&!has('flow_basis')){
+   try{fit(effective)}catch(e){if(e instanceof Error&&e.message==='Select flow_basis')add('FIT_FLOW_CONFLICT','flow_basis','Mass flow and velocity conflict. Choose which explicit flow basis governs.')}
+  }
  }
  if(method==='AIV'){
   if(values.pressure_basis==='gauge'&&!has('reference_pa'))add('AIV_PRESSURE_DATUM','reference_pa','Gauge pressures need an explicit absolute reference for comparison.');
@@ -36,6 +42,19 @@ export function checkCalculationInputs(method:Method,fields:readonly Field[],val
   if(source.some(k=>!has(k)))add('AIV_SOURCE_INPUTS',source.find(k=>!has(k))!,'Source power requires gas mass flow, temperature, molar mass and sonic selection; pressure review is separate.');
  }
  if(method==='TW_EI'&&values.shape==='stepped'&&!has('reduced_length_m'))add('TW_STEPPED_LENGTH','reduced_length_m','Enter the reduced length to assess the stepped profile.');
+ if(method==='TW_EI'&&values.shape==='straight'&&numeric(effective.root_od_m)&&numeric(effective.tip_od_m)&&Number(effective.root_od_m)!==Number(effective.tip_od_m))add('TW_STRAIGHT_DIAMETERS','tip_od_m','A straight thermowell requires equal root and tip outside diameters.');
+ if(method==='FIP_EI'){
+  for(const key of ['density_kg_m3','viscosity_pa_s','sound_m_s','main_id_m','diameter_m','length_m'])if(numeric(effective[key])&&Number(effective[key])<=0)add('FIP_POSITIVE_INPUT',key,`${known.get(key)?.label??key} must be greater than zero for EI FIP.`);
+  if(numeric(effective.velocity_m_s)&&Number(effective.velocity_m_s)<0)add('FIP_NEGATIVE_VELOCITY','velocity_m_s','EI FIP velocity must be nonnegative.');
+  if(numeric(effective.diameter_m)&&numeric(effective.main_id_m)&&Number(effective.diameter_m)>Number(effective.main_id_m))add('FIP_BRANCH_DIAMETER','diameter_m','EI FIP branch inside diameter exceeds the main-line inside diameter.');
+  if(numeric(effective.velocity_m_s)&&numeric(effective.sound_m_s)&&Number(effective.velocity_m_s)>=Number(effective.sound_m_s))add('FIP_FLOW_REGIME','velocity_m_s','EI FIP velocity at or above sound speed is outside the screened domain.');
+ }
+ if(method==='TRANS'&&values.event==='reservoir_ramp'){
+  if(values.pressure_basis==='gauge'){
+   if(!has('initial_p_gauge_pa'))add('TRANS_INITIAL_PRESSURE','initial_p_gauge_pa','Enter the initial gauge pressure for the reflected trace.');
+   if(!has('reference_pa'))add('TRANS_PRESSURE_REFERENCE','reference_pa','Enter the absolute reference pressure for the declared gauge datum.');
+  }else if(!has('initial_p_abs_pa'))add('TRANS_INITIAL_PRESSURE','initial_p_abs_pa','Enter the initial absolute pressure for the reflected trace, or explicitly select gauge datum and provide its reference.');
+ }
  if(method==='CAV_FLASH'&&!has('valve_fl')&&known.has('valve_fl'))add('CAV_RECOVERY_FACTOR','valve_fl','Valve recovery factor and source are needed for the historical empirical LOF; physical review remains separate.');
  // Only direct field targets that are currently rendered; no hidden selector or invented navigation.
  return issues.filter(issue=>known.has(issue.key));

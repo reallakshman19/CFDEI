@@ -24,7 +24,14 @@ type Props = {
 export function AuthoringChecksPanel({draft, method, onMethodChange, onLocate}: Props) {
   const report = useMemo(() => checkAuthoringReadiness(draft, method), [draft, method]);
   const [expanded, setExpanded] = useState(false);
-  const shown = expanded ? report.issues : report.issues.slice(0, 100);
+  const [category, setCategory] = useState('all');
+  const [query, setQuery] = useState('');
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return report.issues.filter(issue => (category === 'all' || issue.category === category) &&
+      (!needle || `${issue.message} ${issue.action} ${issue.target.id ?? ''}`.toLowerCase().includes(needle)));
+  }, [report, category, query]);
+  const shown = expanded ? filtered : filtered.slice(0, 100);
   const warnings = report.issues.filter(issue => issue.severity === 'warning').length;
   return <section aria-label="Model checks" className="authoring-checks">
     <h3>Model checks</h3>
@@ -36,8 +43,16 @@ export function AuthoringChecksPanel({draft, method, onMethodChange, onLocate}: 
       </select>
     </label>
     <p role="status">{warnings} warning{warnings === 1 ? '' : 's'} · {report.connectedGroups} connected group{report.connectedGroups === 1 ? '' : 's'}</p>
+    {report.issues.length > 0 && <div>
+      <label>Category<select aria-label="Model check category" value={category} onChange={event => {setCategory(event.target.value);setExpanded(false)}}>
+        <option value="all">All categories</option><option value="topology">Topology</option><option value="geometry">Geometry</option><option value="weight">Weight</option><option value="metadata">Metadata</option>
+      </select></label>
+      <label>Find finding<input aria-label="Find model check finding" value={query} onChange={event => {setQuery(event.target.value);setExpanded(false)}}/></label>
+      <small>{filtered.length} of {report.issues.length} findings match the filter</small>
+    </div>}
     {report.issues.length === 0 && <p>No model warnings found by these checks. Separate calculation inputs may still need review.</p>}
-    {report.issues.length > 0 && <ul aria-label="Model check findings">
+    {report.issues.length > 0 && filtered.length === 0 && <p>No findings match this filter.</p>}
+    {filtered.length > 0 && <ul aria-label="Model check findings">
       {shown.map((issue, index) => <li key={`${issue.code}:${issue.target.kind}:${issue.target.id ?? ''}:${index}`}>
         <strong>{issue.severity === 'warning' ? 'Warning' : 'Information'} · {issue.category}</strong>
         <div>{issue.message}</div>
@@ -47,8 +62,8 @@ export function AuthoringChecksPanel({draft, method, onMethodChange, onLocate}: 
         </button>}
       </li>)}
     </ul>}
-    {report.issues.length > 100 && <button type="button" onClick={() => setExpanded(value => !value)}>
-      {expanded ? 'Show first 100 findings' : `Show all ${report.issues.length} findings`}
+    {filtered.length > 100 && <button type="button" onClick={() => setExpanded(value => !value)}>
+      {expanded ? 'Show first 100 findings' : `Show all ${filtered.length} findings`}
     </button>}
     {report.methodChecks.length > 0 && <section aria-label="Calculation input review">
       <h4>Calculation inputs</h4>

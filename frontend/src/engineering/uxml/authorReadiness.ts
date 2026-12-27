@@ -4,55 +4,15 @@
 import {isTrueArcElbow,type AuthorDraft,type AuthorComponent,type AuthorNode} from './pipingAuthoring.ts';
 import {validateCatalogueComponent,validateCatalogueProfile} from './authorCatalogue.ts';
 import {validateSupportMetadata} from './authorSupportCatalogue.ts';
+import {calculationMethodChecks,type ReadinessMethod,type MethodCheck} from './calculationCheckCatalog.ts';
+export type {ReadinessMethod,MethodCheck} from './calculationCheckCatalog.ts';
 
-export type ReadinessMethod='DIRECT'|'FIT'|'FIP'|'AIV'|'SBC'|'TRANS'|'CAV_FLASH'|'TW';
 export type ReadinessIssue={
  code:string;severity:'warning'|'info';category:'topology'|'geometry'|'weight'|'metadata';
  message:string;action:string;target:{kind:'node'|'component'|'support'|'profile'|'model';id?:string};field?:string;
 };
-export type MethodCheck={label:string;location:string;status:'not_assessed'};
 export type ReadinessReport={method:ReadinessMethod;issues:ReadinessIssue[];methodChecks:MethodCheck[];connectedGroups:number};
 
-// These field groupings name real existing calculation inputs, not values or
-// guesses. An individual method may offer additional modes and requirements.
-const checks:Record<ReadinessMethod,Array<[string,string]>>={
- DIRECT:[],
- FIT:[
-  ['Flow phase, density, and mass flow or velocity','FIT screening case'],
-  ['Pipe OD and wall; support span or support class','FIT screening case'],
-  ['Viscosity for gas correlation; natural frequency if using the advanced flexible correlation','FIT screening case'],
- ],
- FIP:[
-  ['Gas density, velocity, viscosity and sound speed','FIP EI case'],
-  ['Main inside diameter, branch inside diameter and branch length','FIP EI case'],
-  ['Acoustic boundary conditions and reviewed properties','FIP network review, when used'],
- ],
- AIV:[
-  ['Point sound power level and main/branch dimensions','AIV fatigue case'],
-  ['Welded connection type and duplex-material declaration','AIV fatigue case'],
-  ['Source and route evidence for point-level sound power','AIV source / point review, when used'],
- ],
- SBC:[
-  ['Member section and material properties, equipment mass and restraint basis','SBC reviewed frame case'],
-  ['Applied loads, motion, frequency and damping','SBC reviewed frame case'],
- ],
- TRANS:[
-  ['Reach geometry, fluid density, wave speed and initial flow','Transient MOC case'],
-  ['Boundary histories, absolute pressure, vapour pressure and uncertainty','Transient MOC case'],
-  ['Time step and duration','Transient MOC case'],
- ],
- CAV_FLASH:[
-  ['Pressure datum, upstream and downstream pressures and operating case','Cavitation / flashing device'],
-  ['Vapour pressure and its provenance; fluid and temperature','Cavitation / flashing device'],
-  ['Valve type, recovery factor FL and source, for a valve','Cavitation / flashing device'],
- ],
- TW:[
-  ['Insertion length, root/tip outside diameters, bore and thermowell shape','EI thermowell screening case'],
-  ['Thermowell Young modulus and solid density','EI thermowell screening case'],
-  ['Fluid density, viscosity and velocity; parent schedule and gussets','EI thermowell screening case'],
-  ['Reduced step length when the thermowell is stepped','EI thermowell screening case'],
- ],
-};
 const isNum=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v);
 const positive=(v:unknown)=>isNum(v)&&v>0;
 const pointValid=(v:AuthorNode|undefined):v is AuthorNode=>!!v&&[v.x,v.y,v.z].every(isNum);
@@ -98,7 +58,11 @@ export function checkAuthoringReadiness(d:AuthorDraft,method:ReadinessMethod):Re
   }
   for(let i=1;i<existing.length;i++){adjacency.get(existing[0]!)?.add(existing[i]!);adjacency.get(existing[i]!)?.add(existing[0]!)}
   const a=nodes.get(c.from),b=nodes.get(c.to);
-  if(c.kind!=='ELBOW'&&pointValid(a)&&pointValid(b)&&pointDistance(a,b)===0)warn('ZERO_LENGTH','geometry',`${c.id} has coincident endpoints and zero geometric length.`, 'Review endpoint coordinates and intended component geometry.',target);
+  if(c.kind!=='ELBOW'&&pointValid(a)&&pointValid(b)){
+   const length=pointDistance(a,b);
+   if(length===0)warn('ZERO_LENGTH','geometry',`${c.id} has coincident endpoints and zero geometric length.`, 'Review endpoint coordinates and intended component geometry.',target);
+   else if(length<.002)warn('SHORT_COMPONENT','geometry',`${c.id} has endpoint separation below the existing 0.002 mm authoring threshold.`, 'Review the exact endpoint coordinates and intended component length.',target);
+  }
   if(!profiles.has(c.profileId))warn('MISSING_PROFILE','metadata',`${c.id} references missing profile ${c.profileId||'(not set)'}.`,'Choose an existing, compatible explicit profile.',target,'profileId');
   if(needsSecond(c)&&!profiles.has(c.secondaryProfileId))warn('MISSING_SECONDARY_PROFILE','metadata',`${c.id} has no existing secondary profile.`,'Choose the explicitly intended secondary profile.',target,'secondaryProfileId');
   if(!c.line.trim())warn('MISSING_LINE','metadata',`${c.id} has no line identity.`,'Enter or select the intended line identity.',target,'line');
@@ -115,8 +79,21 @@ export function checkAuthoringReadiness(d:AuthorDraft,method:ReadinessMethod):Re
   if(c.kind==='RIGID')warn('RIGID_UNQUALIFIED','metadata',`${c.id} is geometry-only rigid representation.`, 'Review mass and structural equivalence before engineering use.',target);
   if(c.kind==='OLET'){
    const host=components.get(c.hostPipeId),s=c.hostStationMm,ha=host&&nodes.get(host.from),hb=host&&nodes.get(host.to);
-   if(!host||host.kind!=='PIPE'||!pointValid(ha)||!pointValid(hb)||!isNum(s)||s<=0||s>=pointDistance(ha,hb))warn('OUTLET_HOST','topology',`${c.id} has an unresolved or out-of-span OLET host.`, 'Review the straight host pipe and exact station.',target,'hostPipeId');
-   else if(existing.length){adjacency.get(existing[0]!)?.add(host.from);adjacency.get(host.from)?.add(existing[0]!)}
+   if(!host||host.kind!=='PIPE'||!pointValid(ha)||!pointValid(hb)||!isNum(pointDistance(ha,hb))||pointDistance(ha,hb)<=1e-9||!isNum(s)||s<=0||s>=pointDistance(ha,hb))warn('OUTLET_HOST','topology',`${c.id} has an unresolved or out-of-span OLET host.`, 'Review the straight host pipe and exact station.',target,'hostPipeId');
+   else{
+    const hp=profiles.get(host.profileId),L=pointDistance(ha,hb);
+    if(!hp||!positive(hp.odMm)||!pointValid(a)||!pointValid(b))warn('OUTLET_GEOMETRY_UNASSESSED','geometry',`${c.id} host-surface geometry cannot be assessed from the available coordinates and host OD.`, 'Review the host profile and outlet endpoint coordinates.',target,'hostPipeId');
+    else{
+     const ux=(hb.x-ha.x)/L,uy=(hb.y-ha.y)/L,uz=(hb.z-ha.z)/L;
+     const rx=a.x-(ha.x+ux*s),ry=a.y-(ha.y+uy*s),rz=a.z-(ha.z+uz*s),r=Math.hypot(rx,ry,rz);
+     const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,d=Math.hypot(dx,dy,dz),radius=hp.odMm/2;
+     const nearRadius=Number.isFinite(r)&&Math.abs(r-radius)<=1e-6*Math.max(1,Math.abs(r),Math.abs(radius));
+     const perpendicular=r>1e-9&&Math.abs((rx*ux+ry*uy+rz*uz)/r)<=1e-9;
+     const outward=r>1e-9&&d>1e-9&&(rx*dx+ry*dy+rz*dz)/(r*d)>=1-1e-9;
+     if(!nearRadius||!perpendicular||!outward)warn('OUTLET_SURFACE_DIRECTION','geometry',`${c.id} root or outlet direction does not match the host surface at its declared station.`, 'Review the exact host station, host outside diameter and outward radial outlet endpoints.',target,'hostStationMm');
+     else if(existing.length){adjacency.get(existing[0]!)?.add(host.from);adjacency.get(host.from)?.add(existing[0]!)}
+    }
+   }
   }
   if(c.kind==='NOZZLE'){
    const host=c.nozzleMeta&&components.get(c.nozzleMeta.equipmentId);
@@ -171,5 +148,5 @@ export function checkAuthoringReadiness(d:AuthorDraft,method:ReadinessMethod):Re
   if(!isNum(p.corrosionMm)||p.corrosionMm<0||isNum(p.wallMm)&&p.corrosionMm>=p.wallMm)warn('CORROSION_INVALID','metadata',`Profile ${p.id} has an invalid corrosion allowance.`, 'Review corrosion allowance against the declared wall.',target,'corrosionMm');
   if(p.catalogue)try{validateCatalogueProfile(p)}catch(e){warn('CATALOGUE_PROFILE_MISMATCH','metadata',`${p.id}: ${e instanceof Error?e.message:String(e)}.`, 'Review exact catalogue section dimensions and provenance.',target,'catalogue')}
  }
- return {method,issues,connectedGroups,methodChecks:(checks[method]??[]).map(([label,location])=>({label,location,status:'not_assessed'}))};
+ return {method,issues,connectedGroups,methodChecks:calculationMethodChecks(method)};
 }

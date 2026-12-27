@@ -6,7 +6,7 @@ import {renderGraphicIrToSvg} from './svg-adapter.js';
 
 export type GraphicSupportRow={kind:string;gapMm?:number|null;unilateral?:boolean;orientation?:{direction:string|null;frame?:string;vector?:XYZ};springRateNPerMm?:number|null;travelMm?:number|null;coldLoadN?:number|null;explicitSignedDirection?:XYZ;uncertainDirection?:boolean};
 export type SupportGraphicInput={rows:readonly GraphicSupportRow[];start:XYZ;end:XYZ;odMm?:number;orientation:Orientation;yaw?:number;pitch?:number};
-export type SupportGraphicResult={svgInner:string;scale:number;warnings:string[];irs:SupportGraphicIR[]};
+export type SupportGraphicResult={svgInner:string;scale:number;warnings:string[];irs:SupportGraphicIR[];hostAxis:{x:number;y:number;endOn:boolean}};
 const values=(p:XYZ)=>[p.x,p.y,p.z];
 const valid=(p:XYZ)=>values(p).every(Number.isFinite);
 const norm=(v:number[])=>Math.hypot(...v);
@@ -49,11 +49,19 @@ export function compileCfdeiSupportGraphic(input:SupportGraphicInput):SupportGra
   if(ir.resolutionState!=='RESOLVED')warnings.push(`Support ${row.kind}: ${ir.resolutionState.replace(/_/g,' ').toLowerCase()}`);
   irs.push(ir);
  }
- if(!irs.length)return {svgInner:'',scale:1,warnings:[...new Set(warnings)],irs};
- const svg=renderGraphicIrToSvg(irs,{view:viewProjection(input.orientation,input.yaw,input.pitch),paddingPx:8,minSizeMm:1,minStrokePx:1});
- const m=svg.match(/viewBox="([\d.eE+\-]+) ([\d.eE+\-]+) ([\d.eE+\-]+) ([\d.eE+\-]+)"/);
+ const proj=orthographic({x:tangent[0]!,y:tangent[1]!,z:tangent[2]!},input.orientation,input.yaw,input.pitch),projectedLength=Math.hypot(proj.x,proj.y),ratio=Math.min(1,projectedLength/norm(tangent));
+ const hostAxis={x:projectedLength?proj.x/projectedLength:0,y:projectedLength?proj.y/projectedLength:0,endOn:Math.sqrt(Math.max(0,1-ratio*ratio))>.88||ratio<.15};
+ if(!irs.length)return {svgInner:'',scale:1,warnings:[...new Set(warnings)],irs,hostAxis};
+ // Determine actual display scale before applying screen-pixel legibility
+ // floors. Recompute bounds after expanding arrowheads; physical IR remains
+ // unchanged and all glyph dimensions stay fixed when the viewport zooms.
+ let svg='',scale=0;
+ for(let pass=0;pass<3;pass++){
+  svg=renderGraphicIrToSvg(irs,{view:viewProjection(input.orientation,input.yaw,input.pitch),paddingPx:8,minSizeMm:1,minStrokePx:scale?1.3/scale:1,minArrowHeadRadiusMm:scale?3/scale:0});
+  const m=svg.match(/viewBox="([\d.eE+\-]+) ([\d.eE+\-]+) ([\d.eE+\-]+) ([\d.eE+\-]+)"/);if(!m)return null;
+  const [x,y,w,h]=m.slice(1).map(Number),extent=Math.max(Math.abs(x!),Math.abs(y!),Math.abs(x!+w!),Math.abs(y!+h!),1);scale=12/extent;
+ }
  const a=svg.indexOf('<g '),b=svg.lastIndexOf('</g>');
- if(!m||a<0||b<a)return null;
- const [x,y,w,h]=m.slice(1).map(Number),extent=Math.max(Math.abs(x!),Math.abs(y!),Math.abs(x!+w!),Math.abs(y!+h!),1);
- return {svgInner:svg.slice(a,b+4),scale:12/extent,warnings:[...new Set(warnings)],irs};
+ if(a<0||b<a)return null;
+ return {svgInner:svg.slice(a,b+4),scale,warnings:[...new Set(warnings)],irs,hostAxis};
 }

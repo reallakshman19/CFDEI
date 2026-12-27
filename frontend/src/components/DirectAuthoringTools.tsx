@@ -151,10 +151,11 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
    <small>{p.defaultSource} · {source}</small>
   </div>
   <div className="local-actions" role="tablist" aria-label="Inspector tool sections">
-   {inspectorTabs.map((tab,index)=><button key={tab} id={`${tabId}-${tab}`} ref={el=>{tabRefs.current[tab]=el}} role="tab" aria-selected={inspectorTab===tab} aria-controls={`${tabId}-panel`} tabIndex={inspectorTab===tab?0:-1} onClick={()=>changeTab(tab)} onKeyDown={e=>{let next=index;if(e.key==='ArrowRight')next=(index+1)%inspectorTabs.length;else if(e.key==='ArrowLeft')next=(index+inspectorTabs.length-1)%inspectorTabs.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=inspectorTabs.length-1;else return;e.preventDefault();const choice=inspectorTabs[next]!;changeTab(choice);tabRefs.current[choice]?.focus()}}>{({pipe:'Pipe',fitting:'Fitting',support:'Support',checks:'Checks'})[tab]}</button>)}
+   {inspectorTabs.map((tab,index)=><button key={tab} id={`${tabId}-${tab}`} ref={el=>{tabRefs.current[tab]=el}} role="tab" aria-selected={inspectorTab===tab} aria-controls={`${tabId}-panel`} style={inspectorTab===tab?{background:'#075985',borderColor:'#38bdf8',color:'#fff'}:undefined} tabIndex={inspectorTab===tab?0:-1} onClick={()=>changeTab(tab)} onKeyDown={e=>{let next=index;if(e.key==='ArrowRight')next=(index+1)%inspectorTabs.length;else if(e.key==='ArrowLeft')next=(index+inspectorTabs.length-1)%inspectorTabs.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=inspectorTabs.length-1;else return;e.preventDefault();const choice=inspectorTabs[next]!;changeTab(choice);tabRefs.current[choice]?.focus()}}>{({pipe:'Pipe',fitting:'Fitting',support:'Support',checks:'Checks'})[tab]}</button>)}
   </div>
+  {selected&&<small>Selected: {selected.kind} {selected.id}</small>}
 
-  {selectedComponent&&<div className="direct-insert" key={selectedComponent.id+':'+draft.revision}>
+  {selectedComponent&&(selectedComponent.kind==='PIPE'?inspectorTab==='pipe':inspectorTab==='fitting')&&<div className="direct-insert" key={selectedComponent.id+':'+draft.revision}>
    <h3>Inspector · {selectedComponent.id}</h3>
    <small>{selectedComponent.kind} · Line {selectedComponent.line} · Profile {selectedComponent.profileId}</small>
    {selectedComponent.kind==='PIPE'&&(()=>{
@@ -181,14 +182,14 @@ export function DirectInspectorSetupPanel({p,checks,checksRequest=0}:{p:DirectTo
    </div>}
   </div>}
 
-  {selectedSupport&&<div className="direct-insert" key={selectedSupport.id+':'+draft.revision}>
+  {selectedSupport&&inspectorTab==='support'&&<div className="direct-insert" key={selectedSupport.id+':'+draft.revision}>
    <h3>Inspector · Support {selectedSupport.id}</h3>
    <small>Host {selectedSupport.hostPipeId} · {selectedSupport.rows.map(r=>r.kind).join(' + ')}</small>
    <label>Station mm<EditNumber label="Inspector support station mm" value={selectedSupport.stationMm} commit={v=>perform(()=>apply(directMoveSupport(draft,selectedSupport.id,v),'Updated exact support station'))}/></label>
    <button className="v0-delete" onClick={()=>perform(()=>{apply(directDeleteObject(draft,{kind:'support',id:selectedSupport.id}),'Deleted support '+selectedSupport.id);select(null);})}>Delete support</button>
   </div>}
 
-  {selectedNode&&<div className="direct-insert">
+  {selectedNode&&inspectorTab==='pipe'&&<div className="direct-insert">
    <h3>Inspector · Joint {selectedNode.id}</h3>
    <small>XYZ: {selectedNode.x}, {selectedNode.y}, {selectedNode.z} mm</small>
   </div>}
