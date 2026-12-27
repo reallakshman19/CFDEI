@@ -39,7 +39,7 @@ export function SpatialNetworkPanel({source,onReturn,onShareWorkingEvidence}:{so
  const incident=useMemo(()=>{const map=new Map<string,string[]>();for(const e of graph.edges)for(const id of [e.from,e.to]){const v=map.get(id)??[];v.push(e.id);map.set(id,v)}return map},[graph]);
  const opCatalog=useMemo(()=>{if(!opReview)return null;try{return operatingCatalog(source.draft,activeGraph,opReview.addedJoints)}catch{return null}},[source.draft,activeGraph,opReview?.addedJoints,!!opReview]);
  const item=selected?.kind==='node'?by.get(selected.id):undefined,member=selected?.kind==='edge'?edgeBy.get(selected.id):undefined;
- const {p,handlePoints,spatialPoints,hitGrid}=useMemo(()=>{
+ const {p,project,minX,maxX,minY,maxY,handlePoints,spatialPoints,hitGrid}=useMemo(()=>{
  const project=(p:PointMm):Screen=>orthographic(p,(view==='elevation'?'front':view) as Orientation,angles.yaw,angles.pitch);
  const coords=visibleNodes.map(n=>project(n.pointMm)),minX=coords.length?Math.min(...coords.map(x=>x.x)):0,maxX=coords.length?Math.max(...coords.map(x=>x.x)):1,minY=coords.length?Math.min(...coords.map(x=>x.y)):0,maxY=coords.length?Math.max(...coords.map(x=>x.y)):1;
  const scale=Math.min((W-110)/Math.max(1,maxX-minX),(H-100)/Math.max(1,maxY-minY)),p=(x:PointMm)=>{const q=project(x);return {x:CX+(q.x-(maxX+minX)/2)*scale*camera.zoom+camera.x,y:CY+(q.y-(maxY+minY)/2)*scale*camera.zoom+camera.y}};
@@ -58,7 +58,7 @@ export function SpatialNetworkPanel({source,onReturn,onShareWorkingEvidence}:{so
  const hitGrid=buildSpatialHitGrid(spatialPoints.map(({n,q})=>({id:n.id,x:q.x,y:q.y})),invScale);
  // The rendered handles depend on selection only in the focused large-model mode.
  // Keep projection and neighborhood calculations stable during ordinary selection/menu updates.
- return {p,handlePoints,spatialPoints,hitGrid};
+ return {p,project,minX,maxX,minY,maxY,handlePoints,spatialPoints,hitGrid};
  },[visibleNodes,view,angles.yaw,angles.pitch,H,CX,CY,camera,viewport.width,viewport.height,separate,repairMode,topofix,terminalSet,a,b,focusPair,topoRows,by,(separate||repairMode||topofix)&&visibleNodes.length>500?selected?.id:null]);
  const invScale=viewportInvScale({x:0,y:0,width:W,height:H},viewport);
  const triadPoint=viewportScreenPoint({x:0,y:0,width:W,height:H},viewport,{x:64,y:viewport.height-56});
