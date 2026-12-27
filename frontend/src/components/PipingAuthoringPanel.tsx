@@ -119,7 +119,7 @@ export function PipingAuthoringPanel({onClose,onAdopt}:{onClose:()=>void;onAdopt
 
  const canvasRef=useRef<HTMLDivElement>(null),svgRef=useRef<SVGSVGElement|null>(null);
  const by=new Map(draft.nodes.map(n=>[n.id,n])),pipes=draft.components.filter(c=>c.kind==='PIPE'),equipments=draft.components.filter(c=>c.kind==='EQUIPMENT');
- const safeDownload=(name:string,data:string,mime='application/json')=>{try{const u=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),500)}catch{ExportModal({title:'Download blocked — Inspect / Copy Text',fileName:name,content:data});E('')}};
+ const safeDownload=(name:string,data:string,mime='application/json')=>{let u:string|undefined;const a=document.createElement('a');try{u=URL.createObjectURL(new Blob([data],{type:mime}));a.href=u;a.download=name;a.hidden=true;document.body.append(a);a.click()}catch{ExportModal({title:'Download blocked — Inspect / Copy Text',fileName:name,content:data});E('')}finally{a.remove();if(u){const url=u;setTimeout(()=>URL.revokeObjectURL(url),15000)}}};
  const clear=()=>{P(null);Cad(null);E('')};
  const commit=(next:AuthorDraft,message:string)=>{
   modelStore.getState().commit(next,draft);clear();T(message+(!/mass (?:was )?cleared|mass and catalogue data are unknown/i.test(message)?dryMassChangeNotice(draft,next):''));
