@@ -59,7 +59,12 @@ export function checkCalculationInputs(method:Method,fields:readonly Field[],val
    if(!has('reference_pa'))add('TRANS_PRESSURE_REFERENCE','reference_pa','Enter the absolute reference pressure for the declared gauge datum.');
   }else if(!has('initial_p_abs_pa'))add('TRANS_INITIAL_PRESSURE','initial_p_abs_pa','Enter the initial absolute pressure for the reflected trace, or explicitly select gauge datum and provide its reference.');
  }
- if(method==='CAV_FLASH'&&!has('valve_fl')&&known.has('valve_fl'))add('CAV_RECOVERY_FACTOR','valve_fl','Valve recovery factor and source are needed for the historical empirical LOF; physical review remains separate.');
+ if(method==='SBC'){
+  const groups=[['geometry_score','location_score','main_lof'],['od_m','id_m','length_m','young_pa','density_kg_m3','tip_mass_kg','tip_force_n']];
+  if(!groups.flat().some(has))add('SBC_SELECT_SCOPE','geometry_score','Enter a complete EI score group or a complete cantilever group; both may be evaluated independently.');
+  for(const [i,keys] of groups.entries())if(keys.some(has)&&keys.some(k=>!has(k)))add('SBC_PARTIAL_GROUP',keys.find(k=>!has(k))!, (i===0?'EI score':'Cantilever')+' group incomplete: '+keys.filter(k=>!has(k)).map(k=>known.get(k)?.label??k).join(', ')+'. Other completed group may proceed.');
+ }
+ if(method==='CAV_FLASH'&&!has('valve_fl')&&known.has('valve_fl'))add('CAV_RECOVERY_FACTOR','valve_fl','Enter the valve-specific recovery factor for the historical non-governing candidate score; review the actual datasheet using Reviewed source-property proposals. Physical review remains separate.');
  // Only direct field targets that are currently rendered; no hidden selector or invented navigation.
  return issues.filter(issue=>known.has(issue.key));
 }

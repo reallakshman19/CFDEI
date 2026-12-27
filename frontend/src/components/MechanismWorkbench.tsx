@@ -107,7 +107,7 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   },[nav,screening]);
   // Returning to an already-mounted graph must not remount or adopt physics.
   useEffect(()=>{if(!desktop)return;const id=selected;const open=id==="FIT"?fitNetworkOpen:id==="AIV"?flareOpen:id==="FIP"?fipOpen:id==="SBC"?sbcOpen:id==="TRANS"?transOpen||slugOpen:id==="CAV_FLASH"?cavOpen:false;if(!open)return;const t=requestAnimationFrame(()=>{const node=Array.from(document.querySelectorAll<HTMLElement>('[data-uxg-anchor="model"][data-uxg-has-content="yes"]')).find(el=>el.getClientRects().length&&!el.closest("[hidden]"));if(node)node.scrollIntoView({block:"start"})});return ()=>cancelAnimationFrame(t)},[desktop,selected,fitNetworkOpen,flareOpen,fipOpen,sbcOpen,transOpen,slugOpen,cavOpen]);
-  const select=(id:string)=>{if(id===selected)return;setTransferSource(currentCase?{method:currentCase.method,caseId:currentCase.case_context?.id??"Current scalar case",name:currentCase.case_context?.name,inputs:{...currentCase.inputs},origin:currentCase.input_origin}:null);resetNavigation();choose(id);
+  const select=(id:string)=>{if(id===selected)return;setTransferSource(currentCase?{method:currentCase.method,caseId:currentCase.case_context?.id??"Current scalar case",name:currentCase.case_context?.name,inputs:{...currentCase.inputs},origin:currentCase.input_origin,...(currentCase.method==="FIT"&&currentCase.case_context?.id&&typeof currentCase.result?.values.governing_lof==="number"&&Number.isFinite(currentCase.result.values.governing_lof)?{fitMain:{caseId:currentCase.case_context.id,name:currentCase.case_context.name,lof:currentCase.result.values.governing_lof,inputs:{...(currentCase.effective_inputs??currentCase.inputs)},basis:"Explicit historical scalar FIT governing screening score; review actual main-line association and conditions"}}:{})}:null);resetNavigation();choose(id);
     const preserve=!screening&&(namedWorkspace||sessionTemporary.current);
     const prior=preserve?lastFamilyMethod.current.get(id):undefined,restore=prior?sessionDrafts.current.get(prior):undefined;
     setEntry(e=>preserve?{sequence:e.sequence+1,draft:restore,focus:restore?undefined:"inputs",temporary:!namedWorkspace}:{sequence:e.sequence+1});
@@ -126,10 +126,10 @@ export function MechanismWorkbench({draft,temporaryDraft=false,screening=false,s
   return <section className={"mechanism-workbench"+(desktop?" uxg-mechanisms":"")} aria-label="EI mechanism modules">
     <div className={desktop?"uxg-setup-strip":undefined}>
     {!screening&&<WorkspaceDisclosure title="Case entry · benchmark, import and project controls"><section className="local-workbench local-entry" aria-label="Case entry">
-      <div><h2>Case entry</h2><p>Desktop browser models · no API or login required.</p></div>
+      <div><h2>Case entry</h2><p>{references.includes(selected)?"Reference mechanism: scalar cases and benchmarks are unavailable. Use the separate reviewed diagnostics below.":"Desktop browser models · no API or login required."}</p></div>
       <div className="local-actions">
-        <button disabled={!families.includes(selected)||confirmExit} onClick={()=>enter("benchmark")}>Open a benchmark</button>
-        <button disabled={!families.includes(selected)||confirmExit} onClick={()=>enter("inputs")}>Start a case</button>
+        <button disabled={!families.includes(selected)||confirmExit} title={references.includes(selected)?"This reference mechanism has no scalar benchmark. Use its reviewed diagnostics below.":undefined} onClick={()=>enter("benchmark")}>Open a benchmark</button>
+        <button disabled={!families.includes(selected)||confirmExit} title={references.includes(selected)?"This reference mechanism has no scalar case. Use its reviewed diagnostics below.":undefined} onClick={()=>enter("inputs")}>Start a case</button>
 
         <button aria-expanded={networkOpen} onClick={()=>{setNetworkMounted(true);setNetworkOpen(v=>!v)}}>{networkOpen?"Hide network draft":"Open network / section draft"}</button>
         <label className="local-file">Import case JSON<input aria-label="Import any local case JSON" type="file" disabled={namedWorkspace} accept=".json,application/json" onChange={e=>{

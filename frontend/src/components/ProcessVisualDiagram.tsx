@@ -48,7 +48,7 @@ export function ProcessVisualDiagram({method,values:v,engineeringUnits:eng,hot}:
   <text x="260" y="25" className="r15-axis" textAnchor="middle">Entered absolute pressure stations · no pressure profile</text>
   <line x1="44" y1={axisY} x2="476" y2={axisY} className="r15-centerline"/>
   {vapor!==null&&<line x1="35" y1={axisY-span*vapor} x2="485" y2={axisY-span*vapor} stroke="#7ccbd5" strokeWidth="1.5" strokeDasharray="6 4"/>}
-  {rows.map((r,i)=>{const y=r.fraction===null?axisY:axisY-span*r.fraction;return <g key={r.key} data-pressure-station={r.key} data-station-entered={r.value!==null?'yes':'no'}>
+  {rows.map((r,i)=>{const y=r.fraction===null?axisY:axisY-span*r.fraction;return <g key={r.key} data-pressure-station={r.key} data-station-entered={r.value!==null?'yes':'no'}><title>{r.value===null?"Not entered":r.value+" Pa absolute (exact)"}</title>
    {r.fraction!==null?<><rect x={stationX[i]-27} y={y} width="54" height={axisY-y} rx="3" className={i===1?'r152-vapor':'r15-pipe'}/><circle cx={stationX[i]} cy={y} r="4" fill={i===1?'#7ccbd5':'#c5dfed'}/></>:<rect x={stationX[i]-27} y="166" width="54" height="32" rx="3" fill="none" stroke="#718096" strokeDasharray="5 4"/>}
    <text x={stationX[i]} y="49" className="r15-axis" textAnchor="middle">{r.value===null?'not entered / invalid':diagramPressure(method,v,r.key,eng)}</text>
    {hot(r.key,stationX[i]-35,217,names[i])}</g>;})}

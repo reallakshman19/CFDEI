@@ -28,8 +28,8 @@ export function fieldRequirement(method:Method,f:Field,v:FieldValues):Requiremen
  if(method==="TRANS"&&["phase","pressure_basis","initial_p_abs_pa","initial_p_gauge_pa","reference_pa","temperature_k","p_vapor_pa","pressure_uncertainty_pa","phase_property_basis"].includes(k))return conditional("Explicit pressure datum, liquid phase, property evidence and uncertainty required for the phase-domain bound; otherwise diagnostic only.");
  if(method==="CAV_FLASH"&&k==="valve_fl")return conditional("Needed for historical empirical LOF only; physical review can still be reported.");
  if(method==="SBC"){
-  if(["geometry_score","location_score","main_lof"].includes(k))return conditional("All three EI inputs are needed for the LOF score.");
-  if(["od_m","id_m","length_m","young_pa","density_kg_m3","tip_mass_kg","tip_force_n"].includes(k))return conditional("All seven cantilever inputs are needed if this optional model is requested.");
+  if(["geometry_score","location_score","main_lof"].includes(k))return conditional("EI group; all three scores required together.");
+  if(["od_m","id_m","length_m","young_pa","density_kg_m3","tip_mass_kg","tip_force_n"].includes(k))return {kind:"Conditional"};
  }
  if(method==="TW"&&["reviewed_tip_mass_kg","reviewed_tip_rotary_kg_m2","reviewed_uniform_load_n_m","reviewed_beam_basis"].includes(k))return conditional("All four explicitly reviewed inputs and a signed tip force (zero allowed) are required together; leave all blank for the legacy beam.");
  if(method==="TW"&&["root_translation_n_m","root_rotation_nm_rad","sensor_point_location_m","reduced_length_m"].includes(k))return required("Required for the selected beam configuration.");
@@ -72,7 +72,7 @@ export function canonicalValue(text:string,u:DisplayUnit):string{
 export function engineeringResultValue(key:string,value:unknown):string|undefined{
  if(typeof value!=="number"||!Number.isFinite(value))return;
  const u=key==="tip_deflection_m"||key==="tip_displacement_m"?{factor:.001,symbol:"mm"}:
-   key.endsWith("_pa")&&/(stress|pressure|dp_|abs_pa)/.test(key)?{factor:1e6,symbol:"MPa"}:
+   key.endsWith("_pa")&&/(stress|pressure|dp_|abs_pa|delta_pa|minus_vapor_pa)/.test(key)?{factor:1e6,symbol:"MPa"}:
    key.endsWith("_n")&&/(force)/.test(key)?{factor:1000,symbol:"kN"}:undefined;
  if(u)return Number((value/u.factor).toPrecision(7))+" "+u.symbol;
 }

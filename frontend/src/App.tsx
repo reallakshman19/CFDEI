@@ -487,7 +487,7 @@ function MainApp() {
             Launch Solver Job
           </button>}</div></div>;
   return (
-    <main className={"desktop-shell"+(desktopView&&tab==="local"?" uxg-desktop":"")} style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1380, margin: "0 auto", padding: "1rem" }}>
+    <main data-active-primary={tab} className={"desktop-shell"+(desktopView&&tab==="local"?" uxg-desktop":"")} style={{ fontFamily: "system-ui, sans-serif", maxWidth: 1380, margin: "0 auto", padding: "1rem" }}>
       <a className="workspace-skip" href="#current-workspace" onClick={e=>{e.preventDefault();const target=document.getElementById("current-workspace");target?.focus();target?.scrollIntoView({block:"start"});}}>Skip to current workspace</a>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>

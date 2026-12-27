@@ -80,7 +80,7 @@ export default function MethodVisualCanvas({method,fields,values,engineeringUnit
  const num=(k:string)=>fieldValue(values,k);
  const L=num('length_m'),D=num(method==='SBC'?'od_m':'root_od_m'),d=num(method==='SBC'?'id_m':'bore_m'),tip=method==='SBC'?D:num('tip_od_m'),step=num('reduced_length_m'),shape=method==='TW_EI'?values.shape:values.geometry;
  const geometryValid=(method==='SBC'||(method==='TW_EI'?['straight','tapered','stepped']:['tapered','stepped']).includes(String(shape)))&&finitePositive(L)&&finitePositive(D)&&finitePositive(tip)&&d!==undefined&&Number.isFinite(d)&&d>=0&&d<Math.min(D,tip)&&tip<=D&&(shape!=='stepped'||finitePositive(step)&&step<L)&&(shape!=='straight'||D===tip);
- const rootR=31,tipR=geometryValid?Math.max(3,rootR*tip!/D!):18,boreR=geometryValid?rootR*d!/D!:0,stepX=geometryValid&&shape==='stepped'?90+340*(L!-step!)/L!:270;
+ const rootR=31,tipR=method==="SBC"?rootR:geometryValid?Math.max(3,rootR*tip!/D!):18,boreR=geometryValid?rootR*d!/D!:0,stepX=geometryValid&&shape==='stepped'?90+340*(L!-step!)/L!:270;
  const profile=shape==='stepped'? `M90 ${114-rootR}H${stepX}V${114-tipR}H430V${114+tipR}H${stepX}V${114+rootR}H90Z`:`M90 ${114-rootR}L430 ${114-tipR}V${114+tipR}L90 ${114+rootR}Z`;
  function graphPicture(doc:Extract<VisualDocument,{kind:'graph'}>){
   if(!doc.nodes.length)return <text x="260" y="110" textAnchor="middle" className="r15-axis">No nodes declared · open graph editor</text>;
@@ -116,10 +116,10 @@ export default function MethodVisualCanvas({method,fields,values,engineeringUnit
      <line x1="88" y1="55" x2="88" y2="174" className="r15-boundary-fixed"/>
      <path d={profile} className="r15-pipe"/>{geometryValid&&boreR>0&&<path d={`M90 ${114-boreR}H430V${114+boreR}H90Z`} className="r15-bore"/>}
      <path d="M90 114H430 M90 170H430 M90 165v12 M430 165v12" className="r15-centerline"/>
-     {hot('length_m',193,189,'Insertion / span length')}{hot('od_m',95,57,'Branch OD')}{hot('id_m',332,57,'Branch bore')}
+     {hot('length_m',193,189,'Cantilever length')}{hot('od_m',95,57,'Branch OD')}{hot('id_m',332,57,'Branch bore')}
      {num('tip_mass_kg')!>0&&<rect x="428" y="97" width="20" height="34" className="r15-mass"/>}
      {Number.isFinite(num('tip_force_n'))&&num('tip_force_n')!==0&&<path d={num('tip_force_n')!>0?'M461 55V100l-6 -10m6 10 6 -10':'M461 170V125l-6 10m6 -10 6 10'} className="r15-force"><title>Signed entered tip force, schematic positive down</title></path>}
-     <text x="260" y="29" textAnchor="middle" className="r15-axis">{geometryValid?'Profile follows entered diameter / step ratio':'Profile illustrative · incomplete or invalid dimensions'}</text>
+     <text x="260" y="29" textAnchor="middle" className="r15-axis">{geometryValid?'Uniform tubular cantilever · stated section':'Uniform tubular schematic · dimensions incomplete or invalid'}</text>
     </>}
    {overlay&&<polyline pointerEvents="none" data-uxg-tw-normalized-mode="yes" points={overlay} fill="none" stroke="#5eead4" strokeWidth="2.5" strokeDasharray="5 3"><title>Normalized fundamental mode on schematic; arbitrary amplitude, not operating displacement</title></polyline>}
   </svg>{overlay&&<p className="uxg-mode-legend">Cyan dashed: normalized first mode only, arbitrary visual scale.</p>}

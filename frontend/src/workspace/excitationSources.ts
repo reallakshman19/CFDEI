@@ -17,7 +17,8 @@ export function reviewSourceCase(c:SourceCase){
  if(c.version!==1||!['MECH','REC','RS'].includes(c.mechanism)||c.reviewed!==true)fail('Review the source case before evaluation');
  word(c.caseId,'Case ID');word(c.equipment,'Equipment ID');word(c.evidence,'Source provenance');word(c.condition,'Operating condition');
  const rpm=number(c.rpm,'Operating RPM'),min=number(c.minRpm,'Minimum RPM'),max=number(c.maxRpm,'Maximum RPM');
- if(min>max||rpm<min||rpm>max)fail('Operating speed must lie within declared speed band');
+ if(min>max)fail('Minimum RPM ('+min+') exceeds Maximum RPM ('+max+')');
+ if(rpm<min||rpm>max)fail('Operating speed must lie within declared speed band');
  word(c.bandBasis,'Speed-band applicability');
  if(!Array.isArray(c.phasors)||!Array.isArray(c.modes)||c.phasors.length>100||c.modes.length>100)fail('At most 100 source rows and 100 mode rows');
  const rows:{id:string;quantity:Quantity;order:number;frequencyHz:number;amplitude:number;phaseDeg:number;real:number;imag:number;location:string;axis:string;coherence:string;evidence:string}[]=[];
@@ -71,7 +72,66 @@ export function reviewSourceCase(c:SourceCase){
   const frequencyHz=finite(s/(2*Math.PI)*Math.sqrt(a/v/l),'Helmholtz frequency');if(frequencyHz<=0)fail('Helmholtz frequency below numerical range');
   compactReference={frequencyHz,model:'Ideal compact lumped lossless reference, no mean flow; effective length supplied'};
  }
+ const coherenceWarnings=coherenceGroupWarnings(c);
  const source=JSON.parse(canonicalBinding(c)) as SourceCase;
- return {schema:'CFDEI-excitation-source-diagnostic-v1',status:'REVIEW_ONLY' as const,method:'R13/R14/R15 source arithmetic (not solver response)',sourceDigest:bindingSha256(canonicalBinding(source)),source,orders:[...orders].map(order=>({order,frequencyHz:finite(order*(rpm/60),'Frequency')})),phasors:rows,coherentSums:sums,crossings,compactReference,limitations:['No EI/API compliance, LOF, damping, pipe force, response or plant acceptance.','Constant declared order and mode frequency across reviewed speed band; crossings indicate coincidence only, not severity.','Only explicitly matching coherent rows are summed. Unmatched rows remain separate; no inferred incoherent combination.','Structural/acoustic response and forcing transfer require separately qualified R09/R11 engines and reviewed source mapping.']};
+ return {schema:'CFDEI-excitation-source-diagnostic-v1',status:'REVIEW_ONLY' as const,method:'R13/R14/R15 source arithmetic (not solver response)',sourceDigest:bindingSha256(canonicalBinding(source)),source,orders:[...orders].map(order=>({order,frequencyHz:finite(order*(rpm/60),'Frequency')})),phasors:rows,coherentSums:sums,coherenceWarnings,crossings,compactReference,limitations:['No EI/API compliance, LOF, damping, pipe force, response or plant acceptance.','Constant declared order and mode frequency across reviewed speed band; crossings indicate coincidence only, not severity.','Only explicitly matching coherent rows are summed. Unmatched rows remain separate; no inferred incoherent combination.','Structural/acoustic response and forcing transfer require separately qualified R09/R11 engines and reviewed source mapping.']};
 }
 export type SourceReceipt=ReturnType<typeof reviewSourceCase>;
+
+// These warnings describe the partition already enforced by the engine; no
+// arithmetic, frequency, or source authority changes.
+export function coherenceGroupWarnings(c:SourceCase):string[]{
+ const groups=new Map<string,PhasorRow[]>();
+ for(const p of c.phasors){const name=p.coherence.trim();if(name)groups.set(name,[...(groups.get(name)??[]),p]);}
+ const warnings:string[]=[];
+ for(const [name,g] of groups){
+  if(g.length<2)continue;const keys={quantity:(p:PhasorRow)=>p.quantity,order:(p:PhasorRow)=>Number(p.order),location:(p:PhasorRow)=>p.location.trim(),direction:(p:PhasorRow)=>p.axis.trim()};
+  const differences=Object.entries(keys).filter(([,get])=>new Set(g.map(p=>String(get(p)))).size>1).map(([label,get])=>label+': '+g.map(p=>(p.id.trim()||'unnamed')+' ('+String(get(p))+')').join(', '));
+  if(differences.length)warnings.push('Coherence group '+name+' not summed as one group — '+differences.join('; ')+'. Only exactly matching subsets can sum; unmatched rows remain separate.');
+ }
+ return warnings;
+}
+export function sourceCaseChecks(c:SourceCase):string[]{
+ const errors:string[]=[];
+ const check=(fn:()=>unknown,label?:string)=>{try{return fn()}catch(e){errors.push(label?label+': '+(e instanceof Error?e.message:String(e)):String(e instanceof Error?e.message:e));return undefined}};
+ const fields:[[string,string],[string,string],[string,string],[string,string],[string,string]]=[[c.caseId,'Case ID'],[c.equipment,'Equipment ID'],[c.evidence,'Source provenance'],[c.condition,'Operating condition'],[c.bandBasis,'Speed-band applicability']];
+ fields.forEach(([v,label])=>check(()=>word(v,label)));
+ let rpm:number|undefined,min:number|undefined,max:number|undefined;
+ check(()=>{rpm=number(c.rpm,'Operating RPM')});check(()=>{min=number(c.minRpm,'Minimum RPM')});check(()=>{max=number(c.maxRpm,'Maximum RPM')});
+ if(min!==undefined&&max!==undefined&&min>max)errors.push('Minimum RPM ('+min+') exceeds Maximum RPM ('+max+')');
+ else if(rpm!==undefined&&min!==undefined&&max!==undefined&&(rpm<min||rpm>max))errors.push('Operating speed must lie within declared speed band');
+ if(c.mechanism==='RS'){
+  if(!['measured','vendor-supported'].includes(c.stall.basis))errors.push('RS requires measured or vendor-supported subsynchronous order');
+  check(()=>{if(number(c.stall.order,'Sub-synchronous order')>=1)fail('RS order must be strictly between zero and one')});
+  check(()=>number(c.stall.flow,'Flow condition',true));check(()=>word(c.stall.flowUnit,'Flow unit'));check(()=>word(c.stall.flowBasis,'Flow/order applicability evidence'));
+  if(!c.modes.length)errors.push('RS crossing requires an explicitly measured or vendor-supported mode');
+ }else{
+  if(!c.phasors.length)errors.push('At least one explicit peak phasor row is required');
+  check(()=>word(c.phaseReference,'Common phase and time reference'));
+  const ids=new Set<string>(),groupKeys=new Set<string>(),allowed=c.mechanism==='MECH'?['force_N','base_displacement_m']:['volume_flow_m3_s','pressure_Pa'];
+  let hasMatchingGroup=false;
+  c.phasors.forEach((p,i)=>{
+   const label='Source '+(i+1);
+   check(()=>{const id=word(p.id,'Source row ID');if(ids.has(id))fail('Duplicate source row ID');ids.add(id)},label);
+   if(!allowed.includes(p.quantity))errors.push(label+': Source quantity not applicable to this mechanism');
+   check(()=>number(p.order,'Excitation order'),label);check(()=>number(p.amplitude,'Peak amplitude',true),label);
+   check(()=>{if(!p.phaseDeg.trim()||!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(p.phaseDeg.trim()))fail('Phase is unknown; explicit phase required');if(!Number.isFinite(Number(p.phaseDeg))||Math.abs(Number(p.phaseDeg))>360)fail('Phase must lie within ±360 degrees')},label);
+   check(()=>word(p.location,'Source location'),label);check(()=>word(p.axis,'Physical direction or acoustic port convention'),label);check(()=>word(p.evidence,'Row provenance'),label);
+   if(p.coherence.trim()){const k=canonicalBinding([p.quantity,Number(p.order),p.location.trim(),p.axis.trim(),p.coherence.trim()]);if(groupKeys.has(k))hasMatchingGroup=true;groupKeys.add(k)}
+  });
+  if(hasMatchingGroup&&!c.coherenceReviewed)errors.push('Confirm simultaneity and common phase reference before coherent summation');
+ }
+ if(c.mechanism==='REC'&&c.modes.length)errors.push('REC source inventory does not compute pipe-network resonances');
+ const modeIds=new Set<string>();c.modes.forEach((m,i)=>{
+  const label='Mode '+(i+1);check(()=>{const id=word(m.id,'Mode ID');if(modeIds.has(id))fail('Duplicate mode ID');modeIds.add(id)},label);
+  check(()=>number(m.frequencyHz,'Declared mode frequency'),label);check(()=>word(m.evidence,'Mode provenance'),label);
+  if(c.mechanism==='RS'&&!['measured','vendor-supported'].includes(m.basis))errors.push(label+': RS mode requires measured or vendor-supported basis');
+ });
+ if(c.helmholtz.enabled){
+  if(!c.helmholtz.compactReviewed)errors.push('Review ideal lumped Helmholtz assumptions first');
+  check(()=>word(c.helmholtz.basis,'Compact acoustic applicability evidence'));
+  for(const [v,label] of [[c.helmholtz.neckArea,'Neck area'],[c.helmholtz.volume,'Cavity volume'],[c.helmholtz.effectiveLength,'Effective neck length'],[c.helmholtz.soundSpeed,'Sound speed']])check(()=>number(v,label));
+ }
+ if(!c.reviewed)errors.push('Review the source case before evaluation');
+ return errors;
+}

@@ -37,6 +37,14 @@ export function checkScaleAdvisories(method:Method,values:FieldValues,add:Add){
   const up=n('up_pa'),off=values.pressure_basis==='absolute'?0:values.pressure_basis==='gauge'?n('reference_pa'):undefined;
   if(up!==undefined&&off!==undefined&&up+off>0&&up+off<1000)add('UNIT_SCALE_REVIEW','up_pa',`Upstream absolute pressure ${Number((up+off).toPrecision(8))} Pa is unusually low. Check Pa versus MPa/bar and the declared pressure datum; a genuine vacuum case is not automatically invalid.`);
  }
+ if(method==='CAV_FLASH'){
+  below('p_up_abs_pa',1000,'Upstream absolute pressure','Pa','Check pressure units Pa versus MPa/bar and the common absolute datum.');
+ }
+ if(method==='SBC'){
+  above('od_m',.25,'Small-bore outside diameter','m','Check m versus mm; verify branch dimensions.');
+  above('id_m',.25,'Small-bore inside diameter','m','Check m versus mm.');
+  above('length_m',10,'Cantilever length','m','Check m versus mm.');
+ }
  if(method==='TRANS'){
   above('wave_speed_m_s',2500,'Declared wave speed','m/s','Check m/s versus mm/s. No wave speed is inferred or modified.');
   if(v.phase==='liquid'||v.event==='fast_bound')below('density_kg_m3',5,'Density','kg/m³','Check kg/m³ versus specific gravity (SG).');
